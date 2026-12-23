@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { curricula, type CurriculumId, type GradeId, type Tutor } from '../data/tutors'
 import { useApp } from '../context/AppContext'
+import { postBooking } from '../lib/api'
 import { isValidEmail, isValidPhone, whatsappUrl } from '../lib/whatsapp'
 import { Modal } from './Modal'
 
@@ -50,7 +51,7 @@ export function AssessmentModal({ open, tutor, onClose }: AssessmentModalProps) 
     onClose()
   }
 
-  function handleSubmit(event: FormEvent) {
+  async function handleSubmit(event: FormEvent) {
     event.preventDefault()
     if (!parentName.trim() || !grade || !curriculum) {
       setError(t.assessment.required)
@@ -63,6 +64,20 @@ export function AssessmentModal({ open, tutor, onClose }: AssessmentModalProps) 
       return
     }
     setError('')
+    const result = await postBooking({
+      tutor_slug: tutor?.id ?? null,
+      parent_name: parentName.trim(),
+      parent_whatsapp: whatsapp.trim() || null,
+      parent_email: email.trim() || null,
+      student_grade: grade,
+      curriculum_slug: curriculum,
+      preferred_gender: gender,
+      notes: notes.trim() || null,
+    })
+    if (result === 'error') {
+      setError(t.assessment.submitError)
+      return
+    }
     setDone(true)
   }
 

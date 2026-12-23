@@ -1,5 +1,8 @@
-import { tutors, type CurriculumId, type GradeId, type SubjectId, type Tutor } from '../data/tutors'
+import { useEffect, useState } from 'react'
+import { tutors as fallbackTutors, type CurriculumId, type GradeId, type SubjectId, type Tutor } from '../data/tutors'
 import { useApp } from '../context/AppContext'
+import { fetchApiTutors } from '../lib/api'
+import { mapApiTutor } from '../lib/mapTutor'
 import { TutorCard } from './TutorCard'
 
 type TutorGridProps = {
@@ -8,6 +11,19 @@ type TutorGridProps = {
 
 export function TutorGrid({ onBook }: TutorGridProps) {
   const { t, finder } = useApp()
+  const [tutors, setTutors] = useState<Tutor[]>(fallbackTutors)
+
+  useEffect(() => {
+    let cancelled = false
+    fetchApiTutors().then((rows) => {
+      if (!cancelled && rows && rows.length > 0) {
+        setTutors(rows.map(mapApiTutor))
+      }
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [])
 
   const filtered = tutors.filter((tutor) => {
     if (finder.curriculum && !tutor.curricula.includes(finder.curriculum as CurriculumId)) return false

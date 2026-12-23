@@ -1,6 +1,6 @@
 # Gulf Tutors — v1 web interface
 
-Static marketing site for a GCC two-sided 1-on-1 online tutoring marketplace. Built with Vite, React, TypeScript, and Tailwind CSS so `npm run build` produces a self-contained `dist/` folder for Hostinger shared hosting.
+GCC tutoring marketplace site for KSA and UAE families. The public Hostinger build is a static Vite + React app. Local development can also run a portable Node + Express API against standard PostgreSQL, with no hosted-backend vendor lock-in.
 
 ## Customize branding in 30 seconds
 
@@ -16,14 +16,60 @@ Edit **`src/config/brand.ts`** only:
 
 Then rebuild.
 
-## Local development
+## Local setup in Visual Studio / VS Code
+
+1. Install Node.js 22+ and PostgreSQL 13+ (or run `docker compose up -d db` for a portable Postgres container).
+2. Create the database:
 
 ```bash
-npm install
-npm run dev
+createdb gulf_tutors
+# or: psql -U postgres -c "CREATE DATABASE gulf_tutors;"
 ```
 
-Typecheck and production build:
+3. Copy environment placeholders and install packages:
+
+```bash
+copy .env.example .env
+# macOS / Linux: cp .env.example .env
+npm install
+```
+
+Default URL: `postgresql://postgres:postgres@localhost:5432/gulf_tutors`
+
+4. Create tables and seed v1 curricula, tutors, and packages:
+
+```bash
+npm run db:setup
+```
+
+`npm run db:migrate` and `npm run db:seed` can also be run separately. Both are idempotent.
+
+5. Start the API and frontend together:
+
+```bash
+npm run dev:all
+```
+
+- Frontend: http://localhost:5173
+- API health: http://localhost:4000/api/health
+
+Vite proxies `/api` to `http://localhost:4000`. Assessment and tutor-application modals POST to PostgreSQL when the API is reachable.
+
+### VS Code / Visual Studio
+
+- Open the repo folder.
+- **Terminal → Run Task…** → `db:setup`, `dev:all`, or `build`.
+- **Run and Debug** → `Debug API`, `Debug Frontend (Chrome)`, or `Debug API + Frontend` (F5).
+
+Optional full stack in containers:
+
+```bash
+docker compose up --build
+```
+
+The schema in `db/migrations/001_initial_schema.sql` is standard PostgreSQL (`UUID`, `TEXT[]`, `JSONB`, foreign keys, check constraints). You can move the same dump to any local GCC datacenter or partner Postgres host.
+
+## Typecheck and production build
 
 ```bash
 npx tsc --noEmit
@@ -32,11 +78,15 @@ npm run build
 
 ## Deploy to Hostinger shared hosting
 
+Hostinger shared hosting serves the static frontend only. The API and PostgreSQL are for local or self-hosted infrastructure.
+
 1. Run `npm install` and `npm run build`.
 2. Open Hostinger File Manager (or FTP) and go to `public_html/`.
 3. Upload **the contents** of the local `dist/` folder into `public_html/` (include `index.html`, `assets/`, `favicon.svg`, and `.htaccess`).
 4. Confirm `public_html/.htaccess` is present. It sends unknown paths back to `index.html` so the single-page app loads cleanly.
 5. Visit the domain. Use the navbar **EN / AR** switch for Arabic RTL, and **SAR / AED** for currency.
+
+If `/api` is not available on Hostinger, the assessment and tutor-application modals fall back to client-side confirmation plus WhatsApp handoff.
 
 If the site lives in a subdirectory, keep `base: './'` in `vite.config.ts` (already set) and upload `dist/` into that subdirectory.
 
@@ -47,6 +97,5 @@ If the site lives in a subdirectory, keep `base: './'` in `vite.config.ts` (alre
 - Sample vetted tutor cards with assessment modal and WhatsApp inquiry
 - Monthly and exam-season packages with SAR / AED switching
 - Trust & safety section for KSA and UAE parents
-- Floating WhatsApp CTA and a client-side tutor application modal
-
-Forms are front-end only in this v1: they validate in the browser and show a confirmation. Connect a backend or Hostinger form handler later if you want submissions stored or emailed.
+- Floating WhatsApp CTA and tutor application modal
+- Portable PostgreSQL schema, seed data, and a local Express API

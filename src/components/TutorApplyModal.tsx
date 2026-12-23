@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { curricula, type CurriculumId, type SubjectId } from '../data/tutors'
 import { useApp } from '../context/AppContext'
+import { postTutorApplication } from '../lib/api'
 import { isValidEmail, isValidPhone } from '../lib/whatsapp'
 import { Modal } from './Modal'
 
@@ -28,6 +29,8 @@ export function TutorApplyModal({ open, onClose }: TutorApplyModalProps) {
   const [email, setEmail] = useState('')
   const [whatsapp, setWhatsapp] = useState('')
   const [country, setCountry] = useState('')
+  const [gender, setGender] = useState('')
+  const [years, setYears] = useState('')
   const [qualifications, setQualifications] = useState('')
   const [demo, setDemo] = useState('')
   const [selectedSubjects, setSelectedSubjects] = useState<SubjectId[]>([])
@@ -43,17 +46,35 @@ export function TutorApplyModal({ open, onClose }: TutorApplyModalProps) {
     setSelectedCurricula((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]))
   }
 
-  function handleClose() {
+  function resetForm() {
+    setName('')
+    setEmail('')
+    setWhatsapp('')
+    setCountry('')
+    setGender('')
+    setYears('')
+    setQualifications('')
+    setDemo('')
+    setSelectedSubjects([])
+    setSelectedCurricula([])
     setDone(false)
     setError('')
+  }
+
+  function handleClose() {
+    resetForm()
     onClose()
   }
 
-  function handleSubmit(event: FormEvent) {
+  async function handleSubmit(event: FormEvent) {
     event.preventDefault()
+    const yearsExperience = Number(years)
     const valid =
       name.trim() &&
       country.trim() &&
+      (gender === 'female' || gender === 'male') &&
+      Number.isFinite(yearsExperience) &&
+      yearsExperience >= 0 &&
       qualifications.trim() &&
       demo.trim() &&
       isValidEmail(email) &&
@@ -65,6 +86,22 @@ export function TutorApplyModal({ open, onClose }: TutorApplyModalProps) {
       return
     }
     setError('')
+    const result = await postTutorApplication({
+      full_name: name.trim(),
+      email: email.trim(),
+      whatsapp: whatsapp.trim(),
+      country: country.trim(),
+      gender,
+      curricula: selectedCurricula,
+      subjects: selectedSubjects,
+      qualifications: qualifications.trim(),
+      years_experience: yearsExperience,
+      demo_availability: demo.trim(),
+    })
+    if (result === 'error') {
+      setError(t.tutorForm.submitError)
+      return
+    }
     setDone(true)
   }
 
@@ -122,6 +159,29 @@ export function TutorApplyModal({ open, onClose }: TutorApplyModalProps) {
               onChange={(event) => setCountry(event.target.value)}
             />
           </label>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="block text-sm">
+              <span className="mb-1 block font-medium text-navy">{t.tutorForm.gender}</span>
+              <select
+                className="w-full rounded-2xl border border-sand-dark bg-paper px-3 py-2.5"
+                value={gender}
+                onChange={(event) => setGender(event.target.value)}
+              >
+                <option value="">{t.tutorForm.genderSelect}</option>
+                <option value="female">{t.tutorForm.genderFemale}</option>
+                <option value="male">{t.tutorForm.genderMale}</option>
+              </select>
+            </label>
+            <label className="block text-sm">
+              <span className="mb-1 block font-medium text-navy">{t.tutorForm.years}</span>
+              <input
+                className="w-full rounded-2xl border border-sand-dark bg-paper px-3 py-2.5"
+                value={years}
+                onChange={(event) => setYears(event.target.value)}
+                inputMode="numeric"
+              />
+            </label>
+          </div>
           <fieldset>
             <legend className="mb-2 text-sm font-medium text-navy">{t.tutorForm.curricula}</legend>
             <div className="flex flex-wrap gap-2">
