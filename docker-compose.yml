@@ -1,0 +1,34 @@
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: gulf_tutors
+    ports:
+      - "5432:5432"
+    volumes:
+      - gulf_tutors_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d gulf_tutors"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/gulf_tutors
+      PORT: 4000
+    ports:
+      - "4000:4000"
+      - "5173:5173"
+    command: ["sh", "-c", "npm run db:setup && npm run dev:all"]
+
+volumes:
+  gulf_tutors_pg:

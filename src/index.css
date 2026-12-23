@@ -1,0 +1,64 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
+  --font-arabic: "IBM Plex Sans Arabic", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --color-navy: #0b1f3a;
+  --color-navy-deep: #071526;
+  --color-navy-soft: #163056;
+  --color-emerald: #1b7a5a;
+  --color-emerald-dark: #146348;
+  --color-sand: #f4ede3;
+  --color-sand-dark: #e6d8c4;
+  --color-gold: #c4a46a;
+  --color-ink: #122033;
+  --color-muted: #5b6778;
+  --color-paper: #f7f4ef;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+html[lang="ar"] body {
+  font-family: var(--font-arabic);
+}
+
+::selection {
+  background: #c4a46a55;
+}
+
+.hero-grid {
+  background-image:
+    radial-gradient(ellipse 80% 60% at 80% 0%, rgba(27, 122, 90, 0.28), transparent 55%),
+    radial-gradient(ellipse 50% 40% at 10% 90%, rgba(196, 164, 106, 0.18), transparent 50%),
+    linear-gradient(180deg, #0b1f3a 0%, #071526 100%);
+}
+
+.card-shadow {
+  box-shadow: 0 18px 40px -24px rgba(11, 31, 58, 0.35);
+}
+
+.ltr-isolate {
+  direction: ltr;
+  unicode-bidi: isolate;
+  text-align: start;
+}
+
+html[dir="rtl"] .ltr-isolate {
+  text-align: right;
+}
