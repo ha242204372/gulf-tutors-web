@@ -1,0 +1,182 @@
+import { useState, type FormEvent } from 'react'
+import { curricula, type CurriculumId, type SubjectId } from '../data/tutors'
+import { useApp } from '../context/AppContext'
+import { isValidEmail, isValidPhone } from '../lib/whatsapp'
+import { Modal } from './Modal'
+
+type TutorApplyModalProps = {
+  open: boolean
+  onClose: () => void
+}
+
+const allSubjects: SubjectId[] = [
+  'maths',
+  'physics',
+  'chemistry',
+  'biology',
+  'english',
+  'arabic',
+  'quran',
+  'qudurat-quant',
+  'qudurat-verbal',
+  'tahsili',
+]
+
+export function TutorApplyModal({ open, onClose }: TutorApplyModalProps) {
+  const { t } = useApp()
+  const [name, setName] = useState('')
+  const [email, setEmail] = useState('')
+  const [whatsapp, setWhatsapp] = useState('')
+  const [country, setCountry] = useState('')
+  const [qualifications, setQualifications] = useState('')
+  const [demo, setDemo] = useState('')
+  const [selectedSubjects, setSelectedSubjects] = useState<SubjectId[]>([])
+  const [selectedCurricula, setSelectedCurricula] = useState<CurriculumId[]>([])
+  const [error, setError] = useState('')
+  const [done, setDone] = useState(false)
+
+  function toggleSubject(id: SubjectId) {
+    setSelectedSubjects((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]))
+  }
+
+  function toggleCurriculum(id: CurriculumId) {
+    setSelectedCurricula((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]))
+  }
+
+  function handleClose() {
+    setDone(false)
+    setError('')
+    onClose()
+  }
+
+  function handleSubmit(event: FormEvent) {
+    event.preventDefault()
+    const valid =
+      name.trim() &&
+      country.trim() &&
+      qualifications.trim() &&
+      demo.trim() &&
+      isValidEmail(email) &&
+      isValidPhone(whatsapp) &&
+      selectedSubjects.length > 0 &&
+      selectedCurricula.length > 0
+    if (!valid) {
+      setError(t.tutorForm.required)
+      return
+    }
+    setError('')
+    setDone(true)
+  }
+
+  return (
+    <Modal open={open} title={done ? t.tutorForm.successTitle : t.tutorForm.title} onClose={handleClose}>
+      {done ? (
+        <div className="space-y-4">
+          <p className="text-sm leading-6 text-muted">{t.tutorForm.successBody}</p>
+          <button
+            type="button"
+            onClick={handleClose}
+            className="rounded-2xl bg-navy px-4 py-3 text-sm font-semibold text-white"
+          >
+            {t.tutorForm.close}
+          </button>
+        </div>
+      ) : (
+        <form className="space-y-3" onSubmit={handleSubmit} noValidate>
+          <p className="text-sm text-muted">{t.tutorForm.subtitle}</p>
+          <label className="block text-sm">
+            <span className="mb-1 block font-medium text-navy">{t.tutorForm.name}</span>
+            <input
+              className="w-full rounded-2xl border border-sand-dark bg-paper px-3 py-2.5"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+            />
+          </label>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="block text-sm">
+              <span className="mb-1 block font-medium text-navy">{t.tutorForm.email}</span>
+              <input
+                className="ltr-isolate w-full rounded-2xl border border-sand-dark bg-paper px-3 py-2.5"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                type="email"
+                dir="ltr"
+              />
+            </label>
+            <label className="block text-sm">
+              <span className="mb-1 block font-medium text-navy">{t.tutorForm.whatsapp}</span>
+              <input
+                className="ltr-isolate w-full rounded-2xl border border-sand-dark bg-paper px-3 py-2.5"
+                value={whatsapp}
+                onChange={(event) => setWhatsapp(event.target.value)}
+                dir="ltr"
+                inputMode="tel"
+              />
+            </label>
+          </div>
+          <label className="block text-sm">
+            <span className="mb-1 block font-medium text-navy">{t.tutorForm.country}</span>
+            <input
+              className="w-full rounded-2xl border border-sand-dark bg-paper px-3 py-2.5"
+              value={country}
+              onChange={(event) => setCountry(event.target.value)}
+            />
+          </label>
+          <fieldset>
+            <legend className="mb-2 text-sm font-medium text-navy">{t.tutorForm.curricula}</legend>
+            <div className="flex flex-wrap gap-2">
+              {curricula.map((id) => (
+                <label key={id} className="flex items-center gap-2 rounded-full border border-sand-dark px-3 py-1.5 text-xs">
+                  <input
+                    type="checkbox"
+                    className="accent-emerald"
+                    checked={selectedCurricula.includes(id)}
+                    onChange={() => toggleCurriculum(id)}
+                  />
+                  {t.curricula[id]}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend className="mb-2 text-sm font-medium text-navy">{t.tutorForm.subjects}</legend>
+            <div className="flex flex-wrap gap-2">
+              {allSubjects.map((id) => (
+                <label key={id} className="flex items-center gap-2 rounded-full border border-sand-dark px-3 py-1.5 text-xs">
+                  <input
+                    type="checkbox"
+                    className="accent-emerald"
+                    checked={selectedSubjects.includes(id)}
+                    onChange={() => toggleSubject(id)}
+                  />
+                  {t.subjects[id]}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <label className="block text-sm">
+            <span className="mb-1 block font-medium text-navy">{t.tutorForm.qualifications}</span>
+            <textarea
+              className="min-h-20 w-full rounded-2xl border border-sand-dark bg-paper px-3 py-2.5"
+              value={qualifications}
+              onChange={(event) => setQualifications(event.target.value)}
+            />
+          </label>
+          <label className="block text-sm">
+            <span className="mb-1 block font-medium text-navy">{t.tutorForm.demo}</span>
+            <input
+              className="w-full rounded-2xl border border-sand-dark bg-paper px-3 py-2.5"
+              value={demo}
+              onChange={(event) => setDemo(event.target.value)}
+              placeholder={t.tutorForm.demoPlaceholder}
+            />
+          </label>
+          {error ? <p className="text-sm text-red-700">{error}</p> : null}
+          <button type="submit" className="w-full rounded-2xl bg-emerald px-4 py-3 text-sm font-semibold text-white">
+            {t.tutorForm.submit}
+          </button>
+        </form>
+      )}
+    </Modal>
+  )
+}
