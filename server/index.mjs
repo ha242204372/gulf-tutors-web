@@ -26,6 +26,10 @@ const pool = new Pool({ connectionString: databaseUrl })
 // Without a listener Node treats that as fatal and the whole API exits.
 pool.on('error', (err) => console.error('Database pool error (idle client):', err.message))
 const app = express()
+// Behind a reverse proxy req.ip is the proxy's address unless Express is told how many
+// proxy hops to trust. Default 0 trusts no X-Forwarded-For header, so clients cannot
+// spoof their IP to bypass per-IP rate limits.
+app.set('trust proxy', Number(process.env.TRUST_PROXY || 0))
 
 
 app.use(express.json({ limit: '100kb' }))
