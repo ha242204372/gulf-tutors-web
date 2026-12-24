@@ -13,7 +13,13 @@ export function attach(app,db,send){
  const query=async(sql,values=[])=>(await db.query(sql,values)).rows
  app.use('/api',async(req,res,next)=>{
   res.set('Cache-Control','no-store')
-  if(req.method!=='GET')demand(req.is('application/json')&&req.get('sec-fetch-site')!=='cross-site')
+  if(req.method!=='GET'){
+   demand(req.is('application/json')&&req.get('sec-fetch-site')!=='cross-site')
+   // When the public origin is configured, a browser POST must come from it.
+   // Requests without an Origin header (non-browser clients) are still gated by the JSON check above.
+   const origin=req.get('origin')
+   if(origin&&process.env.PUBLIC_ORIGIN)demand(origin===process.env.PUBLIC_ORIGIN)
+  }
   req.digest=digest(req.headers.cookie?.match(/(?:^|; *)mq_session=([a-f0-9]{64})/)?.[1]||'')
   ;[req.user]=await query('SELECT a.id,a.email,a.role FROM accounts a JOIN sessions s ON a.id=s.account_id WHERE digest=$1 AND expires_at>now()',[req.digest])
   next()
