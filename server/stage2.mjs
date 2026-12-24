@@ -44,7 +44,7 @@ export function attach(app,db,send){
   const key=random()
   await query('DELETE FROM sessions WHERE digest=$1 OR expires_at<now()',[req.digest])
   await query("INSERT INTO sessions VALUES($1,$2,now()+interval '12 hours')",[digest(key),uid])
-  res.cookie('mq_session',key,{httpOnly:true,sameSite:'lax',secure:process.env.NODE_ENV==='production',maxAge:43200000}).json({ok:true})
+  res.cookie('mq_session',key,{httpOnly:true,sameSite:'lax',secure:process.env.NODE_ENV==='production'||/^https:\/\//.test(process.env.PUBLIC_ORIGIN||''),maxAge:43200000}).json({ok:true})
  })
  app.post('/api/settings',async(req,res)=>{
   demand(req.user,401)
