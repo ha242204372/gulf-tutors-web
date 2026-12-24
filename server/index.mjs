@@ -87,11 +87,9 @@ app.get('/api/health', async (_req, res) => {
     const result = await pool.query('SELECT NOW() AS now')
     res.json({ ok: true, database: 'up', now: result.rows[0].now })
   } catch (error) {
-    res.status(503).json({
-      ok: false,
-      database: 'down',
-      error: error instanceof Error ? error.message : 'Database unavailable',
-    })
+    // Log the detail server-side; never return driver error text to the public.
+    console.error('Health check: database unavailable:', error instanceof Error ? error.message : error)
+    res.status(503).json({ ok: false, database: 'down' })
   }
 })
 
