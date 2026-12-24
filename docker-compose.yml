@@ -25,6 +25,8 @@ services:
     environment:
       DATABASE_URL: postgresql://postgres:${DB_PASSWORD}@db:5432/gulf_tutors
       BIND_HOST: 0.0.0.0
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-}
+      TRUST_PROXY: ${TRUST_PROXY:-0}
       PORT: 4000
       SEED_DEMO: ${SEED_DEMO:-0}
     ports:

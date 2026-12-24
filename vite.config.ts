@@ -2,14 +2,24 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 
+const publicHost = (() => {
+  try { return new URL(process.env.PUBLIC_ORIGIN || '').hostname } catch { return '' }
+})()
+const allowedHosts = ['localhost', ...(publicHost ? [publicHost] : [])]
+
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   base: './',
+  // Hosts allowed to reach dev and preview: localhost plus the public origin's host (PUBLIC_ORIGIN).
   server: {
     host: process.env.BIND_HOST || '127.0.0.1',
+    allowedHosts: allowedHosts,
     proxy: {
       '/api': 'http://127.0.0.1:' + (process.env.VIZPROLMS_PORT || process.env.MUTQAN_PORT || process.env.PORT || '4033'),
     },
+  },
+  preview: {
+    allowedHosts: allowedHosts,
   },
   build: {
     outDir: 'dist',
