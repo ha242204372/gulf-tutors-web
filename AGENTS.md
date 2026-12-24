@@ -37,4 +37,4 @@ The `market-test` and `qa:adversarial` scripts create their own schemas and drop
 
 - Deploy with `git pull && docker compose up -d --build` on the server (see README, "Deploy with Docker").
 - Run no database command by hand on production. Migrations run on container start.
-- Demo data (`SEED_DEMO=1`) and demo flags (`MUTQAN_DEMO_EARLY`, `MUTQAN_TEST_HOLDS`) are for local testing only. The API refuses to start in production with a demo flag set.
+- Demo data (`SEED_DEMO=1`) and demo flags (`VIZPROLMS_DEMO_EARLY`, `VIZPROLMS_TEST_HOLDS`) are for local testing only. The API refuses to start in production with a demo flag set.

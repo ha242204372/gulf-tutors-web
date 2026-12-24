@@ -3,11 +3,11 @@ import {allow} from './ratelimit.mjs'
 export function services(app,query,{random,digest,derive,demand},send){
  const env=process.env
  const origin=env.PUBLIC_ORIGIN
- const demo=env.MUTQAN_DEMO_EARLY==='1'
+ const demo=env.VIZPROLMS_DEMO_EARLY==='1'
  if(!demo&&!send&&/^https:\/\/[a-z0-9.-]+$/i.test(origin)&&env.SMTP_HOST&&env.SMTP_USER&&env.SMTP_PASS&&env.MAIL_FROM){
   const port=Number(env.SMTP_PORT||587)
   const smtp=nodemailer.createTransport({host:env.SMTP_HOST,port,secure:port===465,requireTLS:true,auth:{user:env.SMTP_USER,pass:env.SMTP_PASS}})
-  send=(email,token,verify=false)=>smtp.sendMail({from:env.MAIL_FROM,to:{address:email,name:''},subject:verify?'Verify your Mutqan email':'Mutqan password reset',text:verify?'Confirm your email within 20 minutes: '+origin+'/#verify-email/'+token:'Choose a new password within 20 minutes. If you did not request this, ignore this email.\n'+origin+'/#reset/'+token})
+  send=(email,token,verify=false)=>smtp.sendMail({from:env.MAIL_FROM,to:{address:email,name:''},subject:verify?'Verify your Vizprolms email':'Vizprolms password reset',text:verify?'Confirm your email within 20 minutes: '+origin+'/#verify-email/'+token:'Choose a new password within 20 minutes. If you did not request this, ignore this email.\n'+origin+'/#reset/'+token})
  }
  const limit=(key,max)=>allow(query,key,max,900000)
  app.get('/api/discover',async(req,res)=>{

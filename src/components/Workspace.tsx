@@ -78,7 +78,7 @@ export function Workspace(){
    {user?.role==='tutor'&&<form key={x.attendance||'unset'} onSubmit={e=>{e.preventDefault();void run('calendar',{action:'attendance',id:x.id,value:new FormData(e.currentTarget).get('attendance')})}}>
    <select aria-label={t('Attendance','الحضور')} name="attendance" defaultValue={x.attendance||''} required><option disabled value="">—</option><option value="present">{t('Present','حاضر')}</option><option value="late">{t('Late','متأخر')}</option><option value="absent">{t('Absent','غائب')}</option></select>
    <button disabled={busy}>{t('Save attendance','حفظ الحضور')}</button></form>}</div>}
-   {x.paired&&x.status==='scheduled'&&!admin&&<Lesson ar={ar} id={x.id} parent={user?.role==='parent'} name={x.teacher_name||x.curriculum_slug||'Mutqan'}/>}
+   {x.paired&&x.status==='scheduled'&&!admin&&<Lesson ar={ar} id={x.id} parent={user?.role==='parent'} name={x.teacher_name||x.curriculum_slug||'Vizprolms'}/>}
    {x.strengths&&x.paired&&user?.role==='parent'&&(x.stars?<p>★ {x.stars}/5 · {t('Your rating','تقييمك')}</p>:<form onSubmit={e=>{e.preventDefault();void run('calendar',{action:'rate',id:x.id,comment:new FormData(e.currentTarget).get('comment'),stars:Number(new FormData(e.currentTarget).get('stars'))})}}>
    <label>{t('How was this lesson?','كيف كانت الحصة؟')}<select name="stars" required defaultValue=""><option disabled value="">{t('Choose a rating','اختر التقييم')}</option>{[5,4,3,2,1].map(n=><option value={n} key={n}>{'★'.repeat(n)} {n}/5</option>)}</select></label><label>{t('Optional public review · checked before publication. Leave out names and contact details.','رأي عام اختياري يخضع للمراجعة. تجنب الأسماء وبيانات الاتصال.')}<textarea name="comment" minLength={10} maxLength={400}/></label><button disabled={busy}>{t('Submit anonymous rating','إرسال تقييم مجهول')}</button></form>)}
    {tab==='reports'&&x.strengths&&x.paired&&!admin&&<Homework id={x.id} work={x.homework} teacher={user?.role==='tutor'} ar={ar} busy={busy} run={run}/>}
@@ -110,7 +110,7 @@ export function Workspace(){
  <VerifyLink ar={ar}/>
  {recovery&&<Recovery ar={ar} reset={recovery==='request'?'':recovery} close={()=>{if(recovery!=='request'){location.hash='account';location.reload()}else{recover('');show(true)}}}/>}
  {!dashboard?<div className="bg-navy-deep text-white text-xs"><div className="mx-auto max-w-6xl px-4 sm:px-6 flex items-center justify-between gap-4">
- <span>{t('Mutqan · GCC tutoring','مُتقَن · تعليم الخليج')}</span><div className="flex items-center gap-5">
+ <span>{t('Vizprolms · GCC tutoring','فيزبرولمز · تعليم الخليج')}</span><div className="flex items-center gap-5">
  <a className="font-bold text-gold" href="#dashboard/home">{t('Dashboard','لوحة التحكم')} ↗</a>
  {!user&&<button className="min-h-11 font-bold" onClick={()=>show(true)}>{t('Sign in','دخول')}</button>}</div></div></div>:
  <Desk data={user?data:undefined} busy={busy} run={run} tab={tab} go={go} login={()=>show(true)}>

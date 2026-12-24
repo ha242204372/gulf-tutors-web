@@ -1,4 +1,4 @@
-# Mutqan | Combined delivery plan
+# Vizprolms | Combined delivery plan
 ## Product decision
 Keep one English-first, Arabic RTL marketplace on React, Express, portable PostgreSQL and LiveKit. Families can browse tutors, post a free request, or join a live Academy course. The Freelancer-inspired changes extend Requests. The classroom and Academy stay connected to the existing accounts.
 
@@ -15,10 +15,10 @@ Migration 025 adds recordings, session timers, polls, votes and shared boards. M
 Private recordings capture the tutor camera, active tutor microphone at start and visible whiteboard. WebM clips are capped at 10 minutes each, 10 clips per booking, retained up to 30 days. Withdrawal deletes the stored clips. Playback is restricted to the assigned accounts. Group recording stays disabled. On-device copies cannot be recalled.
 For the local Node API, set the following values in .env.ai.local and restart the API. Install these models on the corresponding localhost services. The language model generates drafts and does not publish or grade them.
 
-    MUTQAN_AI_URL=http://127.0.0.1:11438
-    MUTQAN_AI_MODEL=qwen2.5:1.5b
-    MUTQAN_SPEECH_URL=http://127.0.0.1:11439
-    MUTQAN_SPEECH_MODEL=Systran/faster-whisper-tiny
+    VIZPROLMS_AI_URL=http://127.0.0.1:11438
+    VIZPROLMS_AI_MODEL=qwen2.5:1.5b
+    VIZPROLMS_SPEECH_URL=http://127.0.0.1:11439
+    VIZPROLMS_SPEECH_MODEL=Systran/faster-whisper-tiny
 
 ## Remaining gates
 - Verify real classroom voice, microphone switching, Arabic and English accuracy and long recordings with consenting test participants. Test retention and backups. Test 50 simultaneous students and mobile permissions.

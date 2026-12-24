@@ -1,4 +1,4 @@
-# Mutqan | Blueprint coverage review
+# Vizprolms | Blueprint coverage review
 
 Scope covers the supplied Word research prompt and six-page PDF against the local Vite project gulf-tutors-web. The earlier Next.js prototype is excluded. No production service or market estimate was independently certified.
 
@@ -25,7 +25,7 @@ The local build demonstrates both discovery paths. Matched plans now support tut
 | 13 Classroom | Partial | LiveKit token route, booking membership and time window, opt-in devices, lesson messages. Integrated video needs two-party validation. Shared drawing, undo and private report archives are implemented. Recording, consent, homework and automated summaries remain. |
 | 14 Payments and compliance | Partial | Moyasar hosted invoice code, callback, status fetch, receipts, monthly credits and payout review. Simulated tests only. No live merchant test, bank disbursements, provider-held escrow, automated refunds or cleared regulatory position. |
 | 15 Growth and SEO | Incomplete | WhatsApp links and earlier channel ideas. No campaign attribution, verified keyword research, school partnerships or complete acquisition plan. |
-| 16 Brand | Partial | Mutqan and public contacts applied. The PDF does not establish that trademarks or domains have been secured. |
+| 16 Brand | Partial | Vizprolms and public contacts applied. The PDF does not establish that trademarks or domains have been secured. |
 | 17 Roadmap | Partial | Earlier phases and local integration tests. No complete gated rollout and regression plan across all phases. |
 | 18 Implementation documents | Incomplete | Source, migrations, tests and guides are available. The complete set of 24 requested documents is absent. |
 
@@ -71,4 +71,4 @@ Academy learning centre supports text lessons, chapters, MCQ bank, timed quizzes
 Requests support board, optional city, 3-step review and four-week proposals with approved bios and intros when available. Admin sprint preset is four weekly 60-minute classes. Report-ready template notices are optional, require separate opt-in and WA_REPORT_TEMPLATE plus the existing WhatsApp settings. Simulated only. Earnings requests wait 24 hours and for provider acceptance when notification is queued and opted in. Failed notice retry via admin. This is not bank escrow or confirmed delivery.
 
 ## Phase 9 and bidding update
-Migrations 025 and 026 supersede earlier classroom and request limitations. See Mutqan-Combined-Plan.md for scope, local model configuration and remaining launch gates.
+Migrations 025 and 026 supersede earlier classroom and request limitations. See Vizprolms-Combined-Plan.md for scope, local model configuration and remaining launch gates.

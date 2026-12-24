@@ -145,7 +145,7 @@ export function calendar(app,db){
     valid(item,409)
     if(b.subject)valid(Object.hasOwn(subjects,item.curriculum_slug)&&subjects[item.curriculum_slug].includes(b.subject),400)
     await run('INSERT INTO assessment_reports(booking_id,strengths,next_steps,subject) VALUES($1,$2,$3,$4)',[item.id,b.strengths,b.next,b.subject||null])
-    if(process.env.WA_ENABLED==='true'&&process.env.WA_REPORT_TEMPLATE&&process.env.WA_TEMPLATE&&process.env.WA_TOKEN&&process.env.WA_GRAPH_VERSION&&process.env.WA_PHONE_ID&&process.env.MUTQAN_DEMO_EARLY!=='1')
+    if(process.env.WA_ENABLED==='true'&&process.env.WA_REPORT_TEMPLATE&&process.env.WA_TEMPLATE&&process.env.WA_TOKEN&&process.env.WA_GRAPH_VERSION&&process.env.WA_PHONE_ID&&process.env.VIZPROLMS_DEMO_EARLY!=='1')
      await run(`INSERT INTO report_outbox(booking_id,owner_id) SELECT b.id,b.account_id FROM assessment_bookings b JOIN wa_preferences p ON p.owner_id=b.account_id AND p.reports JOIN accounts a ON a.id=b.account_id AND a.verified_at IS NOT NULL WHERE b.id=$1 ON CONFLICT DO NOTHING`,[item.id])
     await run('SELECT settle_lessons()')
    }else{

@@ -27,7 +27,7 @@ export function Capture({id,ar,allowed}:{id:string,ar:boolean,allowed:boolean}){
    let frames=0,n=0,broken=false,queue=Promise.resolve()
    const draw=()=>{
     ctx.fillStyle='#102939';ctx.fillRect(0,0,960,540)
-    ctx.fillStyle='white';ctx.font='bold 22px sans-serif';ctx.fillText('Mutqan   /   '+t('Lesson replay','إعادة الدرس'),24,34)
+    ctx.fillStyle='white';ctx.font='bold 22px sans-serif';ctx.fillText('Vizprolms   /   '+t('Lesson replay','إعادة الدرس'),24,34)
     ctx.font='18px sans-serif';ctx.fillText(Math.floor(frames++/10)+' s',860,34)
     const cam=p.getTrackPublication(Track.Source.Camera)
     if(cam?.track&&!cam.isMuted){

@@ -37,7 +37,7 @@ export function Progress({rows,ar,student}:{student?:string,rows:Row[],ar:boolea
  <div className="lp-row"><b>{t('Assignment scores','درجات الواجبات')}</b><div>{[true,false].map(m=><button key={String(m)} aria-pressed={monthly===m} onClick={()=>{group(m);inspect('')}}>{m?t('Monthly','شهري'):t('By lesson','حسب الحصة')}</button>)}</div></div>
  {selected?<><div className="lp-chart">{visible.map(([k,r])=><button key={k} aria-pressed={selected[0]===k} onClick={()=>inspect(k)}><strong>{avg(r)}%</strong><i style={{height:Math.max(3,avg(r)*1.25)}}/><small>{monthly?k:date(r[0].intro_time!)}</small></button>)}</div>
  <div aria-live="polite">{selected[1].map(b=><div className="lp-row" key={b.id}><span>{date(b.intro_time!)} · {label(b.subject)} · {b.teacher_name}</span><b>{b.homework!.score}%</b></div>)}</div></>:<p>{t('No graded work for this selection.','لا توجد درجات لهذا الاختيار.')}</p>}
- {createPortal(<div className="lp-paper" dir={ar?'rtl':'ltr'}><h1>Mutqan · {t('Learning progress report','تقرير تقدم الأسرة')}</h1>
+ {createPortal(<div className="lp-paper" dir={ar?'rtl':'ltr'}><h1>Vizprolms · {t('Learning progress report','تقرير تقدم الأسرة')}</h1>
  <p>{student}</p><p>{subject?label(subject):t('All subjects','جميع المواد')} · {periodName} · {date(new Date().toISOString())}</p>
  {summary.map(([k,v])=><span key={k}>{k} {v}　</span>)}
  {list.map(b=><article key={b.id}><b>{date(b.intro_time!)} · {label(b.subject)} · {b.teacher_name}</b><p>{status(b.attendance)} · {b.homework?.score!=null?b.homework.score+'/100':t('No grade','دون درجة')}</p><p>{b.strengths}</p><p>{b.next_steps}</p><p>{b.homework?.feedback}</p></article>)}</div>,document.body)}

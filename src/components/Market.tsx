@@ -23,11 +23,11 @@ export function Market(){
 
  useEffect(()=>{
   if(!detail||!rows.some(r=>r.id===detail))return
-  const destination=sessionStorage.getItem('mutqan-destination')
+  const destination=sessionStorage.getItem('vizprolms-destination')
   if(!destination)return
   const [id,part]=destination.split('/')
   if(id!==detail)return
-  sessionStorage.removeItem('mutqan-destination')
+  sessionStorage.removeItem('vizprolms-destination')
   const el=document.querySelector(part==='plan'?'.job-weeks':part==='interview'?'.hub-interview':'.proposal-table, .bid-profile')
   if(el instanceof HTMLDetailsElement)el.open=true
   if(el){const timer=setTimeout(()=>el.scrollIntoView({block:'center'}),300);return()=>clearTimeout(timer)}
@@ -81,7 +81,7 @@ export function Market(){
  },[role])
  return <section id="jobs" className="marketplace job-page">
  <div className="job-band"><div className="job-width">
- <div><small>MUTQAN / {tr('MARKETPLACE','سوق التعليم')}</small>
+ <div><small>VIZPROLMS / {tr('MARKETPLACE','سوق التعليم')}</small>
  <h1>{posting?tr('Post a request','أضف طلباً'):detail?tr('Request details','تفاصيل الطلب'):teacher?tr('Tutoring jobs','فرص التدريس'):tr('Learning requests','طلبات التعلم')}</h1>
  <p>{teacher?credits+'/10 '+tr('free proposals left this month','عروض مجانية متبقية هذا الشهر'):admin?tr('Review family requests before publishing.','راجع الطلبات قبل النشر.'):tr('Set a goal, compare plans and book a free assessment.','حدد هدفك وقارن الخطط واحجز تقييماً مجانياً.')}</p></div>
  <div className="job-controls">

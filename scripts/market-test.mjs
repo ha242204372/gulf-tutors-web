@@ -15,7 +15,7 @@ await c.query('CREATE SCHEMA '+schema)
 await c.query('SET search_path TO '+schema)
 for(let f of readdirSync('db/migrations').filter(x=>x.endsWith('.sql')).sort())await c.query(readFileSync('db/migrations/'+f,'utf8'))
 u.searchParams.set('options','-c search_path='+schema)
-child=spawn(process.execPath,['server/index.mjs'],{env:{...process.env,MUTQAN_PORT:'4087',NODE_ENV:'development',MUTQAN_TEST_HOLDS:'1',LIVEKIT_URL:'ws://127.0.0.1:1',LIVEKIT_API_KEY:'test',LIVEKIT_API_SECRET:randomUUID(),DATABASE_URL:u.href,MOYASAR_SECRET_KEY:''}})
+child=spawn(process.execPath,['server/index.mjs'],{env:{...process.env,VIZPROLMS_PORT:'4087',NODE_ENV:'development',VIZPROLMS_TEST_HOLDS:'1',LIVEKIT_URL:'ws://127.0.0.1:1',LIVEKIT_API_KEY:'test',LIVEKIT_API_SECRET:randomUUID(),DATABASE_URL:u.href,MOYASAR_SECRET_KEY:''}})
 await new Promise((ok,no)=>{child.stdout.once('data',ok);child.once('exit',()=>no(Error('server not started')))})
 let cookie=''
 async function call(route,body,status=200){

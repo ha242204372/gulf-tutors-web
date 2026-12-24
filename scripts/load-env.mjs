@@ -1,9 +1,19 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
+// The product was renamed from Mutqan to Vizprolms. Older .env files still use MUTQAN_*;
+// copy them to VIZPROLMS_* when the new name is not set. Remove this after one release.
+function applyLegacyEnv() {
+  for (const key of Object.keys(process.env)) {
+    if (!key.startsWith('MUTQAN_')) continue
+    const next = 'VIZPROLMS_' + key.slice('MUTQAN_'.length)
+    if (!(next in process.env)) process.env[next] = process.env[key]
+  }
+}
+
 export function loadEnv(fileName = '.env') {
   const filePath = resolve(process.cwd(), fileName)
-  if (!existsSync(filePath)) return
+  if (!existsSync(filePath)) return applyLegacyEnv()
 
   const text = readFileSync(filePath, 'utf8')
   for (const rawLine of text.split(/\r?\n/)) {
@@ -23,6 +33,7 @@ export function loadEnv(fileName = '.env') {
       process.env[key] = value
     }
   }
+  applyLegacyEnv()
 }
 
 export function requireDatabaseUrl() {

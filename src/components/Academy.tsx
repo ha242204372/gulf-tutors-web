@@ -42,8 +42,8 @@ export function Academy({ar,role,learners}:{ar:boolean,role?:string,learners:{id
  if(invite==='verify')return <main className="academy"><Verify key={location.hash} id={location.hash.split('/')[2]} ar={ar}/></main>
  return <main className="academy"  dir={ar?'rtl':'ltr'}>
  <div className="ac-wrap">
- <div className="ac-links"><a href="#top">← Mutqan</a><a href="#tutors">{t('Private tutors','معلم خاص')}</a><a href="#jobs">{t('Post a request','اطلب معلماً')}</a></div>
- <div className="ac-brand"><GraduationCap/> MUTQAN ACADEMY</div>
+ <div className="ac-links"><a href="#top">← Vizprolms</a><a href="#tutors">{t('Private tutors','معلم خاص')}</a><a href="#jobs">{t('Post a request','اطلب معلماً')}</a></div>
+ <div className="ac-brand"><GraduationCap/> VIZPROLMS ACADEMY</div>
  <h1>{t('Live group courses','دورات جماعية مباشرة')}</h1>
  <p>{t('Weekly 60-minute classes · All times in Riyadh · Prices per student for the full course','حصص أسبوعية لمدة ساعة · بتوقيت الرياض · السعر للطالب للدورة كاملة')}</p>
  {role==='admin'&&<details><summary>{t('+ Create a course & batch','إنشاء دورة ومجموعة +')}</summary>

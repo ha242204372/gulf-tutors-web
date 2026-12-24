@@ -10,7 +10,7 @@ import express from 'express'
 import pg from 'pg'
 import { loadEnv } from '../scripts/load-env.mjs'
 
-const localPort=process.env.MUTQAN_PORT || process.env.PORT || 4033
+const localPort=process.env.VIZPROLMS_PORT || process.env.PORT || 4033
 loadEnv()
 assertNoDemoInProduction()
 
@@ -314,5 +314,5 @@ app.use((err,req,res,next)=>{
   res.status(status).json({error:status===401?'Invalid credentials':status===409?'Conflict':status===403?'Forbidden':'Request failed'})
 })
 app.listen(port, process.env.BIND_HOST||'127.0.0.1', () => {
-  console.log(`Mutqan API listening on http://localhost:${port}`)
+  console.log(`Vizprolms API listening on http://localhost:${port}`)
 })

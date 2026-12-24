@@ -8,7 +8,7 @@ export default defineConfig({
   server: {
     host: process.env.BIND_HOST || '127.0.0.1',
     proxy: {
-      '/api': 'http://127.0.0.1:' + (process.env.MUTQAN_PORT || process.env.PORT || '4033'),
+      '/api': 'http://127.0.0.1:' + (process.env.VIZPROLMS_PORT || process.env.MUTQAN_PORT || process.env.PORT || '4033'),
     },
   },
   build: {

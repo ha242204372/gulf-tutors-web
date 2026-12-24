@@ -1,6 +1,6 @@
-# Mutqan marketplace integration
+# Vizprolms marketplace integration
 
-Use the Windows PostgreSQL 17 database specified by DATABASE_URL. Run npm run db:migrate for schema and package/curriculum reference data. Do not run db:setup on a real directory since db:seed adds illustrative tutors. Use npm run dev:all with no other Vite instance running. Default local API port is 4021. Set MUTQAN_PORT in the shell to override it for both processes. For a fresh isolated Docker demo set DB_PASSWORD to a random hex secret and run docker compose up --build. Docker uses a separate database on 55418 and demo seed data.
+Use the Windows PostgreSQL 17 database specified by DATABASE_URL. Run npm run db:migrate for schema and package/curriculum reference data. Do not run db:setup on a real directory since db:seed adds illustrative tutors. Use npm run dev:all with no other Vite instance running. Default local API port is 4021. Set VIZPROLMS_PORT in the shell to override it for both processes. For a fresh isolated Docker demo set DB_PASSWORD to a random hex secret and run docker compose up --build. Docker uses a separate database on 55418 and demo seed data.
 
 ## Walkthrough
 
@@ -16,4 +16,4 @@ Run npm run build and node scripts/market-test.mjs. The test only runs on local 
 
 The older Next.js demo is independent. This Vite build does not provide video, recording, full tutor onboarding to the public directory, automated parent reports or real settlement. Before launch add identity checks, password recovery, consent handling, verified tutor publication, moderated communication, LiveKit, verified payment notifications, refunds and production hosting controls. Review local requirements and remove placeholders before accepting real students.
 
-Migration 008 adds matched tutor checkout. See Mutqan-Coverage.md for current scope and launch gates.
+Migration 008 adds matched tutor checkout. See Vizprolms-Coverage.md for current scope and launch gates.

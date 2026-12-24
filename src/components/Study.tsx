@@ -8,7 +8,7 @@ type Data={staff:boolean,live:boolean,title:string,lessons:(Row&{chapter:string,
 export function Verify({id,ar}:{id:string,ar:boolean}){
  const [value,set]=useState<{title:string,issued_at:string}|null>()
  useEffect(()=>{fetch('/api/certificate/'+encodeURIComponent(id)).then(r=>r.ok?r.json():null).then(set).catch(()=>set(null))},[id])
- return <div className="study"><b>Mutqan Academy</b><h2>{value===undefined?'…':value?ar?'شهادة موثقة':'Verified certificate':ar?'تعذر التحقق':'Could not verify'}</h2>{value&&<p>{value.title} · {value.issued_at.slice(0,10)} · {id}</p>}<a href="#academy">← Academy</a></div>
+ return <div className="study"><b>Vizprolms Academy</b><h2>{value===undefined?'…':value?ar?'شهادة موثقة':'Verified certificate':ar?'تعذر التحقق':'Could not verify'}</h2>{value&&<p>{value.title} · {value.issued_at.slice(0,10)} · {id}</p>}<a href="#academy">← Academy</a></div>
 }
 export function Study({learner,ar}:{learner?:string,ar:boolean}){
  const [rows,set]=useState<Row[]>([]),[batch,select]=useState('')
@@ -76,6 +76,6 @@ function Course({batch,learner,ar}:{batch:string,learner?:string,ar:boolean}){
  {!d.live&&d.staff&&<button disabled={busy||!total||!d.exams.length||!d.lessons.length} onClick={()=>{if(confirm(t('Publish and lock these lessons and assessments?','نشر الدروس والاختبارات وقفلها؟')))void run('publish')}}>{t('Publish & lock syllabus','نشر وقفل المنهج')}</button>}
  {!!d.topics.length&&<h2>{t('Topic results · All attempts','نتائج المواضيع · كل المحاولات')}</h2>}
  {d.topics.map(x=><p key={x.topic}>{x.topic} · {x.hits}/{x.total} {x.hits/x.total<.7?t('· Needs practice','· يحتاج إلى تدريب'):''}<progress value={x.hits} max={x.total}/></p>)}
- {cert&&<section className="study-cert"><QRCodeSVG value={url} size={110} marginSize={3}/><b>Mutqan Academy</b><h2>{t('Certificate of completion','شهادة إتمام')}</h2>{d.title} · {cert.issued_at.slice(0,10)}<p><a href={url}>{t('Verify certificate','تحقق من الشهادة')} ↗</a></p></section>}
+ {cert&&<section className="study-cert"><QRCodeSVG value={url} size={110} marginSize={3}/><b>Vizprolms Academy</b><h2>{t('Certificate of completion','شهادة إتمام')}</h2>{d.title} · {cert.issued_at.slice(0,10)}<p><a href={url}>{t('Verify certificate','تحقق من الشهادة')} ↗</a></p></section>}
  </div>
 }

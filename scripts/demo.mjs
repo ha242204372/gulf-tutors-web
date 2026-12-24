@@ -16,7 +16,7 @@ await c.query('CREATE SCHEMA '+schema)
 await c.query('SET search_path TO '+schema)
 for(let f of readdirSync('db/migrations').filter(x=>x.endsWith('.sql')).sort())await c.query(readFileSync('db/migrations/'+f,'utf8'))
 u.searchParams.set('options','-c search_path='+schema)
-child=spawn(process.execPath,['server/index.mjs'],{env:{...process.env,MUTQAN_DEMO_EARLY:'1',MUTQAN_PORT:'4094',DATABASE_URL:u.href,MOYASAR_SECRET_KEY:'',BIND_HOST:'127.0.0.1',NODE_ENV:'development'}})
+child=spawn(process.execPath,['server/index.mjs'],{env:{...process.env,VIZPROLMS_DEMO_EARLY:'1',VIZPROLMS_PORT:'4094',DATABASE_URL:u.href,MOYASAR_SECRET_KEY:'',BIND_HOST:'127.0.0.1',NODE_ENV:'development'}})
 await new Promise((ok,no)=>{child.stdout.once('data',ok);child.once('exit',()=>no(Error('server not started')))})
 let cookie=''
 async function call(route,body,status=200){
@@ -311,10 +311,10 @@ site.use(express.json())
 site.use('/api',async(req,res)=>{
  const login=req.path==='/demo-login'
  if(login&&!['admin','parent','tutor'].includes(req.body?.role))return res.sendStatus(400)
- const session=req.headers.cookie?.match(/(?:^|; *)mq_demo=([a-f0-9]{64})/)?.[1]||''
- const r=await fetch('http://127.0.0.1:4094/api'+(login?'/account':req.url),{method:req.method,headers:{'Content-Type':'application/json',cookie:'mq_session='+session},body:req.method==='GET'?undefined:JSON.stringify(login?{email:req.body.role+'@example.invalid',password,action:'login'}:req.body)})
+ const session=req.headers.cookie?.match(/(?:^|; *)vz_demo=([a-f0-9]{64})/)?.[1]||''
+ const r=await fetch('http://127.0.0.1:4094/api'+(login?'/account':req.url),{method:req.method,headers:{'Content-Type':'application/json',cookie:'vz_session='+session},body:req.method==='GET'?undefined:JSON.stringify(login?{email:req.body.role+'@example.invalid',password,action:'login'}:req.body)})
  const sc=r.headers.get('set-cookie')
- if(sc)res.set('Set-Cookie',sc.replace('mq_session=','mq_demo='))
+ if(sc)res.set('Set-Cookie',sc.replace('vz_session=','vz_demo='))
  res.status(r.status).type(r.headers.get('content-type')||'text/plain').send(await r.text())
 })
 site.get('/',(_,res)=>res.send(readFileSync('dist/index.html','utf8').replace('<body>',`<body>

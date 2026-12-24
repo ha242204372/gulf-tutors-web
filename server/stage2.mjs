@@ -20,7 +20,7 @@ export function attach(app,db,send){
    const origin=req.get('origin')
    if(origin&&process.env.PUBLIC_ORIGIN)demand(origin===process.env.PUBLIC_ORIGIN)
   }
-  req.digest=digest(req.headers.cookie?.match(/(?:^|; *)mq_session=([a-f0-9]{64})/)?.[1]||'')
+  req.digest=digest(req.headers.cookie?.match(/(?:^|; *)vz_session=([a-f0-9]{64})/)?.[1]||'')
   ;[req.user]=await query('SELECT a.id,a.email,a.role FROM accounts a JOIN sessions s ON a.id=s.account_id WHERE digest=$1 AND expires_at>now()',[req.digest])
   next()
  })
@@ -47,7 +47,7 @@ export function attach(app,db,send){
   const key=random()
   await query('DELETE FROM sessions WHERE digest=$1 OR expires_at<now()',[req.digest])
   await query("INSERT INTO sessions VALUES($1,$2,now()+interval '12 hours')",[digest(key),uid])
-  res.cookie('mq_session',key,{httpOnly:true,sameSite:'lax',secure:process.env.NODE_ENV==='production'||/^https:\/\//.test(process.env.PUBLIC_ORIGIN||''),maxAge:43200000}).json({ok:true})
+  res.cookie('vz_session',key,{httpOnly:true,sameSite:'lax',secure:process.env.NODE_ENV==='production'||/^https:\/\//.test(process.env.PUBLIC_ORIGIN||''),maxAge:43200000}).json({ok:true})
  })
  app.post('/api/settings',async(req,res)=>{
   demand(req.user,401)
@@ -58,7 +58,7 @@ export function attach(app,db,send){
    demand(avatar===null||(typeof avatar==='string'&&avatar.length<=80000&&/^data:image\/jpeg;base64,\/9j\/[a-zA-Z0-9+/]+=*$/.test(avatar)),400)
    await query('UPDATE accounts SET display_name=$2,avatar=$3 WHERE id=$1',[uid,name.trim()||null,avatar])
   }else if(action==='password'){
-   demand(process.env.MUTQAN_DEMO_EARLY!=='1')
+   demand(process.env.VIZPROLMS_DEMO_EARLY!=='1')
    demand(typeof current==='string'&&current.length<=200&&typeof password==='string'&&password.length>=10&&password.length<=200&&password!==current,400)
    demand(await allow(query,'password:'+uid,6,60000),429)
    const [user]=await query('SELECT password_hash FROM accounts WHERE id=$1',[uid])
@@ -75,7 +75,7 @@ export function attach(app,db,send){
  })
  app.post('/api/logout',async(req,res)=>{
   await query('DELETE FROM sessions WHERE digest=$1',[req.digest])
-  res.clearCookie('mq_session').json({ok:true})
+  res.clearCookie('vz_session').json({ok:true})
  })
  app.post('/api/family',async(req,res)=>{
   demand(req.user?.role==='parent')
@@ -98,7 +98,7 @@ export function attach(app,db,send){
   if(!user)return res.json({user:null})
   const admin=user.role==='admin'
   const [profile]=await query('SELECT display_name,avatar,verified_at,EXISTS(SELECT FROM wa_preferences WHERE owner_id=$1) AS wa FROM accounts WHERE id=$1',[user.id])
-  user={...user,...profile,demoMode:process.env.MUTQAN_DEMO_EARLY==='1'}
+  user={...user,...profile,demoMode:process.env.VIZPROLMS_DEMO_EARLY==='1'}
   const records=table=>query('SELECT * FROM '+table+' WHERE account_id=$1 OR $2 ORDER BY created_at DESC LIMIT 200',[user.id,admin])
   res.json({user,learners:await query('SELECT id,nickname FROM learners WHERE owner_id=$1 ORDER BY created_at',[user.id]),bookings:await query(`SELECT CASE WHEN b.account_id=$1 THEN b.learner_id END AS learner_id,b.id,b.order_id,b.attendance,b.attendance_auto,r.subject,
     CASE WHEN NOT $2 THEN (SELECT to_jsonb(h)-'booking_id' FROM homework h WHERE h.booking_id=b.id) END AS homework,(SELECT stars FROM lesson_ratings WHERE booking_id=b.id) AS stars,(b.teacher_account IS NOT NULL AND b.account_id IS NOT NULL) AS paired,CASE WHEN b.cancelled_at IS NULL THEN b.status ELSE 'cancelled' END AS status,

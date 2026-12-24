@@ -20,7 +20,7 @@ export async function reminders(db,send){
 }
 export function startReminders(db){
  const e=process.env
- if(e.MUTQAN_DEMO_EARLY==='1'||e.WA_ENABLED!=='true'||!e.WA_TOKEN||!e.WA_PHONE_ID||!e.WA_TEMPLATE||!e.WA_GRAPH_VERSION)return
+ if(e.VIZPROLMS_DEMO_EARLY==='1'||e.WA_ENABLED!=='true'||!e.WA_TOKEN||!e.WA_PHONE_ID||!e.WA_TEMPLATE||!e.WA_GRAPH_VERSION)return
  const send=async (phone,template=e.WA_TEMPLATE)=>{
   const r=await fetch('https://graph.facebook.com/'+e.WA_GRAPH_VERSION+'/'+e.WA_PHONE_ID+'/messages',{
    method:'POST',redirect:'error',signal:AbortSignal.timeout(10000),headers:{Authorization:'Bearer '+e.WA_TOKEN,'Content-Type':'application/json'},

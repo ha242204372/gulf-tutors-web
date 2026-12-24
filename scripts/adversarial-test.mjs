@@ -43,7 +43,7 @@ process.on('exit', () => {
 const child = spawn(process.execPath, ['server/index.mjs'], {
   env: {
     ...process.env,
-    MUTQAN_PORT: String(PORT),
+    VIZPROLMS_PORT: String(PORT),
     NODE_ENV: 'development',
     LIVEKIT_URL: 'ws://127.0.0.1:1',
     LIVEKIT_API_KEY: 'test',
@@ -273,7 +273,7 @@ await check('3.4 expired session is rejected', async () => {
   const digest = createHash('sha256').update(key).digest('hex')
   await q("INSERT INTO sessions(digest,account_id,expires_at) VALUES($1,$2,now()-interval '1 hour')", [digest, parentA.user.id])
   const x = actor()
-  x.cookie = 'mq_session=' + key
+  x.cookie = 'vz_session=' + key
   const ws = await x.req('workspace')
   assert.equal(ws.body.user, null)
 })

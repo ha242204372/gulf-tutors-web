@@ -41,7 +41,7 @@ export function gateway(app,db,transport=fetch){
   requireValue(row,409)
   try{
    const url=origin+'/#dashboard/orders'
-   const v=await invoice(null,{amount:row.amount_minor,currency,description:'Mutqan learning package '+row.id,metadata:{order:row.id},success_url:url,back_url:url,callback_url:origin+'/api/moyasar/callback/'+row.id})
+   const v=await invoice(null,{amount:row.amount_minor,currency,description:'Vizprolms learning package '+row.id,metadata:{order:row.id},success_url:url,back_url:url,callback_url:origin+'/api/moyasar/callback/'+row.id})
    requireValue(v.id&&/^https:\/\/([\w-]+\.)*moyasar\.com\//i.test(v.url),502)
    await db.query("UPDATE package_orders SET invoice_id=$1,checkout_url=$2,status='open' WHERE id=$3",[v.id,v.url,row.id])
    res.json({url:v.url})

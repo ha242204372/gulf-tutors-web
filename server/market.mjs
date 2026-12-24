@@ -5,7 +5,7 @@ const money=n=>Number.isInteger(n)&&n>=50&&n<=30000
 const clean=(s,min=8)=>typeof s==='string'&&s.trim().length>=min&&s.length<=350&&!/@|https?:|wa\.me|whatsapp|telegram|skype|(?:\p{N}[\s().+-]*){7}/iu.test(s)
 const quota=`SELECT greatest(0,10-count(*)::int) AS remaining FROM bid_usage WHERE tutor_id=$1 AND used_at>=date_trunc('month',now() AT TIME ZONE 'Asia/Riyadh') AT TIME ZONE 'Asia/Riyadh'`
 export function market(app,db){
- const demo=(process.env.MUTQAN_DEMO_EARLY==='1'||process.env.MUTQAN_TEST_HOLDS==='1')&&process.env.NODE_ENV==='development'&&!process.env.MOYASAR_SECRET_KEY
+ const demo=(process.env.VIZPROLMS_DEMO_EARLY==='1'||process.env.VIZPROLMS_TEST_HOLDS==='1')&&process.env.NODE_ENV==='development'&&!process.env.MOYASAR_SECRET_KEY
  hub(app,db,demo)
  const funding=demo?`,'demo',true,'hold',(SELECT json_build_object('amount',h.amount_minor,'reason',h.reason,'until',m.approved_at+interval '24 hours','state',
  CASE WHEN h.refunded_at IS NOT NULL THEN 'refunded' WHEN h.disputed_at IS NOT NULL THEN 'disputed'

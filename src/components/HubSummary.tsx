@@ -44,7 +44,7 @@ export function HubSummary({role,tr}:{role:string,tr:Tr}){
  const invites=rows.filter(r=>!r.cancelled&&Date.parse(r.first_slot)>Date.now()&&r.offers.some(b=>b.shortlisted&&b.invited&&(!b.started||Date.parse(b.started)+900000>Date.now())))
  const offers=open.filter(r=>tutor?!r.offers.length:r.offers.length>0)
  function link(row:RequestRow,label:string,part:string){
-  return <a key={part+row.id} href={'#jobs/'+row.id} onClick={()=>sessionStorage.setItem('mutqan-destination',row.id+'/'+part)}>{label}<ArrowUpRight size={16}/></a>
+  return <a key={part+row.id} href={'#jobs/'+row.id} onClick={()=>sessionStorage.setItem('vizprolms-destination',row.id+'/'+part)}>{label}<ArrowUpRight size={16}/></a>
  }
  return <section className="mq-summary">
  <a href="#jobs">{tr('Marketplace Hub','مركز السوق')} <ArrowUpRight size={17}/></a>

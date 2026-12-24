@@ -1,11 +1,11 @@
 /**
- * Mutqan public contacts — edit this file only.
+ * Vizprolms public contacts — edit this file only.
  * Adnan can swap names, WhatsApp, and email in about 30 seconds.
  */
 export const brand = {
   name: {
-    en: 'Mutqan',
-    ar: 'مُتقَن',
+    en: 'Vizprolms',
+    ar: 'فيزبرولمز',
   },
   tagline: {
     en: 'Exam results families can trust. Vetted 1-on-1 tutors for KSA & UAE.',
