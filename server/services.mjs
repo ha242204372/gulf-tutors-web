@@ -1,5 +1,6 @@
 import nodemailer from 'nodemailer'
-export function services(app,query,{random,digest,derive,demand,limits},send){
+import {allow} from './ratelimit.mjs'
+export function services(app,query,{random,digest,derive,demand},send){
  const env=process.env
  const origin=env.PUBLIC_ORIGIN
  const demo=env.MUTQAN_DEMO_EARLY==='1'
@@ -8,12 +9,7 @@ export function services(app,query,{random,digest,derive,demand,limits},send){
   const smtp=nodemailer.createTransport({host:env.SMTP_HOST,port,secure:port===465,requireTLS:true,auth:{user:env.SMTP_USER,pass:env.SMTP_PASS}})
   send=(email,token,verify=false)=>smtp.sendMail({from:env.MAIL_FROM,to:{address:email,name:''},subject:verify?'Verify your Mutqan email':'Mutqan password reset',text:verify?'Confirm your email within 20 minutes: '+origin+'/#verify-email/'+token:'Choose a new password within 20 minutes. If you did not request this, ignore this email.\n'+origin+'/#reset/'+token})
  }
- function limit(key,max){
-  const now=Date.now()
-  for(const [k,v] of limits)if(v.until<=now)limits.delete(k)
-  const n=limits.get(key)||{count:0,until:now+900000}
-  limits.set(key,n);return ++n.count<=max
- }
+ const limit=(key,max)=>allow(query,key,max,900000)
  app.get('/api/discover',async(req,res)=>{
   if(req.user?.role!=='parent')return res.json({parent:false,items:[]})
   const items=await query(`SELECT t.slug,f.parent_id IS NOT NULL saved,
@@ -42,7 +38,7 @@ export function services(app,query,{random,digest,derive,demand,limits},send){
    demand(rows.length,400)
   }else{
    demand(req.user,401)
-   demand(limit('verify:'+req.user.id,3),429)
+   demand(await limit('verify:'+req.user.id,3),429)
    const token=random()
    await query("INSERT INTO email_checks VALUES($1,$2,now()+interval '20 minutes') ON CONFLICT(owner_id) DO UPDATE SET digest=$2,expires_at=excluded.expires_at",[req.user.id,digest(token)])
    await send(req.user.email,token,true)
@@ -62,8 +58,8 @@ export function services(app,query,{random,digest,derive,demand,limits},send){
   demand(!demo&&send,503)
   const email=String(req.body.email||'').trim().toLowerCase()
   demand(email.length<=254&&/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(email),400)
-  demand(limit('recover:'+req.ip,20),429)
-  if(limit('mail:'+digest(email),3)){
+  demand(await limit('recover:'+req.ip,20),429)
+  if(await limit('mail:'+digest(email),3)){
    const token=random()
    const rows=await query(`INSERT INTO password_links(owner_id,digest,expires_at)
     SELECT id,$2,now()+interval '20 minutes' FROM accounts WHERE email=$1
@@ -77,7 +73,7 @@ export function services(app,query,{random,digest,derive,demand,limits},send){
  })
  app.post('/api/reset',async(req,res)=>{
   demand(!demo&&send,503)
-  demand(limit('reset:'+req.ip,12),429)
+  demand(await limit('reset:'+req.ip,12),429)
   const {token,password}=req.body
   demand(typeof token==='string'&&/^[a-f0-9]{64}$/.test(token)&&typeof password==='string'&&password.length>=10&&password.length<=200,400)
   const salt=random(),hash=salt+':'+(await derive(password,salt,64)).toString('hex')

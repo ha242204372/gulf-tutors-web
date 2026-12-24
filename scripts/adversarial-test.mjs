@@ -331,7 +331,7 @@ const rateLimitCheck = async () => {
     })
     assert.equal(r.status, 429, 'spoofed XFF bypassed the limit: ' + r.status)
   })
-  info('5.3', 'Limits are in-memory and keyed on the socket IP. Behind a reverse proxy without trust proxy, all users share one bucket. Not testable here without a proxy.')
+  info('5.3', 'Limits are stored in PostgreSQL. Behind a reverse proxy set TRUST_PROXY to the hop count, or all users share the proxy address.')
 }
 
 // ---------- 6. Races ----------

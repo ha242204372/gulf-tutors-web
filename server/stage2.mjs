@@ -5,7 +5,7 @@ import {promisify} from 'node:util'
 const derive=promisify(scrypt)
 const digest=x=>createHash('sha256').update(x).digest('hex')
 const random=()=>randomBytes(32).toString('hex')
-const limits=new Map()
+import {allow} from './ratelimit.mjs'
 function demand(condition,status=403){
   if(!condition) throw Object.assign(new Error(),{status})
 }
@@ -24,17 +24,14 @@ export function attach(app,db,send){
   ;[req.user]=await query('SELECT a.id,a.email,a.role FROM accounts a JOIN sessions s ON a.id=s.account_id WHERE digest=$1 AND expires_at>now()',[req.digest])
   next()
  })
- services(app,query,{random,digest,derive,demand,limits},send)
+ services(app,query,{random,digest,derive,demand},send)
  const {enabled,mode,currencies}=gateway(app,db)
  app.post('/api/account',async(req,res)=>{
   const {email:raw,password,role,action}=req.body
   demand(typeof raw==='string'&&typeof password==='string'&&password.length>=10&&password.length<=200,400)
   const email=raw.trim().toLowerCase()
   demand(email.length<=254&&/^\S+@\S+\.\S+$/.test(email),400)
-  const now=Date.now()
-  for(const [k,v] of limits)if(v.until<now)limits.delete(k)
-  const n=limits.get(req.ip)||{until:now+60000,count:0}
-  limits.set(req.ip,n);demand(++n.count<=20,429)
+  demand(await allow(query,'account:'+req.ip,20,60000),429)
   let uid
   if(action==='register'){
    demand(['parent','tutor'].includes(role))
@@ -63,9 +60,7 @@ export function attach(app,db,send){
   }else if(action==='password'){
    demand(process.env.MUTQAN_DEMO_EARLY!=='1')
    demand(typeof current==='string'&&current.length<=200&&typeof password==='string'&&password.length>=10&&password.length<=200&&password!==current,400)
-   const k='password-'+uid,now=Date.now()
-   const n=limits.get(k)?.until>now?limits.get(k):{until:now+60000,count:0}
-   limits.set(k,n);demand(++n.count<=6,429)
+   demand(await allow(query,'password:'+uid,6,60000),429)
    const [user]=await query('SELECT password_hash FROM accounts WHERE id=$1',[uid])
    const [salt,h]=user.password_hash.split(':')
    demand(timingSafeEqual(await derive(current,salt,64),Buffer.from(h,'hex')),401)
