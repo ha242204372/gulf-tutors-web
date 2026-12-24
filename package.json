@@ -14,7 +14,8 @@
     "db:migrate": "node scripts/db-migrate.mjs",
     "db:seed": "node scripts/db-seed.mjs",
     "db:setup": "npm run db:migrate && npm run db:seed",
-    "qa:adversarial": "node scripts/adversarial-test.mjs"
+    "market-test": "node scripts/market-test.mjs",
+  "qa:adversarial": "node scripts/adversarial-test.mjs"
   },
   "dependencies": {
     "@livekit/components-react": "^2.9.26",

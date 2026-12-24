@@ -76,7 +76,18 @@ npx tsc --noEmit
 npm run build
 ```
 
-## Deploy to Hostinger shared hosting
+## Deploy with Docker (self-hosted)
+
+The production setup is `docker-compose.yml` on your own server. It runs PostgreSQL 17 and the API, and serves the built frontend on port 5173.
+
+1. Clone the canonical branch on the server: `git clone -b mutqan https://github.com/ha242204372/gulf-tutors-web`.
+2. Create `.env` next to `docker-compose.yml` with `DB_PASSWORD` (a random hex string) and any production settings (`PUBLIC_ORIGIN`, `MOYASAR_SECRET_KEY`, SMTP, LiveKit). Keep secrets out of git.
+3. Start or update: `git pull && docker compose up -d --build`. Migrations run on every start and are safe to repeat. Demo tutors are seeded only when `SEED_DEMO=1`.
+4. Check: `curl http://127.0.0.1:4000/api/health` returns `{"ok":true,"database":"up"}`.
+
+Never edit files directly on the server. Change the code in git and deploy with the steps above.
+
+## Deploy to Hostinger shared hosting (static frontend only)
 
 Hostinger shared hosting serves the static frontend only. The API and PostgreSQL are for local or self-hosted infrastructure.
 
