@@ -26,10 +26,12 @@ services:
       DATABASE_URL: postgresql://postgres:${DB_PASSWORD}@db:5432/gulf_tutors
       BIND_HOST: 0.0.0.0
       PORT: 4000
+      SEED_DEMO: ${SEED_DEMO:-0}
     ports:
       - "127.0.0.1:4000:4000"
       - "127.0.0.1:5173:5173"
-    command: ["sh", "-c", "npm run db:setup && npm run dev:all"]
+    # Migrations are idempotent and safe on every start. Demo data is seeded only when SEED_DEMO=1.
+    command: ["sh", "-c", "npm run db:migrate && if [ \"$$SEED_DEMO\" = \"1\" ]; then npm run db:seed; fi && npm start"]
 
 volumes:
   gulf_tutors_pg17:
