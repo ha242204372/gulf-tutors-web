@@ -22,6 +22,9 @@ if (!databaseUrl) {
 }
 
 const pool = new Pool({ connectionString: databaseUrl })
+// Idle clients emit 'error' when PostgreSQL restarts or drops the connection.
+// Without a listener Node treats that as fatal and the whole API exits.
+pool.on('error', (err) => console.error('Database pool error (idle client):', err.message))
 const app = express()
 
 
