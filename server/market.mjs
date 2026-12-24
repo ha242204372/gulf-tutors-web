@@ -7,7 +7,7 @@ const quota=`SELECT greatest(0,10-count(*)::int) AS remaining FROM bid_usage WHE
 export function market(app,db){
  const demo=(process.env.MUTQAN_DEMO_EARLY==='1'||process.env.MUTQAN_TEST_HOLDS==='1')&&process.env.NODE_ENV==='development'&&!process.env.MOYASAR_SECRET_KEY
  hub(app,db,demo)
- const funding=demo?`,'demo',true,'hold',(SELECT json_build_object('amount',h.amount_minor,'reason',h.reason,'until',m.approved_at+interval '24 hours','state',
+ const funding=demo?`,'demo',true,'hold',(SELECT json_build_object('amount',h.amount_minor,'reason',h.reason,'until',m.approved_at+interval '24 hours','responseDue',h.response_due,'response',h.tutor_response,'state',
  CASE WHEN h.refunded_at IS NOT NULL THEN 'refunded' WHEN h.disputed_at IS NOT NULL THEN 'disputed'
  WHEN m.approved_at IS NULL THEN 'funded' WHEN now()<m.approved_at+interval '24 hours' THEN 'review' ELSE 'released' END)
  FROM demo_milestone_holds h WHERE h.offer_id=m.offer_id AND h.week=m.week)`:''
@@ -16,7 +16,7 @@ export function market(app,db){
   if(!u)return res.json({role:null,requests:[]})
   const admin=u.role==='admin'
   const {rows}=await db.query(`SELECT CASE WHEN r.owner_id=$1 THEN r.learner_id END learner_id,r.id,r.created_at,EXISTS(SELECT FROM saved_jobs sj WHERE sj.request_id=r.id AND sj.tutor_id=$1) saved,EXISTS(SELECT FROM teaching_offers f JOIN assessment_bookings ab ON ab.offer_id=f.id WHERE f.request_id=r.id AND ab.cancelled_at IS NOT NULL) AS cancelled,r.screening,r.baseline,r.min_budget,r.city,r.board,r.target_grade,r.exam_date::text,r.subject,r.grade,r.curriculum,r.currency,r.budget,r.first_slot,r.sessions,r.goal,r.female_only,r.state,
-   (SELECT coalesce(json_agg(json_build_object('id',o.id,'name',a.full_name,'country',a.country,'experience',a.years_experience,'verified',a.status='accepted','diagnostic',o.diagnostic,
+   (SELECT coalesce(json_agg(json_build_object('id',o.id,'mine',o.tutor_id=$1,'name',a.full_name,'country',a.country,'experience',a.years_experience,'verified',a.status='accepted','diagnostic',o.diagnostic,
    'checks',ARRAY(SELECT kind FROM tutor_checks WHERE application_id=a.id),
    'invited',o.invited_at,'started',o.intro_started,'promoted',CASE WHEN $3 THEN o.demo_highlight ELSE EXISTS(SELECT FROM offer_promotions p WHERE p.offer_id=o.id AND p.environment=$4 AND p.status='paid') END,
    'rating',(SELECT round(avg(lr.stars),1) FROM lesson_ratings lr JOIN assessment_bookings ab ON ab.id=lr.booking_id WHERE ab.teacher_account=o.tutor_id AND ab.status='closed' AND lr.moderation='published'),
@@ -65,7 +65,7 @@ export function market(app,db){
       guard((await sql("SELECT FROM tutor_applications WHERE account_id=$1 AND status='accepted' AND (NOT $2 OR gender='female') AND $3=ANY(curricula) AND $4=ANY(subjects)",[u.id,r.female_only,r.curriculum,r.subject])).rowCount)
       await sql('INSERT INTO saved_jobs(tutor_id,request_id) VALUES($1,$2) ON CONFLICT DO NOTHING',[u.id,r.id])
      }else await sql('DELETE FROM saved_jobs WHERE tutor_id=$1 AND request_id=$2',[u.id,r.id])
-    }else if(['evidence','approveWeek','fundDemo','disputeDemo','refundDemo'].includes(b.action)){
+    }else if(['evidence','approveWeek','fundDemo','disputeDemo','respondDemo','closeDemo','refundDemo'].includes(b.action)){
      guard(r.state==='matched'&&Number.isInteger(b.week))
      const offer=(await sql('SELECT o.* FROM teaching_offers o JOIN assessment_bookings b ON b.offer_id=o.id WHERE o.request_id=$1 AND o.id=$2 AND b.cancelled_at IS NULL',[r.id,b.offer])).rows[0]
      guard(offer)
@@ -78,9 +78,21 @@ export function market(app,db){
      }else if(b.action==='disputeDemo'){
       guard(demo&&u.role==='parent'&&r.owner_id===u.id)
       guard(clean(b.reason),400)
-      guard((await sql(`UPDATE demo_milestone_holds h SET disputed_at=clock_timestamp(),reason=$3 FROM job_milestones m
+      guard((await sql(`UPDATE demo_milestone_holds h SET disputed_at=clock_timestamp(),response_due=clock_timestamp()+interval '48 hours',reason=$3 FROM job_milestones m
        WHERE h.offer_id=$1 AND h.week=$2 AND m.offer_id=h.offer_id AND m.week=h.week AND h.disputed_at IS NULL
        AND (m.approved_at IS NULL OR clock_timestamp()<m.approved_at+interval '24 hours')`,[...keys,b.reason.trim()])).rowCount,409)
+     }else if(b.action==='respondDemo'){
+      guard(demo&&offer.tutor_id===u.id)
+      guard(clean(b.response,20),400)
+      guard((await sql(`UPDATE demo_milestone_holds SET tutor_response=$3,responded_at=clock_timestamp()
+       WHERE offer_id=$1 AND week=$2 AND disputed_at IS NOT NULL AND refunded_at IS NULL AND tutor_response IS NULL
+       AND clock_timestamp()<response_due`,[...keys,b.response.trim()])).rowCount,409)
+     }else if(b.action==='closeDemo'){
+      // Freelancer-style rule: if the other party does not answer in time, the dispute closes in the filer's favour
+      guard(demo&&u.role==='parent'&&r.owner_id===u.id)
+      guard((await sql(`UPDATE demo_milestone_holds SET refunded_at=now(),resolved_by=$3
+       WHERE offer_id=$1 AND week=$2 AND disputed_at IS NOT NULL AND refunded_at IS NULL AND tutor_response IS NULL
+       AND clock_timestamp()>=response_due`,[...keys,u.id])).rowCount,409)
      }else if(b.action==='refundDemo'){
       guard(demo&&u.role==='admin')
       guard((await sql('UPDATE demo_milestone_holds SET refunded_at=now(),resolved_by=$3 WHERE offer_id=$1 AND week=$2 AND disputed_at IS NOT NULL AND refunded_at IS NULL',[...keys,u.id])).rowCount,409)
@@ -117,6 +129,18 @@ export function market(app,db){
       const placed=(await sql('INSERT INTO teaching_offers(request_id,application_id,tutor_id,plan,amount,weekly,diagnostic) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING id',[r.id,a.id,u.id,b.plan.trim(),b.amount,b.weekly||null,b.diagnostic||null])).rows[0]
       await sql('INSERT INTO bid_usage(offer_id,tutor_id) VALUES($1,$2)',[placed.id,u.id])
       if(b.weekly)await sql('INSERT INTO job_milestones(offer_id,week,objective) SELECT $1,n,x FROM unnest($2::text[]) WITH ORDINALITY AS v(x,n)',[placed.id,b.weekly])
+     }else if(b.action==='withdraw'){
+      // Freelancer-style: a bid can be withdrawn before shortlisting and its credit is returned
+      guard(u.role==='tutor')
+      const [o]=(await sql('SELECT id FROM teaching_offers WHERE id=$1 AND request_id=$2 AND tutor_id=$3 AND shortlisted=false FOR UPDATE',[b.offer,r.id,u.id])).rows
+      guard(o,409)
+      guard(!(await sql('SELECT FROM assessment_bookings WHERE offer_id=$1',[o.id])).rowCount,409)
+      guard(!(await sql("SELECT FROM offer_promotions WHERE offer_id=$1 AND status IN ('creating','open','paid')",[o.id])).rowCount,409)
+      guard(!(await sql('SELECT FROM teaching_offers WHERE id=$1 AND (intro_started IS NOT NULL OR invited_at IS NOT NULL)',[o.id])).rowCount,409)
+      await sql('DELETE FROM bid_usage WHERE offer_id=$1',[o.id])
+      await sql('DELETE FROM offer_promotions WHERE offer_id=$1',[o.id])
+      await sql('DELETE FROM job_milestones WHERE offer_id=$1',[o.id])
+      await sql('DELETE FROM teaching_offers WHERE id=$1',[o.id])
      }else{
       guard(r.owner_id===u.id)
       const [o]=(await sql("SELECT o.* FROM teaching_offers o JOIN tutor_applications a ON a.id=o.application_id WHERE o.id=$1 AND request_id=$2 AND a.status='accepted' FOR SHARE",[b.offer,r.id])).rows

@@ -78,6 +78,17 @@ await call('market',{...offer,weekly:['Diagnostic','Practice','Timed mock','Revi
 assert.equal((await call('market')).requests[0].offers[0].weekly.length,4)
 await call('market',{...offer,weekly:['Diagnostic','Practice','Timed mock','Review mistakes']},409)
 assert.equal((await call('market')).remaining,9)
+const firstBid=(await call('market')).requests[0].offers[0].id
+cookie=parent
+await call('market',{id,offer:firstBid,action:'withdraw'},403)
+cookie=tutor
+await call('market',{id,offer:firstBid,action:'withdraw'})
+assert.equal((await call('market')).remaining,10)
+assert.equal((await call('market')).requests[0].offers.length,0)
+await call('market',{id,offer:firstBid,action:'withdraw'},409)
+await call('market',{...offer,weekly:['Diagnostic','Practice','Timed mock','Review mistakes']})
+assert.equal((await call('market')).remaining,9)
+console.log('PASS proposal withdrawal returns the monthly bid credit')
 cookie=parent
 const choice={id,offer:(await call('market')).requests[0].offers[0].id}
 await call('hub',{...choice,action:'promote'},403)
@@ -133,6 +144,30 @@ await call('market',demoRefund,409)
 cookie=parent
 assert.equal((await hold()).state,'refunded')
 console.log('PASS demo holds, expiry, dispute, refund and access control')
+const hold2=async()=>(await call('market')).requests[0].offers[0].milestones[1].hold
+await call('market',{...choice,action:'fundDemo',week:2})
+await call('market',{...choice,action:'disputeDemo',week:2,reason:'Practice sheets were not shared'})
+assert.equal((await hold2()).state,'disputed')
+assert(Date.parse((await hold2()).responseDue)>Date.now()+47*3600e3)
+await call('market',{...choice,action:'closeDemo',week:2},409)
+cookie=tutor
+await call('market',{...choice,action:'respondDemo',week:2,response:'Short'},400)
+await call('market',{...choice,action:'respondDemo',week:2,response:'Shared the practice sheets in the lesson folder'})
+await call('market',{...choice,action:'respondDemo',week:2,response:'A second answer must be refused'},409)
+cookie=parent
+await call('market',{...choice,action:'closeDemo',week:2},409)
+assert.equal((await hold2()).response,'Shared the practice sheets in the lesson folder')
+console.log('PASS dispute response window, single tutor response and no early close')
+await c.query("UPDATE demo_milestone_holds SET disputed_at=NULL,reason=NULL,response_due=NULL,tutor_response=NULL,responded_at=NULL WHERE offer_id=$1 AND week=2",[choice.offer])
+await call('market',{...choice,action:'disputeDemo',week:2,reason:'Lesson did not happen as planned'})
+await c.query("UPDATE demo_milestone_holds SET response_due=clock_timestamp()-interval '1 minute' WHERE offer_id=$1 AND week=2",[choice.offer])
+cookie=tutor
+await call('market',{...choice,action:'respondDemo',week:2,response:'Too late to answer this dispute now'},409)
+cookie=parent
+await call('market',{...choice,action:'closeDemo',week:2})
+assert.equal((await hold2()).state,'refunded')
+await call('market',{...choice,action:'closeDemo',week:2},409)
+console.log('PASS unanswered dispute closes in the filer favour after the deadline')
 console.log('PASS proposal credit and milestone approvals')
 assert.equal((await call('workspace')).bookings.length,2)
 assert.equal((await call('market')).requests[0].state,'matched')

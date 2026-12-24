@@ -7,7 +7,7 @@ import {RequestDates} from './Planner'
 import {useEffect,useState} from 'react'
 import {useApp} from '../context/AppContext'
 import {curricula,gradesByCurriculum,subjectsByCurriculum,type CurriculumId,type SubjectId,type GradeId} from '../data/tutors'
-type Offer={checks:string[],invited?:string,started?:string,promoted:boolean,diagnostic?:string,verified:boolean,rating?:number,milestones?:{week:number,objective:string,demo?:boolean,hold?:{amount:number,state:'funded'|'review'|'disputed'|'released'|'refunded',reason?:string,until?:string},evidence?:string,approved?:string}[],weekly?:string[],intro?:string,profile?:string,id:string,name:string,country:string,experience:number,plan:string,amount:number,shortlisted:boolean,booked:boolean}
+type Offer={checks:string[],invited?:string,started?:string,promoted:boolean,diagnostic?:string,verified:boolean,rating?:number,milestones?:{week:number,objective:string,demo?:boolean,hold?:{amount:number,state:'funded'|'review'|'disputed'|'released'|'refunded',reason?:string,until?:string,responseDue?:string,response?:string},evidence?:string,approved?:string}[],weekly?:string[],intro?:string,profile?:string,mine?:boolean,id:string,name:string,country:string,experience:number,plan:string,amount:number,shortlisted:boolean,booked:boolean}
 export type RequestRow={saved:boolean,screening?:string,baseline?:string,min_budget?:number,city?:string,board?:string,learner_id?:string,cancelled?:boolean,target_grade?:string,exam_date?:string,id:string,curriculum:CurriculumId,subject:SubjectId,grade:GradeId,goal:string,state:string,first_slot:string,sessions:number,budget:number,currency:string,female_only:boolean,offers:Offer[]}
 export function Market(){
  const {t,language,finder,currency}=useApp()
@@ -151,6 +151,7 @@ export function Market(){
  {parent&&sort[v.id]==='selected'&&!rank(v).length&&<p>{tr('No shortlisted tutors yet.','لم تختر أي معلم بعد.')}</p>}
  <div className="bid-grid">{rank(v).map(b=><div id={"offer-"+b.id} key={b.id} className="bid-profile mt-3 min-w-0 rounded-2xl border border-sand-dark p-5 break-words shadow-sm"><div className="offer-title"><span>{b.name.slice(0,1)}</span><strong>{b.name} · {b.country} · {b.experience} {tr('years','سنوات')}</strong><b>{v.currency} {(b.amount/v.sessions).toFixed(2)} / {tr('hr','ساعة')}</b></div> {b.profile&&<details><summary>{tr('Teaching background','الخبرة التدريسية')}</summary>{b.profile}</details>}
  <OfferTools {...{role,setup,tr,b}} active={!v.cancelled&&Date.parse(v.first_slot)>Date.now()&&(v.state==='open'||b.booked)} refresh={()=>void load()}/>
+ {teacher&&b.mine&&!b.shortlisted&&!b.booked&&v.state==='open'&&<button disabled={busy} onClick={()=>load({action:'withdraw',id:v.id,offer:b.id})}>{tr('Withdraw proposal (credit returned)','سحب العرض (يُعاد الرصيد)')}</button>}
  {b.verified&&<p>✓ {tr('Application approved','طلب تدريس معتمد')}</p>}
  {b.diagnostic&&<p className="my-3"><b>{tr('First assessment','التقييم الأول')}</b> · {b.diagnostic}</p>}
  {b.intro&&<Intro id={b.intro} ar={language==='ar'}/>}
@@ -164,6 +165,10 @@ export function Market(){
  <button disabled={busy} onClick={()=>load({action:'fundDemo',id:v.id,offer:b.id,week:m.week})}>{tr('Simulate hiring · Fund week','تجربة التعاقد · تمويل الأسبوع')} {m.week}</button></>}
  {m.hold?.state==='review'&&m.hold.until&&<p>{tr('Review ends','تنتهي المراجعة')} {new Date(m.hold.until).toLocaleString(language==='ar'?'ar-SA':'en-GB',{timeZone:'Asia/Riyadh'})} · {tr('Riyadh','الرياض')}</p>}
  {m.hold?.reason&&<p>{m.hold.reason}</p>}
+ {m.hold?.responseDue&&m.hold.state==='disputed'&&!m.hold.response&&<p>{tr('Tutor response due','مهلة رد المعلم')} {new Date(m.hold.responseDue).toLocaleString(language==='ar'?'ar-SA':'en-GB',{timeZone:'Asia/Riyadh'})} · {tr('Riyadh','الرياض')}</p>}
+ {m.hold?.response&&<p>{tr('Tutor response','رد المعلم')}: {m.hold.response}</p>}
+ {teacher&&m.hold?.state==='disputed'&&!m.hold.response&&<details><summary>{tr('Respond to dispute','الرد على النزاع')}</summary><form onSubmit={e=>{e.preventDefault();void load({action:'respondDemo',id:v.id,offer:b.id,week:m.week,response:new FormData(e.currentTarget).get('response')})}}><textarea required minLength={20} maxLength={350} name="response" aria-label={tr('Response','الرد')} placeholder={tr('Share the evidence you have.','شارك الدليل المتوفر لديك.')}/><button disabled={busy}>{tr('Send response','إرسال الرد')}</button></form></details>}
+ {parent&&m.hold?.state==='disputed'&&!m.hold.response&&m.hold.responseDue&&Date.parse(m.hold.responseDue)<=Date.now()&&<button disabled={busy} onClick={()=>load({action:'closeDemo',id:v.id,offer:b.id,week:m.week})}>{tr('Close in my favour (no response)','إغلاق لصالحي (لا يوجد رد)')}</button>}
  {parent&&m.hold&&['funded','review'].includes(m.hold.state)&&<details><summary>{tr('Raise a dispute','فتح نزاع')}</summary><form onSubmit={e=>{e.preventDefault();void load({action:'disputeDemo',id:v.id,offer:b.id,week:m.week,reason:new FormData(e.currentTarget).get('reason')})}}><textarea required minLength={8} maxLength={350} name="reason" aria-label={tr('Reason','السبب')} placeholder={tr('What needs to be resolved?','ما المشكلة؟')}/><button disabled={busy}>{tr('Pause release','إيقاف التحويل')}</button></form></details>}
  {admin&&m.hold?.state==='disputed'&&<button disabled={busy} onClick={()=>load({action:'refundDemo',id:v.id,offer:b.id,week:m.week})}>{tr('Resolve with demo refund','استرداد تجريبي')}</button>}
  </section>}
