@@ -199,3 +199,20 @@ VALUES
     3
   )
 ON CONFLICT (slug) DO NOTHING;
+
+-- Demo marketplace: one demo parent and three open learning requests so the Marketplace
+-- shows listings after SEED_DEMO=1. The demo parent cannot sign in (placeholder hash).
+INSERT INTO accounts (email, password_hash, role)
+VALUES ('demo.parent@example.invalid', 'demo-account-disabled', 'parent')
+ON CONFLICT (email) DO NOTHING;
+
+INSERT INTO learning_requests (owner_id, curriculum, subject, grade, female_only, sessions, budget, currency, first_slot, goal, state)
+SELECT a.id, v.curriculum, v.subject, v.grade, v.female_only, v.sessions, v.budget, 'SAR', now() + v.slot_offset, v.goal, 'open'
+FROM accounts a
+CROSS JOIN (VALUES
+  ('igcse', 'maths', 'g9-10', true, 8, 800, interval '7 days', 'exam'),
+  ('igcse', 'physics', 'g11-12', false, 12, 1500, interval '10 days', 'exam'),
+  ('igcse', 'english', 'g9-10', true, 6, 600, interval '5 days', 'revision')
+) AS v(curriculum, subject, grade, female_only, sessions, budget, slot_offset, goal)
+WHERE a.email = 'demo.parent@example.invalid'
+  AND NOT EXISTS (SELECT 1 FROM learning_requests r WHERE r.owner_id = a.id);
