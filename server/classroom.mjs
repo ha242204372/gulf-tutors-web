@@ -1,8 +1,9 @@
+import {earlyDemo} from './demo.mjs'
 import {AccessToken,RoomServiceClient} from 'livekit-server-sdk'
 import {loadEnv} from '../scripts/load-env.mjs'
 export function classrooms(app,db){
  loadEnv('.env.media.local')
- const preview=process.env.MUTQAN_DEMO_EARLY==='1'&&process.env.NODE_ENV==='development'&&process.env.BIND_HOST==='127.0.0.1'&&/^(-c search_path=demo_[a-f0-9]+)$/.test(new URL(process.env.DATABASE_URL).searchParams.get('options'))
+ const preview=earlyDemo()
  app.post('/api/lesson',async(req,res)=>{
   const {id,action,body}=req.body
   const uid=req.user?.id

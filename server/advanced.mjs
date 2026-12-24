@@ -1,3 +1,4 @@
+import {earlyDemo} from './demo.mjs'
 import {loadEnv} from '../scripts/load-env.mjs'
 loadEnv('.env.ai.local')
 const guard=(ok,status=403)=>{if(!ok)throw Object.assign(Error(),{status})}
@@ -65,7 +66,7 @@ export function advanced(app,db){
   }
   guard(b.teacher&&b.status==='scheduled'&&b.intro_time&&Date.now()<+b.intro_time+3600000)
   if(action==='start'){
-   guard(Date.now()>=+b.intro_time-600000||(process.env.MUTQAN_DEMO_EARLY==='1'&&process.env.NODE_ENV==='development'&&process.env.BIND_HOST==='127.0.0.1'&&/^-c search_path=demo_[a-f0-9]+$/.test(new URL(process.env.DATABASE_URL).searchParams.get('options'))))
+   guard(Date.now()>=+b.intro_time-600000||earlyDemo())
    const [row]=(await db.query('INSERT INTO lesson_clips(booking_id) SELECT $1 WHERE (SELECT count(*) FROM lesson_clips WHERE booking_id=$1)<10 ON CONFLICT DO NOTHING RETURNING id',[id])).rows
    guard(row,409);return res.json(row)
   }

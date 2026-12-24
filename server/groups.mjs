@@ -1,9 +1,10 @@
+import {earlyDemo} from './demo.mjs'
 import {interaction} from './interactions.mjs'
 import {AccessToken,RoomServiceClient,TrackSource} from 'livekit-server-sdk'
 const check=(v,status=403)=>{if(!v)throw Object.assign(Error(),{status})}
 const valid=v=>typeof v==='string'&&/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(v)
 export function groups(app,db){
- const demo=process.env.MUTQAN_DEMO_EARLY==='1'&&process.env.NODE_ENV==='development'&&process.env.BIND_HOST==='127.0.0.1'&&/^(-c search_path=demo_[a-f0-9]+)$/.test(new URL(process.env.DATABASE_URL).searchParams.get('options'))
+ const demo=earlyDemo()
  const pay=app.locals.courseGateway
  const mode=demo?'demo':pay.enabled&&pay.currencies.includes('SAR')?pay.mode:'off'
  app.get('/api/groups',async(req,res)=>{

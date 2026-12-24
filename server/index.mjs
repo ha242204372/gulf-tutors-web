@@ -1,3 +1,4 @@
+import {assertNoDemoInProduction} from './demo.mjs'
 import {media} from './media.mjs'
 import {business} from './business.mjs'
 import {startReminders} from './reminders.mjs'
@@ -11,6 +12,7 @@ import { loadEnv } from '../scripts/load-env.mjs'
 
 const localPort=process.env.MUTQAN_PORT || process.env.PORT || 4033
 loadEnv()
+assertNoDemoInProduction()
 
 const { Pool } = pg
 const port = Number(localPort)
