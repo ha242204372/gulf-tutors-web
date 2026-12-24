@@ -23,6 +23,10 @@ async function main() {
     for (const file of files) {
       const id = file.replace(/\.sql$/, '')
       const applied = await client.query('SELECT 1 FROM schema_migrations WHERE id = $1', [id])
+      if (applied.rowCount) {
+        console.log(`Skipped ${file} (already applied)`)
+        continue
+      }
       const sql = await readFile(resolve(dir, file), 'utf8')
 
       await client.query('BEGIN')
