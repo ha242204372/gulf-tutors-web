@@ -1,0 +1,18 @@
+.biz section{padding:clamp(14px,3vw,26px);border:1px solid #ffffff24;background:linear-gradient(120deg,#ffffff10,#ffffff04),#10253488;backdrop-filter:blur(20px);border-radius:20px;margin-top:18px;overflow-wrap:anywhere}
+.biz-line,.biz h2,.biz form{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.biz-line{justify-content:space-between;margin:12px 0}
+.biz form{margin-top:16px}
+.biz label:has(textarea){width:100%}
+.biz :is(select,input,textarea){background:#102839;color:white;border:1px solid #ffffff40;border-radius:10px;max-width:100%;padding:10px}
+.biz textarea{display:block;width:100%;margin-top:8px}
+.desk .biz button{background:#ffffff16;color:white;display:inline-flex;align-items:center;gap:6px;padding:10px 14px;border-radius:12px;font-weight:600;cursor:pointer}
+.desk .biz button[aria-pressed=true],.desk .biz form button{background:#89efd1;color:#0a2b30}
+.biz-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(175px,100%),1fr));gap:10px;margin:18px 0}
+.biz-grid>div{background:#071d2c88;padding:16px;border-radius:16px}
+.biz strong{display:block;font-size:23px;margin-top:5px;color:#90f2d2}
+.biz p{color:#c1d9e3;margin:10px 0}
+.biz-bar{display:grid;grid-template-columns:68px 1fr auto;align-items:center;gap:10px;margin:15px 0}
+.biz-bar div{background:#ffffff18;border-radius:8px;overflow:hidden}
+.biz-bar i{display:block;height:12px;background:linear-gradient(90deg,#2caa95,#9ef6d7);transition:width .25s}
+.biz-bar b{font-variant-numeric:tabular-nums;font-size:14px}
+.biz a,.biz blockquote{color:#9df2d8}

@@ -1,0 +1,41 @@
+.mq-intro{background:radial-gradient(ellipse at 82% 32%,#165952 0%,transparent 50%),#092631;color:white}
+.intro-shell{width:min(1120px,91%);margin:auto}
+.intro-columns{display:grid;grid-template-columns:1.24fr 1fr;gap:46px;align-items:center;padding:clamp(44px,6vw,88px) 0}
+.intro-columns small{font-size:12px;letter-spacing:.13em;text-transform:uppercase;font-weight:800;color:#9af0ca}
+.intro-columns h1{font-size:clamp(44px,5vw,68px);font-weight:800;letter-spacing:-.05em;line-height:1.07;margin:22px 0}
+[dir=rtl] .intro-columns :is(small,h1,strong){letter-spacing:normal;line-height:1.35}
+.intro-columns em,.result-slide strong{font-style:normal;color:#9af0ca}
+.intro-columns>div>p{font-size:18px;line-height:1.65;color:#dfedea;max-width:510px}
+.intro-links,.slide-buttons,.result-dots,.result-slide>div{display:flex;align-items:center;gap:12px}
+.intro-links{margin-top:30px;flex-wrap:wrap}
+.intro-links a{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700;border-radius:12px;padding:14px 18px;border:1px solid #ffffff50}
+.intro-links a:first-child{background:#9af0ca;color:#102b36}.intro-links a:hover{background:white;color:#102b36}
+.result-slide{position:relative;overflow:hidden;padding:clamp(24px,3vw,40px);border:1px solid #ffffff40;background:#ffffff13;border-radius:32px;box-shadow:0 22px 60px #03161e44}
+.result-slide canvas{width:63%;top:12%;opacity:.48;inset-inline-end:-9%;pointer-events:none}
+.result-slide>div,.result-slide article{position:relative;justify-content:space-between}
+.result-slide small{color:#ffd779}.result-slide article{margin:34px 0;min-height:154px;overflow-wrap:anywhere}
+.result-slide strong{display:block;font-size:clamp(48px,5vw,72px);line-height:1.1;margin:14px 0;font-weight:800;letter-spacing:-.045em}
+.result-slide>div:last-child{border-top:1px solid #ffffff40;padding-top:16px}
+.result-dots{gap:4px}.result-dots i{width:7px;height:4px;background:#ffffff54;border-radius:5px}.result-dots .current{width:27px;background:#9af0ca}
+.slide-buttons{gap:4px}.slide-buttons button{width:44px;height:44px;display:grid;place-items:center;border-radius:50%}.slide-buttons button:hover{background:#ffffff24}
+.intro-trust{background:#f4f7f6;color:#102b36}.intro-trust .intro-shell{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;padding:32px 0}.intro-trust .intro-shell div{display:flex;gap:10px;font-weight:650}.intro-trust svg{color:#006854;flex-shrink:0}
+.mq-intro #finder{padding-block:36px 64px}
+@media(max-width:850px){.intro-columns{grid-template-columns:1fr;gap:28px}.intro-trust .intro-shell{grid-template-columns:repeat(2,1fr);font-size:14px}.result-slide article{min-height:130px;margin:20px 0}}
+@media(max-width:520px){.intro-columns h1{font-size:39px}.intro-links a{width:100%;justify-content:center}.intro-trust .intro-shell{grid-template-columns:1fr;gap:15px}.intro-columns>div>p{font-size:16px}.intro-columns small{font-size:10px}}
+@media(prefers-reduced-motion:no-preference){.result-slide article{animation:resultEnter .35s ease-out}@keyframes resultEnter{from{opacity:0;transform:translateY(7px)}}}
+.proposal-table{min-width:570px;border-collapse:separate;border-spacing:0;border:1px solid #d5e5e2;border-radius:15px;overflow:hidden;color:#16344a;background:white}
+.proposal-table th{background:#e8f4f1;color:#215b54;font-size:13px}
+.proposal-table :is(td,th){padding:14px;text-align:start}
+.proposal-table td{border-top:1px solid #dae9e6;font-variant-numeric:tabular-nums}
+.proposal-table .bid-name{background:transparent!important;color:#006451!important;padding:0!important;text-decoration:underline;text-underline-offset:4px}
+.offer-title{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.offer-title span{border-radius:50%;background:#124944;color:white;display:grid;place-items:center;width:42px;height:42px;font-weight:bold}
+.offer-title b{margin-inline-start:auto;border-radius:12px;background:#d7f6ed;color:#105947;padding:8px 14px}
+.demo-hold{padding:16px;border:1px solid #9ed5c6;background:#effbf7;color:#104b43;border-radius:14px;display:grid;gap:10px;margin-block:12px;min-width:0}
+.demo-hold small{letter-spacing:.07em;color:#24655a;font-weight:700}
+.demo-hold summary{cursor:pointer;text-decoration:underline}
+.demo-hold textarea{max-width:100%;width:100%}
+.bid-profile:only-child .job-weeks[open]:has(.demo-hold){display:block;width:100%}
+.job-weeks:has(.demo-hold) .job-week{padding:18px;margin-block:12px}
+.job-weeks .demo-hold small{justify-self:start}
+.job-weeks .demo-hold button{justify-self:start}

@@ -1,0 +1,99 @@
+import {
+  curricula,
+  gradesByCurriculum,
+  subjectsByCurriculum,
+  type CurriculumId,
+  type GradeId,
+  type SubjectId,
+} from '../data/tutors'
+import { useApp } from '../context/AppContext'
+
+export function TutorFinder() {
+  const { t, finder, setFinder, resetFinder } = useApp()
+  const curriculum = finder.curriculum as CurriculumId | ''
+  const subjects = curriculum ? subjectsByCurriculum[curriculum] : (Object.keys(t.subjects) as SubjectId[])
+  const grades = curriculum ? gradesByCurriculum[curriculum] : (Object.keys(t.grades) as GradeId[])
+
+  return (
+    <form
+      className="card-shadow rounded-3xl border border-sand-dark bg-white p-4 pb-6 sm:p-6"
+      onSubmit={(event) => {
+        event.preventDefault()
+        document.getElementById('tutors')?.scrollIntoView({ behavior: 'smooth' })
+      }}
+    >
+      <div className="mb-4 flex items-center justify-between gap-3 pe-14 sm:pe-0">
+        <h2 className="text-sm font-semibold uppercase tracking-[0.16em] text-emerald">{t.finder.title}</h2>
+        <button type="button" onClick={resetFinder} className="text-sm text-muted hover:text-navy">
+          {t.finder.reset}
+        </button>
+      </div>
+      <div className="grid gap-3 md:grid-cols-2">
+        <label className="block text-sm">
+          <span className="mb-1.5 block font-medium text-navy">{t.finder.curriculum}</span>
+          <select
+            className="w-full rounded-2xl border border-sand-dark bg-paper px-3 py-2.5 text-ink outline-none focus:border-emerald"
+            value={finder.curriculum}
+            onChange={(event) =>
+              setFinder({ curriculum: event.target.value, subject: '', grade: '' })
+            }
+          >
+            <option value="">{t.finder.any}</option>
+            {curricula.map((id) => (
+              <option key={id} value={id}>
+                {t.curricula[id]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="block text-sm">
+          <span className="mb-1.5 block font-medium text-navy">{t.finder.subject}</span>
+          <select
+            className="w-full rounded-2xl border border-sand-dark bg-paper px-3 py-2.5 text-ink outline-none focus:border-emerald"
+            value={finder.subject}
+            onChange={(event) => setFinder({ subject: event.target.value })}
+          >
+            <option value="">{t.finder.any}</option>
+            {subjects.map((id) => (
+              <option key={id} value={id}>
+                {t.subjects[id]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="block text-sm">
+          <span className="mb-1.5 block font-medium text-navy">{t.finder.grade}</span>
+          <select
+            className="w-full rounded-2xl border border-sand-dark bg-paper px-3 py-2.5 text-ink outline-none focus:border-emerald"
+            value={finder.grade}
+            onChange={(event) => setFinder({ grade: event.target.value })}
+          >
+            <option value="">{t.finder.any}</option>
+            {grades.map((id) => (
+              <option key={id} value={id}>
+                {t.grades[id]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <div className="flex flex-col justify-end gap-3">
+          <label className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl border border-sand-dark bg-paper px-3 py-2.5 text-sm font-medium text-navy">
+            <span>{t.finder.femaleOnly}</span>
+            <input
+              type="checkbox"
+              className="h-4 w-4 accent-emerald"
+              checked={finder.femaleOnly}
+              onChange={(event) => setFinder({ femaleOnly: event.target.checked })}
+            />
+          </label>
+        </div>
+      </div>
+      <button
+        type="submit"
+        className="mt-4 w-full rounded-2xl bg-navy px-4 py-3 text-sm font-semibold text-white hover:bg-navy-soft sm:w-auto"
+      >
+        {t.finder.search}
+      </button>
+    </form>
+  )
+}

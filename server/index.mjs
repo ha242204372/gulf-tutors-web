@@ -1,0 +1,311 @@
+import {media} from './media.mjs'
+import {business} from './business.mjs'
+import {startReminders} from './reminders.mjs'
+import {classrooms} from './classroom.mjs'
+import {calendar} from './calendar.mjs'
+import {market} from './market.mjs'
+import {attach} from './stage2.mjs'
+import express from 'express'
+import pg from 'pg'
+import { loadEnv } from '../scripts/load-env.mjs'
+
+const localPort=process.env.MUTQAN_PORT || process.env.PORT || 4033
+loadEnv()
+
+const { Pool } = pg
+const port = Number(localPort)
+const databaseUrl = process.env.DATABASE_URL
+
+if (!databaseUrl) {
+  console.error('DATABASE_URL is missing. Copy .env.example to .env.')
+  process.exit(1)
+}
+
+const pool = new Pool({ connectionString: databaseUrl })
+const app = express()
+
+
+app.use(express.json({ limit: '100kb' }))
+
+app.get('/api/outcomes',async(req,res)=>{
+ res.set('Cache-Control','no-store')
+ const url=process.env.APPROVED_OUTCOMES_URL
+ const rows=[]
+ if(url)try{
+  const response=await fetch(url,{signal:AbortSignal.timeout(3500),redirect:'error'})
+  if(response.ok){
+   const data=await response.json()
+   if(Array.isArray(data))for(const item of data){
+    if(item?.verified!==true||item.publicationConsent!==true)continue
+    const {subject,headline,detail}=item
+    if([subject,headline,detail].every(s=>typeof s==='string'&&s.trim()&&s.length<=100))rows.push({subject,headline,detail})
+    if(rows.length===8)break
+   }
+  }
+ }catch{}
+ res.json(rows)
+})
+attach(app,pool)
+media(app,pool)
+business(app,pool)
+startReminders(pool)
+market(app,pool)
+calendar(app,pool)
+import {academy} from './academy.mjs'
+academy(app,pool)
+import {groups} from './groups.mjs'
+groups(app,pool)
+import {lms} from './lms.mjs'
+lms(app,pool)
+import {advanced} from './advanced.mjs'
+advanced(app,pool)
+classrooms(app,pool)
+
+function isNonEmpty(value) {
+  return typeof value === 'string' && value.trim().length > 0
+}
+
+function isEmail(value) {
+  return typeof value === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim())
+}
+
+function isPhone(value) {
+  if (typeof value !== 'string') return false
+  const digits = value.replace(/\D/g, '')
+  return digits.length >= 8 && digits.length <= 15
+}
+
+app.get('/api/health', async (_req, res) => {
+  try {
+    const result = await pool.query('SELECT NOW() AS now')
+    res.json({ ok: true, database: 'up', now: result.rows[0].now })
+  } catch (error) {
+    res.status(503).json({
+      ok: false,
+      database: 'down',
+      error: error instanceof Error ? error.message : 'Database unavailable',
+    })
+  }
+})
+
+app.get('/api/tutors', async (req, res) => {
+  try {
+    const curriculum = typeof req.query.curriculum === 'string' ? req.query.curriculum : ''
+    const subject = typeof req.query.subject === 'string' ? req.query.subject : ''
+    const femaleOnly = req.query.femaleOnly === 'true' || req.query.femaleOnly === '1'
+
+    const result = await pool.query(
+      `
+      SELECT
+        t.id,
+        t.slug,
+        t.full_name,
+        t.full_name_ar,
+        t.origin_country,
+        t.origin_country_ar,
+        t.gender,
+        t.languages,
+        (SELECT id FROM class_files WHERE application_id=t.application_id AND published) AS video_id,t.intro_file,
+        ARRAY(SELECT l.comment_text FROM lesson_ratings l JOIN assessment_bookings b ON b.id=l.booking_id WHERE b.teacher_account=t.teacher_account AND l.moderation='published' ORDER BY l.created_at DESC LIMIT 5) AS comments,
+        (SELECT json_build_object('average',round(avg(l.stars),1),'count',count(*))
+         FROM lesson_ratings l JOIN assessment_bookings b ON b.id=l.booking_id
+         WHERE b.teacher_account=t.teacher_account) AS rating,
+        t.bio_en,
+        t.bio_ar,
+        t.exam_highlight_en,
+        t.exam_highlight_ar,
+        t.years_experience,
+        t.monthly_price_aed,
+        t.monthly_price_sar,
+        t.grades,
+        t.initials,
+        t.accent,
+        t.is_verified,
+        COALESCE(
+          json_agg(
+            json_build_object('curriculum', c.slug, 'subjects', tc.subjects)
+            ORDER BY c.slug
+          ) FILTER (WHERE c.id IS NOT NULL),
+          '[]'::json
+        ) AS curricula
+      FROM tutors t
+      LEFT JOIN tutor_curricula tc ON tc.tutor_id = t.id
+      LEFT JOIN curricula c ON c.id = tc.curriculum_id
+      WHERE t.is_active = TRUE AND t.is_verified = TRUE AND (t.application_id IS NULL OR EXISTS (SELECT 1 FROM tutor_applications a WHERE a.id=t.application_id AND a.status='accepted'))
+        AND ($1 = '' OR t.gender = 'female')
+        AND (
+          $2 = ''
+          OR EXISTS (
+            SELECT 1
+            FROM tutor_curricula tc2
+            JOIN curricula c2 ON c2.id = tc2.curriculum_id
+            WHERE tc2.tutor_id = t.id AND c2.slug = $2
+          )
+        )
+        AND (
+          $3 = ''
+          OR EXISTS (
+            SELECT 1
+            FROM tutor_curricula tc3
+            WHERE tc3.tutor_id = t.id AND $3 = ANY (tc3.subjects)
+          )
+        )
+      GROUP BY t.id
+      ORDER BY t.full_name
+      `,
+      [femaleOnly ? '1' : '', curriculum, subject],
+    )
+
+    res.json({ tutors: result.rows })
+  } catch (error) {
+    res.status(500).json({ error: error instanceof Error ? error.message : 'Failed to load tutors' })
+  }
+})
+
+app.get('/api/packages', async (_req, res) => {
+  try {
+    const result = await pool.query(
+      `
+      SELECT
+        id, slug, name_en, name_ar, sessions_per_month, price_aed, price_sar,
+        billing_cycle, badge_en, badge_ar, features_en, features_ar, is_featured, sort_order
+      FROM packages
+      ORDER BY sort_order, slug
+      `,
+    )
+    res.json({ packages: result.rows })
+  } catch (error) {
+    res.status(500).json({ error: error instanceof Error ? error.message : 'Failed to load packages' })
+  }
+})
+
+app.post('/api/bookings', async (req, res) => {
+  const body = req.body ?? {}
+  const parentName = typeof body.parent_name === 'string' ? body.parent_name.trim() : ''
+  const parentWhatsapp = typeof body.parent_whatsapp === 'string' ? body.parent_whatsapp.trim() : ''
+  const parentEmail = typeof body.parent_email === 'string' ? body.parent_email.trim() : ''
+  const studentGrade = typeof body.student_grade === 'string' ? body.student_grade.trim() : ''
+  const curriculumSlug = typeof body.curriculum_slug === 'string' ? body.curriculum_slug.trim() : ''
+  const preferredGender = typeof body.preferred_gender === 'string' ? body.preferred_gender.trim() : 'any'
+  const notes = typeof body.notes === 'string' ? body.notes.trim() : ''
+  const tutorSlug = typeof body.tutor_slug === 'string' ? body.tutor_slug.trim() : ''
+  const tutorId = typeof body.tutor_id === 'string' ? body.tutor_id.trim() : ''
+
+  if (!parentName || !studentGrade || !curriculumSlug) {
+    res.status(400).json({ error: 'parent_name, student_grade, and curriculum_slug are required.' })
+    return
+  }
+  if (!['any', 'female', 'male'].includes(preferredGender)) {
+    res.status(400).json({ error: 'preferred_gender must be any, female, or male.' })
+    return
+  }
+  const phoneOk = parentWhatsapp ? isPhone(parentWhatsapp) : false
+  const emailOk = parentEmail ? isEmail(parentEmail) : false
+  if (!phoneOk && !emailOk) {
+    res.status(400).json({ error: 'Provide a valid parent_whatsapp or parent_email.' })
+    return
+  }
+
+  try {
+    let resolvedTutorId = null
+    if (tutorId) {
+      const found = await pool.query('SELECT id FROM tutors WHERE id = $1', [tutorId])
+      resolvedTutorId = found.rows[0]?.id ?? null
+    } else if (tutorSlug) {
+      const found = await pool.query('SELECT id FROM tutors WHERE slug = $1', [tutorSlug])
+      resolvedTutorId = found.rows[0]?.id ?? null
+    }
+
+    const inserted = await pool.query(
+      `
+      INSERT INTO assessment_bookings (
+        tutor_id, parent_name, parent_whatsapp, parent_email, student_grade,
+        curriculum_slug, preferred_gender, notes, account_id, status
+      )
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'pending')
+      RETURNING id, status, created_at
+      `,
+      [
+        resolvedTutorId,
+        parentName,
+        parentWhatsapp || null,
+        parentEmail || null,
+        studentGrade,
+        curriculumSlug,
+        preferredGender,
+        notes || null, req.user?.role==='parent'?req.user.id:null,
+      ],
+    )
+
+    res.status(201).json({ booking: inserted.rows[0] })
+  } catch (error) {
+    res.status(500).json({ error: error instanceof Error ? error.message : 'Failed to save booking' })
+  }
+})
+
+app.post('/api/tutor-applications', async (req, res) => {
+  const body = req.body ?? {}
+  const fullName = typeof body.full_name === 'string' ? body.full_name.trim() : ''
+  const email = typeof body.email === 'string' ? body.email.trim() : ''
+  const whatsapp = typeof body.whatsapp === 'string' ? body.whatsapp.trim() : ''
+  const country = typeof body.country === 'string' ? body.country.trim() : ''
+  const gender = typeof body.gender === 'string' ? body.gender.trim() : ''
+  const qualifications = typeof body.qualifications === 'string' ? body.qualifications.trim() : ''
+  const demoAvailability = typeof body.demo_availability === 'string' ? body.demo_availability.trim() : ''
+  const yearsExperience = Number(body.years_experience)
+  const curricula = Array.isArray(body.curricula) ? body.curricula.filter(isNonEmpty) : []
+  const subjects = Array.isArray(body.subjects) ? body.subjects.filter(isNonEmpty) : []
+
+  if (
+    !fullName ||
+    !isEmail(email) ||
+    !isPhone(whatsapp) ||
+    !country ||
+    !['female', 'male'].includes(gender) ||
+    !qualifications ||
+    !demoAvailability ||
+    !Number.isFinite(yearsExperience) ||
+    yearsExperience < 0 ||
+    curricula.length === 0 ||
+    subjects.length === 0
+  ) {
+    res.status(400).json({ error: 'Please complete every required tutor application field.' })
+    return
+  }
+
+  try {
+    const inserted = await pool.query(
+      `
+      INSERT INTO tutor_applications (
+        full_name, email, whatsapp, country, gender, curricula, subjects,
+        qualifications, years_experience, demo_availability, account_id, status
+      )
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, 'pending')
+      RETURNING id, status, created_at
+      `,
+      [
+        fullName,
+        email,
+        whatsapp,
+        country,
+        gender,
+        curricula,
+        subjects,
+        qualifications,
+        Math.floor(yearsExperience),
+        demoAvailability, req.user?.role==='tutor'?req.user.id:null,
+      ],
+    )
+    res.status(201).json({ application: inserted.rows[0] })
+  } catch (error) {
+    res.status(500).json({ error: error instanceof Error ? error.message : 'Failed to save application' })
+  }
+})
+
+app.use((err,req,res,next)=>{
+  const status=Number(err.status)||500
+  res.status(status).json({error:status===401?'Invalid credentials':status===409?'Conflict':status===403?'Forbidden':'Request failed'})
+})
+app.listen(port, process.env.BIND_HOST||'127.0.0.1', () => {
+  console.log(`Mutqan API listening on http://localhost:${port}`)
+})

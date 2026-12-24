@@ -1,0 +1,12 @@
+ALTER TABLE assessment_bookings ADD COLUMN IF NOT EXISTS seconds_present int NOT NULL DEFAULT 0;
+ALTER TABLE assessment_bookings ADD COLUMN IF NOT EXISTS last_presence timestamptz;
+ALTER TABLE batch_attendance ADD COLUMN IF NOT EXISTS seconds_present int NOT NULL DEFAULT 0;
+ALTER TABLE batch_attendance ADD COLUMN IF NOT EXISTS last_presence timestamptz;
+CREATE TABLE IF NOT EXISTS group_boards(session_id uuid PRIMARY KEY REFERENCES batch_sessions,rev int NOT NULL DEFAULT 0,lines jsonb NOT NULL DEFAULT '[]');
+CREATE TABLE IF NOT EXISTS class_polls(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),session_id uuid NOT NULL REFERENCES batch_sessions,prompt text NOT NULL,options jsonb NOT NULL,closed boolean NOT NULL DEFAULT false,created_at timestamptz DEFAULT now());
+CREATE UNIQUE INDEX IF NOT EXISTS one_live_poll ON class_polls(session_id) WHERE NOT closed;
+CREATE TABLE IF NOT EXISTS class_votes(poll_id uuid REFERENCES class_polls,member uuid REFERENCES batch_enrollments(member) ON DELETE CASCADE,answer int NOT NULL,PRIMARY KEY(poll_id,member));
+CREATE TABLE IF NOT EXISTS lesson_clips(id uuid PRIMARY KEY DEFAULT gen_random_uuid(),booking_id uuid NOT NULL REFERENCES assessment_bookings ON DELETE CASCADE,created_at timestamptz DEFAULT now(),updated_at timestamptz DEFAULT now(),finished boolean DEFAULT false,parts int DEFAULT 0);
+CREATE UNIQUE INDEX IF NOT EXISTS one_capture ON lesson_clips(booking_id) WHERE NOT finished;
+CREATE TABLE IF NOT EXISTS clip_parts(clip uuid REFERENCES lesson_clips ON DELETE CASCADE,n int NOT NULL,payload bytea NOT NULL,PRIMARY KEY(clip,n));
+ALTER TABLE batch_sessions ADD COLUMN IF NOT EXISTS open_pen boolean NOT NULL DEFAULT false;

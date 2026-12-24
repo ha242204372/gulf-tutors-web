@@ -1,0 +1,19 @@
+.mh{background:#fff;border:1px solid #d5e4e6;padding:clamp(14px,3vw,26px);border-radius:20px;margin:18px 0;color:#153a43;box-shadow:0 10px 24px #02273509}
+.mh header,.mh-room header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.mh h2{font-size:23px;font-weight:750;letter-spacing:-.03em}
+.mh small{color:#267164}
+.mh-flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:16px 0}
+.job-page .mh-flow button,.mh-flow>div{display:grid;grid-template-columns:1fr auto;align-items:center;text-align:start;gap:4px;padding:15px;background:#edf6f5;color:#134342;border:1px solid #d5ebe8;border-radius:14px;white-space:normal}
+.job-page .mh-flow button:hover{background:#c9f5e6;color:#123238}
+.mh-flow strong{font-size:26px}.mh-flow span,.mh-flow b{grid-column:1/-1;font-size:14px}
+.mh-link{display:block;color:#07695e;font-weight:650;padding:10px 0;border-top:1px solid #deebe8}
+.mh-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-block:12px}
+.mh-tools span,.mh-tools mark{border-radius:9px;padding:6px 10px;font-size:13px;background:#d7f6ed;color:#15473d}.mh-tools mark{background:#ffe5a7;color:#583800}
+.mh summary,.mh-tools summary{font-weight:bold;cursor:pointer}
+.mh-room{position:fixed;inset:0;background:#081b29;color:white;z-index:99999;display:grid;grid-template-rows:54px minmax(0,1fr)}.mh-room header{padding:10px 24px}
+@media(max-width:740px){.mh-flow{grid-template-columns:repeat(2,minmax(0,1fr))}.mh-flow>div{display:flex;flex-direction:column;align-items:start}}
+.desk .mq-summary,.mq-health,.mq-health [role=status]{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.desk .mq-summary{margin:18px 0;padding:16px;border:1px solid #ffffff27;border-radius:20px;background:linear-gradient(110deg,#113a46ec,#0b253bec);color:#fff}
+.desk .mq-summary a,.desk .mq-health button,.mh .mq-health button{display:inline-flex;align-items:center;gap:8px;color:#0c3836;background:#a2f1d8;padding:11px 15px;border-radius:12px;font-weight:650;font-size:14px;white-space:normal}
+.desk .mq-summary a:first-child{margin-inline-end:auto;background:transparent;color:#fff;font-size:18px}
+.mq-health{min-width:0;max-width:100%}.mh .mq-health{margin:16px 0}.mq-health [role=status]{font-size:13px}.mq-health span{padding:7px;border-radius:8px;background:#629c961f}

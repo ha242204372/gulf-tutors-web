@@ -1,0 +1,600 @@
+import {spawn} from 'node:child_process'
+import {randomUUID} from 'node:crypto'
+import {readFileSync,readdirSync} from 'node:fs'
+import assert from 'node:assert/strict'
+import pg from 'pg'
+import {requireDatabaseUrl} from './load-env.mjs'
+const u=new URL(requireDatabaseUrl())
+assert(['localhost','127.0.0.1'].includes(u.hostname))
+const schema='qa_'+randomUUID().replaceAll('-','')
+const c=new pg.Client({connectionString:u.href})
+await c.connect()
+let child
+try{
+await c.query('CREATE SCHEMA '+schema)
+await c.query('SET search_path TO '+schema)
+for(let f of readdirSync('db/migrations').filter(x=>x.endsWith('.sql')).sort())await c.query(readFileSync('db/migrations/'+f,'utf8'))
+u.searchParams.set('options','-c search_path='+schema)
+child=spawn(process.execPath,['server/index.mjs'],{env:{...process.env,MUTQAN_PORT:'4087',NODE_ENV:'development',MUTQAN_TEST_HOLDS:'1',LIVEKIT_URL:'ws://127.0.0.1:1',LIVEKIT_API_KEY:'test',LIVEKIT_API_SECRET:randomUUID(),DATABASE_URL:u.href,MOYASAR_SECRET_KEY:''}})
+await new Promise((ok,no)=>{child.stdout.once('data',ok);child.once('exit',()=>no(Error('server not started')))})
+let cookie=''
+async function call(route,body,status=200){
+let r=await fetch('http://127.0.0.1:4087/api/'+route,{headers:{cookie,'content-type':'application/json'},method:body?'POST':'GET',body:JSON.stringify(body)})
+if(r.headers.has('set-cookie'))cookie=r.headers.get('set-cookie').split(';')[0]
+assert.equal(r.status,status,route+' '+body?.action+' '+r.status)
+return r.headers.get('content-type')?.includes('application/json') ? r.json() : r.text()
+}
+const password=randomUUID()
+const register=async(role,name)=>{cookie='';await call('account',{email:name+'@example.invalid',role,password,action:'register'});return cookie}
+const parent=await register('parent','parent')
+await call('family',{action:'create',nickname:'Amal'})
+await call('family',{action:'create',nickname:'Omar'})
+await call('family',{action:'create',nickname:'amal'},409)
+const [amal,omar]=(await call('workspace')).learners
+assert.equal(amal.nickname,'Amal')
+await call('bookings',{parent_name:'Demo',parent_email:'parent@example.invalid',student_grade:'10',curriculum_slug:'igcse'},201)
+const goalRequest={learner:amal.id,action:'create',curriculum:'igcse',subject:'maths',grade:'g9-10',goal:'exam',female:true,budget:800,currency:'SAR',sessions:8,slot:new Date(Math.ceil(Date.now()/3600000+48)*3600000)}
+await call('market',{...goalRequest,exam:'2020-01-01'},400)
+await call('market',{...goalRequest,target:'101%'},400)
+const examDay=new Date(Date.now()+30*86400000).toISOString().slice(0,10)
+await call('market',{...goalRequest,screening:'How will you diagnose learning gaps?',minimum:600,board:'Edexcel',city:'Dammam',target:'A*',exam:examDay})
+const savedGoal=(await call('market')).requests[0]
+assert.equal(savedGoal.city,'Dammam');assert.equal(savedGoal.board,'Edexcel')
+assert.equal(savedGoal.target_grade,'A*')
+assert.equal(savedGoal.exam_date,examDay)
+console.log('PASS exam date and target grade')
+const id=(await call('market')).requests[0].id
+await call('market',{action:'publish',id},403)
+const tutor=await register('tutor','tutor')
+const app=(await call('tutor-applications',{full_name:'Demo',email:'tutor@example.invalid',whatsapp:'0000000000',country:'Egypt',gender:'female',curricula:['igcse'],subjects:['maths'],years_experience:5,qualifications:'Test',demo_availability:'weekdays'},201)).application.id
+const admin=await register('parent','admin')
+await c.query("UPDATE accounts SET role='admin' WHERE email='admin@example.invalid'")
+await call('market',{action:'publish',id})
+cookie=tutor;assert.equal((await call('market')).requests.length,0)
+cookie=admin;await call('review',{kind:'application',id:app,previous:'pending',status:'accepted'})
+cookie=tutor;assert.equal((await call('market')).requests.length,1)
+assert((await call('alerts')).items.some(a=>a.kind==='match'&&a.ref===id))
+await call('hub/status',undefined,403)
+cookie=admin
+const statusCheck=await call('hub/status')
+assert(statusCheck.database&&statusCheck.alerts&&statusCheck.room==='error'&&statusCheck.payments==='off')
+assert(!JSON.stringify(statusCheck).includes('SECRET'))
+cookie=tutor
+console.log('PASS admin-only integration checks and unavailable video server')
+const saveJob={action:'saveJob',id,saved:true}
+await call('market',saveJob);await call('market',saveJob)
+assert.equal((await call('market')).requests[0].saved,true)
+cookie=parent
+assert.equal((await call('market')).requests[0].saved,false)
+await call('market',saveJob,403)
+cookie=tutor
+await call('market',{...saveJob,saved:false})
+assert.equal((await call('market')).requests[0].saved,false)
+console.log('PASS saved job privacy, duplicate saves and removal')
+const offer={action:'offer',id,diagnostic:'I will begin with a topic test.',amount:700,plan:'Diagnostic\nPractice\nTimed mock\nReview mistakes'}
+await call('market',{...offer,plan:'Contact me at 0591234567'},400)
+await call('market',{...offer,weekly:['short']},400)
+await call('market',{...offer,weekly:['Diagnostic','Practice','Timed mock','Review mistakes']})
+assert.equal((await call('market')).requests[0].offers[0].weekly.length,4)
+await call('market',{...offer,weekly:['Diagnostic','Practice','Timed mock','Review mistakes']},409)
+assert.equal((await call('market')).remaining,9)
+cookie=parent
+const choice={id,offer:(await call('market')).requests[0].offers[0].id}
+await call('hub',{...choice,action:'promote'},403)
+cookie=tutor
+await call('hub',{...choice,action:'promote'})
+await call('hub',{...choice,action:'check',kind:'degree',checked:true},403)
+cookie=admin
+await call('hub',{...choice,action:'check',kind:'degree',checked:true})
+cookie=parent
+const featured=(await call('market')).requests[0].offers[0]
+assert(featured.promoted&&featured.checks.includes('degree'))
+await call('hub',{...choice,action:'join'},409)
+console.log('PASS matching alerts, sponsor visibility, verification permissions')
+await call('market',{...choice,action:'shortlist'})
+await call('hub',{...choice,action:'invite'})
+await call('hub',{...choice,action:'join'},409)
+cookie=tutor
+const joined=await call('hub',{...choice,action:'join'})
+assert(joined.token&&joined.end>Date.now()+890000&&joined.end<=Date.now()+900000)
+cookie=parent
+assert.equal((await call('hub',{...choice,action:'join'})).end,joined.end)
+await c.query("UPDATE teaching_offers SET intro_started=now()-interval '16 minutes',intro_closed=true WHERE id=$1",[choice.offer])
+await call('hub',{...choice,action:'join'},409)
+console.log('PASS interview role, shared deadline and expiry')
+await call('market',{...choice,action:'book'})
+await call('market',{...choice,action:'book'},409)
+const fund={...choice,week:1,action:'fundDemo'}
+await call('market',fund)
+await call('market',fund,409)
+await call('market',{...fund,week:2},409)
+cookie=tutor
+await call('market',fund,403)
+cookie=tutor
+await call('market',{...choice,action:'evidence',week:1,evidence:'Diagnostic test completed'})
+await call('market',{...choice,action:'approveWeek',week:1},403)
+cookie=parent
+await call('market',{...choice,action:'approveWeek',week:1})
+assert.ok((await call('market')).requests[0].offers[0].milestones[0].approved)
+const hold=async()=> (await call('market')).requests[0].offers[0].milestones[0].hold
+assert.equal((await hold()).state,'review')
+const dispute={...fund,action:'disputeDemo',reason:'Missing practice exercises'}
+await c.query("UPDATE job_milestones SET approved_at=now()-interval '25 hours' WHERE offer_id=$1 AND week=1",[choice.offer])
+assert.equal((await hold()).state,'released')
+await call('market',dispute,409)
+await c.query("UPDATE job_milestones SET approved_at=now() WHERE offer_id=$1 AND week=1",[choice.offer])
+await call('market',dispute)
+assert.equal((await hold()).state,'disputed')
+const demoRefund={...fund,action:'refundDemo'}
+await call('market',demoRefund,403)
+cookie=admin
+await call('market',demoRefund)
+await call('market',demoRefund,409)
+cookie=parent
+assert.equal((await hold()).state,'refunded')
+console.log('PASS demo holds, expiry, dispute, refund and access control')
+console.log('PASS proposal credit and milestone approvals')
+assert.equal((await call('workspace')).bookings.length,2)
+assert.equal((await call('market')).requests[0].state,'matched')
+
+cookie=admin
+await call('calendar',{action:'publish',checked:true,id:app,video:'teacher.mp4',bio:'Exam preparation and practice',languages:'Arabic, English',grades:['g9-10'],sar:800,aed:790})
+assert.equal((await call('tutors')).tutors[0].intro_file,'teacher.mp4')
+let slug=(await call('tutors')).tutors[0].slug
+cookie=tutor
+const slot=new Date(Math.ceil(Date.now()/3600000+72)*3600000)
+await call('calendar',{action:'add',slot})
+assert.equal((await call('calendar')).slots.length,1)
+cookie=parent
+const reserve={learner:omar.id,action:'book',slot,slug,grade:'g9-10',curriculum:'igcse'}
+await call('calendar',{...reserve,learner:randomUUID()},403)
+await call('calendar',reserve)
+assert((await call('workspace')).bookings.some(b=>b.learner_id===amal.id))
+assert((await call('workspace')).bookings.some(b=>b.learner_id===omar.id))
+console.log('PASS family, direct booking, matched booking')
+await call('calendar',reserve,409)
+assert.equal((await call('calendar')).slots.length,0)
+cookie=tutor
+await call('family',{action:'create',nickname:'Demo'},403)
+let bookings=(await call('workspace')).bookings
+assert(bookings.every(b=>!b.learner_id))
+assert.equal(bookings.length,2)
+assert(bookings.every(x=>!x.parent_email&&!x.parent_whatsapp))
+let report={action:'report',subject:'maths',id:bookings[0].id,strengths:'Strong algebra',next:'Review graphs'}
+const presence={action:'attendance',id:report.id,value:'present'}
+await call('calendar',presence,409)
+await call('calendar',report,409)
+const board={action:'board',id:report.id}
+const consent={action:'consent',id:report.id,body:true}
+assert.equal((await call('lesson',consent)).both,false)
+await call('clips',{action:'start',id:report.id},403)
+await call('lesson',{...board,action:'presence'}).then(x=>assert.equal(x.marked,false))
+const file={action:'start',booking:report.id,label:'Algebra.pdf',mime:'application/pdf'}
+const upload=async meta=>{
+ const {id}=await call('media',meta)
+ return call('media',{action:'chunk',id,index:0,last:true,data:Buffer.from(meta.booking?'%PDF-1.4 example':'0000ftypmock').toString('base64')})
+}
+await call('media',{...file,mime:'text/html'},400)
+const pdf=await upload(file)
+const intro=await upload({action:'start',application:app,mime:'video/mp4',label:'intro.mp4'})
+cookie=parent
+assert.equal((await call('lesson',consent)).both,true)
+await call('clips',{action:'start',id:report.id},403)
+{
+const [clip]=(await c.query('INSERT INTO lesson_clips(booking_id,finished) VALUES($1,true) RETURNING id',[report.id])).rows
+assert.equal((await call('clips',{id:report.id,action:'list'})).items[0].id,clip.id)
+cookie=admin
+await call('clips',{id:report.id,action:'read',clip:clip.id,n:0},403)
+cookie=parent
+}
+assert.equal((await call('lesson',{...consent,body:false})).both,false)
+assert.equal((await c.query('SELECT FROM lesson_clips WHERE booking_id=$1',[report.id])).rowCount,0)
+console.log('PASS recording permissions, private replay and deletion on withdrawal')
+assert.equal((await call('media/'+pdf.id+'?json=1')).mime,'application/pdf')
+await call('media/'+intro.id+'?json=1',undefined,404)
+cookie=admin
+await call('media/'+pdf.id+'?json=1',undefined,404)
+await call('media',{action:'publish',id:intro.id,publish:true})
+cookie=parent
+assert.equal((await call('media/'+intro.id+'?json=1')).mime,'video/mp4')
+cookie=tutor
+console.log('PASS private files, moderated introduction, consent withdrawal, early attendance guard')
+await call('lesson',board,409)
+await c.query("UPDATE assessment_bookings SET intro_time=now() WHERE id=$1",[report.id])
+await call('lesson',{...board,line:{color:'red',xy:[10,20,30,40]}})
+cookie=parent
+assert.equal((await call('lesson',{...board,undo:true})).lines.length,1)
+await call('lesson',{...board,line:{color:'red',xy:[-1,2,3,4]}},400)
+const rating={action:'rate',id:report.id,stars:5,comment:'Clear explanations and practice'}
+await call('calendar',rating,409)
+cookie=admin
+await call('lesson',board,403)
+cookie=tutor
+assert.equal((await call('lesson',{...board,undo:true})).lines.length,0)
+await call('calendar',rating,403)
+await call('lesson',{...board,line:{color:'navy',xy:[11,22,33,44]}})
+await c.query("UPDATE assessment_bookings SET intro_time=now()-interval '2 hours' WHERE id=$1",[report.id])
+await call('calendar',{...report,subject:'unknown'},400)
+await call('calendar',report)
+await call('calendar',presence)
+cookie=parent
+await call('calendar',presence,403)
+const record=(await call('workspace')).bookings.find(x=>x.id===report.id)
+assert.equal(record.subject,'maths')
+assert.equal(record.attendance,'present')
+console.log('PASS subject and tutor-only attendance')
+await call('calendar',{...rating,comment:'Contact 0502222222'},400)
+await call('calendar',rating)
+const hw={id:report.id,action:'assign',text:'Solve 2x + 4 = 16 and show each step.',due:examDay}
+await call('calendar',hw,403)
+cookie=tutor
+await call('calendar',{...hw,due:'2020-01-01'},400)
+await call('calendar',hw)
+await call('calendar',hw,409)
+const mark={id:report.id,action:'grade',score:90,text:'Correct result. Check by substituting x into the equation.'}
+await call('calendar',mark,409)
+cookie=parent
+const answer={id:report.id,action:'submit',text:'Subtract 4 then divide by 2. x = 6.'}
+await call('calendar',{...answer,text:'test@example.com'},400)
+await call('calendar',answer)
+await call('calendar',answer,409)
+await call('calendar',mark,403)
+cookie=tutor
+await call('calendar',{...mark,score:101},400)
+await call('calendar',mark)
+await call('calendar',mark,409)
+cookie=admin
+assert(!(await call('workspace')).bookings.some(b=>b.homework))
+cookie=parent
+assert.equal((await call('workspace')).bookings.find(b=>b.id===report.id).homework.score,90)
+console.log('PASS homework submission, privacy, grade and feedback')
+const archive={action:'archive',id:report.id}
+assert.deepEqual((await call('lesson',archive)).lines,[{color:'navy',xy:[11,22,33,44]}])
+assert.deepEqual((await call('tutors')).tutors[0].comments,[])
+const mod={action:'moderate',id:report.id,state:'published'}
+await call('calendar',mod,403)
+cookie=admin
+await call('lesson',archive,403)
+assert.equal((await call('workspace')).feedback[0].moderation,'pending')
+await call('calendar',mod)
+assert.equal((await call('tutors')).tutors[0].comments[0],rating.comment)
+await call('calendar',{...mod,state:'hidden'})
+assert.deepEqual((await call('tutors')).tutors[0].comments,[])
+cookie=parent
+console.log('PASS private board archive and moderated review lifecycle')
+await call('calendar',rating,409)
+assert.equal((await call('tutors')).tutors[0].rating.average,5)
+await call('lesson',board,409)
+console.log('PASS intro, verified rating, board sharing, undo and permissions')
+assert((await call('workspace')).bookings.some(x=>x.strengths===report.strengths))
+
+await call('lesson',{id:bookings[1].id,action:'send',body:'Please practise algebra'})
+await call('lesson',{id:bookings[1].id,action:'send',body:'message me 0502222222'},400)
+cookie=tutor
+assert.equal((await call('lesson',{id:bookings[1].id,action:'read'})).messages[0].mine,false)
+cookie=admin
+await call('lesson',{id:bookings[1].id,action:'read'},403)
+const {gateway}=await import('../server/payments.mjs')
+const endpoints={}
+process.env.MOYASAR_SECRET_KEY='sk_test_placeholder'
+process.env.PUBLIC_ORIGIN='https://test.invalid'
+const account=(await c.query("SELECT id FROM accounts WHERE role='parent' LIMIT 1")).rows[0]
+const pack=(await c.query("SELECT id,price_sar FROM packages WHERE sessions_per_month IS NOT NULL LIMIT 1")).rows[0]
+let v,reply
+gateway({post:(path,handler)=>endpoints[path]=handler},c,async(url,init)=>{
+ if(init.body)v={...JSON.parse(init.body),id:randomUUID(),url:'https://pay.moyasar.com/qa'}
+ return {ok:true,json:async()=>({...v})}
+})
+const request={user:{id:account.id,role:'parent'},body:{id:pack.id,currency:'SAR',amount:1}}
+const response={json:x=>reply=x,sendStatus:x=>reply=x}
+await endpoints['/api/checkout'](request,response)
+assert.equal(v.amount,Math.round(Number(pack.price_sar)*100))
+await assert.rejects(endpoints['/api/checkout'](request,response),{status:409})
+request.body.id=v.metadata.order
+v.status='paid';v.amount++
+await assert.rejects(endpoints['/api/verify'](request,response),{status:409})
+v.amount--
+await endpoints['/api/moyasar/callback/:id']({params:{id:request.body.id}},response)
+await endpoints['/api/verify'](request,response)
+assert.equal(reply.status,'paid')
+assert.equal((await c.query('SELECT * FROM package_receipts')).rowCount,1)
+
+cookie=tutor
+const custom={user:request.user,body:{offerId:choice.offer,currency:'SAR',amount:1}}
+const checkout=endpoints['/api/checkout']
+await assert.rejects(checkout({...custom,user:{role:'parent',id:randomUUID()}},response),{status:409})
+await checkout(custom,response)
+assert.equal(v.amount,70000)
+v.status='paid'
+await endpoints['/api/verify']({...custom,body:{id:v.metadata.order}},response)
+await assert.rejects(checkout(custom,response),{status:409})
+const extra=new Date(+slot+14400000)
+await call('calendar',{action:'add',slot:extra})
+cookie=parent
+const details=await call('workspace')
+assert.equal(details.agreements[0].plan,offer.plan)
+assert.equal(details.orders.find(o=>o.offer_id===choice.offer).lesson_count,8)
+await call('calendar',{...reserve,slot:extra,order:v.metadata.order})
+assert.equal((await call('workspace')).orders.find(o=>o.offer_id===choice.offer).used,1)
+const change={action:'move',id:(await call('workspace')).bookings.find(x=>x.order_id===v.metadata.order).id,previous:extra,slot:new Date(+extra+7200000)}
+await call('calendar',change,409)
+cookie=tutor
+await call('calendar',change,403)
+await call('calendar',{action:'add',slot:change.slot})
+cookie=parent
+await call('calendar',change)
+await call('calendar',change,409)
+const cancel={action:'cancel',id:change.id,previous:change.slot}
+await call('calendar',cancel)
+await call('calendar',cancel,409)
+assert.equal((await call('workspace')).orders.find(o=>o.offer_id===v.metadata.order||o.id===v.metadata.order).used,0)
+assert((await call('calendar')).slots.some(s=>Date.parse(s.starts_at)===+change.slot))
+await call('calendar',{...reserve,slot:extra,order:v.metadata.order})
+console.log('PASS reschedule, stale action, cancellation, credit return and rebooking')
+console.log('PASS matched checkout, owner, price, duplicate, credits')
+cookie=tutor
+const paidSlot=new Date(+slot+7200000)
+await call('calendar',{action:'add',slot:paidSlot})
+cookie=parent
+await call('calendar',{...reserve,slot:paidSlot,order:request.body.id})
+const paid=(await call('workspace')).bookings.find(x=>x.order_id)
+assert(paid)
+await c.query("UPDATE assessment_bookings SET seconds_present=2399 WHERE id=$1",[paid.id])
+await c.query("UPDATE assessment_bookings SET intro_time=now()-interval '4 hours' WHERE id=$1",[paid.id])
+cookie=tutor
+await call('calendar',{...report,id:paid.id})
+assert.equal((await call('earnings')).find(x=>x.booking_id===paid.id).fund_state,'held')
+ await c.query("UPDATE assessment_bookings SET seconds_present=2400 WHERE id=$1",[paid.id])
+ await c.query('SELECT settle_lessons()')
+ const earnings=await call('earnings')
+ assert.equal(earnings.find(x=>x.booking_id===paid.id).fund_state,'audit')
+ await call('earnings',{id:paid.id,action:'requested'},409)
+ cookie=parent
+ await call('earnings',{id:paid.id,action:'disputed'})
+ await c.query("UPDATE tutor_earnings SET available_at=now()-interval '1 minute' WHERE booking_id=$1",[paid.id])
+ await c.query("UPDATE lesson_funds SET completed_at=now()-interval '25 hours' WHERE booking_id=$1",[paid.id])
+ await c.query('SELECT settle_lessons()')
+ assert.equal((await c.query('SELECT * FROM lesson_splits WHERE booking_id=$1',[paid.id])).rowCount,0)
+ cookie=admin
+ await call('earnings',{id:paid.id,action:'review'})
+ await c.query('SELECT settle_lessons(); SELECT settle_lessons()')
+ const splitRows=(await c.query('SELECT * FROM lesson_splits WHERE booking_id=$1',[paid.id])).rows
+ assert.equal(splitRows.length,1)
+ assert.equal(splitRows[0].gross,splitRows[0].tutor_minor+splitRows[0].platform_minor)
+ cookie=tutor
+ await call('earnings',{id:paid.id,action:'requested'},splitRows[0].tutor_minor>=20000?200:409)
+ cookie=admin
+ if(splitRows[0].tutor_minor>=20000)await call('earnings',{id:paid.id,action:'approved'})
+ console.log('PASS 40-minute joint presence, dispute freeze, unique ledger split and SAR threshold')
+console.log('PASS monthly package redemption, review, dispute and payout approval')
+console.log('PASS lesson access, messaging and simulated gateway amount checks, callback and single receipt')
+console.log('PASS published tutor, slot visibility, conflict, private contacts, assessment report')
+console.log('PASS direct assessments, review, permissions, bids, contact blocking, shortlist and booking')
+cookie=parent
+await call('settings',{action:'profile',name:'Test family',avatar:'javascript:invalid'},400)
+await call('settings',{action:'profile',name:'Test family',avatar:null})
+assert.equal((await call('workspace')).user.display_name,'Test family')
+cookie=tutor
+assert(!(await call('workspace')).user.display_name)
+cookie=''
+const auth={action:'login',email:'parent@example.invalid',password}
+await call('account',auth)
+const nextPassword=randomUUID()
+const changePassword={action:'password',current:password,password:nextPassword}
+await call('settings',{...changePassword,current:randomUUID()},401)
+await call('settings',changePassword)
+assert.equal((await call('workspace')).user.role,'parent')
+cookie=parent
+assert.equal((await call('workspace')).user,null)
+await call('account',auth,401)
+await call('account',{...auth,password:nextPassword})
+console.log('PASS profile isolation, password change, other sessions revoked')
+const alerts=await call('alerts')
+assert(alerts.items.some(x=>x.kind==='graded'))
+await call('alerts',{id:'all'})
+assert.equal((await call('alerts')).unread,0)
+cookie=tutor
+assert((await call('alerts')).unread>0)
+const handlers={}
+let link
+const {attach}=await import('../server/stage2.mjs')
+attach({use(){},get(){},post(path,fn){handlers[path]=fn}},c,async(email,token)=>{link=token})
+const resetCall=(path,body)=>handlers['/api/'+path]({ip:'qa',body},{json:x=>x})
+await resetCall('recover',{email:auth.email})
+assert(link)
+const expired=link
+await c.query("UPDATE password_links SET expires_at=now()-interval '1 minute'")
+await assert.rejects(resetCall('reset',{token:expired,password}),{status:400})
+await resetCall('recover',{email:auth.email})
+await resetCall('reset',{token:link,password})
+await assert.rejects(resetCall('reset',{token:link,password}),{status:400})
+assert.equal((await c.query("SELECT * FROM sessions WHERE account_id=$1",[account.id])).rowCount,0)
+cookie=''
+await call('account',auth)
+console.log('PASS private alerts, simulated email reset, expiry, replay and logout')
+await call('favourite',{slug,save:true})
+assert((await call('discover')).items.some(m=>m.saved&&m.familiar))
+await call('favourite',{slug,save:false})
+const freshParent=cookie
+cookie=tutor
+await call('favourite',{slug,save:true},403)
+const series=new Date(+slot+12*3600000)
+await call('calendar',{action:'add',slot:series,weeks:2})
+cookie=freshParent
+await call('calendar',{...reserve,slot:series,weeks:2},400)
+await call('calendar',{...reserve,slot:series,weeks:3,order:request.body.id},409)
+await call('calendar',{...reserve,slot:series,weeks:2,order:request.body.id})
+const parentRow=(await call('workspace')).user
+await handlers['/api/verify-email']({user:parentRow,body:{}},{json:x=>x})
+await resetCall('verify-email',{token:link})
+await assert.rejects(resetCall('verify-email',{token:link}),{status:400})
+await call('whatsapp',{optIn:true,reports:true,phone:'+966500000000'})
+await c.query("UPDATE assessment_bookings SET intro_time=now()+interval '15 minutes' WHERE intro_time=$1",[series])
+const {reminders}=await import('../server/reminders.mjs')
+let deliveries=0
+await reminders(c,async()=>deliveries++)
+await reminders(c,async()=>deliveries++)
+assert.equal(deliveries,1)
+const {sendReports}=await import('../server/reminders.mjs')
+await c.query('INSERT INTO report_outbox(booking_id,owner_id) SELECT booking_id,owner_id FROM wa_queue LIMIT 1')
+await sendReports(c,async()=>deliveries++)
+await sendReports(c,async()=>deliveries++)
+assert.equal(deliveries,2)
+console.log('PASS report notification deduplication and structured weekly offers')
+await call('whatsapp',{optIn:false})
+const second=await register('tutor','alternate')
+const secondApp=(await call('tutor-applications',{full_name:'Backup',email:'alternate@example.invalid',whatsapp:'0000000000',country:'Egypt',gender:'female',curricula:['igcse'],subjects:['maths'],years_experience:6,qualifications:'Test',demo_availability:'weekdays'},201)).application.id
+cookie=admin
+await call('review',{kind:'application',id:secondApp,previous:'pending',status:'accepted'})
+await call('calendar',{action:'publish',checked:true,id:secondApp,bio:'Exam preparation and practice',languages:'English',grades:['g9-10'],sar:800,aed:790})
+cookie=second
+await call('calendar',{action:'add',slot:series})
+cookie=freshParent
+const before=await call('workspace')
+const rslot=before.bookings.find(x=>Date.parse(x.intro_time)===+series+604800000)
+const replacements=await call('replacements?id='+rslot.id)
+assert.equal(replacements.length,1)
+await call('calendar',{action:'replace',previous:rslot.intro_time,id:rslot.id,slug:replacements[0].slug,slot:series})
+const after=await call('workspace')
+assert(after.bookings.some(b=>b.teacher_name==='Backup'&&b.learner_id===rslot.learner_id))
+assert.equal(after.orders.find(x=>x.id===rslot.order_id).used,before.orders.find(x=>x.id===rslot.order_id).used)
+await call('business?currency=SAR&mode=test',undefined,403)
+await call('commission',{rate:20},403)
+await call('support',{body:'I need help with my lesson.'})
+await call('support',{body:'Already used package',order:rslot.order_id},409)
+const ticket=(await call('support')).tickets[0]
+cookie=second
+assert.equal((await call('support')).tickets.length,0)
+cookie=admin
+await call('support',{id:ticket.id,state:'resolved',body:'Please check your lesson calendar.'})
+const insights=await call('business?currency=SAR&mode=test')
+assert.equal(insights.months.reduce((n,m)=>n+m.orders,0),2)
+assert.equal((await call('business?currency=SAR&mode=live')).months.reduce((n,m)=>n+m.orders,0),0)
+await call('commission',{version:insights.rate.id,rate:35})
+await call('commission',{version:insights.rate.id,rate:20},409)
+assert.equal(Number((await c.query('SELECT fee_pct FROM package_orders LIMIT 1')).rows[0].fee_pct),40)
+const order=(await c.query("INSERT INTO package_orders(account_id,package_id,amount_minor,currency,status,lesson_count,environment) VALUES($1,$2,10000,'SAR','paid',4,'test') RETURNING id,fee_pct",[account.id,pack.id])).rows[0]
+assert.equal(Number(order.fee_pct),35)
+cookie=freshParent
+await call('support',{order:order.id,body:'Unused package refund please.'})
+await call('support',{order:order.id,body:'Duplicate request'},409)
+const refund=(await call('support')).tickets.find(t=>t.order_id)
+cookie=admin
+await call('support',{id:refund.id,state:'approved',body:'Approved for manual settlement.'})
+await call('support',{id:refund.id,state:'declined',body:'Duplicate decision'},409)
+cookie=freshParent
+assert((await call('workspace')).orders.find(o=>o.id===order.id).held)
+console.log('PASS insights, rate snapshot, ticket privacy and refund hold')
+console.log('PASS tutor replacement with preserved credits')
+console.log('PASS saved tutors, recommendations, recurring atomic booking, email verification, simulated reminder')
+{
+ cookie=admin
+ const course={action:'publish',title:'QA Academy',overview:'Weekly practice',price:0,seats:2,weeks:4,start:new Date(Date.now()+86400000),tutor:(await call('academy')).tutors[0].id}
+ await call('academy',course)
+ const batch=(await call('academy')).rows[0]
+ assert.equal(batch.lessons,4)
+ const other=await register('parent','academyfamily')
+ await call('family',{action:'create',nickname:'Test'})
+ const child=(await call('workspace')).learners[0]
+ const join={action:'join',id:batch.id,learner:amal.id}
+ await call('academy',join,403)
+ cookie=freshParent
+ await call('academy',course,403)
+ await call('academy',join)
+ await call('academy',join)
+ await Promise.all([[freshParent,omar],[other,child]].map(async([key,kid])=>{
+ const r=await fetch('http://127.0.0.1:4087/api/academy',{method:'POST',headers:{cookie:key,'content-type':'application/json'},body:JSON.stringify({...join,learner:kid.id})})
+ assert.equal(r.status,200)
+ }))
+ assert.equal((await call('academy')).rows[0].enrolled,2)
+ assert.equal((await c.query('SELECT * FROM course_waitlist')).rowCount,1)
+ cookie=admin
+ await call('academy',{...course,price:399,title:'Paid'})
+ const paid=(await call('academy')).rows.find(x=>x.title==='Paid')
+ cookie=freshParent
+ await call('academy',{...join,id:paid.id})
+ const held=(await call('academy')).rows.find(x=>x.id===paid.id)
+ assert.ok(held.holds[amal.id]);assert.equal(held.enrolled,0)
+ const routes={}
+ const pool=new pg.Pool({connectionString:u.href})
+ let invoice
+ const {groups}=await import('../server/groups.mjs')
+ const app={locals:{courseGateway:{enabled:true,mode:'test',currencies:['SAR'],origin:'https://example.invalid',
+  invoice:async(id,body)=>body?(invoice={...body,id:randomUUID(),url:'https://moyasar.com/mock'}):invoice}},
+  get(){},post(path,handler){routes[path]=handler}}
+ try{
+  groups(app,pool)
+  const owner=(await c.query('SELECT owner_id FROM learners WHERE id=$1',[amal.id])).rows[0].owner_id
+  const payment=action=>routes['/api/course-payment']({user:{id:owner,role:'parent'},body:{id:paid.id,learner:amal.id,action}},{json:v=>v})
+  await payment('checkout')
+  assert.equal(invoice.amount,39900)
+  invoice.status='paid'
+  invoice.amount=1
+  await assert.rejects(payment('verify'),{status:409})
+  invoice.amount=39900
+  await Promise.all([payment('verify'),payment('verify')])
+  assert.equal((await c.query('select * from batch_enrollments where batch_id=$1',[paid.id])).rowCount,1)
+  console.log('PASS group mock invoice amount mismatch and duplicate payment verification')
+ }finally{await pool.end()}
+ cookie=admin
+ cookie=freshParent
+ await call('academy',{action:'group',title:'IGCSE Maths',seats:4,learner:amal.id,start:course.start})
+ const privateRow=(await call('academy')).rows.find(x=>x.share)
+ assert.ok(privateRow)
+ cookie=other
+ assert.ok(!(await call('academy')).rows.some(x=>x.id===privateRow.id))
+ const attempt={action:'join',id:privateRow.id,learner:child.id}
+ await call('academy',attempt,403)
+ await call('academy',{...attempt,invite:privateRow.share})
+ assert.equal((await call('academy')).rows.find(x=>x.id===privateRow.id).enrolled,2)
+ { const study=(action,body={},status=200)=>call('study',{action,batch:batch.id,learner:amal.id,...body},status)
+ await study('read',{},403)
+ cookie=admin
+ await study('lesson',{chapter:'Core',title:'Addition',notes:'Count up'})
+ const question=await study('question',{topic:'Addition',prompt:'2 + 3',choices:['1','2','3','5'],correct:3})
+ await study('assessment',{title:'Maths',kind:'mock',minutes:1,ids:[question.bank[0].id]})
+ const live=await study('publish')
+ cookie=freshParent
+ await study('question',{},403)
+ {
+ const {interaction}=await import('../server/interactions.mjs')
+ const session=(await c.query('select id from batch_sessions where batch_id=$1 limit 1',[batch.id])).rows[0]
+ const {member}=(await c.query('select member from batch_enrollments where batch_id=$1 limit 1',[batch.id])).rows[0]
+ const act=(action,body,teacher=false,pen=false)=>interaction({body:{id:session.id,action,...body}},{json:v=>v},c,teacher,teacher?'teacher':member,pen)
+ const line={color:'teal',xy:[100,100,200,200]}
+ await assert.rejects(act('board',{line}),{status:400})
+ assert.equal((await act('board',{line},false,true)).lines.length,1)
+ assert.equal((await act('board',{undo:true},false,true)).lines.length,0)
+ const {current}=await act('poll',{options:['A','B'],prompt:'Pick'},true)
+ const vote={poll:current.id,answer:0}
+ assert.equal((await act('vote',vote)).current.results,undefined)
+ await assert.rejects(act('vote',vote),{status:400})
+ assert.deepEqual((await act('closePoll',vote,true)).current.results,[1,0])
+ console.log('PASS board permission, undo, single vote and closed poll tally')
+ }
+ const [exam]=live.exams
+ const [attempt]=(await study('start',{id:exam.id})).active
+ assert.equal(attempt.questions[0].correct,undefined)
+ await c.query("update assessment_attempts set deadline=now()-interval '10 seconds' where id=$1",[attempt.id])
+ const late=await study('answer',{id:attempt.id,question:attempt.questions[0].id,choice:3})
+ assert.equal(late.exams[0].best,0)
+ const [retry]=(await study('start',{id:exam.id})).active
+ await study('answer',{id:retry.id,question:attempt.questions[0].id,choice:3})
+ const result=await study('submit',{id:retry.id})
+ assert.equal(result.exams[0].best,100)
+ assert.ok(!result.certificate)
+ const pass=await study('complete',{id:live.lessons[0].id})
+ assert.ok(pass.certificate.id)
+ assert.equal((await call('certificate/'+pass.certificate.id)).title,course.title)
+ console.log('PASS LMS privacy, deadline, retake, automatic grading, certificate verification')
+ } console.log('PASS private group invite')
+ console.log('PASS Academy role, family, last seat race, waitlist and paid hold')
+}
+}finally{
+child?.kill()
+await c.query('DROP SCHEMA '+schema+' CASCADE')
+await c.end()
+}
+
+
+

@@ -1,0 +1,84 @@
+import {useEffect,useState} from 'react'
+import {Download,ChartColumn} from 'lucide-react'
+import {Earnings} from './Earnings'
+import './business.css'
+type Month={month:string,gross:string,projected:string,orders:number,families:number,students:number}
+type Stats={rate:{id:string,rate:string},audience:{families:number,students:number,booked:number,buyers:number},months:Month[],balances:{state:string,lessons:number,amount:string,spread:string}[]}
+async function request(path:string,body?:object){
+ const r=await fetch('/api/'+path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})
+ if(!r.ok)throw Error()
+ return r.json()
+}
+function csv(name:string,rows:(number|string)[][]){
+ const url=URL.createObjectURL(new Blob(['\ufeff'+rows.map(row=>row.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}))
+ const a=document.createElement('a');a.href=url;a.download=name+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)
+}
+export function Business({ar,currency,initial}:{ar:boolean,currency:string,initial:string}){
+ const t=(en:string,a:string)=>ar?a:en
+ const [mode,choose]=useState(initial),[data,set]=useState<Stats>(),[metric,select]=useState<'gross'|'students'|'families'>('gross'),[version,reload]=useState(0),[message,note]=useState(''),[busy,wait]=useState(false)
+ const key=currency+mode
+ const [loaded,show]=useState('')
+ useEffect(()=>{
+  let active=true
+  request('business?currency='+currency+'&mode='+mode).then(v=>{if(active){set(v);show(key)}}).catch(()=>{if(active)note(t('Could not load insights','تعذر التحميل'))})
+  return()=>{active=false}
+ },[key,version])
+ if(!data||loaded!==key)return <p>{message||'…'}</p>
+ const {months,audience:a,rate,balances}=data
+ const money=(n:number|string)=>currency+' '+(Number(n)/100).toLocaleString('en-GB',{minimumFractionDigits:2,maximumFractionDigits:2})
+ const total=(k:'gross'|'projected'|'orders')=>months.reduce((s,m)=>s+Number(m[k]),0)
+ const max=Math.max(1,...months.map(m=>Number(m[metric])))
+ const summary=[[t('Gross collections','إجمالي التحصيل'),money(total('gross'))],[t('Projected fees','العمولة المتوقعة'),money(total('projected'))],[t('Paid orders','الطلبات المدفوعة'),total('orders')],[t('New order fee','عمولة الطلبات الجديدة'),rate.rate+'%']]
+ return <div className="biz">
+ <section><div className="biz-line"><h2><ChartColumn/>{t('Six months · UTC','ستة أشهر · UTC')}</h2>
+ <select aria-label={t('Payment environment','بيئة الدفع')} value={mode} onChange={e=>choose(e.target.value)}><option value="test">{t('Test orders','طلبات تجريبية')}</option><option value="live">{t('Live orders','طلبات فعلية')}</option></select>
+ <button onClick={()=>csv('Mutqan-'+key,[['Month UTC','Mode','Currency','Gross collections','Projected fees','Paid orders','New families','New students'],...months.map(m=>[m.month,mode,currency,(+m.gross/100).toFixed(2),(+m.projected/100).toFixed(2),m.orders,m.families,m.students])])}><Download size={16}/> CSV</button></div>
+ <div className="biz-grid">{summary.map(([label,value])=><div key={label}><small>{label}</small><strong>{value}</strong></div>)}</div>
+ <p>{t('Gross amounts before refunds, taxes and payment costs. Fees use the rate saved on each order.','المبالغ قبل الاسترداد والضرائب ورسوم الدفع. العمولة حسب نسبة كل طلب.')}</p>
+ <div className="biz-line">{(['gross','families','students'] as const).map((k,i)=><button key={k} aria-pressed={metric===k} onClick={()=>select(k)}>{[t('Collections','التحصيل'),t('New families','الأسر الجديدة'),t('New students','الطلاب الجدد')][i]}</button>)}</div>
+ {months.map(m=><div className="biz-bar" key={m.month}><small>{m.month}</small><div><i style={{width:100*Number(m[metric])/max+'%'}}/></div><b>{metric==='gross'?money(m.gross):m[metric]}</b></div>)}
+ </section>
+ <section><h2>{t('Acquisition · all time','الاكتساب · كل الفترات')}</h2>
+ <div className="biz-grid">{[[t('Parent accounts','حسابات الأسر'),a.families],[t('Student profiles','ملفات الطلاب'),a.students],[t('Families with bookings','أسر لديها حجوزات'),a.booked],[t('Paying families','أسر دفعت')+' · '+currency+' '+mode,a.buyers]].map(([k,v])=><div key={k}><small>{k}</small><strong>{v}</strong></div>)}</div>
+ <p>{t('Account and booking counts include all users. Payment filters apply only to purchases.','تشمل الحسابات والحجوزات جميع المستخدمين. فلاتر الدفع للمشتريات فقط.')}</p></section>
+ <section><h2>{t('Commission policy','سياسة العمولة')}</h2><p>{t('Applies to all new orders across currencies and payment modes. Existing orders keep their rate.','تسري على كل الطلبات الجديدة بجميع العملات والبيئات. تبقى الطلبات السابقة بنفس نسبتها.')}</p>
+ <form key={rate.id} onSubmit={async e=>{
+  e.preventDefault();const f=new FormData(e.currentTarget);wait(true)
+  try{await request('commission',{rate:Number(f.get('rate')),version:rate.id});reload(n=>n+1);note(t('Commission updated','تم تعديل العمولة'))}
+  catch{note(t('Refresh to check the latest rate.','حدّث الصفحة للتحقق من النسبة.'))}finally{wait(false)}
+ }}><label>{t('Platform fee (%)','عمولة المنصة (%)')} <input type="number" step=".01" min="0" max="99" defaultValue={rate.rate} required name="rate"/></label>
+ <label><input required type="checkbox"/> {t('Confirm rate for future orders','تأكيد النسبة للطلبات الجديدة')}</label><button disabled={busy}>{t('Save rate','حفظ النسبة')}</button></form><p role="status">{message}</p></section>
+ <section><div className="biz-line"><h2>{t('Tutor earnings · all time','الأرباح · كل الفترات')} · {currency} {mode}</h2><button onClick={()=>csv('Earnings-'+key,[['State','Environment','Currency','Lessons','Earnings'],...balances.map(b=>[b.state,mode,currency,b.lessons,(+b.amount/100).toFixed(2)])])}>CSV</button></div>
+ {balances.map(b=><div className="biz-line" key={b.state}><span>{b.state} · {b.lessons} {t('lessons','حصص')}</span><b>{money(b.amount)}</b></div>)}
+ {!balances.length&&<p>{t('No matching earnings.','لا توجد أرباح مطابقة.')}</p>}
+ <a href="#dashboard/orders">{t('Manage all payout requests & disputes','إدارة طلبات السحب والاعتراضات')} ↗</a></section></div>
+}
+type Order={id:string,currency:string,amount_minor:number,environment:string}
+type Ticket=Order&{body:string,reply:string,state:string,order_id?:string,created_at:string}
+export function Support({admin,ar,parent}:{admin:boolean,ar:boolean,parent:boolean}){
+ const t=(en:string,a:string)=>ar?a:en
+ const [data,set]=useState<{tickets:Ticket[],eligible:Order[]}>(),[busy,wait]=useState(false),[message,note]=useState('')
+ const price=(o:Order)=>o.environment+' · '+o.currency+' '+(o.amount_minor/100).toFixed(2)
+ async function load(form?:HTMLFormElement,id?:string){
+  wait(true);note('')
+  try{
+   if(form){await request('support',{...Object.fromEntries(new FormData(form)),id});form.reset();note(t('Ticket saved','تم حفظ التذكرة'));window.dispatchEvent(new Event('session-change'))}
+   set(await request('support'))
+  }catch{note(t('Unable to update. Refresh and check eligibility.','تعذر التحديث. حدّث الصفحة وتحقق من الأهلية.'))}finally{wait(false)}
+ }
+ useEffect(()=>{void load()},[])
+ return <div className="biz"><section><div className="biz-line"><h2>{t('Support & refund requests','الدعم والاسترداد')}</h2><button disabled={busy} onClick={()=>load()}>{t('Refresh','تحديث')}</button></div>
+ <p>{t('Refund requests freeze unused packages. Approval requires separate manual settlement. For a lesson dispute, open Payments.','طلبات الاسترداد تجمد الباقات غير المستخدمة. يتطلب التحويل تسوية يدوية. للاعتراض على حصة افتح المدفوعات.')}</p>
+ {!admin&&<form onSubmit={e=>{e.preventDefault();void load(e.currentTarget)}}>
+ {parent&&<select aria-label={t('Request type','نوع الطلب')} name="order"><option value="">{t('General support','دعم عام')}</option>{data?.eligible.map(o=><option key={o.id} value={o.id}>{t('Full refund','استرداد كامل')} · {price(o)} · {o.id.slice(0,8)}</option>)}</select>}
+ <label>{t('Describe the issue. Omit passwords and payment details.','اشرح المشكلة دون بيانات الدفع أو كلمات المرور.')}<textarea required minLength={5} maxLength={800} name="body"/></label>
+ <button disabled={busy}>{t('Submit ticket','إرسال التذكرة')}</button></form>}
+ <p role="status">{message}</p></section>
+ {data?.tickets.map(v=><section key={v.id}><div className="biz-line"><b>#{v.id.slice(0,8)} · {v.order_id?price(v)+' · '+v.order_id.slice(0,8):t('Support','الدعم')}</b><span>{v.state}</span></div>
+ <small>{new Date(v.created_at).toLocaleString(ar?'ar':'en-GB')}</small><p dir="auto">{v.body}</p>{v.reply&&<blockquote dir="auto">{v.reply}</blockquote>}
+ {admin&&v.state==='open'&&<form onSubmit={e=>{e.preventDefault();void load(e.currentTarget,v.id)}}>
+ {v.order_id?<select required name="state" defaultValue=""><option disabled value="">{t('Select decision','اختر القرار')}</option><option value="approved">{t('Approve for manual refund','اعتماد للاسترداد اليدوي')}</option><option value="declined">{t('Decline and release credits','رفض وإتاحة الرصيد')}</option></select>:<input type="hidden" name="state" value="resolved"/>}
+ <label>{t('Reply','الرد')}<textarea required minLength={5} maxLength={800} name="body"/></label><button disabled={busy}>{t('Send reply & close','إرسال وإغلاق')}</button></form>}</section>)}
+ {data&&!data.tickets.length&&<section>{t('No tickets yet.','لا توجد تذاكر.')}</section>}
+ {admin&&<Earnings role="admin" ar={ar}/>}</div>
+}
