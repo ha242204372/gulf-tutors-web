@@ -1,7 +1,7 @@
 import {useEffect,useState,lazy,Suspense,useRef} from 'react'
 import {createPortal} from 'react-dom'
 import {Video,MessagesSquare,Eye,Maximize2,LogOut,GraduationCap} from 'lucide-react'
-import {Replays} from './Replay'
+import {Replays} from './ReplayList'
 import {Board} from './Board'
 import {Materials} from './Materials'
 import './room.css'

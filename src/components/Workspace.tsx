@@ -1,5 +1,5 @@
 import {Academy} from './Academy'
-import {Replays} from './Replay'
+import {Replays} from './ReplayList'
 import {NoteDigest} from './NoteDigest'
 import {Progress} from './Progress'
 import {subjectsByCurriculum,type CurriculumId} from '../data/tutors'

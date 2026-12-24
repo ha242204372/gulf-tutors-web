@@ -15,5 +15,19 @@ export default defineConfig({
     outDir: 'dist',
     assetsDir: 'assets',
     sourcemap: false,
+    rollupOptions: {
+      output: {
+        // Split large vendor libraries out of the app entry so the shell loads faster
+        // and vendor code caches separately from frequently changing app code.
+        manualChunks(id) {
+          if (!id.includes('node_modules')) return undefined
+          if (id.includes('@livekit') || id.includes('livekit-client')) return 'vendor-livekit'
+          if (id.includes('lucide-react')) return 'vendor-icons'
+          if (id.includes('qrcode')) return 'vendor-qr'
+          if (/node_modules\/(react|react-dom|scheduler)\//.test(id)) return 'vendor-react'
+          return undefined
+        },
+      },
+    },
   },
 })
