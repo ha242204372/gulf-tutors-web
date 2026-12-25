@@ -23,9 +23,9 @@ export function attach(app,db,send){
    if(origin&&process.env.PUBLIC_ORIGIN)demand(origin===process.env.PUBLIC_ORIGIN)
   }
   req.digest=digest(req.headers.cookie?.match(/(?:^|; *)vz_session=([a-f0-9]{64})/)?.[1]||'')
-  ;[req.user]=await query('SELECT a.id,a.email,a.role,a.must_change_password FROM accounts a JOIN sessions s ON a.id=s.account_id WHERE digest=$1 AND expires_at>now() AND a.disabled_at IS NULL',[req.digest])
+  ;[req.user]=await query('SELECT a.id,a.email,a.role,a.must_change_password,s.impersonator_id FROM accounts a JOIN sessions s ON a.id=s.account_id WHERE digest=$1 AND expires_at>now() AND a.disabled_at IS NULL',[req.digest])
   // An account with a temporary password can only sign out, read its workspace, or choose a new password.
-  if(req.user?.must_change_password&&!['/account','/settings','/workspace','/logout'].includes(req.path))return demand(false,403)
+  if(req.user?.must_change_password&&!['/account','/settings','/workspace','/logout','/admin/return'].includes(req.path))return demand(false,403)
   next()
  })
  services(app,query,{random,digest,derive,demand},send)

@@ -134,6 +134,32 @@ check('the reset temporary password works', (await attempt(newEmail, reset.tempo
 workspace = await (await api(signedInAfter, '/api/workspace')).json()
 check('the old session is signed out after reset', !workspace.user)
 
+// Entering test accounts (sign-in as) and returning to the admin
+const cookieFrom = (list, name) => list.find((c) => c.startsWith(name + '='))?.split(';')[0] || null
+res = await api(adminCookie, `/api/admin/users/${created.id}/sign-in-as`, {method: 'POST', body: '{}'})
+check('a real account cannot be entered', res.status === 403, `status ${res.status}`)
+res = await api(adminCookie, `/api/admin/users/${created.id}/test-account`, {method: 'POST', body: JSON.stringify({test: true})})
+check('admin marks an account as a test account', res.ok, `status ${res.status}`)
+res = await api(adminCookie, `/api/admin/users/${created.id}/sign-in-as`, {method: 'POST', body: '{}'})
+check('admin enters a test account', res.ok, `status ${res.status}`)
+const enteredCookie = cookieFrom(res.headers.getSetCookie(), 'vz_session')
+const adminBackup = cookieFrom(res.headers.getSetCookie(), 'vz_admin')
+workspace = await (await api(enteredCookie, '/api/workspace')).json()
+check('entered session shows the account and marks it as impersonated', workspace.user?.email === newEmail && !!workspace.user?.impersonator_id)
+res = await api(enteredCookie, '/api/admin/users')
+check('entered account has no admin rights', res.status === 403, `status ${res.status}`)
+// A browser sends both cookies: the entered session and the admin's backup.
+res = await api(`${enteredCookie}; ${adminBackup}`, '/api/admin/return', {method: 'POST', body: '{}'})
+check('return ends the entered account', res.ok, `status ${res.status}`)
+const restoredCookie = cookieFrom(res.headers.getSetCookie(), 'vz_session')
+workspace = await (await api(restoredCookie, '/api/workspace')).json()
+check('admin session is restored after return', workspace.user?.role === 'admin' && !workspace.user?.impersonator_id)
+workspace = await (await api(enteredCookie, '/api/workspace')).json()
+check('the entered session is closed after return', !workspace.user)
+check('admin backup cookie was present', !!adminBackup)
+res = await api(adminCookie, `/api/admin/users/${created.id}/test-account`, {method: 'POST', body: JSON.stringify({test: false})})
+check('test flag is removed again', res.ok, `status ${res.status}`)
+
 // Disable and enable
 const liveCookie = await signIn({email: newEmail, password: reset.temporaryPassword})
 res = await api(adminCookie, `/api/admin/users/${adminRow?.id}/disabled`, {method: 'POST', body: JSON.stringify({disabled: true})})

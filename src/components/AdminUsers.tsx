@@ -1,6 +1,6 @@
 import {useEffect, useState} from 'react'
 
-type Row = {id: string; email: string; role: 'parent' | 'tutor' | 'admin'; created_at: string; must_change_password: boolean; disabled_at: string | null; application_status: string | null}
+type Row = {id: string; email: string; role: 'parent' | 'tutor' | 'admin'; created_at: string; must_change_password: boolean; disabled_at: string | null; test_account: boolean; application_status: string | null}
 type Issued = {email: string; temporaryPassword: string}
 const roles: Row['role'][] = ['parent', 'tutor', 'admin']
 
@@ -99,6 +99,26 @@ export function AdminUsers({ar, currentId}: {ar: boolean; currentId?: string}) {
   }, t('Could not update the account.', 'تعذر تحديث الحساب.'))
  }
 
+ const toggleTest = (row: Row) => {
+  void run(async () => {
+   await request(`/api/admin/users/${row.id}/test-account`, {test: !row.test_account})
+   setMessage(row.test_account
+    ? t(`${row.email} is no longer a test account.`, `${row.email} لم يعد حساب تجريبي.`)
+    : t(`${row.email} is now a test account and can be entered.`, `${row.email} أصبح حساباً تجريبياً ويمكن الدخول إليه.`))
+  }, t('Could not change the test flag.', 'تعذر تغيير علامة الحساب التجريبي.'))
+ }
+
+ const enterAs = async (row: Row) => {
+  setMessage('')
+  try {
+   await request(`/api/admin/users/${row.id}/sign-in-as`, {})
+   location.hash = '#dashboard/home'
+   location.reload()
+  } catch (error) {
+   setMessage(error instanceof Error ? error.message : t('Could not enter this account.', 'تعذر الدخول إلى هذا الحساب.'))
+  }
+ }
+
  return (
   <section className="mx-auto grid w-full max-w-5xl gap-6 px-1 py-2" aria-labelledby="admin-users-title">
    <header className="grid gap-1">
@@ -164,6 +184,7 @@ export function AdminUsers({ar, currentId}: {ar: boolean; currentId?: string}) {
           <span className={`${badge} bg-white/10 text-white`}>{row.role}</span>
           <span className={`${badge} ${row.disabled_at ? 'bg-rose-400/20 text-rose-100' : 'bg-emerald-300/20 text-emerald-100'}`}>{row.disabled_at ? t('Disabled', 'معطل') : t('Active', 'نشط')}</span>
           {row.must_change_password && <span className={`${badge} bg-amber-300/20 text-amber-100`}>{t('Temporary password', 'كلمة مرور مؤقتة')}</span>}
+          {row.test_account && <span className={`${badge} bg-violet-300/20 text-violet-100`}>{t('Test account', 'حساب تجريبي')}</span>}
           {row.application_status && <span className={`${badge} bg-sky-300/20 text-sky-100`}>{t('Tutor', 'مدرس')}: {row.application_status}</span>}
          </span>
         </span>
@@ -184,6 +205,8 @@ export function AdminUsers({ar, currentId}: {ar: boolean; currentId?: string}) {
           </div>
          </div>
          <div className="flex flex-wrap gap-2 border-t border-white/10 pt-4">
+          {row.test_account && <button type="button" className={primary} disabled={own} onClick={() => void enterAs(row)}>{t('Sign in as', 'الدخول كهذا الحساب')}</button>}
+          <button type="button" className={ghost} disabled={own || row.role === 'admin'} onClick={() => toggleTest(row)}>{row.test_account ? t('Remove test flag', 'إزالة علامة التجربة') : t('Mark as test account', 'تعيين كحساب تجريبي')}</button>
           <button type="button" className={ghost} disabled={own} onClick={() => resetPassword(row)}>{t('Reset password', 'إعادة تعيين كلمة المرور')}</button>
           <button type="button" className={row.disabled_at ? ghost : danger} disabled={own} onClick={() => toggleDisabled(row)}>
            {row.disabled_at ? t('Enable account', 'تفعيل الحساب') : t('Disable account', 'تعطيل الحساب')}
