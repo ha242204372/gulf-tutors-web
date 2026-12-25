@@ -3,6 +3,8 @@ import {useEffect, useState} from 'react'
 type Row = {id: string; email: string; role: 'parent' | 'tutor' | 'admin'; created_at: string; must_change_password: boolean; disabled_at: string | null; application_status: string | null}
 type Issued = {email: string; temporaryPassword: string}
 const roles: Row['role'][] = ['parent', 'tutor', 'admin']
+// Explicit look so the fields are visible on the dark dashboard, whatever the global styles do.
+const field: React.CSSProperties = {display: 'block', width: '100%', maxWidth: 340, padding: 10, margin: '6px 0 12px', background: '#102839', color: '#ffffff', border: '1px solid #ffffff40', borderRadius: 10}
 
 // Admin-only: list accounts, create accounts with a temporary password, change roles, and reset passwords.
 export function AdminUsers({ar, currentId}: {ar: boolean; currentId?: string}) {
@@ -106,7 +108,7 @@ export function AdminUsers({ar, currentId}: {ar: boolean; currentId?: string}) {
     <h3>{t('Add user', 'مستخدم جديد')}</h3>
     <label>
      {t('Email', 'البريد الإلكتروني')}
-     <input type="email" required value={newEmail} onChange={(e) => setNewEmail(e.target.value)} />
+     <input type="email" required value={newEmail} onChange={(e) => setNewEmail(e.target.value)} style={field} />
     </label>
     <label>
      {t('Role', 'الدور')}
@@ -135,6 +137,7 @@ export function AdminUsers({ar, currentId}: {ar: boolean; currentId?: string}) {
 
    <input
     type="search"
+    style={field}
     value={q}
     onChange={(e) => setQ(e.target.value)}
     placeholder={t('Search by email', 'ابحث بالبريد الإلكتروني')}
