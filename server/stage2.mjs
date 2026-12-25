@@ -3,6 +3,8 @@ import {gateway} from './payments.mjs'
 import {randomBytes, scrypt, timingSafeEqual, createHash} from 'node:crypto'
 import {promisify} from 'node:util'
 const derive=promisify(scrypt)
+// Same stored format as sign-up: "salt:hex(scrypt(password, salt, 64))".
+export const hashPassword=async password=>{const salt=randomBytes(32).toString('hex');return salt+':'+(await derive(password,salt,64)).toString('hex')}
 const digest=x=>createHash('sha256').update(x).digest('hex')
 const random=()=>randomBytes(32).toString('hex')
 import {allow} from './ratelimit.mjs'
@@ -21,7 +23,9 @@ export function attach(app,db,send){
    if(origin&&process.env.PUBLIC_ORIGIN)demand(origin===process.env.PUBLIC_ORIGIN)
   }
   req.digest=digest(req.headers.cookie?.match(/(?:^|; *)vz_session=([a-f0-9]{64})/)?.[1]||'')
-  ;[req.user]=await query('SELECT a.id,a.email,a.role FROM accounts a JOIN sessions s ON a.id=s.account_id WHERE digest=$1 AND expires_at>now()',[req.digest])
+  ;[req.user]=await query('SELECT a.id,a.email,a.role,a.must_change_password FROM accounts a JOIN sessions s ON a.id=s.account_id WHERE digest=$1 AND expires_at>now()',[req.digest])
+  // An account with a temporary password can only sign out, read its workspace, or choose a new password.
+  if(req.user?.must_change_password&&!['/account','/settings','/workspace','/logout'].includes(req.path))return demand(false,403)
   next()
  })
  services(app,query,{random,digest,derive,demand},send)
@@ -53,19 +57,21 @@ export function attach(app,db,send){
   demand(req.user,401)
   const {name,avatar,action,current,password}=req.body
   const uid=req.user.id
+  demand(!req.user.must_change_password||action==='password',403)
   if(action==='profile'){
    demand(typeof name==='string'&&name.trim().length<=48&&!/[\p{Cc}<>]/u.test(name),400)
    demand(avatar===null||(typeof avatar==='string'&&avatar.length<=80000&&/^data:image\/jpeg;base64,\/9j\/[a-zA-Z0-9+/]+=*$/.test(avatar)),400)
    await query('UPDATE accounts SET display_name=$2,avatar=$3 WHERE id=$1',[uid,name.trim()||null,avatar])
   }else if(action==='password'){
-   demand(process.env.VIZPROLMS_DEMO_EARLY!=='1')
+   // Password changes are a demo-only feature, except for an account that must replace its temporary password.
+   demand(process.env.VIZPROLMS_DEMO_EARLY!=='1'||req.user.must_change_password)
    demand(typeof current==='string'&&current.length<=200&&typeof password==='string'&&password.length>=10&&password.length<=200&&password!==current,400)
    demand(await allow(query,'password:'+uid,6,60000),429)
    const [user]=await query('SELECT password_hash FROM accounts WHERE id=$1',[uid])
    const [salt,h]=user.password_hash.split(':')
    demand(timingSafeEqual(await derive(current,salt,64),Buffer.from(h,'hex')),401)
    const fresh=random(),hash=fresh+':'+(await derive(password,fresh,64)).toString('hex')
-   const changed=await query(`WITH updated AS (UPDATE accounts SET password_hash=$2 WHERE id=$1 AND password_hash=$3 RETURNING id),
+   const changed=await query(`WITH updated AS (UPDATE accounts SET password_hash=$2,must_change_password=false WHERE id=$1 AND password_hash=$3 RETURNING id),
     invalidated AS (DELETE FROM password_links WHERE owner_id IN (SELECT id FROM updated)),
     revoked AS (DELETE FROM sessions WHERE account_id IN (SELECT id FROM updated) AND digest<>$4)
     SELECT id FROM updated`,[uid,hash,user.password_hash,req.digest])

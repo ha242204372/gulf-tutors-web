@@ -35,6 +35,16 @@ function api(cookie, path, options = {}) {
  })
 }
 
+// Returns the sign-in status without throwing, for checks that expect a refusal.
+async function attempt(email, password) {
+ const res = await fetch(base + '/api/account', {
+  method: 'POST',
+  headers: {'Content-Type': 'application/json', Origin: origin},
+  body: JSON.stringify({email, password, action: 'login'}),
+ })
+ return res.status
+}
+
 if ([admin.email, admin.password, parent.email, parent.password].some((v) => !v)) {
  console.error('Set USERS_TEST_ADMIN, USERS_TEST_ADMIN_PASSWORD, USERS_TEST_PARENT and USERS_TEST_PARENT_PASSWORD.')
  process.exit(2)
@@ -85,6 +95,44 @@ if (parentId && originalRole) {
 } else {
  check('test parent found for role change', false, 'no id or role')
 }
+
+// Account creation with a temporary password, forced change, and admin reset
+const newEmail = `users-test-${Date.now()}@example.invalid`
+res = await api(parentCookie, '/api/admin/users', {method: 'POST', body: JSON.stringify({email: newEmail, role: 'parent'})})
+check('non-admin cannot create users', res.status === 403, `status ${res.status}`)
+
+res = await api(adminCookie, '/api/admin/users', {method: 'POST', body: JSON.stringify({email: newEmail, role: 'parent'})})
+const created = res.ok ? await res.json() : {}
+check('admin creates a user with a temporary password', res.status === 201 && created.temporaryPassword?.length >= 10, `status ${res.status}`)
+const temporary = created.temporaryPassword
+
+res = await api(adminCookie, '/api/admin/users', {method: 'POST', body: JSON.stringify({email: newEmail, role: 'parent'})})
+check('a duplicate email is refused', res.status === 409, `status ${res.status}`)
+
+const newCookie = await signIn({email: newEmail, password: temporary})
+res = await api(newCookie, '/api/family', {method: 'POST', body: JSON.stringify({action: 'create', nickname: 'Test'})})
+check('an account with a temporary password cannot use other endpoints', res.status === 403, `status ${res.status}`)
+let workspace = await (await api(newCookie, '/api/workspace')).json()
+check('workspace reports that the password must change', workspace.user?.must_change_password === true)
+
+const chosen = `Chosen-${Date.now()}-pw`
+res = await api(newCookie, '/api/settings', {method: 'POST', body: JSON.stringify({action: 'password', current: temporary, password: chosen})})
+check('user chooses a new password', res.ok, `status ${res.status}`)
+check('temporary password stops working after the change', (await attempt(newEmail, temporary)) === 401)
+const signedInAfter = await signIn({email: newEmail, password: chosen})
+workspace = await (await api(signedInAfter, '/api/workspace')).json()
+check('the forced change flag is cleared', workspace.user?.must_change_password === false)
+
+// Admin reset of a forgotten password
+res = await api(parentCookie, `/api/admin/users/${created.id}/password`, {method: 'POST'})
+check('non-admin cannot reset passwords', res.status === 403, `status ${res.status}`)
+res = await api(adminCookie, `/api/admin/users/${created.id}/password`, {method: 'POST'})
+const reset = res.ok ? await res.json() : {}
+check('admin issues a new temporary password', res.ok && reset.temporaryPassword?.length >= 10, `status ${res.status}`)
+check('the previously chosen password stops working after reset', (await attempt(newEmail, chosen)) === 401)
+check('the reset temporary password works', (await attempt(newEmail, reset.temporaryPassword)) === 200)
+workspace = await (await api(signedInAfter, '/api/workspace')).json()
+check('the old session is signed out after reset', !workspace.user)
 
 console.log(`\n${pass} PASS, ${fail} FAIL`)
 process.exit(fail ? 1 : 0)
