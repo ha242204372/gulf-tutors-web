@@ -95,6 +95,8 @@ async function main() {
     FROM assessment_bookings b WHERE b.parent_email LIKE 'showcase-parent%@example.invalid'`)
 
    // Orders (test environment, so they do not count as real payments), support cases and alerts.
+   // A purge can empty fee_history; the order trigger then has no rate. Restore the schema default (40%) the same way migration 019 does.
+   await client.query('INSERT INTO fee_history(rate) SELECT 40 WHERE NOT EXISTS (SELECT 1 FROM fee_history)')
    await client.query(`INSERT INTO package_orders(account_id,package_id,amount_minor,currency,status,invoice_id,environment)
     SELECT p.id,(SELECT id FROM packages ORDER BY sort_order,slug LIMIT 1),81900,'SAR','paid','showcase-inv-'||n,'test'
     FROM generate_series(1,10) n JOIN accounts p ON p.email='showcase-parent'||n||'@example.invalid'`)
