@@ -1,6 +1,7 @@
 import {HubSummary} from './HubSummary'
 import {Business,Support} from './Business'
 import {Alerts} from './Alerts'
+import {AdminUsers} from './AdminUsers'
 import {Celestial} from './Celestial'
 import {Earnings} from './Earnings'
 import {useState} from 'react'
@@ -19,6 +20,7 @@ export function Desk({data,tab,go,children,run,busy,login}:Props){
  const name=parent?t('Family','الأسرة'):admin?t('Admin','الإدارة'):t('Tutor','المعلم')
  const nav=[['home',t('Overview','الرئيسية'),LayoutDashboard],['bookings',t('Assessments','التقييمات'),CalendarCheck],['reports',t('Progress reports','تقارير التقدم'),ClipboardList],...(parent?[['family',t('Students','الطلاب'),Users]]:[]),...(!parent?[['applications',t('Applications','طلبات التدريس'),Users]]:[]),...(teacher?[['slots',t('Availability','المواعيد'),CalendarDays],['orders',t('Earnings','الأرباح'),Wallet]]:[['orders',t('Payments','المدفوعات'),Wallet]])] as [string,string,typeof Wallet][]
  if(admin&&!demo)nav.push(['business',t('Insights','التحليلات'),ChartColumn])
+ if(admin&&!demo)nav.push(['users',t('Users','المستخدمون'),Users])
  if(!demo)nav.push(['support',t('Support','الدعم'),LifeBuoy])
  if(!demo)nav.push(['settings',t('Settings','الإعدادات'),Settings])
  const bookings=data?.bookings||[],upcoming=bookings.filter(b=>b.status==='scheduled'&&b.intro_time&&Date.parse(b.intro_time)>Date.now()).sort((a,b)=>a.intro_time!.localeCompare(b.intro_time!))
@@ -78,6 +80,7 @@ export function Desk({data,tab,go,children,run,busy,login}:Props){
  {tab==='orders'&&!demo&&<Earnings role={current} ar={ar}/>}
  {tab==='orders'&&teacher&&demo&&<section>{t('Sign in to view your payout requests.','سجل الدخول لعرض السحوبات.')}</section>}
  {admin&&!demo&&tab==='business'&&<Business ar={ar} currency={currency} initial={data.mode}/>}
+ {admin&&!demo&&tab==='users'&&<AdminUsers ar={ar} currentId={data?.user?.id}/>}
  {!demo&&tab==='support'&&<Support admin={admin} ar={ar} parent={parent}/>}
  {children}<footer><a href="#top">Vizprolms ↗</a><span>{demo?t('Interactive preview · Sample data','عرض تفاعلي · بيانات تجريبية'):name}</span><a href="#apply">{t('Teach with us','درّس معنا')}</a></footer></main></div>
 }

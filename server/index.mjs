@@ -69,6 +69,8 @@ lms(app,pool)
 import {advanced} from './advanced.mjs'
 advanced(app,pool)
 classrooms(app,pool)
+import {users} from './users.mjs'
+users(app,pool)
 
 function isNonEmpty(value) {
   return typeof value === 'string' && value.trim().length > 0
