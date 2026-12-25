@@ -3,10 +3,16 @@ import {useEffect, useState} from 'react'
 type Row = {id: string; email: string; role: 'parent' | 'tutor' | 'admin'; created_at: string; must_change_password: boolean; disabled_at: string | null; application_status: string | null}
 type Issued = {email: string; temporaryPassword: string}
 const roles: Row['role'][] = ['parent', 'tutor', 'admin']
-// Explicit look so the fields are visible on the dark dashboard, whatever the global styles do.
-const field: React.CSSProperties = {display: 'block', width: '100%', maxWidth: 340, padding: 10, margin: '6px 0 12px', background: '#102839', color: '#ffffff', border: '1px solid #ffffff40', borderRadius: 10}
 
-// Admin-only: list accounts, create accounts with a temporary password, change roles, and reset passwords.
+const card = 'rounded-2xl border border-white/15 bg-white/[0.04] p-5 sm:p-6'
+const input = 'w-full min-h-11 rounded-xl border border-white/25 bg-[#0c2233] px-3 py-2 text-white placeholder:text-white/50 focus:border-emerald-300 focus:outline-none'
+const label = 'grid gap-1.5 text-sm font-semibold text-white/85'
+const button = 'min-h-11 rounded-xl px-4 font-bold transition disabled:cursor-not-allowed disabled:opacity-40'
+const primary = `${button} bg-emerald-300 text-[#06202b] hover:bg-emerald-200`
+const ghost = `${button} border border-white/30 text-white hover:bg-white/10`
+const danger = `${button} border border-rose-300/60 text-rose-200 hover:bg-rose-500/10`
+const badge = 'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold'
+
 export function AdminUsers({ar, currentId}: {ar: boolean; currentId?: string}) {
  const t = (en: string, a: string) => (ar ? a : en)
  const [q, setQ] = useState('')
@@ -33,8 +39,7 @@ export function AdminUsers({ar, currentId}: {ar: boolean; currentId?: string}) {
  async function load(search: string) {
   setLoading(true)
   try {
-   const data: Row[] = await request('/api/admin/users?q=' + encodeURIComponent(search))
-   setRows(data)
+   setRows(await request('/api/admin/users?q=' + encodeURIComponent(search)))
    setDrafts({})
   } catch {
    setMessage(t('Could not load users.', 'تعذر تحميل المستخدمين.'))
@@ -48,151 +53,131 @@ export function AdminUsers({ar, currentId}: {ar: boolean; currentId?: string}) {
   return () => clearTimeout(timer)
  }, [q])
 
- async function create(event: React.FormEvent) {
-  event.preventDefault()
+ async function run(action: () => Promise<void>, fallback: string) {
   setMessage('')
   try {
+   await action()
+   await load(q.trim().toLowerCase())
+  } catch (error) {
+   setMessage(error instanceof Error ? error.message : fallback)
+  }
+ }
+
+ const create = (event: React.FormEvent) => {
+  event.preventDefault()
+  void run(async () => {
    const created = await request('/api/admin/users', {email: newEmail.trim().toLowerCase(), role: newRole})
    setIssued({email: created.email, temporaryPassword: created.temporaryPassword})
    setNewEmail('')
-   await load(q.trim().toLowerCase())
-  } catch (error) {
-   setMessage(error instanceof Error ? error.message : t('Could not create the user.', 'تعذر إنشاء المستخدم.'))
-  }
+  }, t('Could not create the user.', 'تعذر إنشاء المستخدم.'))
  }
 
- async function saveRole(row: Row) {
+ const saveRole = (row: Row) => {
   const role = drafts[row.id]
   if (!role || role === row.role) return
-  setMessage('')
-  try {
+  void run(async () => {
    await request(`/api/admin/users/${row.id}/role`, {role})
    setMessage(t(`Role updated for ${row.email}. They must sign in again.`, `تم تحديث دور ${row.email}. يجب عليه تسجيل الدخول مجدداً.`))
-   await load(q.trim().toLowerCase())
-  } catch (error) {
-   setMessage(error instanceof Error ? error.message : t('Could not change the role.', 'تعذر تغيير الدور.'))
-  }
+  }, t('Could not change the role.', 'تعذر تغيير الدور.'))
  }
 
- async function resetPassword(row: Row) {
-  setMessage('')
-  try {
+ const resetPassword = (row: Row) => {
+  void run(async () => {
    const reset = await request(`/api/admin/users/${row.id}/password`, {})
    setIssued({email: reset.email, temporaryPassword: reset.temporaryPassword})
-   await load(q.trim().toLowerCase())
-  } catch (error) {
-   setMessage(error instanceof Error ? error.message : t('Could not reset the password.', 'تعذر إعادة تعيين كلمة المرور.'))
-  }
+  }, t('Could not reset the password.', 'تعذر إعادة تعيين كلمة المرور.'))
  }
 
- async function toggleDisabled(row: Row) {
-  setMessage('')
-  try {
-   const disabled = !row.disabled_at
+ const toggleDisabled = (row: Row) => {
+  const disabled = !row.disabled_at
+  void run(async () => {
    await request(`/api/admin/users/${row.id}/disabled`, {disabled})
    setMessage(disabled
     ? t(`${row.email} is disabled and signed out.`, `تم تعطيل ${row.email} وتسجيل خروجه.`)
     : t(`${row.email} is enabled again.`, `تم تفعيل ${row.email} من جديد.`))
-   await load(q.trim().toLowerCase())
-  } catch (error) {
-   setMessage(error instanceof Error ? error.message : t('Could not update the account.', 'تعذر تحديث الحساب.'))
-  }
+  }, t('Could not update the account.', 'تعذر تحديث الحساب.'))
  }
 
  return (
-  <section className="admin-users">
-   <h2>{t('Users', 'المستخدمون')}</h2>
-   <p>{t('Each account has one role. Changing a role or resetting a password signs that user out.', 'لكل حساب دور واحد. تغيير الدور أو إعادة تعيين كلمة المرور يسجل خروج المستخدم.')}</p>
+  <section className="mx-auto grid w-full max-w-5xl gap-6 px-1 py-2" aria-labelledby="admin-users-title">
+   <header className="grid gap-1">
+    <h2 id="admin-users-title" className="text-2xl font-extrabold text-white">{t('Users', 'المستخدمون')}</h2>
+    <p className="text-sm text-white/70">{t('Each account has one role. Changing a role, resetting a password or disabling an account signs that user out.', 'لكل حساب دور واحد. تغيير الدور أو إعادة تعيين كلمة المرور أو تعطيل الحساب يسجل خروج المستخدم.')}</p>
+   </header>
 
-   <form onSubmit={(event) => void create(event)} aria-label={t('Add user', 'مستخدم جديد')}>
-    <h3>{t('Add user', 'مستخدم جديد')}</h3>
-    <label>
+   <form onSubmit={create} className={`${card} grid gap-4 sm:grid-cols-[1fr_160px_auto] sm:items-end`} aria-label={t('Add user', 'مستخدم جديد')}>
+    <label className={label}>
      {t('Email', 'البريد الإلكتروني')}
-     <input type="email" required value={newEmail} onChange={(e) => setNewEmail(e.target.value)} style={field} />
+     <input type="email" required value={newEmail} onChange={(e) => setNewEmail(e.target.value)} className={input} placeholder="name@example.com" autoComplete="off" />
     </label>
-    <label>
+    <label className={label}>
      {t('Role', 'الدور')}
-     <select value={newRole} onChange={(e) => setNewRole(e.target.value as Row['role'])}>
-      {roles.map((r) => (
-       <option key={r} value={r}>{r}</option>
-      ))}
+     <select value={newRole} onChange={(e) => setNewRole(e.target.value as Row['role'])} className={input}>
+      {roles.map((r) => <option key={r} value={r}>{r}</option>)}
      </select>
     </label>
-    <button type="submit" disabled={!newEmail.trim()}>{t('Create with temporary password', 'إنشاء بكلمة مرور مؤقتة')}</button>
+    <button type="submit" disabled={!newEmail.trim()} className={primary}>{t('Create user', 'إنشاء المستخدم')}</button>
    </form>
 
    {issued && (
-    <div role="status" className="temp-password">
-     <p>
+    <div role="status" className={`${card} grid gap-3 border-emerald-300/50 bg-emerald-300/10`}>
+     <p className="text-sm text-white">
       {t(`Temporary password for ${issued.email}. Copy it now: it is shown only once. The user must choose a new password at sign-in.`,
         `كلمة المرور المؤقتة لـ ${issued.email}. انسخها الآن: تظهر مرة واحدة فقط. يجب على المستخدم اختيار كلمة مرور جديدة عند تسجيل الدخول.`)}
      </p>
-     <code>{issued.temporaryPassword}</code>
-     <div>
-      <button type="button" onClick={() => void navigator.clipboard?.writeText(issued.temporaryPassword)}>{t('Copy', 'نسخ')}</button>
-      <button type="button" onClick={() => setIssued(null)}>{t('Done, hide it', 'تم، أخفِها')}</button>
+     <code className="break-all rounded-xl bg-[#06202b] px-4 py-3 font-mono text-lg text-emerald-200">{issued.temporaryPassword}</code>
+     <div className="flex flex-wrap gap-3">
+      <button type="button" className={primary} onClick={() => void navigator.clipboard?.writeText(issued.temporaryPassword)}>{t('Copy', 'نسخ')}</button>
+      <button type="button" className={ghost} onClick={() => setIssued(null)}>{t('Done, hide it', 'تم، أخفِها')}</button>
      </div>
     </div>
    )}
 
-   <input
-    type="search"
-    style={field}
-    value={q}
-    onChange={(e) => setQ(e.target.value)}
-    placeholder={t('Search by email', 'ابحث بالبريد الإلكتروني')}
-    aria-label={t('Search by email', 'ابحث بالبريد الإلكتروني')}
-   />
-   {message && <p role="alert">{message}</p>}
-   {loading && <p>{t('Loading…', 'جارٍ التحميل…')}</p>}
-   <table>
-    <thead>
-     <tr>
-      <th>{t('Email', 'البريد الإلكتروني')}</th>
-      <th>{t('Role', 'الدور')}</th>
-      <th>{t('Tutor application', 'طلب التدريس')}</th>
-      <th>{t('Password', 'كلمة المرور')}</th>
-      <th>{t('Status', 'الحالة')}</th>
-      <th />
-     </tr>
-    </thead>
-    <tbody>
-     {rows.map((row) => {
-      const own = row.id === currentId
-      return (
-       <tr key={row.id}>
-        <td>{row.email}</td>
-        <td>
-         <select
-          value={drafts[row.id] ?? row.role}
-          disabled={own}
-          onChange={(e) => setDrafts({...drafts, [row.id]: e.target.value as Row['role']})}
-          aria-label={t('Role', 'الدور') + ' ' + row.email}
-         >
-          {roles.map((r) => (
-           <option key={r} value={r}>{r}</option>
-          ))}
+   <div className="grid gap-3">
+    <div className="flex flex-wrap items-center justify-between gap-3">
+     <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('Search by email', 'ابحث بالبريد الإلكتروني')} aria-label={t('Search by email', 'ابحث بالبريد الإلكتروني')} className={`${input} sm:max-w-sm`} />
+     <span className="text-sm text-white/70">{rows.length} {t('accounts', 'حسابات')}</span>
+    </div>
+    {message && <p role="alert" className="rounded-xl border border-white/20 bg-white/5 px-4 py-3 text-sm text-white">{message}</p>}
+    {loading && <p className="text-sm text-white/70">{t('Loading…', 'جارٍ التحميل…')}</p>}
+   </div>
+
+   <ul className="grid gap-4">
+    {rows.map((row) => {
+     const own = row.id === currentId
+     const changed = !!drafts[row.id] && drafts[row.id] !== row.role
+     return (
+      <li key={row.id} className={`${card} grid gap-4`}>
+       <div className="grid gap-2">
+        <p className="break-all text-base font-bold text-white">{row.email}{own && <span className="ms-2 text-xs text-emerald-200">({t('you', 'آپ')})</span>}</p>
+        <div className="flex flex-wrap gap-2">
+         <span className={`${badge} bg-white/10 text-white`}>{row.role}</span>
+         <span className={`${badge} ${row.disabled_at ? 'bg-rose-400/20 text-rose-100' : 'bg-emerald-300/20 text-emerald-100'}`}>{row.disabled_at ? t('Disabled', 'معطل') : t('Active', 'نشط')}</span>
+         {row.must_change_password && <span className={`${badge} bg-amber-300/20 text-amber-100`}>{t('Temporary password', 'كلمة مرور مؤقتة')}</span>}
+         {row.application_status && <span className={`${badge} bg-sky-300/20 text-sky-100`}>{t('Tutor', 'مدرس')}: {row.application_status}</span>}
+        </div>
+       </div>
+
+       <div className="grid gap-3 border-t border-white/10 pt-4 sm:grid-cols-[minmax(0,200px)_1fr] sm:items-end">
+        <label className={label}>
+         {t('Change role', 'تغيير الدور')}
+         <select value={drafts[row.id] ?? row.role} disabled={own} onChange={(e) => setDrafts({...drafts, [row.id]: e.target.value as Row['role']})} className={input}>
+          {roles.map((r) => <option key={r} value={r}>{r}</option>)}
          </select>
-        </td>
-        <td>{row.application_status ?? '—'}</td>
-        <td>{row.must_change_password ? t('Temporary', 'مؤقتة') : '—'}</td>
-        <td>{row.disabled_at ? t('Disabled', 'معطل') : t('Active', 'نشط')}</td>
-        <td>
-         <button type="button" onClick={() => void toggleDisabled(row)} disabled={own}>
+        </label>
+        <div className="flex flex-wrap gap-2 sm:justify-end">
+         <button type="button" className={primary} disabled={own || !changed} onClick={() => saveRole(row)}>{t('Save role', 'حفظ الدور')}</button>
+         <button type="button" className={ghost} disabled={own} onClick={() => resetPassword(row)}>{t('Reset password', 'إعادة تعيين كلمة المرور')}</button>
+         <button type="button" className={row.disabled_at ? ghost : danger} disabled={own} onClick={() => toggleDisabled(row)}>
           {row.disabled_at ? t('Enable', 'تفعيل') : t('Disable', 'تعطيل')}
          </button>
-         <button type="button" onClick={() => void saveRole(row)} disabled={own || !drafts[row.id] || drafts[row.id] === row.role}>
-          {t('Save role', 'حفظ الدور')}
-         </button>
-         <button type="button" onClick={() => void resetPassword(row)} disabled={own}>
-          {own ? t('Your account', 'حسابك') : t('Reset password', 'إعادة تعيين كلمة المرور')}
-         </button>
-        </td>
-       </tr>
-      )
-     })}
-    </tbody>
-   </table>
+        </div>
+       </div>
+      </li>
+     )
+    })}
+   </ul>
+   {!loading && rows.length === 0 && <p className="text-sm text-white/70">{t('No accounts match this search.', 'لا توجد حسابات مطابقة.')}</p>}
   </section>
  )
 }
