@@ -1,6 +1,6 @@
 import {useEffect, useState} from 'react'
 
-type Row = {id: string; email: string; role: 'parent' | 'tutor' | 'admin'; created_at: string; must_change_password: boolean; application_status: string | null}
+type Row = {id: string; email: string; role: 'parent' | 'tutor' | 'admin'; created_at: string; must_change_password: boolean; disabled_at: string | null; application_status: string | null}
 type Issued = {email: string; temporaryPassword: string}
 const roles: Row['role'][] = ['parent', 'tutor', 'admin']
 
@@ -83,6 +83,20 @@ export function AdminUsers({ar, currentId}: {ar: boolean; currentId?: string}) {
   }
  }
 
+ async function toggleDisabled(row: Row) {
+  setMessage('')
+  try {
+   const disabled = !row.disabled_at
+   await request(`/api/admin/users/${row.id}/disabled`, {disabled})
+   setMessage(disabled
+    ? t(`${row.email} is disabled and signed out.`, `تم تعطيل ${row.email} وتسجيل خروجه.`)
+    : t(`${row.email} is enabled again.`, `تم تفعيل ${row.email} من جديد.`))
+   await load(q.trim().toLowerCase())
+  } catch (error) {
+   setMessage(error instanceof Error ? error.message : t('Could not update the account.', 'تعذر تحديث الحساب.'))
+  }
+ }
+
  return (
   <section className="admin-users">
    <h2>{t('Users', 'المستخدمون')}</h2>
@@ -135,6 +149,7 @@ export function AdminUsers({ar, currentId}: {ar: boolean; currentId?: string}) {
       <th>{t('Role', 'الدور')}</th>
       <th>{t('Tutor application', 'طلب التدريس')}</th>
       <th>{t('Password', 'كلمة المرور')}</th>
+      <th>{t('Status', 'الحالة')}</th>
       <th />
      </tr>
     </thead>
@@ -158,7 +173,11 @@ export function AdminUsers({ar, currentId}: {ar: boolean; currentId?: string}) {
         </td>
         <td>{row.application_status ?? '—'}</td>
         <td>{row.must_change_password ? t('Temporary', 'مؤقتة') : '—'}</td>
+        <td>{row.disabled_at ? t('Disabled', 'معطل') : t('Active', 'نشط')}</td>
         <td>
+         <button type="button" onClick={() => void toggleDisabled(row)} disabled={own}>
+          {row.disabled_at ? t('Enable', 'تفعيل') : t('Disable', 'تعطيل')}
+         </button>
          <button type="button" onClick={() => void saveRole(row)} disabled={own || !drafts[row.id] || drafts[row.id] === row.role}>
           {t('Save role', 'حفظ الدور')}
          </button>

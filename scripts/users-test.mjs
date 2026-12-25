@@ -134,5 +134,20 @@ check('the reset temporary password works', (await attempt(newEmail, reset.tempo
 workspace = await (await api(signedInAfter, '/api/workspace')).json()
 check('the old session is signed out after reset', !workspace.user)
 
+// Disable and enable
+const liveCookie = await signIn({email: newEmail, password: reset.temporaryPassword})
+res = await api(adminCookie, `/api/admin/users/${adminRow?.id}/disabled`, {method: 'POST', body: JSON.stringify({disabled: true})})
+check('admin cannot disable own account', res.status === 409, `status ${res.status}`)
+res = await api(parentCookie, `/api/admin/users/${created.id}/disabled`, {method: 'POST', body: JSON.stringify({disabled: true})})
+check('non-admin cannot disable accounts', res.status === 403, `status ${res.status}`)
+res = await api(adminCookie, `/api/admin/users/${created.id}/disabled`, {method: 'POST', body: JSON.stringify({disabled: true})})
+check('admin disables an account', res.ok, `status ${res.status}`)
+check('disabled account cannot sign in', (await attempt(newEmail, reset.temporaryPassword)) === 403)
+workspace = await (await api(liveCookie, '/api/workspace')).json()
+check('disabling ends the account\'s open session', !workspace.user)
+res = await api(adminCookie, `/api/admin/users/${created.id}/disabled`, {method: 'POST', body: JSON.stringify({disabled: false})})
+check('admin enables the account again', res.ok, `status ${res.status}`)
+check('re-enabled account can sign in', (await attempt(newEmail, reset.temporaryPassword)) === 200)
+
 console.log(`\n${pass} PASS, ${fail} FAIL`)
 process.exit(fail ? 1 : 0)

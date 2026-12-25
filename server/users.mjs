@@ -29,7 +29,7 @@ export function users(app,db){
  app.get('/api/admin/users',async(req,res)=>{
   need(req.user?.role==='admin')
   const q=typeof req.query.q==='string'?req.query.q.trim().toLowerCase().slice(0,254):''
-  const {rows}=await db.query(`SELECT a.id,a.email,a.role,a.created_at,a.must_change_password,
+  const {rows}=await db.query(`SELECT a.id,a.email,a.role,a.created_at,a.must_change_password,a.disabled_at,
     (SELECT t.status FROM tutor_applications t WHERE t.account_id=a.id ORDER BY t.created_at DESC LIMIT 1) AS application_status
     FROM accounts a WHERE ($1='' OR strpos(a.email,$1)>0) ORDER BY a.created_at DESC LIMIT 50`,[q])
   res.set('Cache-Control','no-store').json(rows)
@@ -69,6 +69,22 @@ export function users(app,db){
    await client.query("INSERT INTO review_log(admin_id,entity,item,status) VALUES($1,'accounts',$2,$3)",[req.user.id,target.id,req.body.role])
   })
   res.json({ok:true,role:req.body.role})
+ })
+
+ // Disables or re-enables an account. A disabled account cannot sign in and its sessions end; its history is kept.
+ app.post('/api/admin/users/:id/disabled',async(req,res)=>{
+  need(req.user?.role==='admin')
+  need(uuid.test(req.params.id),400)
+  need(typeof req.body?.disabled==='boolean',400)
+  need(req.params.id!==req.user.id,409)
+  await inTransaction(async(client)=>{
+   const {rows:[target]}=await client.query('SELECT id FROM accounts WHERE id=$1 FOR UPDATE',[req.params.id])
+   need(target,404)
+   await client.query('UPDATE accounts SET disabled_at=CASE WHEN $2 THEN now() ELSE NULL END WHERE id=$1',[target.id,req.body.disabled])
+   if(req.body.disabled)await client.query('DELETE FROM sessions WHERE account_id=$1',[target.id])
+   await client.query("INSERT INTO review_log(admin_id,entity,item,status) VALUES($1,'accounts',$2,$3)",[req.user.id,target.id,req.body.disabled?'disabled':'enabled'])
+  })
+  res.json({ok:true,disabled:req.body.disabled})
  })
 
  // Replaces a forgotten password with a new temporary one, signs the user out everywhere, and forces a change.

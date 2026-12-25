@@ -23,7 +23,7 @@ export function attach(app,db,send){
    if(origin&&process.env.PUBLIC_ORIGIN)demand(origin===process.env.PUBLIC_ORIGIN)
   }
   req.digest=digest(req.headers.cookie?.match(/(?:^|; *)vz_session=([a-f0-9]{64})/)?.[1]||'')
-  ;[req.user]=await query('SELECT a.id,a.email,a.role,a.must_change_password FROM accounts a JOIN sessions s ON a.id=s.account_id WHERE digest=$1 AND expires_at>now()',[req.digest])
+  ;[req.user]=await query('SELECT a.id,a.email,a.role,a.must_change_password FROM accounts a JOIN sessions s ON a.id=s.account_id WHERE digest=$1 AND expires_at>now() AND a.disabled_at IS NULL',[req.digest])
   // An account with a temporary password can only sign out, read its workspace, or choose a new password.
   if(req.user?.must_change_password&&!['/account','/settings','/workspace','/logout'].includes(req.path))return demand(false,403)
   next()
@@ -43,10 +43,12 @@ export function attach(app,db,send){
    const [user]=await query('INSERT INTO accounts(email,password_hash,role) VALUES($1,$2,$3) ON CONFLICT DO NOTHING RETURNING id',[email,salt+':'+hash,role])
    demand(user,409);uid=user.id
   }else{
-   const [user]=await query('SELECT id,password_hash FROM accounts WHERE email=$1',[email])
+   const [user]=await query('SELECT id,password_hash,disabled_at FROM accounts WHERE email=$1',[email])
    const [salt,h]=user?.password_hash.split(':')||[random()]
    const provided=await derive(password,salt,64)
-   demand(user&&timingSafeEqual(provided,Buffer.from(h,'hex')),401);uid=user.id
+   demand(user&&timingSafeEqual(provided,Buffer.from(h,'hex')),401)
+   // Checked after the password, so a disabled account is not revealed to anyone who does not know its password.
+   demand(!user.disabled_at,403);uid=user.id
   }
   const key=random()
   await query('DELETE FROM sessions WHERE digest=$1 OR expires_at<now()',[req.digest])
