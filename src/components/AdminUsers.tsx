@@ -23,6 +23,7 @@ export function AdminUsers({ar, currentId}: {ar: boolean; currentId?: string}) {
  const [issued, setIssued] = useState<Issued | null>(null)
  const [newEmail, setNewEmail] = useState('')
  const [newRole, setNewRole] = useState<Row['role']>('parent')
+ const [openId, setOpenId] = useState<string | null>(null)
 
  async function request(url: string, body?: unknown) {
   const res = await fetch(url, {
@@ -142,37 +143,55 @@ export function AdminUsers({ar, currentId}: {ar: boolean; currentId?: string}) {
     {loading && <p className="text-sm text-white/70">{t('Loading…', 'جارٍ التحميل…')}</p>}
    </div>
 
-   <ul className="grid gap-4">
+   <ul className="grid gap-3">
     {rows.map((row) => {
      const own = row.id === currentId
      const changed = !!drafts[row.id] && drafts[row.id] !== row.role
+     const expanded = openId === row.id
+     const panelId = 'user-panel-' + row.id
      return (
-      <li key={row.id} className={`${card} grid gap-4`}>
-       <div className="grid gap-2">
-        <p className="break-all text-base font-bold text-white">{row.email}{own && <span className="ms-2 text-xs text-emerald-200">({t('you', 'آپ')})</span>}</p>
-        <div className="flex flex-wrap gap-2">
-         <span className={`${badge} bg-white/10 text-white`}>{row.role}</span>
-         <span className={`${badge} ${row.disabled_at ? 'bg-rose-400/20 text-rose-100' : 'bg-emerald-300/20 text-emerald-100'}`}>{row.disabled_at ? t('Disabled', 'معطل') : t('Active', 'نشط')}</span>
-         {row.must_change_password && <span className={`${badge} bg-amber-300/20 text-amber-100`}>{t('Temporary password', 'كلمة مرور مؤقتة')}</span>}
-         {row.application_status && <span className={`${badge} bg-sky-300/20 text-sky-100`}>{t('Tutor', 'مدرس')}: {row.application_status}</span>}
-        </div>
-       </div>
+      <li key={row.id} className={`${card} p-0 overflow-hidden`}>
+       <button
+        type="button"
+        aria-expanded={expanded}
+        aria-controls={panelId}
+        onClick={() => setOpenId(expanded ? null : row.id)}
+        className="flex w-full min-h-14 items-center justify-between gap-4 px-5 py-4 text-start transition hover:bg-white/[0.04] sm:px-6"
+       >
+        <span className="grid min-w-0 gap-2">
+         <span className="truncate text-base font-bold text-white">{row.email}{own && <span className="ms-2 text-xs font-semibold text-emerald-200">({t('you', 'آپ')})</span>}</span>
+         <span className="flex flex-wrap gap-2">
+          <span className={`${badge} bg-white/10 text-white`}>{row.role}</span>
+          <span className={`${badge} ${row.disabled_at ? 'bg-rose-400/20 text-rose-100' : 'bg-emerald-300/20 text-emerald-100'}`}>{row.disabled_at ? t('Disabled', 'معطل') : t('Active', 'نشط')}</span>
+          {row.must_change_password && <span className={`${badge} bg-amber-300/20 text-amber-100`}>{t('Temporary password', 'كلمة مرور مؤقتة')}</span>}
+          {row.application_status && <span className={`${badge} bg-sky-300/20 text-sky-100`}>{t('Tutor', 'مدرس')}: {row.application_status}</span>}
+         </span>
+        </span>
+        <span aria-hidden="true" className={`shrink-0 text-xl text-white/70 transition-transform ${expanded ? 'rotate-180' : ''}`}>⌄</span>
+       </button>
 
-       <div className="grid gap-3 border-t border-white/10 pt-4 sm:grid-cols-[minmax(0,200px)_1fr] sm:items-end">
-        <label className={label}>
-         {t('Change role', 'تغيير الدور')}
-         <select value={drafts[row.id] ?? row.role} disabled={own} onChange={(e) => setDrafts({...drafts, [row.id]: e.target.value as Row['role']})} className={input}>
-          {roles.map((r) => <option key={r} value={r}>{r}</option>)}
-         </select>
-        </label>
-        <div className="flex flex-wrap gap-2 sm:justify-end">
-         <button type="button" className={primary} disabled={own || !changed} onClick={() => saveRole(row)}>{t('Save role', 'حفظ الدور')}</button>
-         <button type="button" className={ghost} disabled={own} onClick={() => resetPassword(row)}>{t('Reset password', 'إعادة تعيين كلمة المرور')}</button>
-         <button type="button" className={row.disabled_at ? ghost : danger} disabled={own} onClick={() => toggleDisabled(row)}>
-          {row.disabled_at ? t('Enable', 'تفعيل') : t('Disable', 'تعطيل')}
-         </button>
+       {expanded && (
+        <div id={panelId} className="grid gap-4 border-t border-white/10 px-5 py-5 sm:px-6">
+         <div className="grid gap-3 sm:grid-cols-[minmax(0,220px)_1fr] sm:items-end">
+          <label className={label}>
+           {t('Change role', 'تغيير الدور')}
+           <select value={drafts[row.id] ?? row.role} disabled={own} onChange={(e) => setDrafts({...drafts, [row.id]: e.target.value as Row['role']})} className={input}>
+            {roles.map((r) => <option key={r} value={r}>{r}</option>)}
+           </select>
+          </label>
+          <div className="flex flex-wrap gap-2 sm:justify-end">
+           <button type="button" className={primary} disabled={own || !changed} onClick={() => saveRole(row)}>{t('Save role', 'حفظ الدور')}</button>
+          </div>
+         </div>
+         <div className="flex flex-wrap gap-2 border-t border-white/10 pt-4">
+          <button type="button" className={ghost} disabled={own} onClick={() => resetPassword(row)}>{t('Reset password', 'إعادة تعيين كلمة المرور')}</button>
+          <button type="button" className={row.disabled_at ? ghost : danger} disabled={own} onClick={() => toggleDisabled(row)}>
+           {row.disabled_at ? t('Enable account', 'تفعيل الحساب') : t('Disable account', 'تعطيل الحساب')}
+          </button>
+         </div>
+         {own && <p className="text-xs text-white/60">{t('You cannot change your own role, reset your password or disable your account.', 'لا يمكنك تغيير دورك أو إعادة تعيين كلمة مرورك أو تعطيل حسابك.')}</p>}
         </div>
-       </div>
+       )}
       </li>
      )
     })}
