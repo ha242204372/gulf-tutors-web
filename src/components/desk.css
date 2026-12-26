@@ -115,3 +115,44 @@
 .glass .switch button[aria-pressed=true]:last-child{color:#fff}
 .glass main .schedule form,.glass main .schedule form p{color:#142536}
 .glass .mq-account [data-lk-theme] button{margin:0;display:inline-flex}
+
+/* Dashboard on the theme variables. These rules come last, so they replace the fixed dark colours above for
+   every theme: light themes get light panels and dark text, dark themes keep the dark look. */
+.sky{background:linear-gradient(140deg,var(--vz-bg),var(--vz-surface-2))}
+.sky i{opacity:var(--sky-opacity,.12)}
+.sky:after{opacity:var(--sky-opacity,.12)}
+.glass{color:var(--vz-text);background:var(--vz-bg);--line:var(--vz-border)}
+.glass .sitebar{background:color-mix(in srgb,var(--vz-surface) 88%,transparent);border-bottom:1px solid var(--vz-border)}
+.sitelinks{color:var(--vz-text-2)}
+.glass .toolbar>*{color:var(--vz-text)}
+.glass .toolbar button:last-child{border:1px solid var(--vz-border-strong)}
+.glass .switch{color:var(--vz-text-2)}
+.glass .switch button[aria-pressed=true]{color:var(--vz-text);background:var(--vz-surface);border:1px solid var(--vz-border-strong)}
+.glass nav button{color:var(--vz-text-2)}
+.glass nav button[aria-current]{background:var(--vz-accent);color:var(--vz-accent-text);box-shadow:none}
+.glass .switch,.glass main>section:not(.banner),.glass .metrics button,.glass .deskgrid>section,.glass .mq-account>section,.glass .schedule{background:var(--vz-surface);backdrop-filter:none;border:1px solid var(--vz-border);box-shadow:var(--vz-shadow);border-radius:23px}
+.glass .banner small{color:var(--vz-accent)}
+.glass .banner em{color:var(--vz-accent)}
+.glass .banner p{color:var(--vz-text-2)}
+.glass .banner a,.glass .primary{background:var(--vz-accent);color:var(--vz-accent-text);box-shadow:none}
+.glass .motion{color:var(--vz-text);background:var(--vz-surface);border:1px solid var(--vz-border)}
+.glass .metrics button{color:var(--vz-text)}
+.glass .metrics button:hover{background:var(--vz-surface-2);border-color:var(--vz-accent)}
+.glass .metrics svg:first-child{color:var(--vz-accent);background:color-mix(in srgb,var(--vz-accent) 14%,transparent)}
+.glass .metrics button:nth-child(2) svg:first-child,.glass .metrics button:last-child svg:first-child{color:var(--vz-accent);background:color-mix(in srgb,var(--vz-accent) 14%,transparent)}
+.glass .metrics b,.glass .plans b,.glass .mq-account,.glass .shortcut svg:first-child{color:var(--vz-text)}
+.glass small,.glass main p,.glass .week button,.glass .metrics svg:last-child,.glass .shortcut svg:last-child,.glass .appointment svg{color:var(--vz-text-2)}
+.glass .week button[aria-pressed=true],.glass .plans button[aria-pressed=true]{color:var(--vz-accent-text);background:var(--vz-accent);box-shadow:none}
+.glass .appointment span,.glass .paymentrow :is(button,a),.glass .mq-account summary{color:var(--vz-accent)}
+.glass .paymentrow span{background:var(--vz-surface-2)}
+.glass .mq-account :is(input,textarea,select,.thread p){color:var(--vz-text);background:var(--vz-surface)}
+.glass main .schedule form,.glass main .schedule form p{color:var(--vz-text)}
+.glass .mq-account button{background:var(--vz-surface-2);color:var(--vz-text)}
+.glass .schedule form button{background:var(--vz-accent);color:var(--vz-accent-text)}
+.glass .mq-account .days button[aria-pressed=true]{background:var(--vz-accent);color:var(--vz-accent-text)}
+.glass .mq-account article{border-color:var(--vz-border)}
+.glass main [role=alert]{color:#b42318}
+.glass footer{color:var(--vz-text-2);border-top:1px solid var(--vz-border)}
+.glass .shortcut:hover,.glass nav button:hover,.glass .sitelinks a:hover{color:var(--vz-accent)}
+:root[data-theme="midnight"],:root[data-theme="graphite"]{--sky-opacity:.5}
+.glass .banner h2,.glass .pageheading{color:var(--vz-text)}

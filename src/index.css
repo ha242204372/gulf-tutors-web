@@ -74,36 +74,6 @@
   --vz-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 10px 24px -18px rgba(15, 23, 42, 0.18);
 }
 
-:root[data-theme="midnight"] {
-  color-scheme: dark;
-  --vz-bg: #0b1a24;
-  --vz-surface: #10253a;
-  --vz-surface-2: #163048;
-  --vz-text: #f1f5f9;
-  --vz-text-2: #b6c6d3;
-  --vz-border: #2b4a63;
-  --vz-border-strong: #3d6080;
-  --vz-accent: #2caa95;
-  --vz-accent-hover: #9ef6d7;
-  --vz-accent-text: #06202b;
-  --vz-shadow: 0 20px 50px -28px rgba(0, 0, 0, 0.6);
-}
-
-:root[data-theme="graphite"] {
-  color-scheme: dark;
-  --vz-bg: #0f1115;
-  --vz-surface: #181b22;
-  --vz-surface-2: #222631;
-  --vz-text: #f3f4f6;
-  --vz-text-2: #a7adba;
-  --vz-border: #2c313d;
-  --vz-border-strong: #3e4555;
-  --vz-accent: #60a5fa;
-  --vz-accent-hover: #93c5fd;
-  --vz-accent-text: #0b1220;
-  --vz-shadow: 0 20px 50px -28px rgba(0, 0, 0, 0.6);
-}
-
 html {
   scroll-behavior: smooth;
 }
