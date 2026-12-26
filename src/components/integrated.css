@@ -1,24 +1,24 @@
-.mq-intro{background:radial-gradient(ellipse at 82% 32%,#165952 0%,transparent 50%),#092631;color:white}
+.mq-intro{background:radial-gradient(ellipse at 82% 32%,color-mix(in srgb,var(--vz-accent) 10%,transparent) 0%,transparent 50%),var(--vz-bg);color:var(--vz-text)}
 .intro-shell{width:min(1120px,91%);margin:auto}
 .intro-columns{display:grid;grid-template-columns:1.24fr 1fr;gap:46px;align-items:center;padding:clamp(44px,6vw,88px) 0}
-.intro-columns small{font-size:12px;letter-spacing:.13em;text-transform:uppercase;font-weight:800;color:#9af0ca}
+.intro-columns small{font-size:12px;letter-spacing:.13em;text-transform:uppercase;font-weight:800;color:var(--vz-accent)}
 .intro-columns h1{font-size:clamp(44px,5vw,68px);font-weight:800;letter-spacing:-.05em;line-height:1.07;margin:22px 0}
 [dir=rtl] .intro-columns :is(small,h1,strong){letter-spacing:normal;line-height:1.35}
-.intro-columns em,.result-slide strong{font-style:normal;color:#9af0ca}
-.intro-columns>div>p{font-size:18px;line-height:1.65;color:#dfedea;max-width:510px}
+.intro-columns em,.result-slide strong{font-style:normal;color:var(--vz-accent)}
+.intro-columns>div>p{font-size:18px;line-height:1.65;color:var(--vz-text-2);max-width:510px}
 .intro-links,.slide-buttons,.result-dots,.result-slide>div{display:flex;align-items:center;gap:12px}
 .intro-links{margin-top:30px;flex-wrap:wrap}
 .intro-links a{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:700;border-radius:12px;padding:14px 18px;border:1px solid #ffffff50}
-.intro-links a:first-child{background:#9af0ca;color:#102b36}.intro-links a:hover{background:white;color:#102b36}
-.result-slide{position:relative;overflow:hidden;padding:clamp(24px,3vw,40px);border:1px solid #ffffff40;background:#ffffff13;border-radius:32px;box-shadow:0 22px 60px #03161e44}
+.intro-links a:first-child{background:var(--vz-accent);color:var(--vz-accent-text)}.intro-links a:hover{background:var(--vz-accent-hover);color:var(--vz-accent-text)}
+.result-slide{position:relative;overflow:hidden;padding:clamp(24px,3vw,40px);border:1px solid var(--vz-border);background:var(--vz-surface);border-radius:32px;box-shadow:var(--vz-shadow)}
 .result-slide canvas{width:63%;top:12%;opacity:.48;inset-inline-end:-9%;pointer-events:none}
 .result-slide>div,.result-slide article{position:relative;justify-content:space-between}
-.result-slide small{color:#ffd779}.result-slide article{margin:34px 0;min-height:154px;overflow-wrap:anywhere}
+.result-slide small{color:var(--vz-text-2)}.result-slide article{margin:34px 0;min-height:154px;overflow-wrap:anywhere}
 .result-slide strong{display:block;font-size:clamp(48px,5vw,72px);line-height:1.1;margin:14px 0;font-weight:800;letter-spacing:-.045em}
 .result-slide>div:last-child{border-top:1px solid #ffffff40;padding-top:16px}
-.result-dots{gap:4px}.result-dots i{width:7px;height:4px;background:#ffffff54;border-radius:5px}.result-dots .current{width:27px;background:#9af0ca}
-.slide-buttons{gap:4px}.slide-buttons button{width:44px;height:44px;display:grid;place-items:center;border-radius:50%}.slide-buttons button:hover{background:#ffffff24}
-.intro-trust{background:#f4f7f6;color:#102b36}.intro-trust .intro-shell{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;padding:32px 0}.intro-trust .intro-shell div{display:flex;gap:10px;font-weight:650}.intro-trust svg{color:#006854;flex-shrink:0}
+.result-dots{gap:4px}.result-dots i{width:7px;height:4px;background:var(--vz-border-strong);border-radius:5px}.result-dots .current{width:27px;background:var(--vz-accent)}
+.slide-buttons{gap:4px}.slide-buttons button{width:44px;height:44px;display:grid;place-items:center;border-radius:50%}.slide-buttons button:hover{background:var(--vz-surface-2)}
+.intro-trust{background:var(--vz-surface-2);color:var(--vz-text)}.intro-trust .intro-shell{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;padding:32px 0}.intro-trust .intro-shell div{display:flex;gap:10px;font-weight:650}.intro-trust svg{color:#006854;flex-shrink:0}
 .mq-intro #finder{padding-block:36px 64px}
 @media(max-width:850px){.intro-columns{grid-template-columns:1fr;gap:28px}.intro-trust .intro-shell{grid-template-columns:repeat(2,1fr);font-size:14px}.result-slide article{min-height:130px;margin:20px 0}}
 @media(max-width:520px){.intro-columns h1{font-size:39px}.intro-links a{width:100%;justify-content:center}.intro-trust .intro-shell{grid-template-columns:1fr;gap:15px}.intro-columns>div>p{font-size:16px}.intro-columns small{font-size:10px}}

@@ -27,9 +27,9 @@ export function TutorCard({ sample, tutor, onBook }: TutorCardProps) {
           {tutor.initials}
         </div>
         <div className="min-w-0">
-          <h3 className="text-lg font-semibold text-navy">{tutor.name[language]}</h3>
+          <h3 className="text-lg font-semibold text-[var(--vz-text)]">{tutor.name[language]}</h3>
           {!sample&&!!tutor.rating?.count&&<b className="text-sm text-emerald">★ {tutor.rating.average} · {tutor.rating.count} {language==='ar'?'تقييمات':'ratings'}</b>}
-          <p className="text-sm text-muted">
+          <p className="text-sm text-[var(--vz-text-2)]">
             {tutor.origin[language]} · {t.tutors.languages}: {tutor.languages[language]}
           </p>
         </div>
@@ -37,33 +37,33 @@ export function TutorCard({ sample, tutor, onBook }: TutorCardProps) {
 
       <div className="mt-4 flex flex-wrap gap-2">
         {tutor.curricula.map((id) => (
-          <span key={id} className="rounded-full bg-sand px-2.5 py-1 text-xs font-medium text-navy">
+          <span key={id} className="rounded-full bg-[var(--vz-surface-2)] px-2.5 py-1 text-xs font-medium text-[var(--vz-text)]">
             {t.curricula[id]}
           </span>
         ))}
       </div>
       <div className="mt-2 flex flex-wrap gap-2">
         {tutor.subjects.map((id) => (
-          <span key={id} className="rounded-full border border-sand-dark px-2.5 py-1 text-xs text-muted">
+          <span key={id} className="rounded-full border border-sand-dark px-2.5 py-1 text-xs text-[var(--vz-text-2)]">
             {t.subjects[id]}
           </span>
         ))}
       </div>
 
       <div className="mt-4 flex flex-wrap gap-2">
-        <span className="rounded-full bg-emerald/10 px-2.5 py-1 text-xs font-semibold text-emerald-dark">
+        <span className="rounded-full bg-[var(--vz-accent)]/10 px-2.5 py-1 text-xs font-semibold text-[var(--vz-accent)]">
           {sample ? (language==='ar'?'ملف تجريبي':'Sample profile') : t.tutors.verified}
         </span>
         {tutor.gender === 'female' ? (
-          <span className="rounded-full bg-navy/10 px-2.5 py-1 text-xs font-semibold text-navy">{t.tutors.female}</span>
+          <span className="rounded-full bg-[var(--vz-surface-2)] px-2.5 py-1 text-xs font-semibold text-[var(--vz-text)]">{t.tutors.female}</span>
         ) : null}
       </div>
 
-      <p className="mt-4 text-sm font-medium leading-6 text-navy">{tutor.result[language]}</p>
+      <p className="mt-4 text-sm font-medium leading-6 text-[var(--vz-text)]">{tutor.result[language]}</p>
 
-      <p className="mt-4 text-sm text-muted">
+      <p className="mt-4 text-sm text-[var(--vz-text-2)]">
         {t.tutors.from}{' '}
-        <span className="text-lg font-bold text-navy">{formatMoney(price, currency, language)}</span>
+        <span className="text-lg font-bold text-[var(--vz-text)]">{formatMoney(price, currency, language)}</span>
       </p>
 
       <Profile tutor={tutor} sample={sample} />
@@ -71,14 +71,14 @@ export function TutorCard({ sample, tutor, onBook }: TutorCardProps) {
         {!sample?<Profile tutor={tutor} sample={false} booking/>:<button
           type="button"
           onClick={() => onBook(tutor)}
-          className="rounded-2xl bg-emerald px-3 py-2.5 text-sm font-semibold text-white hover:bg-emerald-dark"
+          className="rounded-2xl bg-[var(--vz-accent)] px-3 py-2.5 text-sm font-semibold text-[var(--vz-accent-text)] hover:bg-[var(--vz-accent-hover)]"
         >
           {t.tutors.book}
         </button>}
         {brand.whatsappNumber && <a href={whatsappUrl(inquiry)}
           target="_blank"
           rel="noreferrer"
-          className="rounded-2xl border border-navy/15 px-3 py-2.5 text-center text-sm font-semibold text-navy hover:bg-sand"
+          className="rounded-2xl border border-[var(--vz-border-strong)] px-3 py-2.5 text-center text-sm font-semibold text-[var(--vz-text)] hover:bg-[var(--vz-surface-2)]"
         >
           {t.tutors.whatsapp}
         </a>}

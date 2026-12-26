@@ -9,15 +9,15 @@ export function Footer() {
     <footer className="border-t border-sand-dark bg-white">
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 sm:flex-row sm:items-start sm:justify-between sm:px-6">
         <div>
-          <p className="text-lg font-semibold text-navy">{brand.name[language]}</p>
-          <p className="mt-2 max-w-md text-sm text-muted">{t.footer.blurb}</p>
+          <p className="text-lg font-semibold text-[var(--vz-text)]">{brand.name[language]}</p>
+          <p className="mt-2 max-w-md text-sm text-[var(--vz-text-2)]">{t.footer.blurb}</p>
         </div>
         <div className="text-sm">
-          <p className="font-semibold text-navy">{t.footer.contact}</p>
-          {brand.supportEmail && <a className="ltr-isolate mt-2 block text-muted hover:text-navy" href={`mailto:${brand.supportEmail}`} dir="ltr">
+          <p className="font-semibold text-[var(--vz-text)]">{t.footer.contact}</p>
+          {brand.supportEmail && <a className="ltr-isolate mt-2 block text-[var(--vz-text-2)] hover:text-[var(--vz-text)]" href={`mailto:${brand.supportEmail}`} dir="ltr">
             {brand.supportEmail}
           </a>}
-          {brand.whatsappNumber && <a className="ltr-isolate mt-1 block text-muted hover:text-navy"
+          {brand.whatsappNumber && <a className="ltr-isolate mt-1 block text-[var(--vz-text-2)] hover:text-[var(--vz-text)]"
             href={whatsappUrl(t.whatsapp.defaultMessage)}
             target="_blank"
             rel="noreferrer"
@@ -26,7 +26,7 @@ export function Footer() {
           </a>}
         </div>
       </div>
-      <div className="border-t border-sand-dark px-4 py-4 text-center text-xs text-muted">
+      <div className="border-t border-sand-dark px-4 py-4 text-center text-xs text-[var(--vz-text-2)]">
         © {new Date().getFullYear()} {brand.name[language]}. {t.footer.rights}
       </div>
     </footer>
