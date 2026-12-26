@@ -3,17 +3,17 @@
 @theme {
   --font-sans: "Plus Jakarta Sans", "IBM Plex Sans Arabic", ui-sans-serif, system-ui, sans-serif;
   --font-arabic: "IBM Plex Sans Arabic", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
-  --color-navy: #111827;
-  --color-navy-deep: #090d16;
-  --color-navy-soft: #163056;
-  --color-emerald: #1b7a5a;
-  --color-emerald-dark: #146348;
-  --color-sand: #f4ede3;
-  --color-sand-dark: #e6d8c4;
-  --color-gold: #f59e0b;
-  --color-ink: #122033;
-  --color-muted: #5b6778;
-  --color-paper: #f7f4ef;
+  --color-navy: #0f172a;
+  --color-navy-deep: #0b1220;
+  --color-navy-soft: #1e3a8a;
+  --color-emerald: #1d4ed8;
+  --color-emerald-dark: #1e40af;
+  --color-sand: #f1f5f9;
+  --color-sand-dark: #e2e8f0;
+  --color-gold: #d97706;
+  --color-ink: #0f172a;
+  --color-muted: #475569;
+  --color-paper: #f8fafc;
 }
 
 html {
@@ -44,9 +44,9 @@ html[lang="ar"] body {
 
 .hero-grid {
   background-image:
-    radial-gradient(ellipse 80% 60% at 80% 0%, rgba(27, 122, 90, 0.28), transparent 55%),
-    radial-gradient(ellipse 50% 40% at 10% 90%, rgba(196, 164, 106, 0.18), transparent 50%),
-    linear-gradient(180deg, #111827 0%, #090d16 100%);
+    radial-gradient(ellipse 70% 55% at 85% 0%, rgba(29, 78, 216, 0.10), transparent 60%),
+    radial-gradient(ellipse 50% 40% at 5% 100%, rgba(217, 119, 6, 0.08), transparent 55%),
+    linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
 }
 
 .card-shadow {
@@ -64,32 +64,32 @@ html[dir="rtl"] .ltr-isolate {
 }
 .mq-account{color:#111827;overflow-wrap:anywhere;font-size:14px}
 .mq-account h3{margin-top:24px;font-weight:700;font-size:17px}
-.mq-account article{border:1px solid #e6d8c4;border-radius:14px;margin:12px 0;padding:14px}
+.mq-account article{border:1px solid #e2e8f0;border-radius:14px;margin:12px 0;padding:14px}
 .mq-account p{margin:8px 0}
 .mq-account label{display:block;font-weight:600}
 .mq-account :is(input,select,button){padding:11px 14px;margin:6px 0 12px;border-radius:12px;min-height:44px}
-.mq-account :is(input,select){border:1px solid #aeb8c2;width:100%;background:white}
-.mq-account button{background:#111827;color:white;font-weight:600;cursor:pointer;margin-inline-end:6px}
+.mq-account :is(input,select){border:1px solid #94a3b8;width:100%;background:white}
+.mq-account button{background:#1d4ed8;color:white;font-weight:600;cursor:pointer;margin-inline-end:6px}
 .mq-account button:disabled{opacity:.55;cursor:not-allowed}
 .mq-account article button{display:block}
 .marketplace{scroll-margin:90px;color:#111827}
-.marketplace .panel{border:1px solid #e6d8c4;background:white;padding:24px;border-radius:20px;margin-top:18px;overflow-wrap:anywhere}
-.marketplace :is(button,input:not([type=checkbox]),textarea,select){border-radius:10px;padding:10px 12px;border:1px solid #d5d9de;min-height:44px;max-width:100%;margin:6px 0}
+.marketplace .panel{border:1px solid #e2e8f0;background:white;padding:24px;border-radius:20px;margin-top:18px;overflow-wrap:anywhere}
+.marketplace :is(button,input:not([type=checkbox]),textarea,select){border-radius:10px;padding:10px 12px;border:1px solid #cbd5e1;min-height:44px;max-width:100%;margin:6px 0}
 .marketplace label :is(input:not([type=checkbox]),select,textarea){width:100%;display:block}
-.marketplace button{background:#111827;color:white;font-weight:600;cursor:pointer;margin-inline-end:10px}
-.marketplace button:hover{background:#146348}
+.marketplace button{background:#1d4ed8;color:white;font-weight:600;cursor:pointer;margin-inline-end:10px}
+.marketplace button:hover{background:#1e40af}
 .marketplace button:disabled{opacity:.55}
 .marketplace label{font-size:14px;font-weight:600}
 .marketplace article p{margin-block:8px}
 .mq-summary,.mq-layout,.days{display:grid;gap:12px}
-.mq-summary{grid-template-columns:repeat(3,1fr);margin:14px 0 24px;color:#fff;background:#111827;border-radius:20px;padding:20px}
-.mq-summary b{display:block;color:#ffbd4b;font-size:30px}
+.mq-summary{grid-template-columns:repeat(3,1fr);margin:14px 0 24px;color:#fff;background:#0f172a;border-radius:20px;padding:20px}
+.mq-summary b{display:block;color:#fbbf24;font-size:30px}
 .mq-layout{grid-template-columns:minmax(170px,24%) 1fr;gap:28px;min-height:320px}
-.mq-layout aside{border-inline-end:1px solid #e6d8c4;padding-inline-end:16px}
-.mq-layout aside :is(button,a){display:block;text-align:start;padding:9px 13px;width:100%;margin:4px 0;background:none;color:#183252;font-weight:600}
-.mq-layout aside button[aria-pressed=true],.days button[aria-pressed=true]{background:#e2f5ee;color:#115641}
+.mq-layout aside{border-inline-end:1px solid #e2e8f0;padding-inline-end:16px}
+.mq-layout aside :is(button,a){display:block;text-align:start;padding:9px 13px;width:100%;margin:4px 0;background:none;color:#0f172a;font-weight:600}
+.mq-layout aside button[aria-pressed=true],.days button[aria-pressed=true]{background:#eff6ff;color:#1e3a8a}
 .mq-account .days{grid-template-columns:repeat(7,1fr);gap:4px}
 .mq-account .days button{padding:8px 2px;margin:0;font-size:12px}
-.mq-profile,.schedule form{padding:18px;border-radius:16px;background:#f7f4ef;line-height:1.9;margin-top:12px}
-.mq-account summary{cursor:pointer;color:#16634e;font-weight:700}
+.mq-profile,.schedule form{padding:18px;border-radius:16px;background:#f8fafc;line-height:1.9;margin-top:12px}
+.mq-account summary{cursor:pointer;color:#1d4ed8;font-weight:700}
 @media(max-width:720px){.mq-layout{grid-template-columns:1fr;gap:4px}.mq-layout aside{display:flex;flex-wrap:wrap;border:0;padding:0}.mq-layout aside :is(button,a){width:auto;margin:0;padding:8px}.mq-layout aside p{width:100%}.mq-account .days{grid-template-columns:repeat(4,1fr)}.mq-summary{padding:14px;font-size:12px}}
