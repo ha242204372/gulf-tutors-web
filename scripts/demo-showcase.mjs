@@ -14,6 +14,17 @@ async function passwordHash(password) {
  return salt + ':' + (await derive(password, salt, 64)).toString('hex')
 }
 
+// Open availability for the showcase tutors: each hour from 16:00 to 21:00 Riyadh time, for the next 14 days.
+// Without these rows nothing can be booked or rescheduled. Safe to run again.
+async function addAvailability(client) {
+ const r = await client.query(`INSERT INTO teaching_slots(teacher,starts_at)
+  SELECT t.teacher_account, date_trunc('day', now()) + (d || ' days')::interval + (h || ' hours')::interval
+  FROM tutors t, generate_series(1,14) d, generate_series(13,18) h
+  WHERE t.slug LIKE 'showcase-%' AND t.teacher_account IS NOT NULL
+  ON CONFLICT DO NOTHING`)
+ return r.rowCount
+}
+
 async function main() {
  if (process.env.DEMO_SHOWCASE !== '1') {
   console.log('Set DEMO_SHOWCASE=1 to load the showcase data.')
@@ -29,7 +40,8 @@ async function main() {
   if (existing) {
    // Earlier loads left paid_at empty, so the Insights month totals showed zero. Fill it in; nothing else changes.
    const fixed = await client.query("UPDATE package_orders SET paid_at=coalesce(paid_at,created_at) WHERE invoice_id LIKE 'showcase-%' AND paid_at IS NULL")
-   console.log(`Showcase data is already loaded; paid dates filled for ${fixed.rowCount} orders.`)
+   const slots = await addAvailability(client)
+   console.log(`Showcase data is already loaded; paid dates filled for ${fixed.rowCount} orders; ${slots} availability slots added.`)
    return
   }
   const hash = await passwordHash(password)
@@ -111,6 +123,7 @@ async function main() {
    await client.query(`INSERT INTO alerts(owner_id,kind,ref)
     SELECT p.id,'support','showcase-'||n FROM generate_series(1,10) n JOIN accounts p ON p.email='showcase-parent'||n||'@example.invalid'`)
 
+   await addAvailability(client)
    await client.query('COMMIT')
   } catch (error) {
    await client.query('ROLLBACK')
