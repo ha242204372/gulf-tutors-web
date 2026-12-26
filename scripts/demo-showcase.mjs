@@ -27,7 +27,9 @@ async function main() {
  try {
   const {rows: [existing]} = await client.query("SELECT 1 AS found FROM accounts WHERE email='showcase-parent1@example.invalid'")
   if (existing) {
-   console.log('Showcase data is already loaded; nothing changed.')
+   // Earlier loads left paid_at empty, so the Insights month totals showed zero. Fill it in; nothing else changes.
+   const fixed = await client.query("UPDATE package_orders SET paid_at=coalesce(paid_at,created_at) WHERE invoice_id LIKE 'showcase-%' AND paid_at IS NULL")
+   console.log(`Showcase data is already loaded; paid dates filled for ${fixed.rowCount} orders.`)
    return
   }
   const hash = await passwordHash(password)
@@ -97,8 +99,8 @@ async function main() {
    // Orders (test environment, so they do not count as real payments), support cases and alerts.
    // A purge can empty fee_history; the order trigger then has no rate. Restore the schema default (40%) the same way migration 019 does.
    await client.query('INSERT INTO fee_history(rate) SELECT 40 WHERE NOT EXISTS (SELECT 1 FROM fee_history)')
-   await client.query(`INSERT INTO package_orders(account_id,package_id,amount_minor,currency,status,invoice_id,environment)
-    SELECT p.id,(SELECT id FROM packages ORDER BY sort_order,slug LIMIT 1),81900,'SAR','paid','showcase-inv-'||n,'test'
+   await client.query(`INSERT INTO package_orders(account_id,package_id,amount_minor,currency,status,invoice_id,environment,paid_at)
+    SELECT p.id,(SELECT id FROM packages ORDER BY sort_order,slug LIMIT 1),81900,'SAR','paid','showcase-inv-'||n,'test',now()-(n||' days')::interval
     FROM generate_series(1,10) n JOIN accounts p ON p.email='showcase-parent'||n||'@example.invalid'`)
    await client.query(`INSERT INTO support_cases(owner_id,body,reply,state,decided_at)
     SELECT p.id,'Showcase question '||n||': how do I change my weekly plan?',
