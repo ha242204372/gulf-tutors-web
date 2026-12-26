@@ -116,7 +116,7 @@ export function Market(){
  <label className="self-center"><input type="checkbox" name="female" defaultChecked={finder.femaleOnly}/> {tr('Female tutor only','معلمة فقط')}</label>
  <strong>{currency} {rate.toFixed(2)} / {tr('lesson','حصة')}</strong></div>
  {step===3&&<div className="col-span-full"><h3 className="text-xl font-bold">{tr('03 · Review your request','٠٣ · راجع الطلب')}</h3>
- <p>{review.board?review.board+' · IGCSE / O & A Levels':t.curricula[cur]} · {t.subjects[review.subject as SubjectId]} · {t.grades[review.grade as GradeId]} · {words[review.goal]} {review.target}</p>
+ <p>{review.board||t.curricula[cur]} · {t.subjects[review.subject as SubjectId]} · {t.grades[review.grade as GradeId]} · {words[review.goal]} {review.target}</p>
  <p>{review.city&&review.city+' · '}{review.slot.replace('T',' ')} {zone} · {review.exam} {review.female&&tr('Female only','معلمة فقط')}</p>
  {review.minimum&&<p>{tr('Budget range','نطاق الميزانية')} · {currency} {review.minimum} – {review.budget} {hourly?tr('per hour','بالساعة'):tr('total','الإجمالي')}</p>}
  <p>{review.sessions} × {rate.toFixed(2)} {currency} · {tr('Total','المجموع')} {currency} {total}</p><p>{review.screening}</p></div>}
@@ -126,7 +126,7 @@ export function Market(){
  {role&&!posting&&<div hidden={!!detail}><JobShelf role={role} rows={rows} words={words} zone={zone} busy={busy} save={v=>load({action:'saveJob',id:v.id,saved:!v.saved})}/></div>}
  {detail&&<a href="#jobs" className="block my-4">← {tr('All requests','كل الطلبات')}</a>}
  {detail&&role&&!busy&&!rows.some(v=>v.id===detail)&&<p>{tr('This request is no longer available.','هذا الطلب لم يعد متاحاً.')}</p>}
- {!posting&&detail&&rows.filter(v=>detail===v.id).map(v=><article key={v.id} className="panel"><div className="flex justify-between gap-3 flex-wrap"><h3 className="font-bold text-lg">{v.learner_id&&students.find(s=>s.id===v.learner_id)?.nickname+' · '}{t.subjects[v.subject]} · {v.board?'IGCSE / O & A Levels':t.curricula[v.curriculum]}</h3><b>{v.cancelled?tr('Assessment cancelled','تم إلغاء التقييم'):words[v.state]}</b></div>
+ {!posting&&detail&&rows.filter(v=>detail===v.id).map(v=><article key={v.id} className="panel"><div className="flex justify-between gap-3 flex-wrap"><h3 className="font-bold text-lg">{v.learner_id&&students.find(s=>s.id===v.learner_id)?.nickname+' · '}{t.subjects[v.subject]} · {v.board||t.curricula[v.curriculum]}</h3><b>{v.cancelled?tr('Assessment cancelled','تم إلغاء التقييم'):words[v.state]}</b></div>
  {teacher&&(v.saved||v.state==='open')&&<button disabled={busy} onClick={()=>load({action:'saveJob',id:v.id,saved:!v.saved})}>{v.saved?tr('Remove from saved','إزالة من المحفوظات'):tr('Save job','حفظ الطلب')}</button>}
  {!teacher&&<p>{v.screening}</p>}<p>{v.baseline&&v.target_grade&&<bdi>{v.baseline} → {v.target_grade}</bdi>}</p>
  <p>{v.city}{v.city&&v.board?' · ':''}{v.board} · {v.currency} {(v.budget/v.sessions).toFixed(2)} / {tr('lesson','حصة')}</p>
