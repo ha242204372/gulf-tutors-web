@@ -17,9 +17,8 @@
 }
 
 
-/* Two themes. The switch sets <html data-theme="light|dark">. Components read these variables. */
-:root,
-:root[data-theme="light"] {
+/* Theme library. The ids match src/theme/library.ts. The switch sets <html data-theme="<id>">. */
+:root, :root[data-theme="royal"] {
   --vz-bg: #f8fafc;
   --vz-surface: #ffffff;
   --vz-surface-2: #f1f5f9;
@@ -33,7 +32,49 @@
   --vz-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 10px 24px -18px rgba(15, 23, 42, 0.18);
 }
 
-:root[data-theme="dark"] {
+:root[data-theme="sand"] {
+  --vz-bg: #f7f4ef;
+  --vz-surface: #fffdf9;
+  --vz-surface-2: #f1ebe0;
+  --vz-text: #2b2118;
+  --vz-text-2: #6b5d4f;
+  --vz-border: #e6d8c4;
+  --vz-border-strong: #cdbb9f;
+  --vz-accent: #b45309;
+  --vz-accent-hover: #92400e;
+  --vz-accent-text: #ffffff;
+  --vz-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 10px 24px -18px rgba(15, 23, 42, 0.18);
+}
+
+:root[data-theme="emerald"] {
+  --vz-bg: #f5faf7;
+  --vz-surface: #ffffff;
+  --vz-surface-2: #e9f5ee;
+  --vz-text: #0f2a20;
+  --vz-text-2: #3d5a4e;
+  --vz-border: #d3e7dc;
+  --vz-border-strong: #b5d4c4;
+  --vz-accent: #0f7a5a;
+  --vz-accent-hover: #0b5c44;
+  --vz-accent-text: #ffffff;
+  --vz-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 10px 24px -18px rgba(15, 23, 42, 0.18);
+}
+
+:root[data-theme="violet"] {
+  --vz-bg: #f7f5fb;
+  --vz-surface: #ffffff;
+  --vz-surface-2: #efeaf8;
+  --vz-text: #1e1b2e;
+  --vz-text-2: #554f6b;
+  --vz-border: #e0d9ef;
+  --vz-border-strong: #c6bddf;
+  --vz-accent: #6d28d9;
+  --vz-accent-hover: #5b21b6;
+  --vz-accent-text: #ffffff;
+  --vz-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 10px 24px -18px rgba(15, 23, 42, 0.18);
+}
+
+:root[data-theme="midnight"] {
   color-scheme: dark;
   --vz-bg: #0b1a24;
   --vz-surface: #10253a;
@@ -45,6 +86,21 @@
   --vz-accent: #2caa95;
   --vz-accent-hover: #9ef6d7;
   --vz-accent-text: #06202b;
+  --vz-shadow: 0 20px 50px -28px rgba(0, 0, 0, 0.6);
+}
+
+:root[data-theme="graphite"] {
+  color-scheme: dark;
+  --vz-bg: #0f1115;
+  --vz-surface: #181b22;
+  --vz-surface-2: #222631;
+  --vz-text: #f3f4f6;
+  --vz-text-2: #a7adba;
+  --vz-border: #2c313d;
+  --vz-border-strong: #3e4555;
+  --vz-accent: #60a5fa;
+  --vz-accent-hover: #93c5fd;
+  --vz-accent-text: #0b1220;
   --vz-shadow: 0 20px 50px -28px rgba(0, 0, 0, 0.6);
 }
 
