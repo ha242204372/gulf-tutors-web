@@ -4,6 +4,8 @@ import {loadEnv} from '../scripts/load-env.mjs'
 export function classrooms(app,db){
  loadEnv('.env.media.local')
  const preview=earlyDemo()
+ // How long before the lesson time the room opens. Default 10 minutes; set JOIN_EARLY_MINUTES to change it (0 to 1440).
+ const earlyMinutes=Math.min(1440,Math.max(0,Number.isInteger(Number(process.env.JOIN_EARLY_MINUTES))&&process.env.JOIN_EARLY_MINUTES!==''?Number(process.env.JOIN_EARLY_MINUTES):10))
  app.post('/api/lesson',async(req,res)=>{
   const {id,action,body}=req.body
   const uid=req.user?.id
@@ -38,7 +40,7 @@ export function classrooms(app,db){
    try{
     await client.query('BEGIN')
     const access=await client.query(`SELECT id FROM assessment_bookings WHERE id=$1 AND (account_id=$2 OR teacher_account=$2)
-     AND (($3 AND status='closed') OR (NOT $3 AND status='scheduled' AND ($4::boolean OR now()>=intro_time-interval '10 minutes') AND now()<intro_time+interval '1 hour')) FOR UPDATE`,[id,uid,archive,preview])
+     AND (($3 AND status='closed') OR (NOT $3 AND status='scheduled' AND ($4::boolean OR now()>=intro_time-($5::int*interval '1 minute')) AND now()<intro_time+interval '1 hour')) FOR UPDATE`,[id,uid,archive,preview,earlyMinutes])
     if(!access.rowCount){await client.query('ROLLBACK');return res.sendStatus(409)}
     const {rows:[board]}=await client.query("SELECT rev,CASE WHEN rev=$2 THEN NULL ELSE lines END AS lines FROM lesson_boards WHERE booking_id=$1",[id,!archive&&!line&&!undo&&Number.isSafeInteger(after)?after:null])
     const lines=board?.lines||[]
@@ -61,7 +63,7 @@ export function classrooms(app,db){
    const {LIVEKIT_API_KEY:key,LIVEKIT_API_SECRET:secret,LIVEKIT_URL:url}=process.env
    if(!key||!secret||!url)return res.sendStatus(503)
    const end=+l.intro_time+3600000
-   if(l.status!=='scheduled'||(!preview&&Date.now()<+l.intro_time-600000)||Date.now()>=end)return res.sendStatus(409)
+   if(l.status!=='scheduled'||(!preview&&Date.now()<+l.intro_time-earlyMinutes*60000)||Date.now()>=end)return res.sendStatus(409)
    const observe=req.body.observe===true
    if(observe&&req.user.role!=='parent')return res.sendStatus(403)
    const token=new AccessToken(key,secret,{identity:observe?'observer-'+uid:uid,name:observe?'Parent observer':req.user.role,ttl:Math.min(300,Math.max(1,Math.floor((end-Date.now())/1000)))})
