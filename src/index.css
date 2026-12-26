@@ -16,6 +16,38 @@
   --color-paper: #f8fafc;
 }
 
+
+/* Two themes. The switch sets <html data-theme="light|dark">. Components read these variables. */
+:root,
+:root[data-theme="light"] {
+  --vz-bg: #f8fafc;
+  --vz-surface: #ffffff;
+  --vz-surface-2: #f1f5f9;
+  --vz-text: #0f172a;
+  --vz-text-2: #475569;
+  --vz-border: #e2e8f0;
+  --vz-border-strong: #cbd5e1;
+  --vz-accent: #1d4ed8;
+  --vz-accent-hover: #1e40af;
+  --vz-accent-text: #ffffff;
+  --vz-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 10px 24px -18px rgba(15, 23, 42, 0.18);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --vz-bg: #0b1a24;
+  --vz-surface: #10253a;
+  --vz-surface-2: #163048;
+  --vz-text: #f1f5f9;
+  --vz-text-2: #b6c6d3;
+  --vz-border: #2b4a63;
+  --vz-border-strong: #3d6080;
+  --vz-accent: #2caa95;
+  --vz-accent-hover: #9ef6d7;
+  --vz-accent-text: #06202b;
+  --vz-shadow: 0 20px 50px -28px rgba(0, 0, 0, 0.6);
+}
+
 html {
   scroll-behavior: smooth;
 }
@@ -28,8 +60,8 @@ body,
 
 body {
   margin: 0;
-  background: var(--color-paper);
-  color: var(--color-ink);
+  background: var(--vz-bg);
+  color: var(--vz-text);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
@@ -43,10 +75,7 @@ html[lang="ar"] body {
 }
 
 .hero-grid {
-  background-image:
-    radial-gradient(ellipse 70% 55% at 85% 0%, rgba(29, 78, 216, 0.10), transparent 60%),
-    radial-gradient(ellipse 50% 40% at 5% 100%, rgba(217, 119, 6, 0.08), transparent 55%),
-    linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+  background-image: linear-gradient(180deg, var(--vz-surface) 0%, var(--vz-bg) 100%);
 }
 
 .card-shadow {

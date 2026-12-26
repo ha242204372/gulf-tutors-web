@@ -8,11 +8,11 @@ export function ImpersonationBanner({email, ar}: {email: string; ar: boolean}) {
   location.reload()
  }
  return (
-  <div role="status" className="fixed inset-x-0 top-0 z-[60] flex flex-wrap items-center justify-between gap-3 border-b border-blue-200 bg-blue-50 px-4 py-3 text-sm text-slate-900">
+  <div role="status" className="fixed inset-x-0 top-0 z-[60] flex flex-wrap items-center justify-between gap-3 border-b border-[var(--vz-border)] bg-[var(--vz-surface-2)] px-4 py-3 text-sm text-[var(--vz-text)]">
    <span className="min-w-0 truncate">
     {t('Acting as', 'تعمل كحساب')} <strong>{email}</strong> {t('(test account)', '(حساب تجريبي)')}
    </span>
-   <button type="button" onClick={() => void back()} className="min-h-10 rounded-xl bg-blue-700 px-4 font-bold text-white hover:bg-blue-800">
+   <button type="button" onClick={() => void back()} className="min-h-10 rounded-xl bg-[var(--vz-accent)] px-4 font-bold text-[var(--vz-accent-text)] hover:bg-[var(--vz-accent-hover)]">
     {t('Back to admin', 'العودة إلى المشرف')}
    </button>
   </div>

@@ -4,12 +4,12 @@ type Row = {id: string; email: string; role: 'parent' | 'tutor' | 'admin'; creat
 type Issued = {email: string; temporaryPassword: string}
 const roles: Row['role'][] = ['parent', 'tutor', 'admin']
 
-const card = 'rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6'
-const input = 'w-full min-h-11 rounded-xl border border-slate-300 bg-white px-3 py-2 text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:outline-none focus:ring-2 focus:ring-blue-600/20'
-const label = 'grid gap-1.5 text-sm font-semibold text-slate-700'
+const card = 'rounded-2xl border border-[var(--vz-border)] bg-[var(--vz-surface)] p-5 shadow-sm sm:p-6'
+const input = 'w-full min-h-11 rounded-xl border border-[var(--vz-border-strong)] bg-[var(--vz-surface)] px-3 py-2 text-[var(--vz-text)] placeholder:text-[var(--vz-text-2)] focus:border-[var(--vz-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--vz-accent)]/25'
+const label = 'grid gap-1.5 text-sm font-semibold text-[var(--vz-text-2)]'
 const button = 'min-h-11 rounded-xl px-4 font-bold transition disabled:cursor-not-allowed disabled:opacity-40'
-const primary = `${button} bg-blue-700 text-slate-900 hover:bg-blue-800`
-const ghost = `${button} border border-slate-300 text-slate-800 hover:bg-slate-100`
+const primary = `${button} bg-blue-700 text-[var(--vz-text)] hover:bg-blue-800`
+const ghost = `${button} border border-[var(--vz-border-strong)] text-[var(--vz-text)] hover:bg-[var(--vz-surface-2)]`
 const danger = `${button} border border-rose-300 text-rose-700 hover:bg-rose-50`
 const badge = 'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold'
 
@@ -122,8 +122,8 @@ export function AdminUsers({ar, currentId}: {ar: boolean; currentId?: string}) {
  return (
   <section className="mx-auto grid w-full max-w-5xl gap-6 px-1 py-2" aria-labelledby="admin-users-title">
    <header className="grid gap-1">
-    <h2 id="admin-users-title" className="text-2xl font-extrabold text-slate-900">{t('Users', 'المستخدمون')}</h2>
-    <p className="text-sm text-slate-600">{t('Each account has one role. Changing a role, resetting a password or disabling an account signs that user out.', 'لكل حساب دور واحد. تغيير الدور أو إعادة تعيين كلمة المرور أو تعطيل الحساب يسجل خروج المستخدم.')}</p>
+    <h2 id="admin-users-title" className="text-2xl font-extrabold text-[var(--vz-text)]">{t('Users', 'المستخدمون')}</h2>
+    <p className="text-sm text-[var(--vz-text-2)]">{t('Each account has one role. Changing a role, resetting a password or disabling an account signs that user out.', 'لكل حساب دور واحد. تغيير الدور أو إعادة تعيين كلمة المرور أو تعطيل الحساب يسجل خروج المستخدم.')}</p>
    </header>
 
    <form onSubmit={create} className={`${card} grid gap-4 sm:grid-cols-[1fr_160px_auto] sm:items-end`} aria-label={t('Add user', 'مستخدم جديد')}>
@@ -141,12 +141,12 @@ export function AdminUsers({ar, currentId}: {ar: boolean; currentId?: string}) {
    </form>
 
    {issued && (
-    <div role="status" className={`${card} grid gap-3 border-blue-200 bg-blue-50`}>
-     <p className="text-sm text-slate-900">
+    <div role="status" className={`${card} grid gap-3 border-[var(--vz-border)] bg-[var(--vz-surface-2)]`}>
+     <p className="text-sm text-[var(--vz-text)]">
       {t(`Temporary password for ${issued.email}. Copy it now: it is shown only once. The user must choose a new password at sign-in.`,
         `كلمة المرور المؤقتة لـ ${issued.email}. انسخها الآن: تظهر مرة واحدة فقط. يجب على المستخدم اختيار كلمة مرور جديدة عند تسجيل الدخول.`)}
      </p>
-     <code className="break-all rounded-xl bg-slate-900 px-4 py-3 font-mono text-lg text-emerald-300">{issued.temporaryPassword}</code>
+     <code className="break-all rounded-xl bg-[var(--vz-bg)] px-4 py-3 font-mono text-lg text-[var(--vz-accent)]">{issued.temporaryPassword}</code>
      <div className="flex flex-wrap gap-3">
       <button type="button" className={primary} onClick={() => void navigator.clipboard?.writeText(issued.temporaryPassword)}>{t('Copy', 'نسخ')}</button>
       <button type="button" className={ghost} onClick={() => setIssued(null)}>{t('Done, hide it', 'تم، أخفِها')}</button>
@@ -157,10 +157,10 @@ export function AdminUsers({ar, currentId}: {ar: boolean; currentId?: string}) {
    <div className="grid gap-3">
     <div className="flex flex-wrap items-center justify-between gap-3">
      <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={t('Search by email', 'ابحث بالبريد الإلكتروني')} aria-label={t('Search by email', 'ابحث بالبريد الإلكتروني')} className={`${input} sm:max-w-sm`} />
-     <span className="text-sm text-slate-600">{rows.length} {t('accounts', 'حسابات')}</span>
+     <span className="text-sm text-[var(--vz-text-2)]">{rows.length} {t('accounts', 'حسابات')}</span>
     </div>
-    {message && <p role="alert" className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-800">{message}</p>}
-    {loading && <p className="text-sm text-slate-600">{t('Loading…', 'جارٍ التحميل…')}</p>}
+    {message && <p role="alert" className="rounded-xl border border-[var(--vz-border)] bg-[var(--vz-surface-2)] px-4 py-3 text-sm text-[var(--vz-text)]">{message}</p>}
+    {loading && <p className="text-sm text-[var(--vz-text-2)]">{t('Loading…', 'جارٍ التحميل…')}</p>}
    </div>
 
    <ul className="grid gap-3">
@@ -176,23 +176,23 @@ export function AdminUsers({ar, currentId}: {ar: boolean; currentId?: string}) {
         aria-expanded={expanded}
         aria-controls={panelId}
         onClick={() => setOpenId(expanded ? null : row.id)}
-        className="flex w-full min-h-14 items-center justify-between gap-4 px-5 py-4 text-start transition hover:bg-slate-50 sm:px-6"
+        className="flex w-full min-h-14 items-center justify-between gap-4 px-5 py-4 text-start transition hover:bg-[var(--vz-surface-2)] sm:px-6"
        >
         <span className="grid min-w-0 gap-2">
-         <span className="truncate text-base font-bold text-slate-900">{row.email}{own && <span className="ms-2 text-xs font-semibold text-blue-700">({t('you', 'آپ')})</span>}</span>
+         <span className="truncate text-base font-bold text-[var(--vz-text)]">{row.email}{own && <span className="ms-2 text-xs font-semibold text-[var(--vz-accent)]">({t('you', 'آپ')})</span>}</span>
          <span className="flex flex-wrap gap-2">
-          <span className={`${badge} bg-slate-100 text-slate-700`}>{row.role}</span>
+          <span className={`${badge} bg-[var(--vz-surface-2)] text-[var(--vz-text-2)]`}>{row.role}</span>
           <span className={`${badge} ${row.disabled_at ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-700'}`}>{row.disabled_at ? t('Disabled', 'معطل') : t('Active', 'نشط')}</span>
           {row.must_change_password && <span className={`${badge} bg-amber-50 text-amber-800`}>{t('Temporary password', 'كلمة مرور مؤقتة')}</span>}
           {row.test_account && <span className={`${badge} bg-violet-50 text-violet-800`}>{t('Test account', 'حساب تجريبي')}</span>}
           {row.application_status && <span className={`${badge} bg-sky-50 text-sky-800`}>{t('Tutor', 'مدرس')}: {row.application_status}</span>}
          </span>
         </span>
-        <span aria-hidden="true" className={`shrink-0 text-xl text-slate-600 transition-transform ${expanded ? 'rotate-180' : ''}`}>⌄</span>
+        <span aria-hidden="true" className={`shrink-0 text-xl text-[var(--vz-text-2)] transition-transform ${expanded ? 'rotate-180' : ''}`}>⌄</span>
        </button>
 
        {expanded && (
-        <div id={panelId} className="grid gap-4 border-t border-slate-200 px-5 py-5 sm:px-6">
+        <div id={panelId} className="grid gap-4 border-t border-[var(--vz-border)] px-5 py-5 sm:px-6">
          <div className="grid gap-3 sm:grid-cols-[minmax(0,220px)_1fr] sm:items-end">
           <label className={label}>
            {t('Change role', 'تغيير الدور')}
@@ -204,7 +204,7 @@ export function AdminUsers({ar, currentId}: {ar: boolean; currentId?: string}) {
            <button type="button" className={primary} disabled={own || !changed} onClick={() => saveRole(row)}>{t('Save role', 'حفظ الدور')}</button>
           </div>
          </div>
-         <div className="flex flex-wrap gap-2 border-t border-slate-200 pt-4">
+         <div className="flex flex-wrap gap-2 border-t border-[var(--vz-border)] pt-4">
           {row.test_account && <button type="button" className={primary} disabled={own} onClick={() => void enterAs(row)}>{t('Sign in as', 'الدخول كهذا الحساب')}</button>}
           <button type="button" className={ghost} disabled={own || row.role === 'admin'} onClick={() => toggleTest(row)}>{row.test_account ? t('Remove test flag', 'إزالة علامة التجربة') : t('Mark as test account', 'تعيين كحساب تجريبي')}</button>
           <button type="button" className={ghost} disabled={own} onClick={() => resetPassword(row)}>{t('Reset password', 'إعادة تعيين كلمة المرور')}</button>
@@ -212,14 +212,14 @@ export function AdminUsers({ar, currentId}: {ar: boolean; currentId?: string}) {
            {row.disabled_at ? t('Enable account', 'تفعيل الحساب') : t('Disable account', 'تعطيل الحساب')}
           </button>
          </div>
-         {own && <p className="text-xs text-slate-600">{t('You cannot change your own role, reset your password or disable your account.', 'لا يمكنك تغيير دورك أو إعادة تعيين كلمة مرورك أو تعطيل حسابك.')}</p>}
+         {own && <p className="text-xs text-[var(--vz-text-2)]">{t('You cannot change your own role, reset your password or disable your account.', 'لا يمكنك تغيير دورك أو إعادة تعيين كلمة مرورك أو تعطيل حسابك.')}</p>}
         </div>
        )}
       </li>
      )
     })}
    </ul>
-   {!loading && rows.length === 0 && <p className="text-sm text-slate-600">{t('No accounts match this search.', 'لا توجد حسابات مطابقة.')}</p>}
+   {!loading && rows.length === 0 && <p className="text-sm text-[var(--vz-text-2)]">{t('No accounts match this search.', 'لا توجد حسابات مطابقة.')}</p>}
   </section>
  )
 }
