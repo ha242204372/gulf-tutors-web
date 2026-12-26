@@ -2,6 +2,7 @@ import {earlyDemo} from './demo.mjs'
 import {interaction} from './interactions.mjs'
 import {AccessToken,RoomServiceClient,TrackSource} from 'livekit-server-sdk'
 const check=(v,status=403)=>{if(!v)throw Object.assign(Error(),{status})}
+const earlyMinutes=Math.min(1440,Math.max(0,Number.isInteger(Number(process.env.JOIN_EARLY_MINUTES))&&process.env.JOIN_EARLY_MINUTES!==''?Number(process.env.JOIN_EARLY_MINUTES):10))
 const valid=v=>typeof v==='string'&&/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(v)
 export function groups(app,db){
  const demo=earlyDemo()
@@ -12,12 +13,12 @@ export function groups(app,db){
   const uid=req.user?.id
   if(!uid)return res.json({sessions:[],orders:[],mode})
   const sessions=(await db.query(`SELECT s.id,s.batch_id,s.starts_at,s.ended,c.title,e.learner_id,t.teacher_account=$1 AS teacher,
-    a.joined_at,a.seconds_present, (now()>=s.starts_at-interval '10 minutes' OR $2) AND now()<s.starts_at+s.minutes*interval '1 minute' AND NOT s.ended AS available
+    a.joined_at,a.seconds_present, (now()>=s.starts_at-($3::int*interval '1 minute') OR $2) AND now()<s.starts_at+s.minutes*interval '1 minute' AND NOT s.ended AS available
    FROM batch_sessions s JOIN course_batches b ON b.id=s.batch_id JOIN courses c ON c.id=b.course_id
    JOIN batch_instructors i ON i.batch_id=b.id JOIN tutors t ON t.id=i.tutor_id AND t.is_verified AND t.is_active
    LEFT JOIN batch_enrollments e ON e.batch_id=b.id AND e.owner_id=$1
    LEFT JOIN batch_attendance a ON a.session_id=s.id AND a.learner_id=e.learner_id
-   WHERE t.teacher_account=$1 OR e.member IS NOT NULL ORDER BY s.starts_at`,[uid,demo])).rows
+   WHERE t.teacher_account=$1 OR e.member IS NOT NULL ORDER BY s.starts_at`,[uid,demo,earlyMinutes])).rows
   const orders=(await db.query("SELECT batch_id,learner_id,status,needs_review FROM course_orders WHERE owner_id=$1 AND (status='pending' OR needs_review)",[uid])).rows
   const reviews=req.user.role==='admin'?(await db.query("SELECT o.id,c.title,o.amount_halalas,o.environment FROM course_orders o JOIN course_batches b ON b.id=o.batch_id JOIN courses c ON c.id=b.course_id WHERE o.needs_review OR (o.status='pending' AND o.provider_ref IS NULL)")).rows:[]
   res.json({sessions,orders,mode,reviews})
@@ -33,7 +34,7 @@ export function groups(app,db){
   const teacher=s.teacher_account===u.id&&u.role==='tutor',identity=teacher?'teacher':s.member
   check(identity)
   const start=+s.starts_at,end=start+s.minutes*60000,now=Date.now()
-  check(!s.ended&&(demo||now>=start-600000)&&now<end,409)
+  check(!s.ended&&(demo||now>=start-earlyMinutes*60000)&&now<end,409)
   if(action==='pen'){
    check(teacher&&typeof req.body.allow==='boolean')
    await db.query('UPDATE batch_sessions SET open_pen=$2 WHERE id=$1',[id,req.body.allow])
@@ -44,7 +45,7 @@ export function groups(app,db){
   check(key&&secret&&url,503)
   const room='academy-'+id,svc=new RoomServiceClient(url.replace(/^ws/,'http'),key,secret)
   if(action==='join'){
-   const token=new AccessToken(key,secret,{identity,name:teacher?'Tutor':'Student '+identity.slice(0,5),ttl:Math.min(90,Math.ceil((end-now)/1000))})
+   const token=new AccessToken(key,secret,{identity,name:teacher?'Tutor':'Student '+identity.slice(0,5),ttl:Math.min(10800,Math.max(60,Math.ceil((end-now)/1000)))})
    token.addGrant({room,roomJoin:true,canSubscribe:true,canPublish:teacher,canPublishData:false})
    return res.json({url,token:await token.toJwt(),teacher,end})
   }
