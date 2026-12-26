@@ -37,16 +37,16 @@ export function Modal({ open, title, onClose, children,wide }: ModalProps) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-title"
-        className={"relative z-10 max-h-[92vh] w-full overflow-y-auto rounded-t-3xl bg-white p-6 shadow-2xl sm:rounded-3xl sm:p-8 "+(wide?"sm:max-w-5xl":"sm:max-w-lg")}
+        className={"relative z-10 max-h-[92vh] w-full overflow-y-auto rounded-t-3xl bg-[var(--vz-surface)] p-6 shadow-2xl sm:rounded-3xl sm:p-8 "+(wide?"sm:max-w-5xl":"sm:max-w-lg")}
       >
         <div className="mb-5 flex items-start justify-between gap-4">
-          <h2 id="modal-title" className="text-xl font-semibold text-navy">
+          <h2 id="modal-title" className="text-xl font-semibold text-[var(--vz-text)]">
             {title}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full border border-sand-dark px-3 py-1 text-sm text-muted hover:bg-sand"
+            className="rounded-full border border-[var(--vz-border)] px-3 py-1 text-sm text-[var(--vz-text-2)] hover:bg-[var(--vz-surface-2)]"
           >
             ×
           </button>

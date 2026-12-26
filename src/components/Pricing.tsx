@@ -9,7 +9,7 @@ export function Pricing({ onBook }: PricingProps) {
   const { t, currency, setCurrency, language } = useApp()
 
   return (
-    <section id="packages" className="bg-navy py-16 text-sand">
+    <section id="packages" className="bg-[var(--vz-accent)] py-16 text-sand">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
@@ -22,14 +22,14 @@ export function Pricing({ onBook }: PricingProps) {
               <button
                 type="button"
                 onClick={() => setCurrency('SAR')}
-                className={`rounded-full px-3 py-1.5 ${currency === 'SAR' ? 'bg-gold text-navy' : 'text-sand/80'}`}
+                className={`rounded-full px-3 py-1.5 ${currency === 'SAR' ? 'bg-gold text-[var(--vz-text)]' : 'text-sand/80'}`}
               >
                 SAR
               </button>
               <button
                 type="button"
                 onClick={() => setCurrency('AED')}
-                className={`rounded-full px-3 py-1.5 ${currency === 'AED' ? 'bg-gold text-navy' : 'text-sand/80'}`}
+                className={`rounded-full px-3 py-1.5 ${currency === 'AED' ? 'bg-gold text-[var(--vz-text)]' : 'text-sand/80'}`}
               >
                 AED
               </button>
@@ -45,7 +45,7 @@ export function Pricing({ onBook }: PricingProps) {
               <article
                 key={plan.id}
                 className={`flex flex-col rounded-3xl p-6 ${
-                  featured ? 'bg-white text-navy' : 'border border-white/10 bg-white/5 text-sand'
+                  featured ? 'bg-[var(--vz-surface)] text-[var(--vz-text)]' : 'border border-white/10 bg-[var(--vz-surface)]/5 text-sand'
                 }`}
               >
                 {featured ? (
@@ -56,7 +56,7 @@ export function Pricing({ onBook }: PricingProps) {
                   <span className="mb-3 h-6" />
                 )}
                 <h3 className="min-h-14 text-xl font-semibold">{plan.name}</h3>
-                <p className={`mt-1 text-sm ${featured ? 'text-muted' : 'text-sand/70'}`}>{plan.sessions}</p>
+                <p className={`mt-1 text-sm ${featured ? 'text-[var(--vz-text-2)]' : 'text-sand/70'}`}>{plan.sessions}</p>
                 <p className="mt-5 text-3xl font-extrabold">{formatMoney(amount, currency, language)}</p>
                 <ul className={`mt-5 mb-6 space-y-2 text-sm ${featured ? 'text-ink' : 'text-sand/80'}`}>
                   {plan.points.map((point) => (
@@ -70,7 +70,7 @@ export function Pricing({ onBook }: PricingProps) {
                   type="button"
                   onClick={onBook}
                   className={`mt-auto pt-6 rounded-2xl px-4 py-3 text-sm font-semibold ${
-                    featured ? 'bg-navy text-white hover:bg-navy-soft' : 'bg-emerald text-white hover:bg-emerald-dark'
+                    featured ? 'bg-[var(--vz-accent)] text-[var(--vz-accent-text)] hover:bg-[var(--vz-accent-hover)]' : 'bg-emerald text-white hover:bg-emerald-dark'
                   }`}
                 >
                   {t.pricing.cta}

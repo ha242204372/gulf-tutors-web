@@ -6,7 +6,7 @@ export function Footer() {
   const { language, t } = useApp()
 
   return (
-    <footer className="border-t border-sand-dark bg-white">
+    <footer className="border-t border-[var(--vz-border)] bg-[var(--vz-surface)]">
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 sm:flex-row sm:items-start sm:justify-between sm:px-6">
         <div>
           <p className="text-lg font-semibold text-[var(--vz-text)]">{brand.name[language]}</p>
@@ -26,7 +26,7 @@ export function Footer() {
           </a>}
         </div>
       </div>
-      <div className="border-t border-sand-dark px-4 py-4 text-center text-xs text-[var(--vz-text-2)]">
+      <div className="border-t border-[var(--vz-border)] px-4 py-4 text-center text-xs text-[var(--vz-text-2)]">
         © {new Date().getFullYear()} {brand.name[language]}. {t.footer.rights}
       </div>
     </footer>

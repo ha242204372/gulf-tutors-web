@@ -56,13 +56,13 @@ export function TutorGrid({ onBook }: TutorGridProps) {
   return (
     <section id="tutors" className="mx-auto max-w-6xl px-4 py-16 pb-24 sm:px-6">
       <div className="max-w-2xl">
-        <h2 className="text-3xl font-bold tracking-tight text-navy">{t.tutors.heading}</h2>
-        {sample&&<p className="mt-2 text-sm text-muted">{language==="ar"?"نماذج تجريبية فقط":"Illustrative profiles and results · Request a verified match"}</p>}
-        {!sample&&<p className="mt-3 text-muted">{language==='ar'?'اختر معلماً واحجز تقييماً':'Choose a tutor to request an assessment.'}</p>}
+        <h2 className="text-3xl font-bold tracking-tight text-[var(--vz-text)]">{t.tutors.heading}</h2>
+        {sample&&<p className="mt-2 text-sm text-[var(--vz-text-2)]">{language==="ar"?"نماذج تجريبية فقط":"Illustrative profiles and results · Request a verified match"}</p>}
+        {!sample&&<p className="mt-3 text-[var(--vz-text-2)]">{language==='ar'?'اختر معلماً واحجز تقييماً':'Choose a tutor to request an assessment.'}</p>}
       </div>
-      {parent&&!sample&&<div className="mt-4"><button className="rounded-full bg-navy px-5 py-2 text-white" aria-pressed={only} onClick={()=>filter(!only)}>{only?(ar?'جميع المعلمين':'Show all tutors'):(ar?'المفضلة':'♥ Favourites')+' · '+matches.filter(m=>m.saved).length}</button><p role="status">{notice}</p></div>}
+      {parent&&!sample&&<div className="mt-4"><button className="rounded-full bg-[var(--vz-accent)] px-5 py-2 text-[var(--vz-accent-text)]" aria-pressed={only} onClick={()=>filter(!only)}>{only?(ar?'جميع المعلمين':'Show all tutors'):(ar?'المفضلة':'♥ Favourites')+' · '+matches.filter(m=>m.saved).length}</button><p role="status">{notice}</p></div>}
       {filtered.length === 0 ? (
-        <p className="mt-10 rounded-3xl border border-sand-dark bg-white p-6 text-muted">{t.tutors.empty}</p>
+        <p className="mt-10 rounded-3xl border border-[var(--vz-border)] bg-[var(--vz-surface)] p-6 text-[var(--vz-text-2)]">{t.tutors.empty}</p>
       ) : (
         <div className="mt-10 grid gap-5 md:grid-cols-2">
           {filtered.map((tutor) => (

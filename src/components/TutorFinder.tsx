@@ -16,7 +16,7 @@ export function TutorFinder() {
 
   return (
     <form
-      className="card-shadow rounded-3xl border border-sand-dark bg-white p-4 pb-6 sm:p-6"
+      className="card-shadow rounded-3xl border border-[var(--vz-border)] bg-[var(--vz-surface)] p-4 pb-6 sm:p-6"
       onSubmit={(event) => {
         event.preventDefault()
         document.getElementById('tutors')?.scrollIntoView({ behavior: 'smooth' })
@@ -24,15 +24,15 @@ export function TutorFinder() {
     >
       <div className="mb-4 flex items-center justify-between gap-3 pe-14 sm:pe-0">
         <h2 className="text-sm font-semibold uppercase tracking-[0.16em] text-emerald">{t.finder.title}</h2>
-        <button type="button" onClick={resetFinder} className="text-sm text-muted hover:text-navy">
+        <button type="button" onClick={resetFinder} className="text-sm text-[var(--vz-text-2)] hover:text-[var(--vz-text)]">
           {t.finder.reset}
         </button>
       </div>
       <div className="grid gap-3 md:grid-cols-2">
         <label className="block text-sm">
-          <span className="mb-1.5 block font-medium text-navy">{t.finder.curriculum}</span>
+          <span className="mb-1.5 block font-medium text-[var(--vz-text)]">{t.finder.curriculum}</span>
           <select
-            className="w-full rounded-2xl border border-sand-dark bg-paper px-3 py-2.5 text-ink outline-none focus:border-emerald"
+            className="w-full rounded-2xl border border-[var(--vz-border)] bg-paper px-3 py-2.5 text-ink outline-none focus:border-emerald"
             value={finder.curriculum}
             onChange={(event) =>
               setFinder({ curriculum: event.target.value, subject: '', grade: '' })
@@ -47,9 +47,9 @@ export function TutorFinder() {
           </select>
         </label>
         <label className="block text-sm">
-          <span className="mb-1.5 block font-medium text-navy">{t.finder.subject}</span>
+          <span className="mb-1.5 block font-medium text-[var(--vz-text)]">{t.finder.subject}</span>
           <select
-            className="w-full rounded-2xl border border-sand-dark bg-paper px-3 py-2.5 text-ink outline-none focus:border-emerald"
+            className="w-full rounded-2xl border border-[var(--vz-border)] bg-paper px-3 py-2.5 text-ink outline-none focus:border-emerald"
             value={finder.subject}
             onChange={(event) => setFinder({ subject: event.target.value })}
           >
@@ -62,9 +62,9 @@ export function TutorFinder() {
           </select>
         </label>
         <label className="block text-sm">
-          <span className="mb-1.5 block font-medium text-navy">{t.finder.grade}</span>
+          <span className="mb-1.5 block font-medium text-[var(--vz-text)]">{t.finder.grade}</span>
           <select
-            className="w-full rounded-2xl border border-sand-dark bg-paper px-3 py-2.5 text-ink outline-none focus:border-emerald"
+            className="w-full rounded-2xl border border-[var(--vz-border)] bg-paper px-3 py-2.5 text-ink outline-none focus:border-emerald"
             value={finder.grade}
             onChange={(event) => setFinder({ grade: event.target.value })}
           >
@@ -77,7 +77,7 @@ export function TutorFinder() {
           </select>
         </label>
         <div className="flex flex-col justify-end gap-3">
-          <label className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl border border-sand-dark bg-paper px-3 py-2.5 text-sm font-medium text-navy">
+          <label className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl border border-[var(--vz-border)] bg-paper px-3 py-2.5 text-sm font-medium text-[var(--vz-text)]">
             <span>{t.finder.femaleOnly}</span>
             <input
               type="checkbox"
@@ -90,7 +90,7 @@ export function TutorFinder() {
       </div>
       <button
         type="submit"
-        className="mt-4 w-full rounded-2xl bg-navy px-4 py-3 text-sm font-semibold text-white hover:bg-navy-soft sm:w-auto"
+        className="mt-4 w-full rounded-2xl bg-[var(--vz-accent)] px-4 py-3 text-sm font-semibold text-[var(--vz-accent-text)] hover:bg-[var(--vz-accent-hover)] sm:w-auto"
       >
         {t.finder.search}
       </button>

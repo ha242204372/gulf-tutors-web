@@ -57,7 +57,7 @@ export function Profile({tutor,sample,booking=false}:{tutor:Tutor,sample:boolean
  <Modal wide={!sample} open={show} onClose={()=>toggle(false)} title={tutor.name[language]}>
  <div className="mq-profile">
  <div className="rounded-2xl bg-gradient-to-br from-slate-950 via-slate-800 to-teal-900 p-5 text-white shadow-lg">
- <div className="flex items-center gap-4"><b className="rounded-2xl border border-white/30 bg-white/10 p-4 text-xl">{tutor.initials}</b>
+ <div className="flex items-center gap-4"><b className="rounded-2xl border border-white/30 bg-[var(--vz-surface)]/10 p-4 text-xl">{tutor.initials}</b>
  <div><h3 className="font-bold text-lg">{tutor.name[language]}</h3>
  {!sample&&<span className="text-amber-200">{tutor.rating?.count?'★ '+tutor.rating.average+' / 5 · '+tutor.rating.count+(ar?' تقييمات حصص موثقة':' verified lesson ratings'):ar?'لا تقييمات بعد':'No ratings yet'}</span>}</div></div>
  {!sample&&tutor.video_id&&<Intro id={tutor.video_id} ar={ar}/>}{!sample&&!tutor.video_id&&tutor.intro_file&&<video controls playsInline preload="none" aria-label={ar?'مقدمة المعلم':'Tutor introduction'} className="mt-4 w-full rounded-xl" src={'/intros/'+tutor.intro_file}/>}</div><p>{tutor.origin[language]} · {tutor.languages[language]}</p>

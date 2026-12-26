@@ -41,5 +41,5 @@ export function Archive({id,ar}:{id:string,ar:boolean}){
  }
  return <div><button type="button" onClick={()=>lines?set(undefined):void read()}>{lines?(ar?'إغلاق':'Close board'):(ar?'عرض السبورة':'View whiteboard')}</button>
  {error&&<p role="alert">{ar?'تعذر التحميل':'Could not load board'}</p>}
- {lines&&(lines.length?<svg className="w-full rounded-xl bg-white" viewBox="0 0 1000 500">{lines.map((l,i)=><polyline key={i} points={l.xy.map((n,j)=>j%2?n/2:n).join(' ')} stroke={l.color} strokeWidth={4} strokeLinecap="round" fill="none"/>)}</svg>:<p>{ar?'لم يتم الرسم':'No drawings for this lesson'}</p>)}</div>
+ {lines&&(lines.length?<svg className="w-full rounded-xl bg-[var(--vz-surface)]" viewBox="0 0 1000 500">{lines.map((l,i)=><polyline key={i} points={l.xy.map((n,j)=>j%2?n/2:n).join(' ')} stroke={l.color} strokeWidth={4} strokeLinecap="round" fill="none"/>)}</svg>:<p>{ar?'لم يتم الرسم':'No drawings for this lesson'}</p>)}</div>
 }

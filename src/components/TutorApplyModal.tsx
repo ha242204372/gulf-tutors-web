@@ -114,31 +114,31 @@ export function TutorApplyModal({ open, onClose }: TutorApplyModalProps) {
     <Modal open={open} title={done ? t.tutorForm.successTitle : t.tutorForm.title} onClose={handleClose}>
       {done ? (
         <div className="space-y-4">
-          <p className="text-sm leading-6 text-muted">{t.tutorForm.successBody}</p>
+          <p className="text-sm leading-6 text-[var(--vz-text-2)]">{t.tutorForm.successBody}</p>
           <button
             type="button"
             onClick={handleClose}
-            className="rounded-2xl bg-navy px-4 py-3 text-sm font-semibold text-white"
+            className="rounded-2xl bg-[var(--vz-accent)] px-4 py-3 text-sm font-semibold text-[var(--vz-accent-text)]"
           >
             {t.tutorForm.close}
           </button>
         </div>
       ) : (
         <form className="space-y-3" onSubmit={handleSubmit} noValidate>
-          <p className="text-sm text-muted">{t.tutorForm.subtitle}</p>
+          <p className="text-sm text-[var(--vz-text-2)]">{t.tutorForm.subtitle}</p>
           <label className="block text-sm">
-            <span className="mb-1 block font-medium text-navy">{t.tutorForm.name}</span>
+            <span className="mb-1 block font-medium text-[var(--vz-text)]">{t.tutorForm.name}</span>
             <input
-              className="w-full rounded-2xl border border-sand-dark bg-paper px-3 py-2.5"
+              className="w-full rounded-2xl border border-[var(--vz-border)] bg-paper px-3 py-2.5"
               value={name}
               onChange={(event) => setName(event.target.value)}
             />
           </label>
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block text-sm">
-              <span className="mb-1 block font-medium text-navy">{t.tutorForm.email}</span>
+              <span className="mb-1 block font-medium text-[var(--vz-text)]">{t.tutorForm.email}</span>
               <input
-                className="ltr-isolate w-full rounded-2xl border border-sand-dark bg-paper px-3 py-2.5"
+                className="ltr-isolate w-full rounded-2xl border border-[var(--vz-border)] bg-paper px-3 py-2.5"
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
                 type="email"
@@ -146,9 +146,9 @@ export function TutorApplyModal({ open, onClose }: TutorApplyModalProps) {
               />
             </label>
             <label className="block text-sm">
-              <span className="mb-1 block font-medium text-navy">{t.tutorForm.whatsapp}</span>
+              <span className="mb-1 block font-medium text-[var(--vz-text)]">{t.tutorForm.whatsapp}</span>
               <input
-                className="ltr-isolate w-full rounded-2xl border border-sand-dark bg-paper px-3 py-2.5"
+                className="ltr-isolate w-full rounded-2xl border border-[var(--vz-border)] bg-paper px-3 py-2.5"
                 value={whatsapp}
                 onChange={(event) => setWhatsapp(event.target.value)}
                 dir="ltr"
@@ -157,18 +157,18 @@ export function TutorApplyModal({ open, onClose }: TutorApplyModalProps) {
             </label>
           </div>
           <label className="block text-sm">
-            <span className="mb-1 block font-medium text-navy">{t.tutorForm.country}</span>
+            <span className="mb-1 block font-medium text-[var(--vz-text)]">{t.tutorForm.country}</span>
             <input
-              className="w-full rounded-2xl border border-sand-dark bg-paper px-3 py-2.5"
+              className="w-full rounded-2xl border border-[var(--vz-border)] bg-paper px-3 py-2.5"
               value={country}
               onChange={(event) => setCountry(event.target.value)}
             />
           </label>
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block text-sm">
-              <span className="mb-1 block font-medium text-navy">{t.tutorForm.gender}</span>
+              <span className="mb-1 block font-medium text-[var(--vz-text)]">{t.tutorForm.gender}</span>
               <select
-                className="w-full rounded-2xl border border-sand-dark bg-paper px-3 py-2.5"
+                className="w-full rounded-2xl border border-[var(--vz-border)] bg-paper px-3 py-2.5"
                 value={gender}
                 onChange={(event) => setGender(event.target.value)}
               >
@@ -178,9 +178,9 @@ export function TutorApplyModal({ open, onClose }: TutorApplyModalProps) {
               </select>
             </label>
             <label className="block text-sm">
-              <span className="mb-1 block font-medium text-navy">{t.tutorForm.years}</span>
+              <span className="mb-1 block font-medium text-[var(--vz-text)]">{t.tutorForm.years}</span>
               <input
-                className="w-full rounded-2xl border border-sand-dark bg-paper px-3 py-2.5"
+                className="w-full rounded-2xl border border-[var(--vz-border)] bg-paper px-3 py-2.5"
                 value={years}
                 onChange={(event) => setYears(event.target.value)}
                 inputMode="numeric"
@@ -188,10 +188,10 @@ export function TutorApplyModal({ open, onClose }: TutorApplyModalProps) {
             </label>
           </div>
           <fieldset>
-            <legend className="mb-2 text-sm font-medium text-navy">{t.tutorForm.curricula}</legend>
+            <legend className="mb-2 text-sm font-medium text-[var(--vz-text)]">{t.tutorForm.curricula}</legend>
             <div className="flex flex-wrap gap-2">
               {curricula.map((id) => (
-                <label key={id} className="flex items-center gap-2 rounded-full border border-sand-dark px-3 py-1.5 text-xs">
+                <label key={id} className="flex items-center gap-2 rounded-full border border-[var(--vz-border)] px-3 py-1.5 text-xs">
                   <input
                     type="checkbox"
                     className="accent-emerald"
@@ -204,10 +204,10 @@ export function TutorApplyModal({ open, onClose }: TutorApplyModalProps) {
             </div>
           </fieldset>
           <fieldset>
-            <legend className="mb-2 text-sm font-medium text-navy">{t.tutorForm.subjects}</legend>
+            <legend className="mb-2 text-sm font-medium text-[var(--vz-text)]">{t.tutorForm.subjects}</legend>
             <div className="flex flex-wrap gap-2">
               {allSubjects.map((id) => (
-                <label key={id} className="flex items-center gap-2 rounded-full border border-sand-dark px-3 py-1.5 text-xs">
+                <label key={id} className="flex items-center gap-2 rounded-full border border-[var(--vz-border)] px-3 py-1.5 text-xs">
                   <input
                     type="checkbox"
                     className="accent-emerald"
@@ -220,17 +220,17 @@ export function TutorApplyModal({ open, onClose }: TutorApplyModalProps) {
             </div>
           </fieldset>
           <label className="block text-sm">
-            <span className="mb-1 block font-medium text-navy">{t.tutorForm.qualifications}</span>
+            <span className="mb-1 block font-medium text-[var(--vz-text)]">{t.tutorForm.qualifications}</span>
             <textarea
-              className="min-h-20 w-full rounded-2xl border border-sand-dark bg-paper px-3 py-2.5"
+              className="min-h-20 w-full rounded-2xl border border-[var(--vz-border)] bg-paper px-3 py-2.5"
               value={qualifications}
               onChange={(event) => setQualifications(event.target.value)}
             />
           </label>
           <label className="block text-sm">
-            <span className="mb-1 block font-medium text-navy">{t.tutorForm.demo}</span>
+            <span className="mb-1 block font-medium text-[var(--vz-text)]">{t.tutorForm.demo}</span>
             <input
-              className="w-full rounded-2xl border border-sand-dark bg-paper px-3 py-2.5"
+              className="w-full rounded-2xl border border-[var(--vz-border)] bg-paper px-3 py-2.5"
               value={demo}
               onChange={(event) => setDemo(event.target.value)}
               placeholder={t.tutorForm.demoPlaceholder}

@@ -16,58 +16,56 @@ export function TutorCard({ sample, tutor, onBook }: TutorCardProps) {
   const price = currency === 'SAR' ? tutor.monthlyFromSar : tutor.monthlyFromAed
   const inquiry = sample ? t.whatsapp.defaultMessage : t.whatsapp.tutorMessage.replace('{name}', tutor.name[language])
 
+  const badge = sample ? (language === 'ar' ? 'ملف تجريبي' : 'Sample profile') : t.tutors.verified
   return (
-    <article className="card-shadow flex h-full flex-col rounded-3xl border border-sand-dark bg-white p-5">
-      <div className="flex items-start gap-4">
-        <div
-          className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl text-lg font-bold text-white"
-          style={{ background: tutor.accent }}
-          aria-hidden="true"
-        >
-          {tutor.initials}
+    <article className="card-shadow flex h-full flex-col items-center rounded-3xl border border-[var(--vz-border)] bg-[var(--vz-surface)] p-6 text-center">
+      <div
+        className="flex h-20 w-20 items-center justify-center rounded-full text-xl font-bold text-white ring-4 ring-[var(--vz-surface-2)]"
+        style={{ background: tutor.accent }}
+        aria-hidden="true"
+      >
+        {tutor.initials}
+      </div>
+
+      <h3 className="mt-4 text-lg font-semibold text-[var(--vz-text)]">{tutor.name[language]}</h3>
+      <p className="mt-1 text-sm text-[var(--vz-text-2)]">
+        {tutor.origin[language]} · {t.tutors.languages}: {tutor.languages[language]}
+      </p>
+      {!sample && !!tutor.rating?.count && (
+        <b className="mt-2 text-sm text-[var(--vz-accent)]">★ {tutor.rating.average} · {tutor.rating.count} {language === 'ar' ? 'تقييمات' : 'ratings'}</b>
+      )}
+
+      <p className="mt-3 text-sm font-medium leading-6 text-[var(--vz-text)]">{tutor.result[language]}</p>
+
+      <div className="mt-5 grid w-full grid-cols-2 border-y border-[var(--vz-border)] py-3">
+        <div>
+          <small className="block text-xs text-[var(--vz-text-2)]">{t.tutors.from}</small>
+          <b className="text-lg font-bold text-[var(--vz-text)]">{formatMoney(price, currency, language)}</b>
         </div>
-        <div className="min-w-0">
-          <h3 className="text-lg font-semibold text-[var(--vz-text)]">{tutor.name[language]}</h3>
-          {!sample&&!!tutor.rating?.count&&<b className="text-sm text-emerald">★ {tutor.rating.average} · {tutor.rating.count} {language==='ar'?'تقييمات':'ratings'}</b>}
-          <p className="text-sm text-[var(--vz-text-2)]">
-            {tutor.origin[language]} · {t.tutors.languages}: {tutor.languages[language]}
-          </p>
+        <div>
+          <small className="block text-xs text-[var(--vz-text-2)]">{language === 'ar' ? 'الحالة' : 'Status'}</small>
+          <span className="text-sm font-semibold text-[var(--vz-accent)]">{badge}</span>
         </div>
       </div>
 
-      <div className="mt-4 flex flex-wrap gap-2">
+      <div className="mt-4 flex flex-wrap justify-center gap-2">
         {tutor.curricula.map((id) => (
           <span key={id} className="rounded-full bg-[var(--vz-surface-2)] px-2.5 py-1 text-xs font-medium text-[var(--vz-text)]">
             {t.curricula[id]}
           </span>
         ))}
-      </div>
-      <div className="mt-2 flex flex-wrap gap-2">
         {tutor.subjects.map((id) => (
-          <span key={id} className="rounded-full border border-sand-dark px-2.5 py-1 text-xs text-[var(--vz-text-2)]">
+          <span key={id} className="rounded-full border border-[var(--vz-border-strong)] px-2.5 py-1 text-xs text-[var(--vz-text-2)]">
             {t.subjects[id]}
           </span>
         ))}
-      </div>
-
-      <div className="mt-4 flex flex-wrap gap-2">
-        <span className="rounded-full bg-[var(--vz-accent)]/10 px-2.5 py-1 text-xs font-semibold text-[var(--vz-accent)]">
-          {sample ? (language==='ar'?'ملف تجريبي':'Sample profile') : t.tutors.verified}
-        </span>
         {tutor.gender === 'female' ? (
           <span className="rounded-full bg-[var(--vz-surface-2)] px-2.5 py-1 text-xs font-semibold text-[var(--vz-text)]">{t.tutors.female}</span>
         ) : null}
       </div>
 
-      <p className="mt-4 text-sm font-medium leading-6 text-[var(--vz-text)]">{tutor.result[language]}</p>
-
-      <p className="mt-4 text-sm text-[var(--vz-text-2)]">
-        {t.tutors.from}{' '}
-        <span className="text-lg font-bold text-[var(--vz-text)]">{formatMoney(price, currency, language)}</span>
-      </p>
-
       <Profile tutor={tutor} sample={sample} />
-      <div className="mt-5 grid gap-2 pe-12 sm:grid-cols-2 sm:pe-0">
+      <div className="mt-auto grid w-full gap-2 pt-5 sm:grid-cols-2">
         {!sample?<Profile tutor={tutor} sample={false} booking/>:<button
           type="button"
           onClick={() => onBook(tutor)}
