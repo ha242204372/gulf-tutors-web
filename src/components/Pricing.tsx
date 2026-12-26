@@ -49,7 +49,7 @@ export function Pricing({ onBook }: PricingProps) {
                 }`}
               >
                 {featured ? (
-                  <span className="mb-3 w-fit rounded-full bg-emerald px-3 py-1 text-xs font-semibold text-white">
+                  <span className="mb-3 w-fit rounded-full bg-[var(--vz-accent)] px-3 py-1 text-xs font-semibold text-[var(--vz-accent-text)]">
                     {t.pricing.popular}
                   </span>
                 ) : (
@@ -61,7 +61,7 @@ export function Pricing({ onBook }: PricingProps) {
                 <ul className={`mt-5 mb-6 space-y-2 text-sm ${featured ? 'text-ink' : 'text-sand/80'}`}>
                   {plan.points.map((point) => (
                     <li key={point} className="flex gap-2">
-                      <span className="text-emerald">●</span>
+                      <span className={featured ? 'text-[var(--vz-accent)]' : 'text-gold'}>●</span>
                       <span>{point}</span>
                     </li>
                   ))}
@@ -70,7 +70,7 @@ export function Pricing({ onBook }: PricingProps) {
                   type="button"
                   onClick={onBook}
                   className={`mt-auto pt-6 rounded-2xl px-4 py-3 text-sm font-semibold ${
-                    featured ? 'bg-[var(--vz-accent)] text-[var(--vz-accent-text)] hover:bg-[var(--vz-accent-hover)]' : 'bg-emerald text-white hover:bg-emerald-dark'
+                    featured ? 'bg-[var(--vz-accent)] text-[var(--vz-accent-text)] hover:bg-[var(--vz-accent-hover)]' : 'bg-white text-[var(--vz-accent)] hover:bg-[var(--vz-surface-2)]'
                   }`}
                 >
                   {t.pricing.cta}
