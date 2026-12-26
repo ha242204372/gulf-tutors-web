@@ -14,7 +14,10 @@ export function readTheme(): ThemeId {
 }
 
 export function applyTheme(theme: ThemeId) {
- document.documentElement.dataset.theme = theme
+ const root = document.documentElement
+ root.classList.add('theme-transition')
+ root.dataset.theme = theme
+ window.setTimeout(() => root.classList.remove('theme-transition'), 400)
 }
 
 // Fixed button that opens the theme library. Choosing a theme applies it at once.

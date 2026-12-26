@@ -87,6 +87,11 @@ export function Academy({ar,role,learners}:{ar:boolean,role?:string,learners:{id
  {b.share&&<a href="#jobs">{t('Request a tutor separately →','اطلب معلماً بشكل منفصل')}</a>}
  <div className="ac-meta"><CalendarDays size={18}/>{date(b.starts_at)}</div>
  <footer><b>{b.private_group?t('Planning only','للتخطيط فقط'):b.price_sar?'SAR '+b.price_sar:t('Free','مجاني')}</b>
+ <ul className="ac-includes">
+  <li>{b.lessons} {t('weekly live classes','حصص مباشرة أسبوعياً')}</li>
+  <li>{t('60-minute classes, Riyadh time','حصص مدتها ٦٠ دقيقة بتوقيت الرياض')}</li>
+  <li>{b.capacity} {t('seats maximum','مقعداً كحد أقصى')}</li>
+ </ul>
  {role==='admin'?<><p>{b.enrolled} {t('enrolled','مسجل')}</p><button disabled={busy} onClick={()=>send({action:b.closed?'open':'close',id:b.id})}>{b.closed?t('Reopen enrollment','فتح التسجيل'):t('Close enrollment','إغلاق التسجيل')}</button></>:role==='parent'&&learner?<div aria-live="polite">
  {held?<p>{t('Held until','محجوز حتى')} {date(held)} · {t('Unpaid','غير مدفوع')}</p>:joined?<p>✓ {t('Enrolled','مسجل')}</p>:waiting?<p>{t('On waitlist','قائمة الانتظار')}</p>:null}
  {!!b.price_sar&&!joined&&<p>{info?.mode==='demo'?t('Demo checkout · No money charged','دفع تجريبي فقط'):info?.mode==='off'?t('15-minute hold only · Checkout unavailable','حجز مؤقت فقط'):t('15-minute hold · Moyasar','حجز مؤقت · ميسر')}</p>}
