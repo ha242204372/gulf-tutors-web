@@ -1,4 +1,5 @@
 import {useState} from 'react'
+import {Palette} from 'lucide-react'
 import {useApp} from '../context/AppContext'
 import {THEMES, resolveTheme, type ThemeId} from '../theme/library'
 
@@ -67,9 +68,11 @@ export function ThemeSwitch() {
     type="button"
     onClick={() => setOpen((v) => !v)}
     aria-expanded={open}
-    className="min-h-11 rounded-full border border-[var(--vz-border-strong)] bg-[var(--vz-surface)] px-4 text-sm font-bold text-[var(--vz-text)] shadow-lg"
+    aria-label={`${ar ? 'الثيم' : 'Theme'}: ${name(current)}`}
+    className="flex h-11 w-11 items-center justify-center rounded-full border border-[var(--vz-border-strong)] bg-[var(--vz-surface)] text-[var(--vz-text)] shadow-lg sm:h-auto sm:w-auto sm:px-4 sm:py-2.5 sm:text-sm sm:font-bold"
    >
-    {ar ? 'الثيم' : 'Theme'}: {name(current)}
+    <Palette aria-hidden="true" size={18} className="sm:hidden" />
+    <span className="hidden sm:inline">{ar ? 'الثيم' : 'Theme'}: {name(current)}</span>
    </button>
   </div>
  )
