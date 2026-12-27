@@ -36,6 +36,78 @@
   --vz-shadow: 0 1px 2px rgba(20, 33, 61, 0.05), 0 10px 24px -18px rgba(20, 33, 61, 0.2);
 }
 
+/* Navy, Aqua and coral. Navy is the action colour; aqua is for highlights. Text on aqua is navy. */
+:root[data-theme="coral"] {
+  --vz-bg: #ffffff;
+  --vz-surface: #ffffff;
+  --vz-surface-2: #f3f6fb;
+  --vz-text: #14213d;
+  --vz-text-2: #4a5878;
+  --vz-border: #dbe3f0;
+  --vz-border-strong: #b9c6dc;
+  --vz-accent: #233d78;
+  --vz-accent-hover: #1a2f5e;
+  --vz-accent-text: #ffffff;
+  --vz-highlight: #00c2a8;
+  --vz-highlight-text: #14213d;
+  --vz-accent-2: #ff6b6b;
+  --vz-shadow: 0 1px 2px rgba(20, 33, 61, 0.05), 0 10px 24px -18px rgba(20, 33, 61, 0.2);
+}
+
+/* Navy, Aqua and orange. Navy is the action colour; aqua is for highlights. Text on aqua is navy. */
+:root[data-theme="orange"] {
+  --vz-bg: #ffffff;
+  --vz-surface: #ffffff;
+  --vz-surface-2: #f3f6fb;
+  --vz-text: #14213d;
+  --vz-text-2: #4a5878;
+  --vz-border: #dbe3f0;
+  --vz-border-strong: #b9c6dc;
+  --vz-accent: #233d78;
+  --vz-accent-hover: #1a2f5e;
+  --vz-accent-text: #ffffff;
+  --vz-highlight: #00c2a8;
+  --vz-highlight-text: #14213d;
+  --vz-accent-2: #ff963b;
+  --vz-shadow: 0 1px 2px rgba(20, 33, 61, 0.05), 0 10px 24px -18px rgba(20, 33, 61, 0.2);
+}
+
+/* Navy, Aqua and gold. Navy is the action colour; aqua is for highlights. Text on aqua is navy. */
+:root[data-theme="gold"] {
+  --vz-bg: #ffffff;
+  --vz-surface: #ffffff;
+  --vz-surface-2: #f3f6fb;
+  --vz-text: #14213d;
+  --vz-text-2: #4a5878;
+  --vz-border: #dbe3f0;
+  --vz-border-strong: #b9c6dc;
+  --vz-accent: #233d78;
+  --vz-accent-hover: #1a2f5e;
+  --vz-accent-text: #ffffff;
+  --vz-highlight: #00c2a8;
+  --vz-highlight-text: #14213d;
+  --vz-accent-2: #f4c66a;
+  --vz-shadow: 0 1px 2px rgba(20, 33, 61, 0.05), 0 10px 24px -18px rgba(20, 33, 61, 0.2);
+}
+
+/* Navy, Aqua and lavender. Navy is the action colour; aqua is for highlights. Text on aqua is navy. */
+:root[data-theme="lavender"] {
+  --vz-bg: #ffffff;
+  --vz-surface: #ffffff;
+  --vz-surface-2: #f3f6fb;
+  --vz-text: #14213d;
+  --vz-text-2: #4a5878;
+  --vz-border: #dbe3f0;
+  --vz-border-strong: #b9c6dc;
+  --vz-accent: #233d78;
+  --vz-accent-hover: #1a2f5e;
+  --vz-accent-text: #ffffff;
+  --vz-highlight: #00c2a8;
+  --vz-highlight-text: #14213d;
+  --vz-accent-2: #a78bfa;
+  --vz-shadow: 0 1px 2px rgba(20, 33, 61, 0.05), 0 10px 24px -18px rgba(20, 33, 61, 0.2);
+}
+
 :root[data-theme="royal"] {
   --vz-bg: #f8fafc;
   --vz-surface: #ffffff;
@@ -171,3 +243,10 @@ html[dir="rtl"] .ltr-isolate {
 .mq-profile,.schedule form{padding:18px;border-radius:16px;background:#f8fafc;line-height:1.9;margin-top:12px}
 .mq-account summary{cursor:pointer;color:#1d4ed8;font-weight:700}
 @media(max-width:720px){.mq-layout{grid-template-columns:1fr;gap:4px}.mq-layout aside{display:flex;flex-wrap:wrap;border:0;padding:0}.mq-layout aside :is(button,a){width:auto;margin:0;padding:8px}.mq-layout aside p{width:100%}.mq-account .days{grid-template-columns:repeat(4,1fr)}.mq-summary{padding:14px;font-size:12px}}
+
+/* Aqua highlights: progress fills, active dots and selected states. Text on aqua stays navy for contrast. */
+.biz-bar i{background:var(--vz-highlight)}
+.result-dots .current{background:var(--vz-highlight)}
+.glass nav button[aria-current]{background:var(--vz-highlight);color:var(--vz-highlight-text)}
+.mq-layout aside button[aria-pressed=true],.days button[aria-pressed=true]{background:var(--vz-highlight);color:var(--vz-highlight-text)}
+.glass .week button[aria-pressed=true],.glass .plans button[aria-pressed=true]{background:var(--vz-highlight);color:var(--vz-highlight-text)}
