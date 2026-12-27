@@ -41,97 +41,9 @@
   --vz-nav-text: #ffffff;
 }
 
-/* Navy, Aqua and coral. Navy is the action colour; aqua is for highlights. Text on aqua is navy. */
-:root[data-theme="coral"] {
-  --vz-bg: #ffffff;
-  --vz-surface: #ffffff;
-  --vz-surface-2: #f3f6fb;
-  --vz-text: #14213d;
-  --vz-text-2: #4a5878;
-  --vz-border: #dbe3f0;
-  --vz-border-strong: #b9c6dc;
-  --vz-accent: #233d78;
-  --vz-accent-hover: #1a2f5e;
-  --vz-accent-text: #ffffff;
-  --vz-highlight: #00c2a8;
-  --vz-highlight-text: #14213d;
-  --vz-accent-2: #ff6b6b;
-  --vz-shadow: 0 1px 2px rgba(20, 33, 61, 0.05), 0 10px 24px -18px rgba(20, 33, 61, 0.2);
-  --vz-hero-bg: linear-gradient(135deg, #233d78 0%, #1a2f5e 100%);
-  --vz-hero-text: #ffffff;
-  --vz-hero-text-2: #c9d6ee;
-  --vz-nav-bg: #233d78;
-  --vz-nav-text: #ffffff;
-}
 
-/* Navy, Aqua and orange. Navy is the action colour; aqua is for highlights. Text on aqua is navy. */
-:root[data-theme="orange"] {
-  --vz-bg: #ffffff;
-  --vz-surface: #ffffff;
-  --vz-surface-2: #f3f6fb;
-  --vz-text: #14213d;
-  --vz-text-2: #4a5878;
-  --vz-border: #dbe3f0;
-  --vz-border-strong: #b9c6dc;
-  --vz-accent: #233d78;
-  --vz-accent-hover: #1a2f5e;
-  --vz-accent-text: #ffffff;
-  --vz-highlight: #00c2a8;
-  --vz-highlight-text: #14213d;
-  --vz-accent-2: #ff963b;
-  --vz-shadow: 0 1px 2px rgba(20, 33, 61, 0.05), 0 10px 24px -18px rgba(20, 33, 61, 0.2);
-  --vz-hero-bg: linear-gradient(135deg, #233d78 0%, #1a2f5e 100%);
-  --vz-hero-text: #ffffff;
-  --vz-hero-text-2: #c9d6ee;
-  --vz-nav-bg: #233d78;
-  --vz-nav-text: #ffffff;
-}
 
-/* Navy, Aqua and gold. Navy is the action colour; aqua is for highlights. Text on aqua is navy. */
-:root[data-theme="gold"] {
-  --vz-bg: #ffffff;
-  --vz-surface: #ffffff;
-  --vz-surface-2: #f3f6fb;
-  --vz-text: #14213d;
-  --vz-text-2: #4a5878;
-  --vz-border: #dbe3f0;
-  --vz-border-strong: #b9c6dc;
-  --vz-accent: #233d78;
-  --vz-accent-hover: #1a2f5e;
-  --vz-accent-text: #ffffff;
-  --vz-highlight: #00c2a8;
-  --vz-highlight-text: #14213d;
-  --vz-accent-2: #f4c66a;
-  --vz-shadow: 0 1px 2px rgba(20, 33, 61, 0.05), 0 10px 24px -18px rgba(20, 33, 61, 0.2);
-  --vz-hero-bg: linear-gradient(135deg, #233d78 0%, #1a2f5e 100%);
-  --vz-hero-text: #ffffff;
-  --vz-hero-text-2: #c9d6ee;
-  --vz-nav-bg: #233d78;
-  --vz-nav-text: #ffffff;
-}
 
-/* Navy, Aqua and lavender. Navy is the action colour; aqua is for highlights. Text on aqua is navy. */
-:root[data-theme="lavender"] {
-  --vz-bg: #ffffff;
-  --vz-surface: #ffffff;
-  --vz-surface-2: #f3f6fb;
-  --vz-text: #14213d;
-  --vz-text-2: #4a5878;
-  --vz-border: #dbe3f0;
-  --vz-border-strong: #b9c6dc;
-  --vz-accent: #233d78;
-  --vz-accent-hover: #1a2f5e;
-  --vz-accent-text: #ffffff;
-  --vz-highlight: #00c2a8;
-  --vz-highlight-text: #14213d;
-  --vz-accent-2: #a78bfa;
-  --vz-shadow: 0 1px 2px rgba(20, 33, 61, 0.05), 0 10px 24px -18px rgba(20, 33, 61, 0.2);
-  --vz-hero-bg: linear-gradient(135deg, #233d78 0%, #1a2f5e 100%);
-  --vz-hero-text: #ffffff;
-  --vz-hero-text-2: #c9d6ee;
-  --vz-nav-bg: #233d78;
-  --vz-nav-text: #ffffff;
-}
 
 :root[data-theme="royal"] {
   --vz-bg: #f8fafc;
@@ -269,6 +181,156 @@ html[dir="rtl"] .ltr-isolate {
 .mq-account summary{cursor:pointer;color:#1d4ed8;font-weight:700}
 @media(max-width:720px){.mq-layout{grid-template-columns:1fr;gap:4px}.mq-layout aside{display:flex;flex-wrap:wrap;border:0;padding:0}.mq-layout aside :is(button,a){width:auto;margin:0;padding:8px}.mq-layout aside p{width:100%}.mq-account .days{grid-template-columns:repeat(4,1fr)}.mq-summary{padding:14px;font-size:12px}}
 
+/* Coral - Warm & Friendly */
+:root[data-theme="coral"] {
+  --vz-bg: #FFF9F7;
+  --vz-surface: #ffffff;
+  --vz-surface-2: #FFF0ED;
+  --vz-text: #172C56;
+  --vz-text-2: #455568;
+  --vz-border: #E9D9D6;
+  --vz-border-strong: #E9D9D6;
+  --vz-accent: #233D78;
+  --vz-accent-hover: #192F60;
+  --vz-accent-text: #FFFFFF;
+  --vz-highlight: #00C2A8;
+  --vz-highlight-text: #12223C;
+  --vz-accent-2: #B6434B;
+  --vz-accent-2-text: #FFFFFF;
+  --vz-rating: #B6434B;
+  --vz-hero-bg: linear-gradient(135deg, #233d78 0%, #1a2f5e 100%);
+  --vz-hero-text: #ffffff;
+  --vz-hero-text-2: #c9d6ee;
+  --vz-nav-bg: #233d78;
+  --vz-nav-text: #ffffff;
+  --vz-shadow: 0 1px 2px rgba(23, 44, 86, 0.05), 0 10px 24px -18px rgba(23, 44, 86, 0.2);
+}
+
+/* Orange - Energetic Learning */
+:root[data-theme="orange"] {
+  --vz-bg: #FFFBF5;
+  --vz-surface: #ffffff;
+  --vz-surface-2: #FFF2E0;
+  --vz-text: #172C56;
+  --vz-text-2: #455568;
+  --vz-border: #EADFCC;
+  --vz-border-strong: #EADFCC;
+  --vz-accent: #233D78;
+  --vz-accent-hover: #1B3268;
+  --vz-accent-text: #FFFFFF;
+  --vz-highlight: #00C2A8;
+  --vz-highlight-text: #12223C;
+  --vz-accent-2: #A74F08;
+  --vz-accent-2-text: #FFFFFF;
+  --vz-rating: #A74F08;
+  --vz-hero-bg: linear-gradient(135deg, #233d78 0%, #1a2f5e 100%);
+  --vz-hero-text: #ffffff;
+  --vz-hero-text-2: #c9d6ee;
+  --vz-nav-bg: #233d78;
+  --vz-nav-text: #ffffff;
+  --vz-shadow: 0 1px 2px rgba(23, 44, 86, 0.05), 0 10px 24px -18px rgba(23, 44, 86, 0.2);
+}
+
+/* Soft Gold - Premium Education */
+:root[data-theme="gold"] {
+  --vz-bg: #FFFDF6;
+  --vz-surface: #ffffff;
+  --vz-surface-2: #FBF4DD;
+  --vz-text: #172C56;
+  --vz-text-2: #455568;
+  --vz-border: #E8E0C8;
+  --vz-border-strong: #E8E0C8;
+  --vz-accent: #233D78;
+  --vz-accent-hover: #1C3265;
+  --vz-accent-text: #FFFFFF;
+  --vz-highlight: #00C2A8;
+  --vz-highlight-text: #12223C;
+  --vz-accent-2: #856000;
+  --vz-accent-2-text: #FFFFFF;
+  --vz-rating: #856000;
+  --vz-hero-bg: linear-gradient(135deg, #233d78 0%, #1a2f5e 100%);
+  --vz-hero-text: #ffffff;
+  --vz-hero-text-2: #c9d6ee;
+  --vz-nav-bg: #233d78;
+  --vz-nav-text: #ffffff;
+  --vz-shadow: 0 1px 2px rgba(23, 44, 86, 0.05), 0 10px 24px -18px rgba(23, 44, 86, 0.2);
+}
+
+/* Lavender - Modern EdTech */
+:root[data-theme="lavender"] {
+  --vz-bg: #FBF9FF;
+  --vz-surface: #ffffff;
+  --vz-surface-2: #F0EBFC;
+  --vz-text: #172C56;
+  --vz-text-2: #455568;
+  --vz-border: #E1DBEF;
+  --vz-border-strong: #E1DBEF;
+  --vz-accent: #233D78;
+  --vz-accent-hover: #252F65;
+  --vz-accent-text: #FFFFFF;
+  --vz-highlight: #00C2A8;
+  --vz-highlight-text: #12223C;
+  --vz-accent-2: #7051A5;
+  --vz-accent-2-text: #FFFFFF;
+  --vz-rating: #7051A5;
+  --vz-hero-bg: linear-gradient(135deg, #233d78 0%, #1a2f5e 100%);
+  --vz-hero-text: #ffffff;
+  --vz-hero-text-2: #c9d6ee;
+  --vz-nav-bg: #233d78;
+  --vz-nav-text: #ffffff;
+  --vz-shadow: 0 1px 2px rgba(23, 44, 86, 0.05), 0 10px 24px -18px rgba(23, 44, 86, 0.2);
+}
+
+/* Rose - Caring & Supportive */
+:root[data-theme="rose"] {
+  --vz-bg: #FFF8FB;
+  --vz-surface: #ffffff;
+  --vz-surface-2: #FCECF2;
+  --vz-text: #172C56;
+  --vz-text-2: #455568;
+  --vz-border: #EBD9E0;
+  --vz-border-strong: #EBD9E0;
+  --vz-accent: #233D78;
+  --vz-accent-hover: #263164;
+  --vz-accent-text: #FFFFFF;
+  --vz-highlight: #00C2A8;
+  --vz-highlight-text: #12223C;
+  --vz-accent-2: #A53F67;
+  --vz-accent-2-text: #FFFFFF;
+  --vz-rating: #A53F67;
+  --vz-hero-bg: linear-gradient(135deg, #233d78 0%, #1a2f5e 100%);
+  --vz-hero-text: #ffffff;
+  --vz-hero-text-2: #c9d6ee;
+  --vz-nav-bg: #233d78;
+  --vz-nav-text: #ffffff;
+  --vz-shadow: 0 1px 2px rgba(23, 44, 86, 0.05), 0 10px 24px -18px rgba(23, 44, 86, 0.2);
+}
+
+/* Sky Blue - Academic Excellence */
+:root[data-theme="sky"] {
+  --vz-bg: #F7FBFF;
+  --vz-surface: #ffffff;
+  --vz-surface-2: #E8F5FC;
+  --vz-text: #172C56;
+  --vz-text-2: #455568;
+  --vz-border: #D8E5EF;
+  --vz-border-strong: #D8E5EF;
+  --vz-accent: #233D78;
+  --vz-accent-hover: #18346A;
+  --vz-accent-text: #FFFFFF;
+  --vz-highlight: #00C2A8;
+  --vz-highlight-text: #12223C;
+  --vz-accent-2: #25699C;
+  --vz-accent-2-text: #FFFFFF;
+  --vz-rating: #25699C;
+  --vz-hero-bg: linear-gradient(135deg, #233d78 0%, #1a2f5e 100%);
+  --vz-hero-text: #ffffff;
+  --vz-hero-text-2: #c9d6ee;
+  --vz-nav-bg: #233d78;
+  --vz-nav-text: #ffffff;
+  --vz-shadow: 0 1px 2px rgba(23, 44, 86, 0.05), 0 10px 24px -18px rgba(23, 44, 86, 0.2);
+}
+
 /* Aqua highlights: progress fills, active dots and selected states. Text on aqua stays navy for contrast. */
 .biz-bar i{background:var(--vz-highlight)}
 .result-dots .current{background:var(--vz-highlight)}
@@ -299,7 +361,7 @@ html body header .text-\[var\(--vz-text-2\)\]{color:rgba(255,255,255,.85)}
 html body header [aria-current],html body header button[aria-pressed=true]{background:var(--vz-highlight);color:var(--vz-highlight-text)}
 html body header a[href="#top"] span,html body header .text-\[var\(--vz-accent\)\]{color:var(--vz-highlight)}
 /* Third colour: used for secondary actions, badges, ratings and links. Falls back to gold in the older themes. */
-html body section.mq-intro .intro-links a:not(:first-child){color:var(--vz-accent-2,#f4c66a);border:1px solid var(--vz-accent-2,#f4c66a)}
+html body section.mq-intro .intro-links a:not(:first-child){color:var(--vz-hero-text);border:1px solid var(--vz-accent-2,#f4c66a)}
 html body .text-gold,html body a.text-gold{color:var(--vz-accent-2,#f59e0b)}
 html body span.rounded-full.bg-\[var\(--vz-accent\)\]{background:var(--vz-accent-2,#f4c66a);color:#14213d}
 html body .text-amber-200{color:var(--vz-accent-2,#fde68a)}
