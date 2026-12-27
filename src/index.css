@@ -34,6 +34,11 @@
   --vz-highlight-text: #14213d;
   --vz-accent-2: #f4c66a;
   --vz-shadow: 0 1px 2px rgba(20, 33, 61, 0.05), 0 10px 24px -18px rgba(20, 33, 61, 0.2);
+  --vz-hero-bg: linear-gradient(135deg, #233d78 0%, #1a2f5e 100%);
+  --vz-hero-text: #ffffff;
+  --vz-hero-text-2: #c9d6ee;
+  --vz-nav-bg: #233d78;
+  --vz-nav-text: #ffffff;
 }
 
 /* Navy, Aqua and coral. Navy is the action colour; aqua is for highlights. Text on aqua is navy. */
@@ -52,6 +57,11 @@
   --vz-highlight-text: #14213d;
   --vz-accent-2: #ff6b6b;
   --vz-shadow: 0 1px 2px rgba(20, 33, 61, 0.05), 0 10px 24px -18px rgba(20, 33, 61, 0.2);
+  --vz-hero-bg: linear-gradient(135deg, #233d78 0%, #1a2f5e 100%);
+  --vz-hero-text: #ffffff;
+  --vz-hero-text-2: #c9d6ee;
+  --vz-nav-bg: #233d78;
+  --vz-nav-text: #ffffff;
 }
 
 /* Navy, Aqua and orange. Navy is the action colour; aqua is for highlights. Text on aqua is navy. */
@@ -70,6 +80,11 @@
   --vz-highlight-text: #14213d;
   --vz-accent-2: #ff963b;
   --vz-shadow: 0 1px 2px rgba(20, 33, 61, 0.05), 0 10px 24px -18px rgba(20, 33, 61, 0.2);
+  --vz-hero-bg: linear-gradient(135deg, #233d78 0%, #1a2f5e 100%);
+  --vz-hero-text: #ffffff;
+  --vz-hero-text-2: #c9d6ee;
+  --vz-nav-bg: #233d78;
+  --vz-nav-text: #ffffff;
 }
 
 /* Navy, Aqua and gold. Navy is the action colour; aqua is for highlights. Text on aqua is navy. */
@@ -88,6 +103,11 @@
   --vz-highlight-text: #14213d;
   --vz-accent-2: #f4c66a;
   --vz-shadow: 0 1px 2px rgba(20, 33, 61, 0.05), 0 10px 24px -18px rgba(20, 33, 61, 0.2);
+  --vz-hero-bg: linear-gradient(135deg, #233d78 0%, #1a2f5e 100%);
+  --vz-hero-text: #ffffff;
+  --vz-hero-text-2: #c9d6ee;
+  --vz-nav-bg: #233d78;
+  --vz-nav-text: #ffffff;
 }
 
 /* Navy, Aqua and lavender. Navy is the action colour; aqua is for highlights. Text on aqua is navy. */
@@ -106,6 +126,11 @@
   --vz-highlight-text: #14213d;
   --vz-accent-2: #a78bfa;
   --vz-shadow: 0 1px 2px rgba(20, 33, 61, 0.05), 0 10px 24px -18px rgba(20, 33, 61, 0.2);
+  --vz-hero-bg: linear-gradient(135deg, #233d78 0%, #1a2f5e 100%);
+  --vz-hero-text: #ffffff;
+  --vz-hero-text-2: #c9d6ee;
+  --vz-nav-bg: #233d78;
+  --vz-nav-text: #ffffff;
 }
 
 :root[data-theme="royal"] {
@@ -250,3 +275,26 @@ html[dir="rtl"] .ltr-isolate {
 .glass nav button[aria-current]{background:var(--vz-highlight);color:var(--vz-highlight-text)}
 .mq-layout aside button[aria-pressed=true],.days button[aria-pressed=true]{background:var(--vz-highlight);color:var(--vz-highlight-text)}
 .glass .week button[aria-pressed=true],.glass .plans button[aria-pressed=true]{background:var(--vz-highlight);color:var(--vz-highlight-text)}
+
+/* Navy themes: the hero and navbar take the navy so the change is visible on the first screen. */
+.mq-intro{background:var(--vz-hero-bg);color:var(--vz-hero-text)}
+.mq-intro h1,.mq-intro .intro-columns>div>h1{color:var(--vz-hero-text)}
+.mq-intro .intro-columns>div>p{color:var(--vz-hero-text-2)}
+.mq-intro .intro-columns small{color:var(--vz-highlight)}
+.mq-intro .intro-columns em,.mq-intro .result-slide strong{color:var(--vz-highlight)}
+.mq-intro .intro-links a:first-child{background:var(--vz-highlight);color:var(--vz-highlight-text)}
+.mq-intro .intro-links a:not(:first-child){color:var(--vz-hero-text);border:1px solid rgba(255,255,255,.35)}
+.mq-intro .result-slide{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2)}
+.mq-intro .result-slide article p,.mq-intro .result-slide small,.mq-intro .result-slide div>span{color:var(--vz-hero-text-2)}
+.mq-intro .result-slide button{color:var(--vz-hero-text)}
+.mq-intro .result-dots i{background:rgba(255,255,255,.35)}
+.mq-intro .result-dots .current{background:var(--vz-highlight)}
+.mq-intro .intro-trust{background:#f3f6fb;color:var(--vz-text)}
+/* Higher specificity, so these win over the older hero and navbar rules. */
+html body section.mq-intro{background:var(--vz-hero-bg)}
+html body section.mq-intro h1{color:var(--vz-hero-text)}
+html body header a,html body header button{color:var(--vz-nav-text)}
+html body header a:hover{color:var(--vz-highlight)}
+html body header .text-\[var\(--vz-text-2\)\]{color:rgba(255,255,255,.85)}
+html body header [aria-current],html body header button[aria-pressed=true]{background:var(--vz-highlight);color:var(--vz-highlight-text)}
+html body header a[href="#top"] span,html body header .text-\[var\(--vz-accent\)\]{color:var(--vz-highlight)}
