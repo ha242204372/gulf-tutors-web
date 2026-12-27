@@ -18,7 +18,25 @@
 
 
 /* Theme library. The ids match src/theme/library.ts. The switch sets <html data-theme="<id>">. */
-:root, :root[data-theme="royal"] {
+/* Navy & Aqua: the colour study palette. Navy is the action colour; aqua is for highlights. Text on aqua is navy. */
+:root, :root[data-theme="navy"] {
+  --vz-bg: #ffffff;
+  --vz-surface: #ffffff;
+  --vz-surface-2: #f3f6fb;
+  --vz-text: #14213d;
+  --vz-text-2: #4a5878;
+  --vz-border: #dbe3f0;
+  --vz-border-strong: #b9c6dc;
+  --vz-accent: #233d78;
+  --vz-accent-hover: #1a2f5e;
+  --vz-accent-text: #ffffff;
+  --vz-highlight: #00c2a8;
+  --vz-highlight-text: #14213d;
+  --vz-accent-2: #f4c66a;
+  --vz-shadow: 0 1px 2px rgba(20, 33, 61, 0.05), 0 10px 24px -18px rgba(20, 33, 61, 0.2);
+}
+
+:root[data-theme="royal"] {
   --vz-bg: #f8fafc;
   --vz-surface: #ffffff;
   --vz-surface-2: #f1f5f9;
