@@ -355,11 +355,11 @@ html[dir="rtl"] .ltr-isolate {
 /* Higher specificity, so these win over the older hero and navbar rules. */
 html body section.mq-intro{background:var(--vz-hero-bg)}
 html body section.mq-intro h1{color:var(--vz-hero-text)}
-html body header a,html body header button{color:var(--vz-nav-text)}
-html body header a:hover{color:var(--vz-highlight)}
-html body header .text-\[var\(--vz-text-2\)\]{color:rgba(255,255,255,.85)}
-html body header [aria-current],html body header button[aria-pressed=true]{background:var(--vz-highlight);color:var(--vz-highlight-text)}
-html body header a[href="#top"] span,html body header .text-\[var\(--vz-accent\)\]{color:var(--vz-highlight)}
+html body header.sticky a,html body header.sticky button{color:var(--vz-nav-text)}
+html body header.sticky a:hover{color:var(--vz-highlight)}
+html body header.sticky .text-\[var\(--vz-text-2\)\]{color:rgba(255,255,255,.85)}
+html body header.sticky [aria-current],html body header.sticky button[aria-pressed=true]{background:var(--vz-highlight);color:var(--vz-highlight-text)}
+html body header.sticky a[href="#top"] span,html body header.sticky .text-\[var\(--vz-accent\)\]{color:var(--vz-highlight)}
 /* Third colour: used for secondary actions, badges, ratings and links. Falls back to gold in the older themes. */
 html body section.mq-intro .intro-links a:not(:first-child){color:var(--vz-hero-text);border:1px solid var(--vz-accent-2,#f4c66a)}
 html body .text-gold,html body a.text-gold{color:var(--vz-accent-2,#f59e0b)}
