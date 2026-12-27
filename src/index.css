@@ -298,3 +298,9 @@ html body header a:hover{color:var(--vz-highlight)}
 html body header .text-\[var\(--vz-text-2\)\]{color:rgba(255,255,255,.85)}
 html body header [aria-current],html body header button[aria-pressed=true]{background:var(--vz-highlight);color:var(--vz-highlight-text)}
 html body header a[href="#top"] span,html body header .text-\[var\(--vz-accent\)\]{color:var(--vz-highlight)}
+/* Third colour: used for secondary actions, badges, ratings and links. Falls back to gold in the older themes. */
+html body section.mq-intro .intro-links a:not(:first-child){color:var(--vz-accent-2,#f4c66a);border:1px solid var(--vz-accent-2,#f4c66a)}
+html body .text-gold,html body a.text-gold{color:var(--vz-accent-2,#f59e0b)}
+html body span.rounded-full.bg-\[var\(--vz-accent\)\]{background:var(--vz-accent-2,#f4c66a);color:#14213d}
+html body .text-amber-200{color:var(--vz-accent-2,#fde68a)}
+html body .mq-summary b{color:var(--vz-accent-2,#ffbd4b)}
