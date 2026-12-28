@@ -70,6 +70,13 @@ async function main() {
     SELECT 'showcase-tutor-'||n, full_name, 'Saudi Arabia', gender, ARRAY['English','Arabic'], 'Showcase profile (sample only).',
      years_experience, 300+10*n, 320+10*n, ARRAY['g9-10','g11-12'], true, true, application_id, account_id, 'T'||n
     FROM s`)
+   // Link each showcase tutor to the curriculum on their application. Booking checks this link,
+   // so without it every showcase tutor returns "Time unavailable".
+   await client.query(`INSERT INTO tutor_curricula(tutor_id,curriculum_id,subjects)
+    SELECT t.id, c.id, ARRAY['maths','physics','english']
+    FROM tutors t JOIN tutor_applications a ON a.id=t.application_id JOIN curricula c ON c.slug=a.curricula[1]
+    WHERE t.slug LIKE 'showcase-tutor-%'
+    ON CONFLICT (tutor_id, curriculum_id) DO NOTHING`)
 
    // Learning requests: one per parent, open, first lesson in the coming days.
    await client.query(`INSERT INTO learning_requests(owner_id,learner_id,curriculum,subject,grade,female_only,sessions,budget,currency,first_slot,goal,state,city,board)
