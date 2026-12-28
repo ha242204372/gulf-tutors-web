@@ -11,7 +11,7 @@ type Props={role:string,setup:Setup,tr:(a:string,b:string)=>string}
 export function score(b:Bid){
  return Math.round(40*Number(b.rating||0)/5+Math.min(20,b.experience*2)+(b.diagnostic?10:0)+(b.weekly?.length===4?15:0)+(b.verified?5:0)+5*Number(b.checks.includes('degree'))+5*Number(b.checks.includes('identity')))
 }
-export function MarketplaceHub({role,setup,tr,rows,detail,subject,learnerName=()=>'—',curriculumName=()=>'',language='en'}:{rows:RequestRow[],detail:string,subject:(r:RequestRow)=>string,learnerName?:(id?:string)=>string,curriculumName?:(r:RequestRow)=>string,language?:string}&Props){
+export function MarketplaceHub({role,setup,tr,rows,detail,subject,act,learnerName=()=>'—',curriculumName=()=>'',language='en'}:{rows:RequestRow[],detail:string,subject:(r:RequestRow)=>string,act?:(body:object)=>void,learnerName?:(id?:string)=>string,curriculumName?:(r:RequestRow)=>string,language?:string}&Props){
  const selected=rows.filter(v=>!detail||detail===v.id)
  const bids=selected.flatMap(v=>v.offers)
  const steps=[
@@ -32,7 +32,7 @@ export function MarketplaceHub({role,setup,tr,rows,detail,subject,learnerName=()
  <header><h2>{tr('Marketplace Hub','مركز السوق')}</h2><small>● {tr('Updates every 10 seconds','تحديث كل ١٠ ثوان')}</small></header>
  <div className="mh-flow">{steps.map(([label,count,go])=><button key={label} onClick={go}><strong>{count}</strong><ArrowUpRight size={17}/><span>{label}</span></button>)}</div>
  {message&&<p role="status">{message}</p>}
- {!detail&&<RequestTable rows={selected.filter(v=>!v.cancelled)} tr={tr} language={language} subject={subject} learnerName={learnerName} curriculumName={curriculumName} />}
+ {!detail&&<RequestTable rows={selected.filter(v=>!v.cancelled)} role={role} act={act} tr={tr} language={language} subject={subject} learnerName={learnerName} curriculumName={curriculumName} />}
  {role==='admin'&&<details open><summary>{tr('Integrations & setup','التكامل والإعدادات')}</summary>
  <div className="mh-flow">{[[Video,'LiveKit',setup.video],[Bell,tr('In-app alerts','التنبيهات'),true],[Wallet,'Moyasar',setup.payments!=='off'],[ShieldCheck,tr('Sponsorship','الرعاية'),!!setup.fee||setup.demo]].map(([Icon,label,ok]:any)=><div key={label}><Icon size={20}/>{label}<b>{ok?(label==='Moyasar'?setup.payments:setup.demo?tr('Demo','تجريبي'):tr('Configured','تم الإعداد')):tr('Setup needed','يحتاج إعداد')}</b></div>)}</div>
  <p>{tr('Shortlisted','القائمة المختصرة')} {bids.filter(b=>b.shortlisted).length} · {tr('Sponsored','برعاية')} {bids.filter(b=>b.promoted).length} · {tr('Assessments booked','التقييمات المحجوزة')} {bids.filter(b=>b.booked).length}</p>
