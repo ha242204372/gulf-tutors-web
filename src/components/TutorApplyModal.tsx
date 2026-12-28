@@ -36,6 +36,10 @@ export function TutorApplyModal({ open, onClose }: TutorApplyModalProps) {
   const [demo, setDemo] = useState('')
   const [selectedSubjects, setSelectedSubjects] = useState<SubjectId[]>([])
   const [selectedCurricula, setSelectedCurricula] = useState<CurriculumId[]>([])
+  const [otherCurriculumOn, setOtherCurriculumOn] = useState(false)
+  const [otherCurriculum, setOtherCurriculum] = useState('')
+  const [otherSubjectOn, setOtherSubjectOn] = useState(false)
+  const [otherSubject, setOtherSubject] = useState('')
   const [error, setError] = useState('')
   const [done, setDone] = useState(false)
 
@@ -58,6 +62,10 @@ export function TutorApplyModal({ open, onClose }: TutorApplyModalProps) {
     setDemo('')
     setSelectedSubjects([])
     setSelectedCurricula([])
+    setOtherCurriculumOn(false)
+    setOtherCurriculum('')
+    setOtherSubjectOn(false)
+    setOtherSubject('')
     setDone(false)
     setError('')
   }
@@ -80,8 +88,8 @@ export function TutorApplyModal({ open, onClose }: TutorApplyModalProps) {
       demo.trim() &&
       isValidEmail(email) &&
       isValidPhone(whatsapp) &&
-      selectedSubjects.length > 0 &&
-      selectedCurricula.length > 0
+      (selectedSubjects.length > 0 || (otherSubjectOn && otherSubject.trim())) &&
+      (selectedCurricula.length > 0 || (otherCurriculumOn && otherCurriculum.trim()))
     if (!valid) {
       setError(t.tutorForm.required)
       return
@@ -93,8 +101,10 @@ export function TutorApplyModal({ open, onClose }: TutorApplyModalProps) {
       whatsapp: whatsapp.trim(),
       country: country.trim(),
       gender,
-      curricula: selectedCurricula,
-      subjects: selectedSubjects,
+      curricula: [...selectedCurricula, ...(otherCurriculumOn ? ['other'] : [])],
+      subjects: [...selectedSubjects, ...(otherSubjectOn ? ['other'] : [])],
+      other_curriculum: otherCurriculumOn ? otherCurriculum.trim() : '',
+      other_subject: otherSubjectOn ? otherSubject.trim() : '',
       qualifications: qualifications.trim(),
       years_experience: yearsExperience,
       demo_availability: demo.trim(),
@@ -201,7 +211,20 @@ export function TutorApplyModal({ open, onClose }: TutorApplyModalProps) {
                   {t.curricula[id]}
                 </label>
               ))}
+              <label className="flex items-center gap-2 rounded-full border border-[var(--vz-border)] px-3 py-1.5 text-xs">
+                <input type="checkbox" className="accent-emerald" checked={otherCurriculumOn} onChange={() => setOtherCurriculumOn(!otherCurriculumOn)} />
+                {language==='ar'?'أخرى (حدد)':'Other (please specify)'}
+              </label>
             </div>
+            {otherCurriculumOn && (
+              <input
+                maxLength={120}
+                value={otherCurriculum}
+                onChange={(event) => setOtherCurriculum(event.target.value)}
+                placeholder={language==='ar'?'اكتب المادة أو المنهج':'Type the course or curriculum'}
+                className="mt-2 w-full rounded-2xl border border-[var(--vz-border)] bg-paper px-3 py-2.5 text-sm"
+              />
+            )}
           </fieldset>
           <fieldset>
             <legend className="mb-2 text-sm font-medium text-[var(--vz-text)]">{t.tutorForm.subjects}</legend>
@@ -217,7 +240,20 @@ export function TutorApplyModal({ open, onClose }: TutorApplyModalProps) {
                   {t.subjects[id]}
                 </label>
               ))}
+              <label className="flex items-center gap-2 rounded-full border border-[var(--vz-border)] px-3 py-1.5 text-xs">
+                <input type="checkbox" className="accent-emerald" checked={otherSubjectOn} onChange={() => setOtherSubjectOn(!otherSubjectOn)} />
+                {language==='ar'?'أخرى (حدد)':'Other (please specify)'}
+              </label>
             </div>
+            {otherSubjectOn && (
+              <input
+                maxLength={120}
+                value={otherSubject}
+                onChange={(event) => setOtherSubject(event.target.value)}
+                placeholder={language==='ar'?'اكتب المادة أو المنهج':'Type the course or curriculum'}
+                className="mt-2 w-full rounded-2xl border border-[var(--vz-border)] bg-paper px-3 py-2.5 text-sm"
+              />
+            )}
           </fieldset>
           <label className="block text-sm">
             <span className="mb-1 block font-medium text-[var(--vz-text)]">{t.tutorForm.qualifications}</span>

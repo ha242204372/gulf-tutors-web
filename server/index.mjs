@@ -264,6 +264,9 @@ app.post('/api/tutor-applications', async (req, res) => {
   const yearsExperience = Number(body.years_experience)
   const curricula = Array.isArray(body.curricula) ? body.curricula.filter(isNonEmpty) : []
   const subjects = Array.isArray(body.subjects) ? body.subjects.filter(isNonEmpty) : []
+  // "Other" needs its own text (max 120 characters), so admins can see what the tutor teaches.
+  const otherCurriculum = typeof body.other_curriculum === 'string' ? body.other_curriculum.trim().slice(0, 120) : ''
+  const otherSubject = typeof body.other_subject === 'string' ? body.other_subject.trim().slice(0, 120) : ''
 
   if (
     !fullName ||
@@ -276,7 +279,9 @@ app.post('/api/tutor-applications', async (req, res) => {
     !Number.isFinite(yearsExperience) ||
     yearsExperience < 0 ||
     curricula.length === 0 ||
-    subjects.length === 0
+    subjects.length === 0 ||
+    (curricula.includes('other') && !otherCurriculum) ||
+    (subjects.includes('other') && !otherSubject)
   ) {
     res.status(400).json({ error: 'Please complete every required tutor application field.' })
     return
@@ -287,9 +292,9 @@ app.post('/api/tutor-applications', async (req, res) => {
       `
       INSERT INTO tutor_applications (
         full_name, email, whatsapp, country, gender, curricula, subjects,
-        qualifications, years_experience, demo_availability, account_id, status
+        qualifications, years_experience, demo_availability, account_id, status, other_curriculum, other_subject
       )
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, 'pending')
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, 'pending', $12, $13)
       RETURNING id, status, created_at
       `,
       [
@@ -303,6 +308,8 @@ app.post('/api/tutor-applications', async (req, res) => {
         qualifications,
         Math.floor(yearsExperience),
         demoAvailability, req.user?.role==='tutor'?req.user.id:null,
+        otherCurriculum || null,
+        otherSubject || null,
       ],
     )
     res.status(201).json({ application: inserted.rows[0] })

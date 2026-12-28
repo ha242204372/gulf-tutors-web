@@ -61,8 +61,8 @@ export function Academy({ar,role,learners}:{ar:boolean,role?:string,learners:{id
  {role&&<Study key={info?.sessions.length} learner={learner} ar={ar}/>}
  {role==='parent'&&learner&&<details className="mt-4"><summary>{t('+ Create a private study group','إنشاء مجموعة دراسة خاصة +')}</summary>
  <p>{t('3–8 students including your child. No tutor or lesson is booked. Share the link privately.','من ٣ إلى ٨ طلاب بمن فيهم طفلك. لم يتم حجز معلم أو حصة. شارك الرابط بشكل خاص.')}</p>
- <form onSubmit={e=>{e.preventDefault();const f=e.currentTarget,d=Object.fromEntries(new FormData(f));void send({action:'group',title:d.title,learner,seats:Number(d.seats),start:String(d.start)+':00+03:00'},f)}}>
- <label>{t('Subject','المادة')}<select name="title">{['IGCSE Maths','Qudurat','STEP English','IB Physics','Arabic'].map(x=><option key={x}>{x}</option>)}</select></label>
+ <form onSubmit={e=>{e.preventDefault();const f=e.currentTarget,d=Object.fromEntries(new FormData(f));const title=d.title==='other'?String(d.title_other||'').trim():String(d.title);if(!title)return;void send({action:'group',title,learner,seats:Number(d.seats),start:String(d.start)+':00+03:00'},f)}}>
+ <label>{t('Subject','المادة')}<select name="title">{['IGCSE Maths','Qudurat','STEP English','IB Physics','Arabic'].map(x=><option key={x}>{x}</option>)}<option value="other">{t('Other (please specify)','أخرى (حدد)')}</option></select><input name="title_other" maxLength={120} placeholder={t('Type the course','اكتب المادة')} aria-label={t('Other course','مادة أخرى')}/></label>
  <label>{t('Group size','حجم المجموعة')}<input type="number" name="seats" min={3} max={8} required defaultValue={5}/></label>
  <label>{t('Proposed time · Riyadh','التوقيت المقترح · الرياض')}<input type="datetime-local" required name="start"/></label>
  <button disabled={busy}>{t('Create invite link','إنشاء رابط الدعوة')}</button></form></details>}
