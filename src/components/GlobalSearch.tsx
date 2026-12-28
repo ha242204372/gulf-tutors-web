@@ -74,6 +74,7 @@ export function GlobalSearch() {
     title: tu.name[language],
     subtitle: [subjects, curricula, tu.origin[language]].filter(Boolean).join(' · '),
     href: '#tutors',
+    target: `tutor-${tu.id}`,
     rank: 2,
    }
   })
@@ -97,16 +98,24 @@ export function GlobalSearch() {
 
  useEffect(() => { setActive(0) }, [deferred])
 
- function go(href: string, q?: string) {
+ function go(href: string, q?: string, target?: string) {
   if (q?.trim()) saveRecent(q.trim())
   setOpen(false)
-  location.hash = href.slice(1)
+  if (location.hash !== href) location.hash = href.slice(1)
+  // Scroll to the chosen tutor card and flash it, so the user lands on that tutor.
+  setTimeout(() => {
+   const el = target ? document.getElementById(target) : null
+   if (!el) return
+   el.scrollIntoView({behavior: 'smooth', block: 'center'})
+   el.classList.add('ring-4', 'ring-[var(--vz-highlight)]')
+   setTimeout(() => el.classList.remove('ring-4', 'ring-[var(--vz-highlight)]'), 1800)
+  }, 350)
  }
 
  function onInputKey(e: React.KeyboardEvent) {
   if (e.key === 'ArrowDown') { e.preventDefault(); setActive((a) => Math.min(a + 1, flat.length - 1)) }
   if (e.key === 'ArrowUp') { e.preventDefault(); setActive((a) => Math.max(a - 1, 0)) }
-  if (e.key === 'Enter' && flat[active]) { e.preventDefault(); go(flat[active].href, query) }
+  if (e.key === 'Enter' && flat[active]) { e.preventDefault(); go(flat[active].href, query, flat[active].target) }
  }
 
  return <>
@@ -127,7 +136,7 @@ export function GlobalSearch() {
        <div className="px-3 py-4">
         {recent.length > 0 && <>
          <p className="pb-2 text-xs font-bold uppercase tracking-wider" style={{color: '#4a5878'}}>{ar ? 'بحث سابق' : 'Recent'}</p>
-         <div className="flex flex-wrap gap-2">{recent.map((r) => <button key={r} type="button" onClick={() => setQuery(r)} className="rounded-full border border-[var(--vz-border)] px-3 py-1 text-sm hover:bg-[var(--vz-surface-2)]">{r}</button>)}</div>
+         <div className="flex flex-wrap gap-2">{recent.map((r) => <button key={r} type="button" onClick={() => setQuery(r)} className="rounded-full border border-[var(--vz-border-strong)] bg-[var(--vz-surface-2)] px-3 py-1 text-sm font-medium hover:bg-[var(--vz-border)]" style={{color: "var(--vz-text)"}}>{r}</button>)}</div>
         </>}
         <p className="pt-4 text-sm" style={{color: '#4a5878'}}>{ar ? 'اكتب اسم معلم أو مادة أو صفحة. استخدم الأسهم و Enter.' : 'Type a tutor, subject or page. Use arrow keys and Enter.'}</p>
        </div>
@@ -139,7 +148,7 @@ export function GlobalSearch() {
         {items.map((h) => {
          const i = flat.indexOf(h)
          const isActive = i === active
-         return <button key={h.id} id={'vz-hit-' + i} role="option" aria-selected={isActive} type="button" onMouseEnter={() => setActive(i)} onClick={() => go(h.href, query)} className={'flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-start text-[var(--vz-text)] ' + (isActive ? 'bg-[var(--vz-highlight)]/25' : 'hover:bg-[var(--vz-surface-2)]')}>
+         return <button key={h.id} id={'vz-hit-' + i} role="option" aria-selected={isActive} type="button" onMouseEnter={() => setActive(i)} onClick={() => go(h.href, query, h.target)} className={'flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-start text-[var(--vz-text)] ' + (isActive ? 'bg-[var(--vz-highlight)]/25' : 'hover:bg-[var(--vz-surface-2)]')}>
           <span className="min-w-0">
            <span className="block font-semibold" style={{color: "var(--vz-text)"}}>{highlight(h.title, deferred).map((seg, k) => seg.hit ? <mark key={k} className="rounded bg-[var(--vz-highlight)]/50 px-0.5" style={{color: "inherit"}}>{seg.text}</mark> : <span key={k}>{seg.text}</span>)}</span>
            {h.subtitle && <span className="block truncate text-sm" style={{color: '#4a5878'}}>{h.subtitle}</span>}

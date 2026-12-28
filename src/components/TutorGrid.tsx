@@ -66,7 +66,7 @@ export function TutorGrid({ onBook }: TutorGridProps) {
       ) : (
         <div className="mt-10 grid gap-5 md:grid-cols-2">
           {filtered.map((tutor) => (
-            <div key={tutor.id} className="flex flex-col">{parent&&!sample&&<div className="flex items-center justify-between gap-2 p-2 text-sm text-emerald"><span>{match(tutor.id)?.familiar?(ar?'نفس المنهج والصف':'Matches a previous grade and curriculum'):''} {match(tutor.id)?.soon?(ar?' · متاح هذا الأسبوع':' · Available within 7 days'):''}</span><button aria-pressed={!!match(tutor.id)?.saved} onClick={()=>save(tutor.id)} className="rounded-full border px-3 py-2 font-bold">{match(tutor.id)?.saved?(ar?'♥ محفوظ':'♥ Saved'):(ar?'♡ حفظ':'♡ Save')}</button></div>}<TutorCard sample={sample} tutor={tutor} onBook={onBook} /></div>
+            <div key={tutor.id} id={`tutor-${tutor.id}`} className="flex flex-col scroll-mt-28 rounded-3xl transition-shadow">{parent&&!sample&&<div className="flex items-center justify-between gap-2 p-2 text-sm text-emerald"><span>{match(tutor.id)?.familiar?(ar?'نفس المنهج والصف':'Matches a previous grade and curriculum'):''} {match(tutor.id)?.soon?(ar?' · متاح هذا الأسبوع':' · Available within 7 days'):''}</span><button aria-pressed={!!match(tutor.id)?.saved} onClick={()=>save(tutor.id)} className="rounded-full border px-3 py-2 font-bold">{match(tutor.id)?.saved?(ar?'♥ محفوظ':'♥ Saved'):(ar?'♡ حفظ':'♡ Save')}</button></div>}<TutorCard sample={sample} tutor={tutor} onBook={onBook} /></div>
           ))}
         </div>
       )}

@@ -1,6 +1,6 @@
 // Search engine for the site: an index built once, word-prefix matching, ranked results.
 // Text is normalised once when the index is built, so each keystroke only looks up small token lists.
-export type Entry = {id: string; group: string; title: string; subtitle?: string; href: string; keys: string[]; rank: number}
+export type Entry = {id: string; group: string; title: string; subtitle?: string; href: string; target?: string; keys: string[]; rank: number}
 export type Hit = Entry & {score: number}
 
 export function normalise(value: string): string {
