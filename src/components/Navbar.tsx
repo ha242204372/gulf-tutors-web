@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { brand } from '../config/brand'
 import { useApp } from '../context/AppContext'
+import { GlobalSearch } from './GlobalSearch'
 
 type NavbarProps = {
   onBook: () => void
@@ -74,6 +75,7 @@ export function Navbar({ onBook }: NavbarProps) {
               AED
             </button>
           </div>
+          <GlobalSearch />
           <button
             type="button"
             onClick={onBook}

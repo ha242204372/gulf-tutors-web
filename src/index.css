@@ -366,3 +366,6 @@ html body .text-gold,html body a.text-gold{color:var(--vz-accent-2,#f59e0b)}
 html body span.rounded-full.bg-\[var\(--vz-accent\)\]{background:var(--vz-accent-2,#f4c66a);color:#14213d}
 html body .text-amber-200{color:var(--vz-accent-2,#fde68a)}
 html body .mq-summary b{color:var(--vz-accent-2,#ffbd4b)}
+/* Navbar links stay on one line so the menu does not wrap when the search icon is added. */
+html body header.sticky nav a{white-space:nowrap}
+html body header.sticky a[href="#apply"],html body header.sticky button{white-space:nowrap}
