@@ -104,6 +104,11 @@ await call('hub',{...choice,action:'join'},409)
 console.log('PASS interview role, shared deadline and expiry')
 await call('market',{...choice,action:'book'})
 await call('market',{...choice,action:'book'},409)
+// The award waits for the tutor: booking is made only when the tutor accepts (36-hour window).
+cookie=tutor
+await call('market',{...choice,action:'accept'})
+await call('market',{...choice,action:'accept'},409)
+cookie=parent
 const fund={...choice,week:1,action:'fundDemo'}
 await call('market',fund)
 await call('market',fund,409)
