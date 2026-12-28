@@ -91,7 +91,7 @@ export function Market(){
  {role&&<select aria-label="Time zone" value={zone} onChange={e=>setZone(e.target.value)}><option value="Riyadh">{tr('Saudi time','توقيت السعودية')}</option><option value="Dubai">{tr('UAE time','توقيت الإمارات')}</option></select>}
  </div></div></div>
  <div className="job-width job-content">
- {role&&!posting&&<MarketplaceHub key={detail} {...{role,setup,tr,rows,detail}} subject={r=>t.subjects[r.subject]}/>}
+ {role&&!posting&&<MarketplaceHub key={detail} {...{role,setup,tr,rows,detail}} language={language} subject={r=>t.subjects[r.subject]} curriculumName={r=>t.curricula[r.curriculum]} learnerName={id=>students.find(x=>x.id===id)?.nickname||'—'}/>}
  {parent&&posting&&<form className="panel grid gap-4 sm:grid-cols-2 lg:grid-cols-3" onSubmit={e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.currentTarget));if(step===1){move(2);return}if(!d.slot||Date.parse(String(d.slot)+(zone==='Dubai'?'+04:00':'+03:00'))<=Date.now()){msg(tr('Select a future assessment time.','اختر موعداً مستقبلياً للتقييم.'));return}if(step===2){if(total>30000||Number(d.minimum)>amount){msg(tr('Check the budget range. Maximum total is 30,000.','راجع الميزانية، الحد الأقصى ٣٠٠٠٠.'));return}msg('');preview(d as Record<string,string>);move(3);return}void load({...d,zone,action:'create',curriculum:cur,female:!!d.female,budget:total,minimum:Number(d.minimum)*(hourly?volume:1),sessions:Number(d.sessions),currency,slot:d.slot+(zone==='Dubai'?'+04:00':'+03:00')})}}>
  <div className="col-span-full"><progress className="w-full accent-teal-500" value={step} max={3}/></div>
  <div style={{display:step===1?'contents':'none'}}>
