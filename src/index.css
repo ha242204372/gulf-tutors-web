@@ -20,6 +20,9 @@
 /* Theme library. The ids match src/theme/library.ts. The switch sets <html data-theme="<id>">. */
 /* Navy & Aqua: the colour study palette. Navy is the action colour; aqua is for highlights. Text on aqua is navy. */
 :root, :root[data-theme="navy"] {
+  --vz-hero-from: #233d78;
+  --vz-hero-to: #1a2f5e;
+  --vz-hero-bg: linear-gradient(135deg, var(--vz-hero-from) 0%, var(--vz-hero-to) 100%);
   --vz-bg: #ffffff;
   --vz-surface: #ffffff;
   --vz-surface-2: #f3f6fb;
@@ -34,7 +37,6 @@
   --vz-highlight-text: #14213d;
   --vz-accent-2: #f4c66a;
   --vz-shadow: 0 1px 2px rgba(20, 33, 61, 0.05), 0 10px 24px -18px rgba(20, 33, 61, 0.2);
-  --vz-hero-bg: linear-gradient(135deg, #233d78 0%, #1a2f5e 100%);
   --vz-hero-text: #ffffff;
   --vz-hero-text-2: #c9d6ee;
   --vz-nav-bg: #233d78;
@@ -46,6 +48,9 @@
 
 
 :root[data-theme="royal"] {
+  --vz-hero-from: #1d4ed8;
+  --vz-hero-to: #1e3a8a;
+  --vz-hero-bg: linear-gradient(135deg, var(--vz-hero-from) 0%, var(--vz-hero-to) 100%);
   --vz-bg: #f8fafc;
   --vz-surface: #ffffff;
   --vz-surface-2: #f1f5f9;
@@ -60,6 +65,9 @@
 }
 
 :root[data-theme="sand"] {
+  --vz-hero-from: #9a4a12;
+  --vz-hero-to: #5a2a0c;
+  --vz-hero-bg: linear-gradient(135deg, var(--vz-hero-from) 0%, var(--vz-hero-to) 100%);
   --vz-bg: #f7f4ef;
   --vz-surface: #fffdf9;
   --vz-surface-2: #f1ebe0;
@@ -74,6 +82,9 @@
 }
 
 :root[data-theme="emerald"] {
+  --vz-hero-from: #0f7a5a;
+  --vz-hero-to: #0a4d39;
+  --vz-hero-bg: linear-gradient(135deg, var(--vz-hero-from) 0%, var(--vz-hero-to) 100%);
   --vz-bg: #f5faf7;
   --vz-surface: #ffffff;
   --vz-surface-2: #e9f5ee;
@@ -88,6 +99,9 @@
 }
 
 :root[data-theme="violet"] {
+  --vz-hero-from: #6d28d9;
+  --vz-hero-to: #3b1a7a;
+  --vz-hero-bg: linear-gradient(135deg, var(--vz-hero-from) 0%, var(--vz-hero-to) 100%);
   --vz-bg: #f7f5fb;
   --vz-surface: #ffffff;
   --vz-surface-2: #efeaf8;
@@ -183,6 +197,9 @@ html[dir="rtl"] .ltr-isolate {
 
 /* Coral - Warm & Friendly */
 :root[data-theme="coral"] {
+  --vz-hero-from: #b6434b;
+  --vz-hero-to: #6e2228;
+  --vz-hero-bg: linear-gradient(135deg, var(--vz-hero-from) 0%, var(--vz-hero-to) 100%);
   --vz-bg: #FFF9F7;
   --vz-surface: #ffffff;
   --vz-surface-2: #FFF0ED;
@@ -198,7 +215,6 @@ html[dir="rtl"] .ltr-isolate {
   --vz-accent-2: #B6434B;
   --vz-accent-2-text: #FFFFFF;
   --vz-rating: #B6434B;
-  --vz-hero-bg: linear-gradient(135deg, #233d78 0%, #1a2f5e 100%);
   --vz-hero-text: #ffffff;
   --vz-hero-text-2: #c9d6ee;
   --vz-nav-bg: #233d78;
@@ -208,6 +224,9 @@ html[dir="rtl"] .ltr-isolate {
 
 /* Orange - Energetic Learning */
 :root[data-theme="orange"] {
+  --vz-hero-from: #a74f08;
+  --vz-hero-to: #6b3205;
+  --vz-hero-bg: linear-gradient(135deg, var(--vz-hero-from) 0%, var(--vz-hero-to) 100%);
   --vz-bg: #FFFBF5;
   --vz-surface: #ffffff;
   --vz-surface-2: #FFF2E0;
@@ -223,7 +242,6 @@ html[dir="rtl"] .ltr-isolate {
   --vz-accent-2: #A74F08;
   --vz-accent-2-text: #FFFFFF;
   --vz-rating: #A74F08;
-  --vz-hero-bg: linear-gradient(135deg, #233d78 0%, #1a2f5e 100%);
   --vz-hero-text: #ffffff;
   --vz-hero-text-2: #c9d6ee;
   --vz-nav-bg: #233d78;
@@ -233,6 +251,9 @@ html[dir="rtl"] .ltr-isolate {
 
 /* Soft Gold - Premium Education */
 :root[data-theme="gold"] {
+  --vz-hero-from: #856000;
+  --vz-hero-to: #4a3500;
+  --vz-hero-bg: linear-gradient(135deg, var(--vz-hero-from) 0%, var(--vz-hero-to) 100%);
   --vz-bg: #FFFDF6;
   --vz-surface: #ffffff;
   --vz-surface-2: #FBF4DD;
@@ -248,7 +269,6 @@ html[dir="rtl"] .ltr-isolate {
   --vz-accent-2: #856000;
   --vz-accent-2-text: #FFFFFF;
   --vz-rating: #856000;
-  --vz-hero-bg: linear-gradient(135deg, #233d78 0%, #1a2f5e 100%);
   --vz-hero-text: #ffffff;
   --vz-hero-text-2: #c9d6ee;
   --vz-nav-bg: #233d78;
@@ -258,6 +278,9 @@ html[dir="rtl"] .ltr-isolate {
 
 /* Lavender - Modern EdTech */
 :root[data-theme="lavender"] {
+  --vz-hero-from: #7051a5;
+  --vz-hero-to: #45307a;
+  --vz-hero-bg: linear-gradient(135deg, var(--vz-hero-from) 0%, var(--vz-hero-to) 100%);
   --vz-bg: #FBF9FF;
   --vz-surface: #ffffff;
   --vz-surface-2: #F0EBFC;
@@ -273,7 +296,6 @@ html[dir="rtl"] .ltr-isolate {
   --vz-accent-2: #7051A5;
   --vz-accent-2-text: #FFFFFF;
   --vz-rating: #7051A5;
-  --vz-hero-bg: linear-gradient(135deg, #233d78 0%, #1a2f5e 100%);
   --vz-hero-text: #ffffff;
   --vz-hero-text-2: #c9d6ee;
   --vz-nav-bg: #233d78;
@@ -283,6 +305,9 @@ html[dir="rtl"] .ltr-isolate {
 
 /* Rose - Caring & Supportive */
 :root[data-theme="rose"] {
+  --vz-hero-from: #a53f67;
+  --vz-hero-to: #64223f;
+  --vz-hero-bg: linear-gradient(135deg, var(--vz-hero-from) 0%, var(--vz-hero-to) 100%);
   --vz-bg: #FFF8FB;
   --vz-surface: #ffffff;
   --vz-surface-2: #FCECF2;
@@ -298,7 +323,6 @@ html[dir="rtl"] .ltr-isolate {
   --vz-accent-2: #A53F67;
   --vz-accent-2-text: #FFFFFF;
   --vz-rating: #A53F67;
-  --vz-hero-bg: linear-gradient(135deg, #233d78 0%, #1a2f5e 100%);
   --vz-hero-text: #ffffff;
   --vz-hero-text-2: #c9d6ee;
   --vz-nav-bg: #233d78;
@@ -308,6 +332,9 @@ html[dir="rtl"] .ltr-isolate {
 
 /* Sky Blue - Academic Excellence */
 :root[data-theme="sky"] {
+  --vz-hero-from: #25699c;
+  --vz-hero-to: #163f62;
+  --vz-hero-bg: linear-gradient(135deg, var(--vz-hero-from) 0%, var(--vz-hero-to) 100%);
   --vz-bg: #F7FBFF;
   --vz-surface: #ffffff;
   --vz-surface-2: #E8F5FC;
@@ -323,7 +350,6 @@ html[dir="rtl"] .ltr-isolate {
   --vz-accent-2: #25699C;
   --vz-accent-2-text: #FFFFFF;
   --vz-rating: #25699C;
-  --vz-hero-bg: linear-gradient(135deg, #233d78 0%, #1a2f5e 100%);
   --vz-hero-text: #ffffff;
   --vz-hero-text-2: #c9d6ee;
   --vz-nav-bg: #233d78;
@@ -371,7 +397,7 @@ html body header.sticky nav a{white-space:nowrap}
 html body header.sticky a[href="#apply"],html body header.sticky button{white-space:nowrap}
 
 /* Full-screen hero slider: four audience slides, a pinned trust strip, and controls. Autoplay is off by default. */
-.hero-full{min-height:min(100svh,900px);display:flex;flex-direction:column;padding-bottom:0;background:linear-gradient(135deg,rgba(35,61,120,.86),rgba(26,47,94,.86)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.9' stroke-width='2'%3E%3Crect x='30' y='40' width='56' height='72' rx='4'/%3E%3Crect x='34' y='44' width='48' height='8' fill='%2300c2a8' fill-opacity='.6'/%3E%3Crect x='110' y='30' width='48' height='80' rx='4'/%3E%3Cpath d='M150 150 L200 130 L240 150 L190 170 Z'/%3E%3Cpath d='M160 162 V186 Q190 196 220 186 V162'/%3E%3Cpath d='M30 180 H90 M30 192 H76 M120 200 H200'/%3E%3Ccircle cx='190' cy='60' r='16'/%3E%3Cpath d='M174 60 Q190 74 206 60'/%3E%3C/g%3E%3C/svg%3E") center/cover}
+.hero-full{min-height:min(100svh,900px);display:flex;flex-direction:column;padding-bottom:0;background-color:var(--vz-hero-to);background-image:radial-gradient(circle at 88% 18%,color-mix(in srgb,var(--vz-accent-2) 38%,transparent),transparent 42%),radial-gradient(color-mix(in srgb,#fff 12%,transparent) 1px,transparent 1px),linear-gradient(135deg,var(--vz-hero-from),var(--vz-hero-to));background-size:auto,22px 22px,auto;}
 .hero-stage{position:relative;flex:1;min-height:min(72svh,640px);display:grid;align-items:center;padding:clamp(56px,8vw,110px) clamp(20px,6vw,96px)}
 .hero-slide{grid-area:1/1;max-width:min(820px,100%);opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .5s ease,transform .5s ease,visibility .5s}
 .hero-slide.is-on{opacity:1;visibility:visible;transform:none}
@@ -392,4 +418,4 @@ html body header.sticky a[href="#apply"],html body header.sticky button{white-sp
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media(max-width:700px){.hero-stage{min-height:60svh;padding:48px 20px}.hero-slide h1,.hero-slide h2{font-size:clamp(32px,9vw,44px)}}
 /* Same specificity as the hero's navy base rule, so the education pattern is not overridden. */
-html body section.hero-full{background:linear-gradient(135deg,rgba(35,61,120,.86),rgba(26,47,94,.86)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cg fill='none' stroke='%23ffffff' stroke-opacity='.9' stroke-width='2'%3E%3Crect x='30' y='40' width='56' height='72' rx='4'/%3E%3Crect x='34' y='44' width='48' height='8' fill='%2300c2a8' fill-opacity='.6'/%3E%3Crect x='110' y='30' width='48' height='80' rx='4'/%3E%3Cpath d='M150 150 L200 130 L240 150 L190 170 Z'/%3E%3Cpath d='M160 162 V186 Q190 196 220 186 V162'/%3E%3Cpath d='M30 180 H90 M30 192 H76 M120 200 H200'/%3E%3Ccircle cx='190' cy='60' r='16'/%3E%3Cpath d='M174 60 Q190 74 206 60'/%3E%3C/g%3E%3C/svg%3E") center/cover}
+html body section.hero-full{background-color:var(--vz-hero-to);background-image:radial-gradient(circle at 88% 18%,color-mix(in srgb,var(--vz-accent-2) 38%,transparent),transparent 42%),radial-gradient(color-mix(in srgb,#fff 12%,transparent) 1px,transparent 1px),linear-gradient(135deg,var(--vz-hero-from),var(--vz-hero-to));background-size:auto,22px 22px,auto;}
