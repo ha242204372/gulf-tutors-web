@@ -44,27 +44,37 @@ export function RequestTable({rows, tr, subject, learnerName, curriculumName, zo
  })
  return <>
  <div className="overflow-x-auto rounded-2xl border border-[var(--vz-border)] bg-[var(--vz-surface)]">
-  <table className="w-full min-w-[820px] border-collapse text-sm">
-   <thead className="bg-[var(--vz-surface-2)] text-start text-xs uppercase tracking-wider text-[var(--vz-text-2)]">
-    <tr>{head.map((h) => <th key={h} scope="col" className={'px-3 py-2.5 text-start font-bold' + (h === head[head.length - 1] || h === 'Actions' || h === 'الإجراءات' ? ' sticky end-0 bg-[var(--vz-surface-2)]' : '')}>{h}</th>)}</tr>
+  <table className="w-full min-w-[960px] table-fixed border-collapse text-sm [overflow-wrap:anywhere]">
+   <colgroup>
+    <col style={{width: '21%'}} />
+    <col style={{width: '9%'}} />
+    <col style={{width: '13%'}} />
+    <col style={{width: '8%'}} />
+    <col style={{width: '12%'}} />
+    <col style={{width: '8%'}} />
+    <col style={{width: '10%'}} />
+    <col style={{width: '19%'}} />
+   </colgroup>
+   <thead className="bg-[var(--vz-surface-2)] text-xs uppercase tracking-wider text-[var(--vz-text-2)]">
+    <tr>{head.map((h, i) => <th key={h} scope="col" className={'whitespace-nowrap px-3 py-2.5 font-bold ' + (i === head.length - 1 ? 'text-end' : 'text-start')}>{h}</th>)}</tr>
    </thead>
    <tbody>
     {sorted.map((r) => {
      const s = status(r)
      return <Fragment key={r.id}>
      <tr className="border-t border-[var(--vz-border)] hover:bg-[var(--vz-surface-2)]">
-      <td className="px-3 py-2.5">
+      <td className="min-w-0 px-3 py-2.5">
        <div className="font-semibold text-[var(--vz-text)]">{subject(r)}</div>
-       <div className="text-xs text-[var(--vz-text-2)]">{curriculumName(r)}{r.board ? ' · ' + r.board : ''} · {r.grade}</div>
+       <div title={[curriculumName(r), r.board, r.grade].filter(Boolean).join(' · ')} className="whitespace-normal break-words text-xs text-[var(--vz-text-2)]">{curriculumName(r)}{r.board ? ' · ' + r.board : ''} · {r.grade}</div>
       </td>
-      <td className="px-3 py-2.5 text-[var(--vz-text)]">{learnerName(r.learner_id)}{r.city ? <div className="text-xs text-[var(--vz-text-2)]">{r.city}</div> : null}</td>
+      <td className="min-w-0 px-3 py-2.5 text-[var(--vz-text)]">{learnerName(r.learner_id)}{r.city ? <div className="text-xs text-[var(--vz-text-2)]">{r.city}</div> : null}</td>
       <td className="whitespace-nowrap px-3 py-2.5 text-[var(--vz-text)] tabular-nums">{when(r.first_slot)}</td>
       <td className="px-3 py-2.5 text-[var(--vz-text)] tabular-nums">{r.sessions}</td>
-      <td className="px-3 py-2.5 text-[var(--vz-text)]">{goal(r.goal)}</td>
+      <td className="min-w-0 px-3 py-2.5 text-[var(--vz-text)]">{goal(r.goal)}</td>
       <td className="px-3 py-2.5 text-[var(--vz-text)] tabular-nums">{r.offers.length}</td>
-      <td className="px-3 py-2.5"><span className={'inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ' + s.cls}>{s.label}</span></td>
-      <td className="sticky end-0 whitespace-nowrap bg-[var(--vz-surface)] px-3 py-2.5 shadow-[-8px_0_12px_-10px_rgba(20,33,61,.25)]">
-       <div className="flex flex-nowrap items-center justify-end gap-2">
+      <td className="min-w-0 px-3 py-2.5"><span className={'inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ' + s.cls}>{s.label}</span></td>
+      <td className="whitespace-nowrap px-3 py-2.5 text-end">
+       <div className="flex flex-nowrap items-center justify-end gap-1.5">
         {r.offers.length > 0 && <button type="button" onClick={() => setOpen(open === r.id ? null : r.id)} aria-expanded={open === r.id} className="min-h-9 rounded-full border border-[var(--vz-border-strong)] px-3 text-xs font-bold text-[var(--vz-text)] hover:bg-[var(--vz-surface-2)]">{tr('Bids', 'العروض')} {r.offers.length}</button>}
         {isAdmin && r.state === 'pending' && act && <button type="button" onClick={() => { if (confirm(tr('Publish this request to tutors?', 'نشر هذا الطلب للمعلمين؟'))) act({action: 'publish', id: r.id}) }} className="min-h-9 rounded-full bg-[var(--vz-highlight)] px-3 text-xs font-bold text-[var(--vz-highlight-text)]">{tr('Publish', 'نشر')}</button>}
         {isAdmin && r.state === 'open' && act && <button type="button" onClick={() => act({action: 'close', id: r.id})} className="min-h-9 rounded-full border border-[var(--vz-border-strong)] px-3 text-xs font-bold text-[var(--vz-text)] hover:bg-[var(--vz-surface-2)]">{tr('Close', 'إغلاق')}</button>}
