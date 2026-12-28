@@ -39,3 +39,14 @@
 .job-weeks:has(.demo-hold) .job-week{padding:18px;margin-block:12px}
 .job-weeks .demo-hold small{justify-self:start}
 .job-weeks .demo-hold button{justify-self:start}
+
+/* Hero slider: a larger card on a soft education background (books, caps and a grid, drawn as SVG). */
+.result-slide{min-height:430px;background:linear-gradient(rgba(255,255,255,.90),rgba(255,255,255,.90)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cg fill='none' stroke='%23233d78' stroke-opacity='.12' stroke-width='2'%3E%3Crect x='30' y='40' width='56' height='72' rx='4'/%3E%3Crect x='34' y='44' width='48' height='8' fill='%2300c2a8' fill-opacity='.25'/%3E%3Crect x='110' y='30' width='48' height='80' rx='4'/%3E%3Cpath d='M150 150 L200 130 L240 150 L190 170 Z'/%3E%3Cpath d='M160 162 V186 Q190 196 220 186 V162'/%3E%3Cpath d='M30 180 H90 M30 192 H76 M120 200 H200'/%3E%3Ccircle cx='190' cy='60' r='16'/%3E%3Cpath d='M174 60 Q190 74 206 60'/%3E%3C/g%3E%3C/svg%3E") center/cover}
+.result-slide article{margin:44px 0}
+.result-slide article p:first-child{font-size:20px;font-weight:600;color:var(--vz-text)}
+.result-slide article strong{display:block;font-size:clamp(64px,8vw,96px);line-height:1;font-weight:800;letter-spacing:-.04em;margin:14px 0}
+.result-slide small{display:inline-block;padding:6px 12px;border-radius:999px;background:var(--vz-accent);color:var(--vz-accent-text);font-size:11px;letter-spacing:.12em;text-transform:uppercase;font-weight:800}
+/* The globe sits behind the slide text and is smaller, so it does not cover the figures. */
+.result-slide>svg,.result-slide>[class*="absolute"]{opacity:.35;width:30%!important;top:14px!important;z-index:0}
+.result-slide>div,.result-slide article{position:relative;z-index:1}
+.result-slide>[class*="absolute"]{display:none}
