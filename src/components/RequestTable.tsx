@@ -39,6 +39,26 @@ export function RequestTable({rows, tr, subject, learnerName, curriculumName, zo
  const money = (n: number, cur: string) => cur + ' ' + Number(n).toLocaleString('en-GB')
  const isAdmin = role === 'admin'
  const isParent = role === 'parent'
+ const isTutor = role === 'tutor'
+ const now = Date.now()
+ const isPending = (o: RequestRow['offers'][number]) => !!o.awarded && !o.accepted && !o.declined && !o.notSelected && Date.parse(o.acceptBy || '') > now
+ const isExpired = (o: RequestRow['offers'][number]) => !!o.awarded && !o.accepted && !o.declined && !o.notSelected && Date.parse(o.acceptBy || '') <= now
+ const offerStatus = (o: RequestRow['offers'][number]) => {
+  if (o.booked || o.accepted) return {label: tr('Accepted and booked', 'تم القبول والحجز'), cls: 'bg-emerald-100 text-emerald-800'}
+  if (isPending(o)) return {label: tr('Awarded: accept by ', 'تم الاختيار: اقبل قبل ') + new Date(o.acceptBy!).toLocaleString('en-GB', {timeZone: 'Asia/Riyadh', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}), cls: 'bg-amber-100 text-amber-800'}
+  if (isExpired(o)) return {label: tr('Award expired', 'انتهت مدة الاختيار'), cls: 'bg-slate-200 text-slate-700'}
+  if (o.declined) return {label: tr('Declined by tutor', 'رفض المعلم'), cls: 'bg-rose-100 text-rose-800'}
+  if (o.notSelected) return {label: tr('Not selected', 'لم يتم اختياره'), cls: 'bg-slate-200 text-slate-700'}
+  if (o.shortlisted) return {label: tr('Shortlisted', 'مختار مبدئياً'), cls: 'bg-sky-100 text-sky-800'}
+  return {label: tr('Open', 'متاح'), cls: 'bg-slate-100 text-slate-700'}
+ }
+ const awardedOffer = (r: RequestRow) => r.offers.find((o) => isPending(o))
+ const answer = (r: RequestRow, o: RequestRow['offers'][number], action: 'accept' | 'decline') => {
+  if (action === 'decline' && !confirm(tr('Decline this award? The client can then award another tutor.', 'رفض هذا الاختيار؟ يمكن للعميل اختيار معلم آخر.'))) return
+  if (action === 'accept' && !confirm(tr('Accept this award? Your lesson will be booked.', 'قبول هذا الاختيار؟ سيتم حجز الحصة.'))) return
+  act?.({action, id: r.id, offer: o.id})
+  setPreview(null)
+ }
  const head = ['Request', 'Student', 'First lesson', 'Lessons', 'Purpose', 'Offers', 'Status', 'Actions'].map((h) => {
   const ar = {Request: 'الطلب', Student: 'الطالب', 'First lesson': 'أول حصة', Lessons: 'الحصص', Purpose: 'الهدف', Offers: 'العروض', Status: 'الحالة', Actions: 'الإجراءات'} as Record<string, string>
   return language === 'ar' ? ar[h] : h
@@ -93,8 +113,9 @@ export function RequestTable({rows, tr, subject, learnerName, curriculumName, zo
           <span className="ms-2 text-[var(--vz-text-2)]">{money(o.amount, r.currency)} {tr('per month', 'شهرياً')}{o.rating ? ' · ★ ' + o.rating : ''}</span>
          </span>
          <span className="flex flex-wrap gap-2">
-          {o.booked && <span className="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-800">{tr('Booked', 'محجوز')}</span>}
-          {o.shortlisted && !o.booked && <span className="rounded-full bg-sky-100 px-2.5 py-1 text-xs font-semibold text-sky-800">{tr('Shortlisted', 'مختار')}</span>}
+          <span className={'rounded-full px-2.5 py-1 text-xs font-semibold ' + offerStatus(o).cls}>{offerStatus(o).label}</span>
+          {isTutor && act && isPending(o) && <button type="button" onClick={(e) => { e.stopPropagation(); answer(r, o, 'accept') }} className="min-h-8 rounded-full bg-[var(--vz-accent)] px-3 text-xs font-bold text-[var(--vz-accent-text)]">{tr('Accept', 'قبول')}</button>}
+          {isTutor && act && isPending(o) && <button type="button" onClick={(e) => { e.stopPropagation(); answer(r, o, 'decline') }} className="min-h-8 rounded-full border border-[var(--vz-border-strong)] px-3 text-xs font-bold text-[var(--vz-text)]">{tr('Decline', 'رفض')}</button>}
           {isParent && act && !o.booked && <button type="button" onClick={() => act({action: 'shortlist', id: r.id, offer: o.id})} className="min-h-8 rounded-full border border-[var(--vz-border-strong)] px-3 text-xs font-bold text-[var(--vz-text)]">{o.shortlisted ? tr('Remove', 'إزالة') : tr('Shortlist', 'اختيار')}</button>}
           {isParent && act && o.shortlisted && !o.booked && <button type="button" onClick={() => act({action: 'book', id: r.id, offer: o.id})} className="min-h-8 rounded-full bg-[var(--vz-accent)] px-3 text-xs font-bold text-[var(--vz-accent-text)]">{tr('Book', 'حجز')}</button>}
          </span>
@@ -140,8 +161,10 @@ export function RequestTable({rows, tr, subject, learnerName, curriculumName, zo
     <textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={3} maxLength={300} className="rounded-xl border border-[var(--vz-border-strong)] bg-[var(--vz-surface)] p-2 text-sm font-normal text-[var(--vz-text)]" />
    </label>}
    {isParent && act && !bid.booked && <button type="button" onClick={() => act({action: 'shortlist', id: current.id, offer: bid.id})} className="min-h-11 rounded-full border border-[var(--vz-border-strong)] font-bold text-[var(--vz-text)]">{bid.shortlisted ? tr('Remove from shortlist', 'إزالة من القائمة') : tr('Shortlist', 'اختيار')}</button>}
-   {(isParent || isAdmin) && act && bid.shortlisted && !bid.booked && <button type="button" disabled={isAdmin && reason.trim().length < 10} onClick={() => { if (confirm(tr('Award this tutor and book the assessment?', 'اختيار هذا المعلم وحجز التقييم؟'))) { act(isAdmin ? {action: 'book', id: current.id, offer: bid.id, reason: reason.trim()} : {action: 'book', id: current.id, offer: bid.id}); setPreview(null); setReason('') } }} className="min-h-11 rounded-full bg-[var(--vz-accent)] font-bold text-[var(--vz-accent-text)] disabled:opacity-50">{tr('Award & book', 'اختيار وحجز')}</button>}
-   {bid.booked && <p className="text-center text-sm font-semibold text-emerald-700">{tr('Awarded and booked', 'تم الاختيار والحجز')}</p>}
+   {(isParent || isAdmin) && act && bid.shortlisted && !bid.booked && !bid.accepted && !bid.declined && !bid.notSelected && <button type="button" disabled={(isAdmin && reason.trim().length < 10) || !!awardedOffer(current)} onClick={() => { if (confirm(tr('Award this tutor? They have 36 hours to accept, then the lesson is booked.', 'اختيار هذا المعلم؟ لديه ٣٦ ساعة للقبول، ثم يتم حجز الحصة.'))) { act(isAdmin ? {action: 'book', id: current.id, offer: bid.id, reason: reason.trim()} : {action: 'book', id: current.id, offer: bid.id}); setPreview(null); setReason('') } }} className="min-h-11 rounded-full bg-[var(--vz-accent)] font-bold text-[var(--vz-accent-text)] disabled:opacity-50">{tr('Award', 'اختيار')}</button>}
+   {isTutor && act && isPending(bid) && <div className="grid grid-cols-2 gap-2"><button type="button" onClick={() => answer(current, bid, 'accept')} className="min-h-11 rounded-full bg-[var(--vz-accent)] font-bold text-[var(--vz-accent-text)]">{tr('Accept', 'قبول')}</button><button type="button" onClick={() => answer(current, bid, 'decline')} className="min-h-11 rounded-full border border-[var(--vz-border-strong)] font-bold text-[var(--vz-text)]">{tr('Decline', 'رفض')}</button></div>}
+   {bid.booked || bid.accepted ? <p className="text-center text-sm font-semibold text-emerald-700">{tr('Accepted and booked', 'تم القبول والحجز')}</p> : null}
+   {!bid.booked && !bid.accepted && awardedOffer(current) && awardedOffer(current)?.id !== bid.id && <p className="text-center text-xs text-[var(--vz-text-2)]">{tr('Another tutor is awarded and must answer first.', 'معلم آخر تم اختياره وينتظر الرد.')}</p>}
    {isAdmin && !bid.shortlisted && !bid.booked && <p className="text-center text-xs text-[var(--vz-text-2)]">{tr('Shortlist this tutor first, then award.', 'اختر المعلم أولاً ثم اعتمد.')}</p>}
   </footer>
  </aside>}

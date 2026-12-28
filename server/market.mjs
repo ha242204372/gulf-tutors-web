@@ -21,7 +21,7 @@ export function market(app,db){
    'invited',o.invited_at,'started',o.intro_started,'promoted',CASE WHEN $3 THEN o.demo_highlight ELSE EXISTS(SELECT FROM offer_promotions p WHERE p.offer_id=o.id AND p.environment=$4 AND p.status='paid') END,
    'rating',(SELECT round(avg(lr.stars),1) FROM lesson_ratings lr JOIN assessment_bookings ab ON ab.id=lr.booking_id WHERE ab.teacher_account=o.tutor_id AND ab.status='closed' AND lr.moderation='published'),
    'milestones',(SELECT json_agg(json_build_object('week',m.week,'objective',m.objective,'evidence',m.evidence,'approved',m.approved_at${funding}) ORDER BY week) FROM job_milestones m WHERE m.offer_id=o.id),
-   'weekly',o.weekly,'intro',(SELECT id FROM class_files WHERE application_id=a.id AND published),'profile',(SELECT bio_en FROM tutors WHERE application_id=a.id AND is_verified AND is_active),'plan',o.plan,'amount',o.amount,'shortlisted',o.shortlisted,'booked',b.id IS NOT NULL) ORDER BY o.shortlisted DESC),'[]')
+   'weekly',o.weekly,'intro',(SELECT id FROM class_files WHERE application_id=a.id AND published),'profile',(SELECT bio_en FROM tutors WHERE application_id=a.id AND is_verified AND is_active),'plan',o.plan,'amount',o.amount,'shortlisted',o.shortlisted,'awarded',o.awarded_at,'acceptBy',o.accept_by,'accepted',o.accepted_at,'declined',o.declined_at,'notSelected',o.not_selected_at,'booked',b.id IS NOT NULL) ORDER BY o.shortlisted DESC),'[]')
     FROM teaching_offers o JOIN tutor_applications a ON o.application_id=a.id LEFT JOIN assessment_bookings b ON b.offer_id=o.id
     WHERE o.request_id=r.id AND (r.owner_id=$1 OR o.tutor_id=$1 OR $2)) offers
     FROM learning_requests r WHERE r.owner_id=$1 OR $2 OR
@@ -117,6 +117,26 @@ export function market(app,db){
       const placed=(await sql('INSERT INTO teaching_offers(request_id,application_id,tutor_id,plan,amount,weekly,diagnostic) VALUES($1,$2,$3,$4,$5,$6,$7) RETURNING id',[r.id,a.id,u.id,b.plan.trim(),b.amount,b.weekly||null,b.diagnostic||null])).rows[0]
       await sql('INSERT INTO bid_usage(offer_id,tutor_id) VALUES($1,$2)',[placed.id,u.id])
       if(b.weekly)await sql('INSERT INTO job_milestones(offer_id,week,objective) SELECT $1,n,x FROM unnest($2::text[]) WITH ORDINALITY AS v(x,n)',[placed.id,b.weekly])
+     }else if(b.action==='accept'||b.action==='decline'){
+      // Only the tutor who received the award answers it, within 36 hours.
+      const [o]=(await sql("SELECT o.* FROM teaching_offers o WHERE o.id=$1 AND o.request_id=$2 AND o.tutor_id=$3 FOR UPDATE",[b.offer,r.id,u.id])).rows
+      guard(o)
+      guard(o.awarded_at&&!o.accepted_at&&!o.declined_at&&!o.not_selected_at&&new Date(o.accept_by)>new Date(),409)
+      if(b.action==='decline'){
+       await sql('UPDATE teaching_offers SET declined_at=now() WHERE id=$1',[o.id])
+       await sql("INSERT INTO alerts(owner_id,kind,ref) VALUES($1,'declined',$2)",[r.owner_id,o.id])
+      }else{
+       guard(r.state==='open'&&new Date(r.first_slot)>new Date(),409)
+       const [owner]=(await sql('SELECT email FROM accounts WHERE id=$1',[r.owner_id])).rows
+       guard(owner)
+       await sql(`INSERT INTO assessment_bookings(account_id,parent_name,parent_email,student_grade,curriculum_slug,preferred_gender,status,offer_id,intro_time,teacher_account,learner_id)
+       VALUES($1,'Guardian',$2,$3,$4,$5,'scheduled',$6,$7,$8,$9)`,[r.owner_id,owner.email,r.grade,r.curriculum,r.female_only?'female':'any',o.id,r.first_slot,o.tutor_id,r.learner_id])
+       await sql('UPDATE teaching_offers SET accepted_at=now() WHERE id=$1',[o.id])
+       await sql("UPDATE learning_requests SET state='matched' WHERE id=$1",[r.id])
+       await sql("INSERT INTO alerts(owner_id,kind,ref) VALUES($1,'accepted',$2)",[r.owner_id,o.id])
+       const others=(await sql("UPDATE teaching_offers SET not_selected_at=now() WHERE request_id=$1 AND id<>$2 AND accepted_at IS NULL AND declined_at IS NULL AND not_selected_at IS NULL RETURNING id,tutor_id",[r.id,o.id])).rows
+       for(const x of others)await sql("INSERT INTO alerts(owner_id,kind,ref) VALUES($1,'notSelected',$2)",[x.tutor_id,x.id])
+      }
      }else{
       // The parent owns the request. An admin may also shortlist or award on the parent's behalf, but only with a reason on record.
       const adminAct=u.role==='admin'&&['shortlist','book'].includes(b.action)
@@ -127,13 +147,12 @@ export function market(app,db){
       if(adminAct)await sql("INSERT INTO review_log(admin_id,entity,item,status) VALUES($1,'learning_requests',$2,$3)",[u.id,r.id,(b.action==='book'?'awarded_by_admin: ':'shortlisted_by_admin: ')+String(b.reason||'').trim().slice(0,300)])
       if(b.action==='shortlist')await sql('UPDATE teaching_offers SET shortlisted=NOT shortlisted WHERE id=$1',[o.id])
       else{
-       guard(b.action==='book'&&o.shortlisted)
-       // The booking belongs to the request owner (the parent), even when an admin awards it: the learner is theirs.
-       const [owner]=(await sql('SELECT email FROM accounts WHERE id=$1',[r.owner_id])).rows
-       guard(owner)
-       await sql(`INSERT INTO assessment_bookings(account_id,parent_name,parent_email,student_grade,curriculum_slug,preferred_gender,status,offer_id,intro_time,teacher_account,learner_id)
-       VALUES($1,'Guardian',$2,$3,$4,$5,'scheduled',$6,$7,$8,$9)`,[r.owner_id,owner.email,r.grade,r.curriculum,r.female_only?'female':'any',o.id,r.first_slot,o.tutor_id,r.learner_id])
-       await sql("UPDATE learning_requests SET state='matched' WHERE id=$1",[r.id])
+       // Award: the tutor has 36 hours to accept. Only one active award per request, and the booking waits for acceptance.
+       guard(b.action==='book'&&o.shortlisted&&!o.accepted_at&&!o.declined_at&&!o.not_selected_at,409)
+       guard(r.state==='open'&&new Date(r.first_slot)>new Date(),409)
+       guard(!(await sql("SELECT 1 FROM teaching_offers WHERE request_id=$1 AND awarded_at IS NOT NULL AND accepted_at IS NULL AND declined_at IS NULL AND not_selected_at IS NULL AND accept_by>now()",[r.id])).rowCount,409)
+       await sql("UPDATE teaching_offers SET awarded_at=now(),accept_by=now()+interval '36 hours' WHERE id=$1",[o.id])
+       await sql("INSERT INTO alerts(owner_id,kind,ref) VALUES($1,'awarded',$2)",[o.tutor_id,o.id])
       }
      }
     }

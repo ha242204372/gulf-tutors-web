@@ -6,7 +6,8 @@ type Alert={id:string,kind:string,ref?:string,seen_at:string|null,created_at:str
 const labels:Record<string,string[]>={
  reserved:['Paid lesson reserved','تم حجز حصة مدفوعة','dashboard/orders'],credited:['Lesson credited to your balance','أضيف رصيد الحصة','dashboard/orders'],
  match:['New request matches your subjects','طلب يناسب تخصصك','jobs'],interview:['15-minute interview invitation','دعوة لمقابلة لمدة ١٥ دقيقة','jobs'],
- support:['Support ticket updated','تحديث تذكرة الدعم','dashboard/support'],booked:['Lesson scheduled','تم حجز حصة','dashboard/bookings'],moved:['Lesson rescheduled','تم تغيير موعد الحصة','dashboard/bookings'],cancelled:['Booking cancelled','تم إلغاء الحجز','dashboard/bookings'],
+ support:['Support ticket updated','تحديث تذكرة الدعم','dashboard/support'],
+ awarded:['You were awarded a request. Accept within 36 hours.','تم اختيارك لطلب. اقبل خلال ٣٦ ساعة.','jobs'],accepted:['The tutor accepted the award. Lesson booked.','قبل المعلم الاختيار. تم الحجز.','dashboard/bookings'],declined:['The tutor declined the award.','رفض المعلم الاختيار.','jobs'],notSelected:['Another tutor was chosen for this request.','تم اختيار معلم آخر لهذا الطلب.','jobs'],booked:['Lesson scheduled','تم حجز حصة','dashboard/bookings'],moved:['Lesson rescheduled','تم تغيير موعد الحصة','dashboard/bookings'],cancelled:['Booking cancelled','تم إلغاء الحجز','dashboard/bookings'],
  soon:['Lesson starts within 30 minutes','تبدأ الحصة خلال ٣٠ دقيقة','dashboard/bookings'],proposal:['New teaching proposal','عرض تدريس جديد','jobs'],report:['Lesson report available','تقرير الحصة متاح','dashboard/reports'],homework:['New homework','واجب جديد','dashboard/reports'],submitted:['Homework ready to grade','واجب جاهز للتصحيح','dashboard/reports'],graded:['Your feedback is ready','تم تصحيح الواجب','dashboard/reports'],application:['Tutor application for review','طلب تدريس للمراجعة','dashboard/applications']
 }
 export function Alerts({ar}:{ar:boolean}){
