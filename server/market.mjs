@@ -118,14 +118,21 @@ export function market(app,db){
       await sql('INSERT INTO bid_usage(offer_id,tutor_id) VALUES($1,$2)',[placed.id,u.id])
       if(b.weekly)await sql('INSERT INTO job_milestones(offer_id,week,objective) SELECT $1,n,x FROM unnest($2::text[]) WITH ORDINALITY AS v(x,n)',[placed.id,b.weekly])
      }else{
-      guard(r.owner_id===u.id)
+      // The parent owns the request. An admin may also shortlist or award on the parent's behalf, but only with a reason on record.
+      const adminAct=u.role==='admin'&&['shortlist','book'].includes(b.action)
+      guard(r.owner_id===u.id||adminAct)
+      if(adminAct&&b.action==='book')guard(typeof b.reason==='string'&&b.reason.trim().length>=10,400)
       const [o]=(await sql("SELECT o.* FROM teaching_offers o JOIN tutor_applications a ON a.id=o.application_id WHERE o.id=$1 AND request_id=$2 AND a.status='accepted' FOR SHARE",[b.offer,r.id])).rows
       guard(o)
+      if(adminAct)await sql("INSERT INTO review_log(admin_id,entity,item,status) VALUES($1,'learning_requests',$2,$3)",[u.id,r.id,(b.action==='book'?'awarded_by_admin: ':'shortlisted_by_admin: ')+String(b.reason||'').trim().slice(0,300)])
       if(b.action==='shortlist')await sql('UPDATE teaching_offers SET shortlisted=NOT shortlisted WHERE id=$1',[o.id])
       else{
        guard(b.action==='book'&&o.shortlisted)
+       // The booking belongs to the request owner (the parent), even when an admin awards it: the learner is theirs.
+       const [owner]=(await sql('SELECT email FROM accounts WHERE id=$1',[r.owner_id])).rows
+       guard(owner)
        await sql(`INSERT INTO assessment_bookings(account_id,parent_name,parent_email,student_grade,curriculum_slug,preferred_gender,status,offer_id,intro_time,teacher_account,learner_id)
-       VALUES($1,'Guardian',$2,$3,$4,$5,'scheduled',$6,$7,$8,$9)`,[u.id,u.email,r.grade,r.curriculum,r.female_only?'female':'any',o.id,r.first_slot,o.tutor_id,r.learner_id])
+       VALUES($1,'Guardian',$2,$3,$4,$5,'scheduled',$6,$7,$8,$9)`,[r.owner_id,owner.email,r.grade,r.curriculum,r.female_only?'female':'any',o.id,r.first_slot,o.tutor_id,r.learner_id])
        await sql("UPDATE learning_requests SET state='matched' WHERE id=$1",[r.id])
       }
      }

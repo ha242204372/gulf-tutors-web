@@ -26,6 +26,7 @@ export function RequestTable({rows, tr, subject, learnerName, curriculumName, zo
  const when = (iso: string) => new Date(iso).toLocaleString(language === 'ar' ? 'ar-SA-u-ca-gregory' : 'en-GB', {timeZone: 'Asia/' + zone, day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'})
  const [open, setOpen] = useState<string | null>(null)
  const [preview, setPreview] = useState<{rid: string; oid: string} | null>(null)
+ const [reason, setReason] = useState('')
  const current = preview ? rows.find((r) => r.id === preview.rid) : undefined
  const bid = current?.offers.find((o) => o.id === preview?.oid)
  useEffect(() => {
@@ -128,11 +129,20 @@ export function RequestTable({rows, tr, subject, learnerName, curriculumName, zo
    <ul className="list-disc ps-5 text-[var(--vz-text-2)]">{bid.weekly.map((w, i) => <li key={i}>{w}</li>)}</ul>
   </section>}
   {!!bid.checks?.length && <section className="flex flex-wrap gap-2">{bid.checks.map((c) => <span key={c} className="rounded-full bg-[var(--vz-surface-2)] px-2.5 py-1 text-xs font-semibold text-[var(--vz-text)]">{c}</span>)}</section>}
+  <section className="grid gap-2 rounded-xl bg-[var(--vz-surface-2)] p-3 text-sm">
+   <h4 className="font-bold text-[var(--vz-text)]">{tr('Request', 'الطلب')}</h4>
+   <p className="text-[var(--vz-text-2)]">{subject(current)} · {curriculumName(current)} · {current.grade}</p>
+   <p className="text-[var(--vz-text-2)]">{learnerName(current.learner_id)} · {when(current.first_slot)} · {current.sessions} {tr('lessons', 'حصص')}</p>
+   <p className="text-[var(--vz-text-2)]">{goal(current.goal)}{current.city ? ' · ' + current.city : ''}</p>
+  </section>
   <footer className="mt-auto grid gap-2 border-t border-[var(--vz-border)] pt-4">
+   {isAdmin && act && !bid.booked && <label className="grid gap-1 text-xs font-semibold text-[var(--vz-text-2)]">{tr('Reason for awarding on the parent\'s behalf (required, 10+ characters)', 'سبب الاختيار نيابة عن ولي الأمر (مطلوب، 10 أحرف على الأقل)')}
+    <textarea value={reason} onChange={(e) => setReason(e.target.value)} rows={3} maxLength={300} className="rounded-xl border border-[var(--vz-border-strong)] bg-[var(--vz-surface)] p-2 text-sm font-normal text-[var(--vz-text)]" />
+   </label>}
    {isParent && act && !bid.booked && <button type="button" onClick={() => act({action: 'shortlist', id: current.id, offer: bid.id})} className="min-h-11 rounded-full border border-[var(--vz-border-strong)] font-bold text-[var(--vz-text)]">{bid.shortlisted ? tr('Remove from shortlist', 'إزالة من القائمة') : tr('Shortlist', 'اختيار')}</button>}
-   {isParent && act && bid.shortlisted && !bid.booked && <button type="button" onClick={() => { if (confirm(tr('Award this tutor and book the assessment?', 'اختيار هذا المعلم وحجز التقييم؟'))) { act({action: 'book', id: current.id, offer: bid.id}); setPreview(null) } }} className="min-h-11 rounded-full bg-[var(--vz-accent)] font-bold text-[var(--vz-accent-text)]">{tr('Award & book', 'اختيار وحجز')}</button>}
+   {(isParent || isAdmin) && act && bid.shortlisted && !bid.booked && <button type="button" disabled={isAdmin && reason.trim().length < 10} onClick={() => { if (confirm(tr('Award this tutor and book the assessment?', 'اختيار هذا المعلم وحجز التقييم؟'))) { act(isAdmin ? {action: 'book', id: current.id, offer: bid.id, reason: reason.trim()} : {action: 'book', id: current.id, offer: bid.id}); setPreview(null); setReason('') } }} className="min-h-11 rounded-full bg-[var(--vz-accent)] font-bold text-[var(--vz-accent-text)] disabled:opacity-50">{tr('Award & book', 'اختيار وحجز')}</button>}
    {bid.booked && <p className="text-center text-sm font-semibold text-emerald-700">{tr('Awarded and booked', 'تم الاختيار والحجز')}</p>}
-   {!isParent && <p className="text-center text-xs text-[var(--vz-text-2)]">{tr('Parents award tutors. Admins can review here.', 'الوالدان يختارون المعلم. يمكن للمشرف المراجعة هنا.')}</p>}
+   {isAdmin && !bid.shortlisted && !bid.booked && <p className="text-center text-xs text-[var(--vz-text-2)]">{tr('Shortlist this tutor first, then award.', 'اختر المعلم أولاً ثم اعتمد.')}</p>}
   </footer>
  </aside>}
  </>
