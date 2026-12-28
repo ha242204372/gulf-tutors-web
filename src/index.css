@@ -369,3 +369,25 @@ html body .mq-summary b{color:var(--vz-accent-2,#ffbd4b)}
 /* Navbar links stay on one line so the menu does not wrap when the search icon is added. */
 html body header.sticky nav a{white-space:nowrap}
 html body header.sticky a[href="#apply"],html body header.sticky button{white-space:nowrap}
+
+/* Full-screen hero slider: four audience slides, a pinned trust strip, and controls. Autoplay is off by default. */
+.hero-full{min-height:min(100svh,900px);display:flex;flex-direction:column;padding-bottom:0}
+.hero-stage{position:relative;flex:1;min-height:min(72svh,640px);display:grid;align-items:center;padding:clamp(56px,8vw,110px) clamp(20px,6vw,96px)}
+.hero-slide{grid-area:1/1;max-width:min(820px,100%);opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .5s ease,transform .5s ease,visibility .5s}
+.hero-slide.is-on{opacity:1;visibility:visible;transform:none}
+.hero-slide small{display:inline-block;padding:6px 14px;border-radius:999px;background:var(--vz-highlight);color:var(--vz-highlight-text);font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:800}
+.hero-slide h1,.hero-slide h2{margin:22px 0 28px;font-size:clamp(40px,6vw,84px);line-height:1.08;font-weight:800;letter-spacing:-.04em;color:var(--vz-hero-text)}
+.hero-slide h1:lang(ar),.hero-slide h2:lang(ar),html[lang="ar"] .hero-slide h1,html[lang="ar"] .hero-slide h2{letter-spacing:0;line-height:1.35}
+.hero-cta{display:flex;flex-wrap:wrap;gap:12px}
+.hero-primary,.hero-secondary{display:inline-flex;align-items:center;min-height:48px;padding:12px 24px;border-radius:999px;font-weight:700;text-decoration:none}
+.hero-primary{background:var(--vz-highlight);color:var(--vz-highlight-text)}
+.hero-secondary{border:1px solid rgba(255,255,255,.45);color:var(--vz-hero-text)}
+.hero-controls{display:flex;align-items:center;gap:10px;padding:0 clamp(20px,6vw,96px) 14px}
+.hero-controls>button{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:transparent;color:var(--vz-hero-text);cursor:pointer}
+.hero-controls>button:focus-visible,.hero-dots button:focus-visible{outline:3px solid var(--vz-highlight);outline-offset:2px}
+.hero-dots{display:flex;gap:8px;margin-inline-start:12px}
+.hero-dots button{width:10px;height:10px;border-radius:999px;border:0;background:rgba(255,255,255,.4);padding:0;cursor:pointer}
+.hero-dots button.is-on{width:28px;background:var(--vz-highlight)}
+.hero-trust{display:flex;flex-wrap:wrap;gap:10px 28px;padding:18px clamp(20px,6vw,96px);background:rgba(0,0,0,.18);color:var(--vz-hero-text);font-size:14px;font-weight:600}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media(max-width:700px){.hero-stage{min-height:60svh;padding:48px 20px}.hero-slide h1,.hero-slide h2{font-size:clamp(32px,9vw,44px)}}
