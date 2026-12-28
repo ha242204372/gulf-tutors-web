@@ -1,4 +1,5 @@
-import {Fragment, useState} from 'react'
+import {Fragment, useEffect, useState} from 'react'
+import {X} from 'lucide-react'
 import type {RequestRow} from './Market'
 
 type Act=(body: object) => void
@@ -24,6 +25,15 @@ export function RequestTable({rows, tr, subject, learnerName, curriculumName, zo
  const goal = (g: string) => ({exam: tr('Exam preparation', 'الاستعداد للاختبار'), revision: tr('Mock exam review', 'مراجعة الاختبار التجريبي'), foundation: tr('Build foundations', 'تأسيس المهارات')} as Record<string, string>)[g] ?? g
  const when = (iso: string) => new Date(iso).toLocaleString(language === 'ar' ? 'ar-SA-u-ca-gregory' : 'en-GB', {timeZone: 'Asia/' + zone, day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'})
  const [open, setOpen] = useState<string | null>(null)
+ const [preview, setPreview] = useState<{rid: string; oid: string} | null>(null)
+ const current = preview ? rows.find((r) => r.id === preview.rid) : undefined
+ const bid = current?.offers.find((o) => o.id === preview?.oid)
+ useEffect(() => {
+  if (!preview) return
+  const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setPreview(null) }
+  window.addEventListener('keydown', onKey)
+  return () => window.removeEventListener('keydown', onKey)
+ }, [preview])
  const sorted = [...rows].sort((a, b) => Date.parse(a.first_slot) - Date.parse(b.first_slot))
  const money = (n: number, cur: string) => cur + ' ' + Number(n).toLocaleString('en-GB')
  const isAdmin = role === 'admin'
@@ -32,7 +42,8 @@ export function RequestTable({rows, tr, subject, learnerName, curriculumName, zo
   const ar = {Request: 'الطلب', Student: 'الطالب', 'First lesson': 'أول حصة', Lessons: 'الحصص', Purpose: 'الهدف', Offers: 'العروض', Status: 'الحالة', Actions: 'الإجراءات'} as Record<string, string>
   return language === 'ar' ? ar[h] : h
  })
- return <div className="overflow-x-auto rounded-2xl border border-[var(--vz-border)] bg-[var(--vz-surface)]">
+ return <>
+ <div className="overflow-x-auto rounded-2xl border border-[var(--vz-border)] bg-[var(--vz-surface)]">
   <table className="w-full min-w-[820px] border-collapse text-sm">
    <thead className="bg-[var(--vz-surface-2)] text-start text-xs uppercase tracking-wider text-[var(--vz-text-2)]">
     <tr>{head.map((h) => <th key={h} scope="col" className={'px-3 py-2.5 text-start font-bold' + (h === head[head.length - 1] || h === 'Actions' || h === 'الإجراءات' ? ' sticky end-0 bg-[var(--vz-surface-2)]' : '')}>{h}</th>)}</tr>
@@ -65,7 +76,7 @@ export function RequestTable({rows, tr, subject, learnerName, curriculumName, zo
       <td colSpan={8} className="px-3 py-2.5">
        {r.offers.length === 0 && <p className="text-sm text-[var(--vz-text-2)]">{tr('No offers yet.', 'لا توجد عروض بعد.')}</p>}
        <ul className="grid gap-2">
-        {r.offers.map((o) => <li key={o.id} className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[var(--vz-surface)] px-3 py-2 text-sm">
+        {r.offers.map((o) => <li key={o.id} onClick={() => setPreview({rid: r.id, oid: o.id})} className={'flex cursor-pointer flex-wrap items-center justify-between gap-3 rounded-xl px-3 py-2 text-sm hover:bg-[var(--vz-surface-2)] ' + (preview?.oid === o.id ? 'bg-[var(--vz-highlight)]/20' : 'bg-[var(--vz-surface)]')}>
          <span className="min-w-0">
           <b className="text-[var(--vz-text)]">{o.name}</b>
           <span className="ms-2 text-[var(--vz-text-2)]">{money(o.amount, r.currency)} {tr('per month', 'شهرياً')}{o.rating ? ' · ★ ' + o.rating : ''}</span>
@@ -85,4 +96,34 @@ export function RequestTable({rows, tr, subject, learnerName, curriculumName, zo
    </tbody>
   </table>
  </div>
+ {current && bid && <aside role="dialog" aria-modal="false" aria-label={tr('Bid preview', 'معاينة العرض')} className="fixed inset-y-0 end-0 z-[70] flex w-full max-w-md flex-col gap-4 overflow-y-auto border-s border-[var(--vz-border)] bg-[var(--vz-surface)] p-5 shadow-2xl">
+  <header className="flex items-start justify-between gap-3">
+   <div>
+    <p className="text-xs font-bold uppercase tracking-wider text-[var(--vz-text-2)]">{subject(current)} · {curriculumName(current)}</p>
+    <h3 className="text-lg font-bold text-[var(--vz-text)]">{bid.name}</h3>
+   </div>
+   <button type="button" onClick={() => setPreview(null)} aria-label={tr('Close preview', 'إغلاق المعاينة')} className="rounded-full p-2 hover:bg-[var(--vz-surface-2)]"><X size={18} /></button>
+  </header>
+  <div className="grid grid-cols-2 gap-3 text-sm">
+   <div className="rounded-xl bg-[var(--vz-surface-2)] p-3"><small className="block text-[var(--vz-text-2)]">{tr('Monthly price', 'السعر الشهري')}</small><b className="text-[var(--vz-text)]">{money(bid.amount, current.currency)}</b></div>
+   <div className="rounded-xl bg-[var(--vz-surface-2)] p-3"><small className="block text-[var(--vz-text-2)]">{tr('Rating', 'التقييم')}</small><b className="text-[var(--vz-text)]">{bid.rating ? '★ ' + bid.rating : tr('No ratings yet', 'لا تقييمات بعد')}</b></div>
+  </div>
+  <section className="grid gap-2 text-sm">
+   <h4 className="font-bold text-[var(--vz-text)]">{tr('Proposal', 'العرض')}</h4>
+   <p className="text-[var(--vz-text-2)]">{bid.plan || tr('No proposal text.', 'لا يوجد نص للعرض.')}</p>
+   {bid.diagnostic && <p className="text-[var(--vz-text-2)]">{bid.diagnostic}</p>}
+  </section>
+  {!!bid.weekly?.length && <section className="grid gap-2 text-sm">
+   <h4 className="font-bold text-[var(--vz-text)]">{tr('Weekly plan', 'الخطة الأسبوعية')}</h4>
+   <ul className="list-disc ps-5 text-[var(--vz-text-2)]">{bid.weekly.map((w, i) => <li key={i}>{w}</li>)}</ul>
+  </section>}
+  {!!bid.checks?.length && <section className="flex flex-wrap gap-2">{bid.checks.map((c) => <span key={c} className="rounded-full bg-[var(--vz-surface-2)] px-2.5 py-1 text-xs font-semibold text-[var(--vz-text)]">{c}</span>)}</section>}
+  <footer className="mt-auto grid gap-2 border-t border-[var(--vz-border)] pt-4">
+   {isParent && act && !bid.booked && <button type="button" onClick={() => act({action: 'shortlist', id: current.id, offer: bid.id})} className="min-h-11 rounded-full border border-[var(--vz-border-strong)] font-bold text-[var(--vz-text)]">{bid.shortlisted ? tr('Remove from shortlist', 'إزالة من القائمة') : tr('Shortlist', 'اختيار')}</button>}
+   {isParent && act && bid.shortlisted && !bid.booked && <button type="button" onClick={() => { if (confirm(tr('Award this tutor and book the assessment?', 'اختيار هذا المعلم وحجز التقييم؟'))) { act({action: 'book', id: current.id, offer: bid.id}); setPreview(null) } }} className="min-h-11 rounded-full bg-[var(--vz-accent)] font-bold text-[var(--vz-accent-text)]">{tr('Award & book', 'اختيار وحجز')}</button>}
+   {bid.booked && <p className="text-center text-sm font-semibold text-emerald-700">{tr('Awarded and booked', 'تم الاختيار والحجز')}</p>}
+   {!isParent && <p className="text-center text-xs text-[var(--vz-text-2)]">{tr('Parents award tutors. Admins can review here.', 'الوالدان يختارون المعلم. يمكن للمشرف المراجعة هنا.')}</p>}
+  </footer>
+ </aside>}
+ </>
 }
