@@ -15,7 +15,7 @@ export function market(app,db){
   const u=req.user
   if(!u)return res.json({role:null,requests:[]})
   const admin=u.role==='admin'
-  const {rows}=await db.query(`SELECT CASE WHEN r.owner_id=$1 THEN r.learner_id END learner_id,r.id,r.created_at,EXISTS(SELECT FROM saved_jobs sj WHERE sj.request_id=r.id AND sj.tutor_id=$1) saved,EXISTS(SELECT FROM teaching_offers f JOIN assessment_bookings ab ON ab.offer_id=f.id WHERE f.request_id=r.id AND ab.cancelled_at IS NOT NULL) AS cancelled,r.screening,r.baseline,r.min_budget,r.city,r.board,r.target_grade,r.exam_date::text,r.subject,r.grade,r.curriculum,r.currency,r.budget,r.first_slot,r.sessions,r.goal,r.female_only,r.state,
+  const {rows}=await db.query(`SELECT CASE WHEN r.owner_id=$1 THEN r.learner_id END learner_id,r.id,r.created_at,EXISTS(SELECT FROM saved_jobs sj WHERE sj.request_id=r.id AND sj.tutor_id=$1) saved,EXISTS(SELECT FROM teaching_offers f JOIN assessment_bookings ab ON ab.offer_id=f.id WHERE f.request_id=r.id AND ab.cancelled_at IS NOT NULL) AS cancelled,r.screening,r.baseline,r.min_budget,r.city,r.board,r.target_grade,r.exam_date::text,r.subject,r.grade,r.curriculum,r.other_curriculum,r.other_subject,r.currency,r.budget,r.first_slot,r.sessions,r.goal,r.female_only,r.state,
    (SELECT coalesce(json_agg(json_build_object('id',o.id,'name',a.full_name,'country',a.country,'experience',a.years_experience,'verified',a.status='accepted','diagnostic',o.diagnostic,
    'checks',ARRAY(SELECT kind FROM tutor_checks WHERE application_id=a.id),
    'invited',o.invited_at,'started',o.intro_started,'promoted',CASE WHEN $3 THEN o.demo_highlight ELSE EXISTS(SELECT FROM offer_promotions p WHERE p.offer_id=o.id AND p.environment=$4 AND p.status='paid') END,
@@ -41,7 +41,10 @@ export function market(app,db){
     guard(u.role==='parent')
     if(b.learner)guard((await sql('SELECT id FROM learners WHERE id=$1 AND owner_id=$2',[b.learner,u.id])).rowCount)
     const time=new Date(b.slot)
-    guard(Object.hasOwn(subjects,b.curriculum)&&subjects[b.curriculum].includes(b.subject)&&['g6-8','g9-10','g11-12','university','adult'].includes(b.grade)&&['SAR','AED'].includes(b.currency)&&money(b.budget)&&Number.isInteger(b.sessions)&&b.sessions>0&&b.sessions<=24&&+time>Date.now()&&+time%3600000===0&&['exam','foundation','revision'].includes(b.goal),400)
+    const otherText=(v)=>typeof v==='string'&&v.trim().length>0&&v.trim().length<=120
+    const isOther=b.curriculum==='other'||b.subject==='other'
+    guard(!isOther||(b.curriculum==='other'&&b.subject==='other'&&otherText(b.other_curriculum)&&otherText(b.other_subject)),400)
+    guard(isOther||Object.hasOwn(subjects,b.curriculum)&&subjects[b.curriculum].includes(b.subject)&&['g6-8','g9-10','g11-12','university','adult'].includes(b.grade)&&['SAR','AED'].includes(b.currency)&&money(b.budget)&&Number.isInteger(b.sessions)&&b.sessions>0&&b.sessions<=24&&+time>Date.now()&&+time%3600000===0&&['exam','foundation','revision'].includes(b.goal),400)
     guard(!b.city||['Riyadh','Dammam','Jeddah','Dubai','Abu Dhabi','Sharjah','Doha','Kuwait City'].includes(b.city),400)
     guard(!b.board||(b.curriculum==='igcse'&&['Cambridge','Edexcel'].includes(b.board)),400)
     guard(!b.screening||clean(b.screening),400)
@@ -54,7 +57,7 @@ export function market(app,db){
      const local=new Date(+time+(b.zone==='Dubai'?4:3)*3600000)
      guard(typeof exam==='string'&&Number.isFinite(+day)&&day.toISOString().slice(0,10)===exam&&exam>local.toISOString().slice(0,10),400)
     }
-    await sql('INSERT INTO learning_requests(owner_id,curriculum,subject,grade,female_only,sessions,budget,currency,first_slot,goal,target_grade,exam_date,learner_id,city,board,screening,baseline,min_budget) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18)',[u.id,b.curriculum,b.subject,b.grade,!!b.female,b.sessions,b.budget,b.currency,time,b.goal,target,exam,b.learner||null,b.city||null,b.board||null,b.screening||null,b.baseline||null,b.minimum||null])
+    await sql('INSERT INTO learning_requests(owner_id,curriculum,subject,grade,female_only,sessions,budget,currency,first_slot,goal,target_grade,exam_date,learner_id,city,board,screening,baseline,min_budget,other_curriculum,other_subject) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20)',[u.id,b.curriculum,b.subject,b.grade,!!b.female,b.sessions,b.budget,b.currency,time,b.goal,target,exam,b.learner||null,b.city||null,b.board||null,b.screening||null,b.baseline||null,b.minimum||null,isOther&&b.curriculum==='other'?b.other_curriculum.trim():null,isOther&&b.subject==='other'?b.other_subject.trim():null])
    }else{
     const [r]=(await sql('SELECT * FROM learning_requests WHERE id=$1 FOR UPDATE',[b.id])).rows
     guard(r,404)
@@ -94,8 +97,15 @@ export function market(app,db){
       guard((await sql('UPDATE job_milestones SET approved_at=now() WHERE offer_id=$1 AND week=$2 AND evidence IS NOT NULL AND approved_at IS NULL',[offer.id,b.week])).rowCount,409)
      }
      }
+    }else if(b.action==='classify'){
+     // An admin sets the real curriculum and subject for an "other" request, so tutors can match it.
+     guard(u.role==='admin'&&r.state==='pending'&&r.curriculum==='other')
+     guard(Object.hasOwn(subjects,b.curriculum)&&subjects[b.curriculum].includes(b.subject),400)
+     await sql('UPDATE learning_requests SET curriculum=$1,subject=$2 WHERE id=$3',[b.curriculum,b.subject,r.id])
+     await sql("INSERT INTO review_log(admin_id,entity,item,status) VALUES($1,'learning_requests',$2,$3)",[u.id,r.id,'classified: '+b.curriculum+'/'+b.subject])
     }else if(b.action==='publish'||b.action==='close'){
-     guard(u.role==='admin'&&['pending','open'].includes(r.state))
+     guard(u.role==='admin')
+     guard(['pending','open'].includes(r.state)&&!(b.action==='publish'&&r.curriculum==='other'),409)
      await sql("UPDATE learning_requests SET state=$1 WHERE id=$2",[b.action==='publish'?'open':'closed',r.id])
      await sql("INSERT INTO review_log(admin_id,entity,item,status) VALUES($1,'learning_requests',$2,$3)",[u.id,r.id,b.action])
     }else{

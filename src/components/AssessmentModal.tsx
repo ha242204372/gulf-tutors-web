@@ -18,6 +18,7 @@ export function AssessmentModal({ open, tutor, onClose }: AssessmentModalProps) 
   const { t, language, finder } = useApp()
   const [grade, setGrade] = useState(finder.grade)
   const [curriculum, setCurriculum] = useState(finder.curriculum)
+  const [otherCurriculum, setOtherCurriculum] = useState('')
   const [gender, setGender] = useState(finder.femaleOnly ? 'female' : 'any')
   const [parentName, setParentName] = useState('')
   const [whatsapp, setWhatsapp] = useState('')
@@ -41,7 +42,7 @@ export function AssessmentModal({ open, tutor, onClose }: AssessmentModalProps) 
 
   const summary = useMemo(() => {
     const tutorLine = tutor ? `${tutor.name[language]} · ` : ''
-    const curriculumLabel = curriculum ? t.curricula[curriculum as CurriculumId] : '—'
+    const curriculumLabel = curriculum === 'other' ? otherCurriculum || '—' : curriculum ? t.curricula[curriculum as CurriculumId] : '—'
     const gradeLabel = grade ? t.grades[grade as GradeId] : '—'
     return `${tutorLine}${parentName} · ${curriculumLabel} · ${gradeLabel}`
   }, [tutor, language, parentName, curriculum, grade, t])
@@ -54,7 +55,7 @@ export function AssessmentModal({ open, tutor, onClose }: AssessmentModalProps) 
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
-    if (!parentName.trim() || !grade || !curriculum) {
+    if (!parentName.trim() || !grade || !curriculum || (curriculum === 'other' && !otherCurriculum.trim())) {
       setError(t.assessment.required)
       return
     }
@@ -72,6 +73,7 @@ export function AssessmentModal({ open, tutor, onClose }: AssessmentModalProps) 
       parent_email: email.trim() || null,
       student_grade: grade,
       curriculum_slug: curriculum,
+      other_curriculum: curriculum === 'other' ? otherCurriculum.trim() : null,
       preferred_gender: gender,
       notes: notes.trim() || null,
     })
@@ -129,7 +131,17 @@ export function AssessmentModal({ open, tutor, onClose }: AssessmentModalProps) 
                   {t.curricula[id as CurriculumId]}
                 </option>
               ))}
+              <option value="other">{language === 'ar' ? 'أخرى (حدد)' : 'Other (please specify)'}</option>
             </select>
+            {curriculum === 'other' && (
+              <input
+                className="mt-2 w-full rounded-2xl border border-[var(--vz-border)] bg-paper px-3 py-2.5"
+                maxLength={120}
+                value={otherCurriculum}
+                onChange={(event) => setOtherCurriculum(event.target.value)}
+                placeholder={language === 'ar' ? 'اكتب المنهج أو المادة' : 'Type the course or curriculum'}
+              />
+            )}
           </label>
           <label className="block text-sm">
             <span className="mb-1 block font-medium text-[var(--vz-text)]">{t.assessment.grade}</span>

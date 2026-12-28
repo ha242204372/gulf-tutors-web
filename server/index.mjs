@@ -199,7 +199,12 @@ app.post('/api/bookings', async (req, res) => {
   const notes = typeof body.notes === 'string' ? body.notes.trim() : ''
   const tutorSlug = typeof body.tutor_slug === 'string' ? body.tutor_slug.trim() : ''
   const tutorId = typeof body.tutor_id === 'string' ? body.tutor_id.trim() : ''
+  const otherCurriculum = typeof body.other_curriculum === 'string' ? body.other_curriculum.trim().slice(0, 120) : ''
 
+  if (curriculumSlug === 'other' && !otherCurriculum) {
+    res.status(400).json({ error: 'Type the course you want when you choose Other.' })
+    return
+  }
   if (!parentName || !studentGrade || !curriculumSlug) {
     res.status(400).json({ error: 'parent_name, student_grade, and curriculum_slug are required.' })
     return
@@ -229,9 +234,9 @@ app.post('/api/bookings', async (req, res) => {
       `
       INSERT INTO assessment_bookings (
         tutor_id, parent_name, parent_whatsapp, parent_email, student_grade,
-        curriculum_slug, preferred_gender, notes, account_id, status
+        curriculum_slug, preferred_gender, notes, account_id, status, other_curriculum
       )
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'pending')
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'pending', $10)
       RETURNING id, status, created_at
       `,
       [
@@ -243,6 +248,7 @@ app.post('/api/bookings', async (req, res) => {
         curriculumSlug,
         preferredGender,
         notes || null, req.user?.role==='parent'?req.user.id:null,
+        curriculumSlug === 'other' ? otherCurriculum : null,
       ],
     )
 
