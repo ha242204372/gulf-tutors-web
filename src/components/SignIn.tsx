@@ -1,6 +1,6 @@
-import {useEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode} from 'react'
+import {useEffect, useRef, useState, type FormEvent, type ReactNode} from 'react'
 import {createPortal} from 'react-dom'
-import {ArrowLeft, CalendarCheck, ChartColumn, Check, Eye, EyeOff, FileCheck, Globe2, GraduationCap, HandCoins, Search, Users, Video, Wallet} from 'lucide-react'
+import {ArrowLeft, Check, Eye, EyeOff, Globe2, GraduationCap, Users} from 'lucide-react'
 import {brand} from '../config/brand'
 import {useApp} from '../context/AppContext'
 import {whatsappUrl} from '../lib/whatsapp'
@@ -33,7 +33,7 @@ export function SignIn({view, hash, expired, done}: Props) {
  useEffect(() => {
   setError('')
   setSent(false)
-  if (hash === '#signup/tutor') setRole('tutor')
+  if (hash.startsWith('#signup')) setRole(hash === '#signup/tutor' ? 'tutor' : 'parent')
   if (hash.startsWith('#reset/')) {
    setToken(hash.slice(7))
    history.replaceState(null, '', '#reset')
@@ -93,13 +93,13 @@ export function SignIn({view, hash, expired, done}: Props) {
  }
 
  const title = {
-  signin: t('Welcome back', 'أهلاً بعودتك'),
+  signin: t('Sign in', 'تسجيل الدخول'),
   signup: t('Create your account', 'أنشئ حسابك'),
   forgot: t('Reset your password', 'استعادة كلمة المرور'),
   reset: t('Choose a new password', 'اختر كلمة مرور جديدة'),
  }[view]
  const lead = {
-  signin: t('Enter your email and password to continue.', 'أدخل بريدك وكلمة المرور للمتابعة.'),
+  signin: t('Your requests, bids and lessons are waiting.', 'طلباتك وعروضك وحصصك بانتظارك.'),
   signup: t('It is free. Each email is used for one type of account.', 'التسجيل مجاني. لكل بريد نوع حساب واحد.'),
   forgot: t('We will email you a link that works for 20 minutes.', 'سنرسل إلى بريدك رابطاً صالحاً لمدة ٢٠ دقيقة.'),
   reset: t('You will then sign in with the new password.', 'بعدها سجل الدخول بكلمة المرور الجديدة.'),
@@ -113,6 +113,7 @@ export function SignIn({view, hash, expired, done}: Props) {
 
  return createPortal(
   <div className="si" ref={page}>
+   <Pitch tutor={view === 'signup' && role === 'tutor'} t={t} />
    <div className="si-form">
     <header className="si-top">
      <a className="si-brand" href="#top"><GraduationCap aria-hidden="true" />{brand.name[language]}</a>
@@ -158,14 +159,13 @@ export function SignIn({view, hash, expired, done}: Props) {
      )}
 
      {view === 'signin' && <div className="si-more">
-      <p>{t('New here?', 'ليس لديك حساب؟')} <a href="#signup">{t('Create an account', 'أنشئ حساباً')}</a></p>
-      <p>{t('Are you a tutor?', 'هل أنت معلم؟')} <a href="#signup/tutor">{t('Join as a tutor', 'انضم كمعلم')}</a></p>
+      <p>{t('New here? Create an account:', 'ليس لديك حساب؟ أنشئ حساباً:')}</p>
+      <div className="si-join"><a href="#signup">{t('Parent or student', 'ولي أمر أو طالب')}</a><a href="#signup/tutor">{t('Tutor', 'معلم')}</a></div>
      </div>}
      {view === 'signup' && <div className="si-more"><p>{t('Already have an account?', 'لديك حساب؟')} <a href="#signin">{t('Sign in', 'سجل الدخول')}</a></p></div>}
      {view === 'forgot' && !sent && <div className="si-more"><p><a href="#signin">{t('Back to sign in', 'العودة لتسجيل الدخول')}</a></p></div>}
     </main>
    </div>
-   <Steps tutor={view === 'signup' && role === 'tutor'} t={t} />
   </div>,
   document.body,
  )
@@ -185,24 +185,25 @@ function Password({fresh, label, t}: {fresh: boolean; label: string; t: Tr}) {
  )
 }
 
-function Steps({tutor, t}: {tutor: boolean; t: Tr}) {
- const steps = tutor
-  ? [
-   [FileCheck, t('Apply once', 'قدّم طلبك مرة واحدة')],
-   [HandCoins, t('Bid on family requests', 'قدّم عروضك للعائلات')],
-   [Video, t('Teach live online', 'درّس مباشرة عبر الإنترنت')],
-   [Wallet, t('Withdraw your earnings', 'اسحب أرباحك')],
-  ] as const
-  : [
-   [Search, t('Find a tutor or get bids', 'ابحث عن معلم أو استقبل العروض')],
-   [CalendarCheck, t('Book your time', 'احجز موعدك')],
-   [Video, t('Learn live, one to one', 'تعلّم مباشرة مع معلمك')],
-   [ChartColumn, t('See the progress', 'تابع التقدم')],
-  ] as const
+// What makes this marketplace different: one request, several bids. The card is a labelled example, not real data.
+function Pitch({tutor, t}: {tutor: boolean; t: Tr}) {
+ const bids = [
+  [t('8 lessons, twice a week', '٨ حصص، مرتان أسبوعياً'), t('SAR 95', '٩٥ ر.س')],
+  [t('6 lessons, exam practice', '٦ حصص، تدريب للاختبار'), t('SAR 110', '١١٠ ر.س')],
+  [t('10 lessons, full revision', '١٠ حصص، مراجعة شاملة'), t('SAR 90', '٩٠ ر.س')],
+ ]
  return (
-  <aside className="si-steps">
-   <h2>{tutor ? t('Start teaching in four steps', 'ابدأ التدريس في أربع خطوات') : t('Your learning journey starts here', 'رحلتك التعليمية تبدأ من هنا')}</h2>
-   <ol>{steps.map(([Icon, name], i) => <li key={i} style={{'--i': i} as CSSProperties}><span><Icon aria-hidden="true" /></span>{name}</li>)}</ol>
+  <aside className="si-pitch">
+   <h2>{tutor ? t('Pick the requests you like. Set your own price.', 'اختر الطلبات التي تناسبك وحدد سعرك.') : t('Post one request. Let tutors bid for it.', 'أضف طلباً واحداً ودع المعلمين يقدمون عروضهم.')}</h2>
+   <div className="si-card">
+    <p><small>{t('Example request', 'مثال لطلب')}</small><b>{t('IGCSE Maths, Grade 10', 'رياضيات IGCSE، الصف العاشر')}</b></p>
+    <ul>{bids.map(([plan, price], i) => (
+     <li key={plan} className={i === 1 ? 'is-picked' : undefined}>
+      <span><b>{tutor && i === 1 ? t('Your bid', 'عرضك') : t(`Bid ${i + 1}`, `العرض ${(i + 1).toLocaleString('ar-EG')}`)}</b>{plan}</span>
+      <span><b>{price}</b>{t('per lesson', 'للحصة')}</span>
+     </li>
+    ))}</ul>
+   </div>
   </aside>
  )
 }
