@@ -2,6 +2,11 @@
 
 GCC tutoring marketplace site for KSA and UAE families. The public Hostinger build is a static Vite + React app. Local development can also run a portable Node + Express API against standard PostgreSQL, with no hosted-backend vendor lock-in.
 
+## Documentation
+
+- [User guide with screenshots](docs/USER-GUIDE.md): how parents, tutors and admins use the platform
+- [Payments](docs/PAYMENTS.md): how payments work and how to set them up
+
 ## Customize branding in 30 seconds
 
 Edit **`src/config/brand.ts`** only:
