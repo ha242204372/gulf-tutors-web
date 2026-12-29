@@ -367,9 +367,13 @@ assert.equal((await call('earnings')).find(x=>x.booking_id===paid.id).fund_state
  assert.equal(splitRows.length,1)
  assert.equal(splitRows[0].gross,splitRows[0].tutor_minor+splitRows[0].platform_minor)
  cookie=tutor
+ if(splitRows[0].tutor_minor>=20000){
+  await call('earnings',{id:paid.id,action:'requested'},428)
+  await call('payouts',{action:'bank',name:'Demo Tutor',iban:'SA0380000000608010167519',city:'Riyadh',mobile:'+966500000000',password})
+ }
  await call('earnings',{id:paid.id,action:'requested'},splitRows[0].tutor_minor>=20000?200:409)
  cookie=admin
- if(splitRows[0].tutor_minor>=20000)await call('earnings',{id:paid.id,action:'approved'})
+ if(splitRows[0].tutor_minor>=20000)await call('finance',{action:'bankPayout',id:(await call('finance?mode=test')).payouts[0].id,reference:'QA-1'})
  console.log('PASS 40-minute joint presence, dispute freeze, unique ledger split and SAR threshold')
 console.log('PASS monthly package redemption, review, dispute and payout approval')
 console.log('PASS lesson access, messaging and simulated gateway amount checks, callback and single receipt')
@@ -466,7 +470,9 @@ assert.equal(after.orders.find(x=>x.id===rslot.order_id).used,before.orders.find
 await call('business?currency=SAR&mode=test',undefined,403)
 await call('commission',{rate:20},403)
 await call('support',{body:'I need help with my lesson.'})
-await call('support',{body:'Already used package',order:rslot.order_id},409)
+const partly=after.orders.find(x=>x.id===rslot.order_id)
+const unused=(await call('support')).eligible.find(x=>x.id===rslot.order_id)
+assert(partly.used>0&&unused.amount_minor<partly.amount_minor&&unused.amount_minor>0)
 const ticket=(await call('support')).tickets[0]
 cookie=second
 assert.equal((await call('support')).tickets.length,0)
@@ -485,10 +491,10 @@ await call('support',{order:order.id,body:'Unused package refund please.'})
 await call('support',{order:order.id,body:'Duplicate request'},409)
 const refund=(await call('support')).tickets.find(t=>t.order_id)
 cookie=admin
-await call('support',{id:refund.id,state:'approved',body:'Approved for manual settlement.'})
+await call('support',{id:refund.id,state:'approved',body:'Approved.'})
 await call('support',{id:refund.id,state:'declined',body:'Duplicate decision'},409)
 cookie=freshParent
-assert((await call('workspace')).orders.find(o=>o.id===order.id).held)
+assert((await call('workspace')).orders.find(o=>o.id===order.id).closed)
 console.log('PASS insights, rate snapshot, ticket privacy and refund hold')
 console.log('PASS tutor replacement with preserved credits')
 console.log('PASS saved tutors, recommendations, recurring atomic booking, email verification, simulated reminder')

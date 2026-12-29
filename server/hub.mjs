@@ -105,10 +105,11 @@ export function hub(app,db,demo){
   need(g?.enabled&&row?.environment===g.mode&&row.invoice_id)
   if(row.status!=='open')return row.status
   const v=await g.invoice(row.invoice_id)
-  need(v.id===row.invoice_id&&v.currency==='SAR'&&Number(v.amount)===row.amount_minor&&v.metadata?.promotion===row.id,409)
+  need(v.id===row.invoice_id&&v.currency==='SAR'&&Number(v.amount)===row.amount_minor&&(!v.metadata?.promotion||v.metadata.promotion===row.id),409)
   if(['paid','expired','canceled'].includes(v.status))await db.query("UPDATE offer_promotions SET status=$2 WHERE id=$1 AND status='open'",[row.id,v.status])
   return v.status
  }
+ app.locals.verifyPromotion=verify
  app.all('/api/promotion/:id',async(req,res)=>{
   need(['GET','POST'].includes(req.method),405)
   await verify((await db.query('SELECT * FROM offer_promotions WHERE id=$1',[req.params.id])).rows[0])

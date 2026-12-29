@@ -35,5 +35,7 @@ jobs:
       - run: npm run build
       - name: Market test
         run: npm run market-test
+      - name: Payments test
+        run: npm run payments-test
       - name: Adversarial suite (restart check skipped in CI)
         run: npm run qa:adversarial

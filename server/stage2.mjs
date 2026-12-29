@@ -29,7 +29,8 @@ export function attach(app,db,send){
   next()
  })
  services(app,query,{random,digest,derive,demand},send)
- const {enabled,mode,currencies}=gateway(app,db)
+ const {enabled,mode,currencies,...payments}=gateway(app,db)
+ if(app.locals)app.locals.payments=payments
  app.post('/api/account',async(req,res)=>{
   const {email:raw,password,role,action}=req.body
   demand(typeof raw==='string'&&typeof password==='string'&&password.length>=10&&password.length<=200,400)
@@ -120,7 +121,10 @@ export function attach(app,db,send){
    packages:await query('SELECT id,name_en,name_ar,price_sar,price_aed,sessions_per_month FROM packages ORDER BY sort_order'),
    feedback:admin?await query("SELECT booking_id,comment_text,stars,moderation FROM lesson_ratings WHERE moderation IN ('pending','published') ORDER BY moderation,created_at DESC"):[],
    agreements:await query('SELECT * FROM matched_plans WHERE owner_id=$1',[user.id]),
-   orders:await query(`SELECT o.id,o.status,o.package_id,o.currency,o.amount_minor,o.environment,o.lesson_count,EXISTS(SELECT FROM support_cases s WHERE s.order_id=o.id AND s.state IN ('open','approved')) AS held,(SELECT count(*)::int FROM assessment_bookings b WHERE b.order_id=o.id AND b.cancelled_at IS NULL) AS used,o.created_at,o.paid_at,
+   orders:await query(`SELECT o.id,o.status,o.package_id,o.currency,o.amount_minor,o.environment,o.lesson_count,EXISTS(SELECT FROM support_cases s WHERE s.order_id=o.id AND s.state='open') AS held,(SELECT count(*)::int FROM assessment_bookings b WHERE b.order_id=o.id AND b.cancelled_at IS NULL) AS used,o.created_at,o.paid_at,
+    o.credits_closed_at IS NOT NULL AS closed,coalesce((SELECT sum(amount_minor) FROM refunds WHERE package_order=o.id AND status='succeeded'),0)::int AS refunded,
+    (SELECT id FROM payment_documents WHERE order_id=o.id AND kind='receipt') AS document_id,
+    ARRAY(SELECT id FROM payment_documents WHERE order_id=o.id AND kind='refund' ORDER BY number) AS refund_documents,
     CASE WHEN o.account_id=$1 AND o.environment=$3 THEN o.checkout_url END checkout_url,o.offer_id,m.slug,m.grade,m.curriculum,coalesce(o.agreed_label,p.name_en) name_en,coalesce(o.agreed_label,p.name_ar) name_ar,r.issued_at
     FROM package_orders o LEFT JOIN matched_plans m ON m.id=o.offer_id LEFT JOIN packages p ON p.id=o.package_id LEFT JOIN package_receipts r ON r.order_id=o.id
     WHERE o.account_id=$1 OR $2 ORDER BY o.created_at DESC LIMIT 200`,[user.id,admin,mode])})

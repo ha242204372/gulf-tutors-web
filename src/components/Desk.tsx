@@ -4,7 +4,9 @@ import {Alerts} from './Alerts'
 import {AdminUsers} from './AdminUsers'
 import {Celestial} from './Celestial'
 import {Earnings} from './Earnings'
-import {useState} from 'react'
+import {Finance} from './Finance'
+import {Receipt} from './Receipt'
+import {useEffect,useState} from 'react'
 import {ChartColumn,LifeBuoy,Settings,ShieldCheck,ArrowRight,ReceiptText,BookOpen,CalendarCheck,Wallet,LayoutDashboard,CalendarDays,Users,GraduationCap,Globe2,Pause,Play,LogOut,RefreshCw,ChevronRight,ClipboardList,ArrowUpRight,Check,LockKeyhole} from 'lucide-react'
 import {useApp} from '../context/AppContext'
 import type {Data} from './Workspace'
@@ -19,6 +21,7 @@ export function Desk({data,tab,go,children,run,busy,login}:Props){
  const current=data?.user?.role||role,parent=current==='parent',admin=current==='admin',teacher=current==='tutor'
  const name=parent?t('Family','الأسرة'):admin?t('Admin','الإدارة'):t('Tutor','المعلم')
  const nav=[['home',t('Overview','الرئيسية'),LayoutDashboard],['bookings',t('Assessments','التقييمات'),CalendarCheck],['reports',t('Progress reports','تقارير التقدم'),ClipboardList],...(parent?[['family',t('Students','الطلاب'),Users]]:[]),...(!parent?[['applications',t('Applications','طلبات التدريس'),Users]]:[]),...(teacher?[['slots',t('Availability','المواعيد'),CalendarDays],['orders',t('Earnings','الأرباح'),Wallet]]:[['orders',t('Payments','المدفوعات'),Wallet]])] as [string,string,typeof Wallet][]
+ if(admin&&!demo)nav.push(['finance',t('Finance','المالية'),ReceiptText])
  if(admin&&!demo)nav.push(['business',t('Insights','التحليلات'),ChartColumn])
  if(admin&&!demo)nav.push(['users',t('Users','المستخدمون'),Users])
  if(!demo)nav.push(['support',t('Support','الدعم'),LifeBuoy])
@@ -34,7 +37,23 @@ export function Desk({data,tab,go,children,run,busy,login}:Props){
  const canPay=data?.enabled&&data.currencies.includes(currency)&&!!pack?.sessions_per_month
  const action=parent?t('Find a tutor','ابحث عن معلم'):teacher?t('Explore requests','تصفح الطلبات'):t('Review requests','مراجعة الطلبات')
 
- const [still,stop]=useState(false)
+ const [still,stop]=useState(false),[receipt,openReceipt]=useState(''),[confirmed,confirmPaid]=useState(false)
+ const orderStates:Record<string,string>={creating:t('Starting','قيد الإنشاء'),open:t('Waiting for payment','بانتظار الدفع'),paid:t('Paid','مدفوع'),expired:t('Expired','منتهي'),canceled:t('Cancelled','ملغى'),failed:t('Not completed','لم يكتمل'),refunded:t('Refunded','مسترد')}
+ // Back from Moyasar: check waiting orders a few times, so the parent does not have to press Verify.
+ const waiting=parent&&!demo&&tab==='orders'?data.orders.filter(v=>v.status==='open'&&v.environment===data.mode).map(v=>v.id).join():''
+ useEffect(()=>{
+  if(!waiting||!data?.enabled)return
+  let tries=0,active=true
+  const look=async()=>{
+   const found=await Promise.all(waiting.split(',').map(id=>fetch('/api/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})}).then(r=>r.ok?r.json():null).catch(()=>null)))
+   if(!active)return
+   if(found.some(v=>v?.status==='paid'))confirmPaid(true)
+   if(found.some(v=>v&&v.status!=='open'))void run()
+   else if(++tries<5)timer=setTimeout(look,6000)
+  }
+  let timer=setTimeout(look,300)
+  return()=>{active=false;clearTimeout(timer)}
+ },[waiting,data?.enabled])
  return <div className={'desk glass '+(still?'still':'')}>
  <div className="sky" aria-hidden="true"><i/><i/><i/></div>
  <header className="sitebar"><div>
@@ -61,6 +80,8 @@ export function Desk({data,tab,go,children,run,busy,login}:Props){
  <a className="shortcut" href="#jobs"><BookOpen/>{parent?t('Request a tutor','طلب معلم'):t('Learning requests','طلبات التعلم')}<ArrowUpRight/></a>
  <button className="shortcut" onClick={()=>go(teacher?'slots':'orders')}><Wallet/>{teacher?t('Set availability','إضافة موعد'):t('Payments & receipts','المدفوعات والإيصالات')}<ChevronRight/></button>
  <button className="shortcut" onClick={()=>go(parent?'reports':'applications')}><ShieldCheck/>{parent?t('Review progress','متابعة التقدم'):t('Check applications','مراجعة الطلبات')}<ChevronRight/></button></section></div></>}
+ {confirmed&&tab==='orders'&&<section role="status"><h2><Check className="inline"/> {t('Payment received','تم استلام الدفع')}</h2><p>{t('Your lessons are ready. Choose a tutor and a time to book them.','حصصك جاهزة. اختر المعلم والموعد للحجز.')}</p><a className="primary" href="#tutors">{t('Book lessons','احجز الحصص')} <ArrowRight/></a></section>}
+ {receipt&&<Receipt id={receipt} ar={ar} close={()=>openReceipt('')}/>}
  {tab==='orders'&&!teacher&&<>
  {parent&&!demo&&data.agreements?.slice().sort((a,b)=>Number(location.hash.endsWith(b.id))-Number(location.hash.endsWith(a.id))).map(m=>{
  const existing=data.orders.find(x=>x.offer_id===m.id&&x.environment===data.mode&&['open','creating','paid'].includes(x.status))
@@ -68,17 +89,18 @@ export function Desk({data,tab,go,children,run,busy,login}:Props){
  return <section key={m.id}><small>{t('Your matched tutor','معلمك المختار')} · {m.curriculum.toUpperCase()} · {m.grade} · {m.subject}</small>
  <h2>{m.full_name}</h2><p className="break-words">{m.plan}</p>
  <div className="checkout"><LockKeyhole/><div><b>{m.sessions} {t('lessons','حصص')} · {m.currency} {m.amount}</b>
- <p>{existing?existing.status:!m.ready?t('Tutor publication pending','بانتظار نشر الملف'):!available?t('Payment setup pending. No charge.','الدفع غير مفعّل'):data.mode==='test'?t('Test payments only','دفع تجريبي'):t('Valid only with this tutor','لهذا المعلم فقط')}</p></div>
+ <p>{existing?orderStates[existing.status]:!m.ready?t('Tutor publication pending','بانتظار نشر الملف'):!available?t('Payment setup pending. No charge.','الدفع غير مفعّل'):data.mode==='test'?t('Test payments only','دفع تجريبي'):t('Valid only with this tutor','لهذا المعلم فقط')}</p></div>
  {existing?existing.status==='open'&&existing.checkout_url&&<a href={existing.checkout_url}>{t('Resume','متابعة')}</a>:<button className="primary" disabled={busy||!available} onClick={()=>run('checkout',{offerId:m.id,currency:m.currency})}>{t('Pay for this plan','ادفع لهذه الخطة')}</button>}</div></section>})}
  {parent&&<section className="payment"><h2>{t('Choose a learning package','اختر باقة تعلم')}</h2><div className="plans">{packs.map(v=><button key={v.id} aria-pressed={selected===v.id} onClick={()=>pick(v.id)}><span>{ar?v.name_ar:v.name_en}</span><b>{money(v)}</b><small>{v.sessions_per_month?v.sessions_per_month+' '+t('sessions / month','حصص شهرياً'):t('Exam season','موسم الاختبار')}</small>{selected===v.id&&<Check/>}</button>)}</div>
  {pack&&<div className="checkout"><LockKeyhole/><div><b>{t('Moyasar hosted checkout','الدفع عبر ميسر')} · {money(pack)}</b><p>{!pack.sessions_per_month?t('Ask support to confirm the exam schedule before payment.','تواصل مع الدعم لتأكيد الجدول.'):!canPay?t('Merchant setup pending for this currency. No charge.','الدفع غير مفعّل لهذه العملة. لا توجد رسوم.'):data.mode==='test'?t('Sandbox · Use test payment details only.','اختبار فقط'):t('Choose an available payment method on Moyasar.','اختر وسيلة الدفع المتاحة لدى ميسر.')}</p></div>
  {order?<a href={order.checkout_url||'#history'}>{t('Existing order','طلب قائم')}</a>:<button className="primary" disabled={busy||!canPay} onClick={()=>run('checkout',{id:selected,currency})}>{t('Continue to payment','متابعة الدفع')}</button>}</div>}
  </section>}
  <section id="history"><h2>{t('Payment history','سجل المدفوعات')}</h2>
- {demo?<p>{t('Preview only · Sign in to view your orders.','معاينة فقط · سجل الدخول لعرض طلباتك.')}</p>:!data.orders.length?<p>{t('No orders yet.','لا توجد طلبات بعد.')}</p>:data.orders.map(v=><article key={v.id} className="paymentrow"><div><b>{ar?v.name_ar:v.name_en}</b><small>{date(new Date(v.created_at),{dateStyle:'medium'})} · {v.environment} · {v.id.slice(0,8)} {v.held?t(' · Refund hold',' · طلب استرداد'):v.status==='paid'&&v.lesson_count&&' · '+(v.lesson_count-v.used)+' '+t('lessons left','حصص متبقية')}</small></div><b>{v.currency} {(v.amount_minor/100).toFixed(2)}</b><span>{v.status}</span>{v.status==='open'&&<>{v.checkout_url&&<a href={v.checkout_url}>{t('Resume','متابعة')}</a>}<button disabled={busy} onClick={()=>run('verify',{id:v.id})}>{t('Verify','تحقق')}</button></>}{v.issued_at&&<button onClick={()=>{const file=new Blob(['Vizprolms • '+v.environment+'\n'+v.id+'\n'+v.name_en+'\n'+v.currency+' '+(v.amount_minor/100).toFixed(2)+'\n'+v.issued_at],{type:'text/plain'});const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download='Vizprolms-'+v.id+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}}><ReceiptText/>{t('Receipt','إيصال')}</button>}</article>)}</section></>}
+ {demo?<p>{t('Preview only · Sign in to view your orders.','معاينة فقط · سجل الدخول لعرض طلباتك.')}</p>:!data.orders.length?<p>{t('No orders yet.','لا توجد طلبات بعد.')}</p>:data.orders.map(v=><article key={v.id} className="paymentrow"><div><b>{ar?v.name_ar:v.name_en}</b><small>{date(new Date(v.created_at),{dateStyle:'medium'})} · {v.environment} · {v.id.slice(0,8)} {!!v.refunded&&v.status==='paid'&&t(' · Refunded ',' · المسترد ')+v.currency+' '+(v.refunded/100).toFixed(2)}{v.held?t(' · Refund requested',' · طلب استرداد'):v.status==='paid'&&!v.closed&&v.lesson_count&&' · '+(v.lesson_count-v.used)+' '+t('lessons left','حصص متبقية')}</small></div><b>{v.currency} {(v.amount_minor/100).toFixed(2)}</b><span>{orderStates[v.status]||v.status}</span>{v.status==='open'&&<>{v.checkout_url&&<a href={v.checkout_url}>{t('Resume','متابعة')}</a>}<button disabled={busy} onClick={()=>run('verify',{id:v.id})}>{t('Check payment','تحقق من الدفع')}</button>{parent&&<button disabled={busy} onClick={()=>run('checkout/cancel',{id:v.id})}>{t('Cancel order','إلغاء الطلب')}</button>}</>}{v.document_id&&<button onClick={()=>openReceipt(v.document_id!)}><ReceiptText/>{t('Receipt','إيصال')}</button>}{v.refund_documents?.map((id,i)=><button key={id} onClick={()=>openReceipt(id)}><ReceiptText/>{t('Refund note','إشعار الاسترداد')}{i>0&&' '+(i+1)}</button>)}{parent&&v.status==='paid'&&!v.closed&&!v.held&&v.lesson_count>v.used&&<button onClick={()=>go('support')}>{t('Request refund','طلب استرداد')}</button>}</article>)}</section></>}
  {demo&&!['home','orders'].includes(tab)&&<section><h2>{title}</h2><p>{tab==='reports'?t('Sample · Algebra is improving. Practise two timed questions on quadratic graphs.','مثال · تحسن الجبر. تدرب على الرسوم البيانية.'):tab==='bookings'?t('Sample · IGCSE Mathematics, 18:00 today.','مثال · رياضيات اليوم ١٨:٠٠'):t('Sign in to manage this area.','سجل الدخول للإدارة.')}</p><button className="primary" onClick={login}>{t('Sign in','تسجيل الدخول')}</button></section>}
  {tab==='orders'&&!demo&&<Earnings role={current} ar={ar}/>}
  {tab==='orders'&&teacher&&demo&&<section>{t('Sign in to view your payout requests.','سجل الدخول لعرض السحوبات.')}</section>}
+ {admin&&!demo&&tab==='finance'&&<Finance ar={ar} initial={data.mode}/>}
  {admin&&!demo&&tab==='business'&&<Business ar={ar} currency={currency} initial={data.mode}/>}
  {admin&&!demo&&tab==='users'&&<AdminUsers ar={ar} currentId={data?.user?.id}/>}
  {!demo&&tab==='support'&&<Support admin={admin} ar={ar} parent={parent}/>}

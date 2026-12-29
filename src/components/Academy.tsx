@@ -30,6 +30,12 @@ export function Academy({ar,role,learners}:{ar:boolean,role?:string,learners:{id
   const g=await fetch("/api/groups");if(!g.ok)throw Error();group(await g.json());set(await r.json());fail(false)
  }
  useEffect(()=>{const run=()=>load().catch(()=>fail(true));void run();const timer=setInterval(run,20000);return()=>clearInterval(timer)},[role,invite])
+ // Back from Moyasar: confirm waiting payments without asking the parent to press anything.
+ const waiting=(info?.orders||[]).filter(o=>!o.needs_review).map(o=>o.batch_id+' '+o.learner_id).join()
+ useEffect(()=>{
+  if(!waiting||role!=='parent'||info?.mode==='demo'||info?.mode==='off')return
+  void Promise.allSettled(waiting.split(',').map(v=>{const [id,learner]=v.split(' ');return fetch('/api/course-payment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,learner,action:'verify'})})})).then(()=>load()).catch(()=>{})
+ },[waiting,role])
  async function send(body:object,form?:HTMLFormElement){
   lock(true)
   try{
@@ -66,7 +72,7 @@ export function Academy({ar,role,learners}:{ar:boolean,role?:string,learners:{id
  <label>{t('Group size','حجم المجموعة')}<input type="number" name="seats" min={3} max={8} required defaultValue={5}/></label>
  <label>{t('Proposed time · Riyadh','التوقيت المقترح · الرياض')}<input type="datetime-local" required name="start"/></label>
  <button disabled={busy}>{t('Create invite link','إنشاء رابط الدعوة')}</button></form></details>}
- {role==='admin'&&info?.reviews?.map(r=><p key={r.id}>{t('Order needs review','الطلب بحاجة للمراجعة')} · {r.title} · SAR {r.amount_halalas/100} · {r.environment} · {r.id}</p>)}
+ {role==='admin'&&!!info?.reviews?.length&&<p><a href="#dashboard/finance">{info.reviews.length} {t('course payments need review','مدفوعات دورات بحاجة للمراجعة')} ↗</a></p>}
  {message&&<p role="status">{message}</p>}
  {room&&<Suspense fallback="…"><Group ar={ar} session={room} done={()=>{join(undefined);void load().catch(()=>fail(true))}}/></Suspense>}
  {info?.sessions.some(s=>s.teacher||s.learner_id===learner)&&<details open><summary>{t('My group sessions','حصصي الجماعية')}</summary>
