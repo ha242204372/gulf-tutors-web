@@ -1,10 +1,9 @@
 import {useEffect, useState} from 'react'
 import {ChevronLeft, ChevronRight, Pause, Play} from 'lucide-react'
 import {useApp} from '../context/AppContext'
-import {TutorFinder} from './TutorFinder'
 import './integrated.css'
 
-// Four audience slides, in order: parents first (main buyers), then students, adult learners and tutors.
+// One slide per side of the market: families post, tutors bid.
 const AUTOPLAY_MS = 7000
 
 // Decorative education motifs behind every slide. Drawn as SVG so they follow the theme and need no image files.
@@ -52,32 +51,20 @@ export function Hero() {
  const tr = (en: string, arabic: string) => (ar ? arabic : en)
  const slides = [
   {
-   scene: 'parents' as const,
-   who: tr('Parents · IGCSE and IB', 'الوالدان · IGCSE وIB'),
-   headline: tr('From D to A*: tutors who know your child\'s exam board', 'من D إلى A*: معلمون يعرفون منهج ابنك'),
-   cta: [tr('Find a tutor', 'ابحث عن معلم'), '#tutors'],
-   second: [tr('Post a need', 'اطلب معلماً'), '#jobs/new'],
-  },
-  {
-   scene: 'students' as const,
-   who: tr('Students · Qudurat and Tahsili', 'الطلاب · القدرات والتحصيلي'),
-   headline: tr('Raise your Qudurat score with a verified tutor', 'ارفع درجتك في القدرات مع معلم موثّق'),
-   cta: [tr('Book a trial', 'احجز تجربة'), '#tutors'],
-   second: [tr('See results', 'شاهد النتائج'), '#academy'],
-  },
-  {
-   scene: 'adults' as const,
-   who: tr('Adult learners', 'المتعلمون الكبار'),
-   headline: tr('Learn on your schedule, one-to-one', 'تعلّم على جدولك، معلم لك وحدك'),
-   cta: [tr('Start learning', 'ابدأ التعلم'), '#tutors'],
-   second: [tr('Browse subjects', 'تصفح المواد'), '#packages'],
+   scene: 'families' as const,
+   who: tr('For families', 'للأسر'),
+   headline: tr('Tutors bid. You choose.', 'المعلمون يقدمون العروض وأنت تختار.'),
+   text: tr('Post what your child needs. Approved tutors send a price and a plan. The first assessment is free.', 'اكتب ما يحتاجه طفلك. يرسل معلمون معتمدون السعر والخطة. التقييم الأول مجاني.'),
+   cta: [tr('Post a request', 'أضف طلباً'), '#jobs/new'],
+   second: [tr('Browse tutors', 'تصفح المعلمين'), '#tutors'],
   },
   {
    scene: 'tutors' as const,
-   who: tr('Tutors', 'المعلمون'),
-   headline: tr('Teach families across Saudi Arabia and the UAE', 'درّس لعائلات في السعودية والإمارات'),
-   cta: [tr('Become a tutor', 'كن معلماً'), '#apply'],
-   second: [tr('How it works', 'كيف يعمل'), '#safety'],
+   who: tr('For tutors', 'للمعلمين'),
+   headline: tr('Bid on families looking for you', 'قدّم عروضك لأسر تبحث عنك'),
+   text: tr('See requests that match your subjects and set your own price. Ten free bids every month.', 'شاهد الطلبات المناسبة لتخصصك وحدد سعرك. عشرة عروض مجانية كل شهر.'),
+   cta: [tr('Teach with us', 'درّس معنا'), '#apply'],
+   second: [tr('How it works', 'كيف يعمل'), '#how'],
   },
  ]
  const N = slides.length
@@ -103,6 +90,7 @@ export function Hero() {
      <div className="hero-copy">
       <small>{sl.who}</small>
       {i === 0 ? <h1>{sl.headline}</h1> : <h2>{sl.headline}</h2>}
+      <p className="hero-text">{sl.text}</p>
       <div className="hero-cta">
        <a href={sl.cta[1]} className="hero-primary">{sl.cta[0]}</a>
        <a href={sl.second[1]} className="hero-secondary">{sl.second[0]}</a>
@@ -125,67 +113,25 @@ export function Hero() {
 
   <div className="hero-trust" aria-label={tr('Why families choose us', 'لماذا تختارنا العائلات')}>
    <span>✓ {tr('Verified tutors', 'معلمون موثّقون')}</span>
-   <span>✓ {tr('Paid lessons reviewed within 24 hours', 'مراجعة الحصص المدفوعة خلال ٢٤ ساعة')}</span>
+   <span>✓ {tr('Free first assessment', 'تقييم أول مجاني')}</span>
    <span>✓ {tr('Saudi Arabia and UAE families', 'عائلات في السعودية والإمارات')}</span>
    <span>✓ {tr('Prices shown before you book', 'الأسعار واضحة قبل الحجز')}</span>
   </div>
 
-  <div className="intro-shell" id="finder"><TutorFinder/></div>
  </section>
 }
 
-// The learning-scene card on the right of each slide. Pure CSS motion; reduced-motion turns it off.
-function HeroScene({scene, tr, active}: {scene: 'parents' | 'students' | 'adults' | 'tutors'; tr: (en: string, ar: string) => string; active: boolean}) {
+// An example of what each side sees. It is an illustration, so it is hidden from screen readers.
+function HeroScene({scene, tr, active}: {scene: 'families' | 'tutors'; tr: (en: string, ar: string) => string; active: boolean}) {
+ const rows = scene === 'families'
+  ? [[tr('Tutor A', 'المعلم أ'), tr('9 years', '٩ سنوات'), 'SAR 640'], [tr('Tutor B', 'المعلم ب'), tr('6 years', '٦ سنوات'), 'SAR 580'], [tr('Tutor C', 'المعلم ج'), tr('12 years', '١٢ سنة'), 'SAR 720']]
+  : [[tr('Maths · Grade 10', 'رياضيات · الصف ١٠'), tr('8 lessons', '٨ حصص'), 'SAR 700'], [tr('Physics · Grade 11', 'فيزياء · الصف ١١'), tr('12 lessons', '١٢ حصة'), 'SAR 1,100'], [tr('Qudurat · Quant', 'القدرات · كمي'), tr('8 lessons', '٨ حصص'), 'SAR 760']]
  return (
-  <div className={`hero-visual hero-visual-${scene}${active ? ' is-live' : ''}`} aria-hidden="true">
-   {scene === 'parents' && (
-    <div className="hero-card">
-     <div className="hero-card-head"><span>{tr('Live lesson', 'حصة مباشرة')}</span><span className="hero-dot-live" /></div>
-     <div className="hero-ring-row">
-      <svg viewBox="0 0 120 120" className="hero-ring"><circle cx="60" cy="60" r="50" className="hero-ring-track" /><circle cx="60" cy="60" r="50" className="hero-ring-fill" pathLength={100} /></svg>
-      <div><strong>{tr('Algebra · Unit 4', 'الجبر · الوحدة 4')}</strong><p>{tr('82% of the unit done', '82% من الوحدة مكتمل')}</p></div>
-     </div>
-     <div className="hero-board">x² + 5x + 6 = (x + 2)(x + 3)</div>
-    </div>
-   )}
-   {scene === 'students' && (
-    <div className="hero-card">
-     <div className="hero-card-head"><span>{tr('Qudurat practice', 'تدريب القدرات')}</span><span>{tr('Quant', 'كمي')}</span></div>
-     {[
-      [tr('Algebra', 'الجبر'), 78],
-      [tr('Geometry', 'الهندسة'), 64],
-      [tr('Reading', 'الاستيعاب'), 91],
-     ].map(([label, value]) => (
-      <div key={String(label)} className="hero-bar-row">
-       <span>{label}</span>
-       <div className="hero-bar"><i style={{['--w' as string]: `${value}%`}} /></div>
-       <b>{value}%</b>
-      </div>
-     ))}
-     <span className="hero-chip hero-chip-gold">{tr('Score +12 this month', 'تحسن +12 هذا الشهر')}</span>
-    </div>
-   )}
-   {scene === 'adults' && (
-    <div className="hero-card">
-     <div className="hero-card-head"><span>{tr('This week', 'هذا الأسبوع')}</span><span>{tr('One-to-one', 'فردي')}</span></div>
-     <div className="hero-slots">
-      {['Sun 18:00', 'Tue 20:00', 'Thu 19:30'].map((t, i) => <span key={t} className={i === 1 ? 'is-picked' : ''}>{t}</span>)}
-     </div>
-     <div className="hero-board">{tr('Spanish · Conversation · 60 min', 'إسبانية · محادثة · 60 دقيقة')}</div>
-    </div>
-   )}
-   {scene === 'tutors' && (
-    <div className="hero-card">
-     <div className="hero-card-head"><span>{tr('New booking', 'حجز جديد')}</span><span className="hero-verified">✓ {tr('Verified', 'موثّق')}</span></div>
-     <div className="hero-ring-row">
-      <div className="hero-avatar">MA</div>
-      <div><strong>{tr('Maths · IGCSE', 'رياضيات · IGCSE')}</strong><p>{tr('Paid in 24 hours', 'الدفع خلال 24 ساعة')}</p></div>
-     </div>
-     <div className="hero-board">{tr('Earnings this month', 'الأرباح هذا الشهر')} · <b>SAR 4,200</b></div>
-    </div>
-   )}
-   <span className="hero-chip hero-chip-float hero-chip-1">{scene === 'parents' ? tr('Grade 10 Maths', 'رياضيات الصف 10') : scene === 'students' ? tr('Lesson booked', 'تم حجز الحصة') : scene === 'adults' ? tr('Flexible times', 'أوقات مرنة') : tr('Teach from home', 'درّس من منزلك')}</span>
-   <span className="hero-chip hero-chip-float hero-chip-2">{scene === 'parents' ? tr('Trial in 24h', 'تجربة خلال 24 ساعة') : scene === 'students' ? tr('Score +12', 'تحسن +12') : scene === 'adults' ? tr('Any level', 'كل المستويات') : tr('Verified tutor', 'معلم موثّق')}</span>
+  <div className={`hero-visual${active ? ' is-live' : ''}`} aria-hidden="true">
+   <div className="hero-card">
+    <div className="hero-card-head"><span>{scene === 'families' ? tr('Bids on your request', 'عروض على طلبك') : tr('Jobs for you', 'طلبات لك')}</span><span>{tr('Example', 'مثال')}</span></div>
+    {rows.map(([name, note, price], i) => <div key={name} className={'hero-bid' + (i === 0 ? ' is-picked' : '')}><div><strong>{name}</strong><small>{note}</small></div><b dir="ltr">{price}</b><span>{i === 0 ? (scene === 'families' ? tr('Choose', 'اختر') : tr('Bid', 'قدّم')) : ''}</span></div>)}
+   </div>
   </div>
  )
 }

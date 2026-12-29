@@ -1,4 +1,4 @@
-import {createHash, randomBytes} from 'node:crypto'
+import {createHash, randomBytes, randomInt} from 'node:crypto'
 import {hashPassword} from './stage2.mjs'
 
 const digest=x=>createHash('sha256').update(x).digest('hex')
@@ -9,8 +9,9 @@ const need=(ok,status=403)=>{if(!ok)throw Object.assign(Error(),{status})}
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const roles=['parent','tutor','admin']
 const emailPattern=/^\S+@\S+\.\S+$/
-// 12 URL-safe characters: long enough for the 10-character minimum, short enough to read out.
-const temporaryPassword=()=>randomBytes(9).toString('base64url')
+// 12 characters without look-alikes (0 and o, 1 and l and i), because people often retype it from a message.
+const letters='abcdefghjkmnpqrstuvwxyz23456789'
+const temporaryPassword=()=>Array.from({length:12},()=>letters[randomInt(letters.length)]).join('')
 
 // Admin-only user management: list, create, change role, and issue temporary passwords.
 export function users(app,db){

@@ -4,23 +4,25 @@ import { useApp } from '../context/AppContext'
 import { GlobalSearch } from './GlobalSearch'
 
 type NavbarProps = {
-  onBook: () => void
+  signedIn: boolean
 }
 
-export function Navbar({ onBook }: NavbarProps) {
+const accountStyle = 'inline-flex min-h-10 items-center whitespace-nowrap rounded-full border border-white/40 px-4 text-sm font-semibold'
+
+export function Navbar({ signedIn }: NavbarProps) {
   const { language, setLanguage, currency, setCurrency, t } = useApp()
   const [open, setOpen] = useState(false)
   const name = brand.name[language]
 
+  const ar = language === 'ar'
   const links = [
+    { href: '#top', label: ar ? 'الرئيسية' : 'Home' },
+    { href: '#how', label: ar ? 'كيف يعمل' : 'How it works' },
     { href: '#tutors', label: t.nav.tutors },
-    { href: '#academy', label: language==='ar'?'دورات مباشرة':'Live courses' },
-    { href: '#jobs', label: language==='ar'?'مركز السوق':'Marketplace Hub' },
+    { href: '#academy', label: ar ? 'دورات مباشرة' : 'Live courses' },
     { href: '#packages', label: t.nav.packages },
-    { href: '#safety', label: t.nav.safety },
     { href: '#apply', label: t.nav.apply },
   ]
-
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-[var(--vz-nav-bg)] text-[var(--vz-nav-text)] backdrop-blur">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
@@ -43,7 +45,7 @@ export function Navbar({ onBook }: NavbarProps) {
         </nav>
 
         <div className="flex items-center gap-2">
-          <div className="flex rounded-full border border-white/15 p-0.5 text-xs font-semibold">
+          <div className="hidden sm:flex rounded-full border border-white/15 p-0.5 text-xs font-semibold">
             <button
               type="button"
               onClick={() => setLanguage('en')}
@@ -75,14 +77,13 @@ export function Navbar({ onBook }: NavbarProps) {
               AED
             </button>
           </div>
-          <GlobalSearch />
-          <button
-            type="button"
-            onClick={onBook}
-            className="hidden rounded-full bg-[var(--vz-accent)] px-4 py-2 text-sm font-semibold text-[var(--vz-accent-text)] hover:bg-[var(--vz-accent-hover)] md:inline-flex"
-          >
-            {t.nav.book}
-          </button>
+          <div className="hidden sm:block"><GlobalSearch /></div>
+          {signedIn
+            ? <a href="#dashboard/home" className={accountStyle}>{ar ? 'لوحة التحكم' : 'Dashboard'}</a>
+            : <button type="button" onClick={() => window.dispatchEvent(new Event('account-open'))} className={accountStyle}>{ar ? 'تسجيل الدخول' : 'Sign in'}</button>}
+          <a href="#jobs/new" className="hidden min-h-10 items-center whitespace-nowrap rounded-full bg-[var(--vz-highlight)] px-4 text-sm font-semibold text-[var(--vz-highlight-text)] md:inline-flex">
+            {ar ? 'أضف طلباً' : 'Post a request'}
+          </a>
           <button
             type="button"
             className="min-w-[4.75rem] rounded-full border border-white/20 px-3 py-2 text-sm lg:hidden"
@@ -103,6 +104,9 @@ export function Navbar({ onBook }: NavbarProps) {
               </a>
             ))}
             <div className="flex gap-2 pt-2 sm:hidden">
+              <button type="button" onClick={() => setLanguage(ar ? 'en' : 'ar')} className="rounded-full border border-white/40 px-3 py-1">
+                {ar ? 'English' : 'العربية'}
+              </button>
               <button
                 type="button"
                 onClick={() => setCurrency('SAR')}
@@ -118,16 +122,9 @@ export function Navbar({ onBook }: NavbarProps) {
                 AED
               </button>
             </div>
-            <button
-              type="button"
-              onClick={() => {
-                setOpen(false)
-                onBook()
-              }}
-              className="rounded-full bg-[var(--vz-accent)] px-4 py-2 font-semibold text-[var(--vz-accent-text)]"
-            >
-              {t.nav.book}
-            </button>
+            <a href="#jobs/new" onClick={() => setOpen(false)} className="rounded-full bg-[var(--vz-highlight)] px-4 py-2 text-center font-semibold text-[var(--vz-highlight-text)]">
+              {ar ? 'أضف طلباً' : 'Post a request'}
+            </a>
           </div>
         </div>
       ) : null}

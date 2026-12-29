@@ -12,6 +12,11 @@ import { loadEnv } from '../scripts/load-env.mjs'
 
 const localPort=process.env.VIZPROLMS_PORT || process.env.PORT || 4033
 loadEnv()
+// Browsers send the origin with no path, so "https://site/" in .env would refuse every sign-in.
+if (process.env.PUBLIC_ORIGIN) {
+  try { process.env.PUBLIC_ORIGIN = new URL(process.env.PUBLIC_ORIGIN.trim()).origin }
+  catch { console.error('PUBLIC_ORIGIN is not a web address. Example: https://example.com') }
+}
 assertNoDemoInProduction()
 
 const { Pool } = pg
@@ -330,7 +335,8 @@ app.use((err,req,res,next)=>{
   const status=Number(err.status)||500
   // A test account opened by an admin, and an admin, see why Moyasar refused. Everyone else sees only that it did.
   const payment=err.payment?{code:'payment',...(req.user?.role==='admin'||req.user?.impersonator_id?{detail:err.reason}:{})}:{}
-  res.status(status).json({...payment,error:status===401?'Invalid credentials':status===409?'Conflict':status===403?'Forbidden':status===428?'Bank details needed':'Request failed'})
+  const sign=!err.payment&&['address','taken','tries','disabled'].includes(err.reason)?{code:err.reason}:{}
+  res.status(status).json({...payment,...sign,error:status===401?'Invalid credentials':status===409?'Conflict':status===403?'Forbidden':status===428?'Bank details needed':'Request failed'})
 })
 app.listen(port, process.env.BIND_HOST||'127.0.0.1', () => {
   console.log(`Vizprolms API listening on http://localhost:${port}`)

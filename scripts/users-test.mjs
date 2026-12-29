@@ -175,5 +175,12 @@ res = await api(adminCookie, `/api/admin/users/${created.id}/disabled`, {method:
 check('admin enables the account again', res.ok, `status ${res.status}`)
 check('re-enabled account can sign in', (await attempt(newEmail, reset.temporaryPassword)) === 200)
 
+// First sign-in, as people really do it, and guessing
+check('a space copied with the password is ignored', (await attempt(newEmail, reset.temporaryPassword + ' ')) === 200)
+check('a short wrong password is refused like any other', (await attempt(newEmail, 'short')) === 401)
+const guesses = []
+for (let i = 0; i < 10; i++) guesses.push(await attempt(newEmail, 'Wrong-guess-' + i))
+check('password guessing on one account is stopped', guesses[0] === 401 && guesses[9] === 429, guesses.join(','))
+
 console.log(`\n${pass} PASS, ${fail} FAIL`)
 process.exit(fail ? 1 : 0)
