@@ -27,13 +27,13 @@
 .bf .bf-btn.quiet{background:transparent;border-color:var(--vz-border-strong);color:var(--vz-text)}
 .bf .bf-btn.quiet:hover{background:var(--vz-surface-2)}
 .bf .bf-btn:disabled{opacity:.5;cursor:not-allowed}
-.bf.bf.bf :is(a,button).bf-link{display:inline-flex;align-items:center;min-height:44px;margin:0;padding:0;border:0;background:none;color:var(--vz-accent);font-size:15px;font-weight:700;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.bf.bf.bf :is(a,button).bf-link{display:inline-flex;align-items:center;min-height:44px;margin:0;padding:0;border:0;background:none;color:var(--vz-accent-2);font-size:15px;font-weight:700;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 .bf .bf-card{border:1px solid var(--vz-border);background:var(--vz-surface);border-radius:18px;padding:20px 22px;margin-bottom:14px;overflow-wrap:anywhere}
 .bf .bf-card.act{border-color:var(--vz-accent)}
 .bf-next{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 16px;margin-top:14px}
 .bf-next>span{font-weight:650}
 .bf-tag{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:99px;background:var(--vz-surface-2);color:var(--vz-text);font-size:13px;font-weight:650}
-.bf-tag.act{background:var(--vz-accent);color:var(--vz-accent-text)}
+.bf-tag.act{background:var(--vz-highlight);color:var(--vz-highlight-text)}
 .bf-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .bf-rows{border:1px solid var(--vz-border);background:var(--vz-surface);border-radius:18px;overflow:hidden}
 .bf .bf-rows>a{display:flex;align-items:center;gap:14px;min-height:58px;padding:12px 20px;color:var(--vz-text);font-weight:650;text-decoration:none}
@@ -50,7 +50,7 @@
 .bf .bf-bids .chosen{border:2px solid var(--vz-accent)}
 .bf-price{font-size:22px;font-weight:780;font-variant-numeric:tabular-nums}
 .bf .bf-price small{display:block;font-size:13px;font-weight:500;color:var(--vz-text-2)}
-.bf details>summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:680;color:var(--vz-accent)}
+.bf details>summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:680;color:var(--vz-accent-2)}
 .bf-plan{margin:4px 0 10px;padding-inline-start:20px;list-style:decimal}
 .bf-actions{margin-top:14px;padding-top:14px;border-top:1px solid var(--vz-border)}
 .bf-actions:empty{display:none}
@@ -72,7 +72,7 @@
 .bf-chips label>span{margin:0;min-height:44px;display:flex;align-items:center;padding:8px 18px;border-radius:99px;border:1px solid var(--vz-border-strong);background:var(--vz-surface);color:var(--vz-text);font-weight:600}
 .bf-chips label:hover>span{border-color:var(--vz-accent)}
 .bf-chips input:checked+span{background:var(--vz-accent);border-color:var(--vz-accent);color:var(--vz-accent-text)}
-.bf-chips input:focus-visible+span{outline:3px solid var(--vz-highlight,#e8a435);outline-offset:2px}
+.bf-chips input:focus-visible+span{outline:3px solid var(--vz-accent);outline-offset:2px}
 .bf-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 .marketplace.bf :is(input:not([type=checkbox],[type=radio]),select,textarea){border-color:var(--vz-border-strong);background:var(--vz-surface);color:var(--vz-text)}
 .job-page.bf{background:transparent;min-height:0;scroll-margin-top:90px}

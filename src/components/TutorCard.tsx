@@ -32,7 +32,7 @@ export function TutorCard({ sample, tutor, onBook }: TutorCardProps) {
         {tutor.origin[language]} · {t.tutors.languages}: {tutor.languages[language]}
       </p>
       {!sample && !!tutor.rating?.count && (
-        <b className="mt-2 text-sm text-[var(--vz-accent)]">★ {tutor.rating.average} · {tutor.rating.count} {language === 'ar' ? 'تقييمات' : 'ratings'}</b>
+        <b className="mt-2 text-sm text-[var(--vz-accent-2)]">★ {tutor.rating.average} · {tutor.rating.count} {language === 'ar' ? 'تقييمات' : 'ratings'}</b>
       )}
 
       <p className="mt-3 text-sm font-medium leading-6 text-[var(--vz-text)]">{tutor.result[language]}</p>
@@ -44,7 +44,7 @@ export function TutorCard({ sample, tutor, onBook }: TutorCardProps) {
         </div>
         <div>
           <small className="block text-xs text-[var(--vz-text-2)]">{language === 'ar' ? 'الحالة' : 'Status'}</small>
-          <span className="text-sm font-semibold text-[var(--vz-accent)]">{badge}</span>
+          <span className="text-sm font-semibold text-[var(--vz-accent-2)]">{badge}</span>
         </div>
       </div>
 

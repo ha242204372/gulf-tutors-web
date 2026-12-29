@@ -22,7 +22,7 @@
 .desk .switch{justify-content:flex-start;background:var(--vz-surface-2);padding:5px 12px;border-radius:12px;margin-top:20px;gap:5px;color:var(--vz-text-2);font-size:13px}
 .desk .switch button{min-height:35px;padding:6px 12px;border-radius:8px}
 .desk .switch button:last-child{margin-inline-start:auto;color:var(--green)}
-.desk .switch button[aria-pressed=true]{background:white;box-shadow:0 1px 5px #233d781a;color:var(--vz-accent)}
+.desk .switch button[aria-pressed=true]{background:white;box-shadow:0 1px 5px color-mix(in srgb,var(--vz-accent) 10%,transparent);color:var(--vz-accent)}
 .desk main>.banner{color:white;background:var(--vz-accent);display:flex;align-items:center;justify-content:space-between;min-height:230px;padding:25px 4%;overflow:hidden;position:relative}
 .desk .banner small{color:var(--vz-border)}.desk .banner h2{font-size:clamp(25px,2.4vw,36px);letter-spacing:-1.2px;margin:9px 0}
 .desk .banner p{color:var(--vz-border)}.desk .banner a,.desk .primary{padding:10px 20px;background:var(--vz-accent);color:var(--vz-accent-text);border-radius:10px;margin-top:20px}
@@ -30,9 +30,9 @@
 .metrics,.deskgrid,.plans{display:grid;gap:16px;grid-template-columns:repeat(3,minmax(0,1fr))}
 .desk .metrics button{text-align:start;color:var(--vz-text-2);font-size:13px;gap:14px;padding:18px}
 .desk .metrics b,.plans b{display:block;color:var(--vz-text);font-weight:800;font-size:26px}
-.desk .metrics svg:first-child{width:43px;height:43px;padding:10px;border-radius:12px;background:var(--vz-surface-2);color:var(--vz-accent)}
-.desk .metrics button:nth-child(2) svg:first-child{background:var(--vz-surface-2);color:var(--vz-accent)}
-.desk .metrics button:last-child svg:first-child{background:var(--vz-surface-2);color:var(--vz-accent)}
+.desk .metrics svg:first-child{width:43px;height:43px;padding:10px;border-radius:12px;background:var(--vz-surface-2);color:var(--vz-accent-2)}
+.desk .metrics button:nth-child(2) svg:first-child{background:var(--vz-surface-2);color:var(--vz-accent-2)}
+.desk .metrics button:last-child svg:first-child{background:var(--vz-surface-2);color:var(--vz-accent-2)}
 .desk .metrics svg:last-child,.shortcut svg:last-child,.appointment svg{margin-inline-start:auto;color:var(--vz-text-2)}
 .deskgrid{grid-template-columns:1.5fr 1fr}.deskgrid>section{min-width:0}
 .desk .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding-block:20px}
@@ -54,13 +54,7 @@
 @media(max-width:1050px){.desk{grid-template-columns:1fr}.desk>aside{padding:10px 4%;display:grid;grid-template-columns:1fr auto;gap:6px}.desk>aside .wordmark{margin:0;font-size:22px}.desk>aside small,.desklinks{display:none}.desk nav{grid-row:2;grid-column:1/-1;display:flex;flex-wrap:wrap;gap:3px}.desk>aside button{padding:8px 11px}.desk main{padding-block:20px}.desk .metrics button{padding:14px}.desk .metrics svg:last-child{display:none}}
 @media(max-width:740px){.desk .deskgrid,.plans{grid-template-columns:1fr;gap:0}.plans{gap:10px}.desk .toolbar{gap:5px}.desk .toolbar>*{padding:6px 9px}.desk .switch span{display:none}.desk .switch button{padding:5px 8px}.desk .books{display:none}.desk .metrics{gap:6px}.desk .metrics button{display:block;text-align:center;padding:12px 2px;font-size:12px;overflow-wrap:anywhere}.desk .metrics svg:first-child{display:block;margin:0 auto 6px;width:32px;height:32px;padding:6px}.desk .metrics b{font-size:20px}.desk main>section,.deskgrid>section,.desk .mq-account>section{padding:16px;margin-top:14px}.desk>aside button{font-size:12px;gap:5px;padding:6px}.desk .week button{font-size:11px}.desk .banner h2{font-size:26px}.desk .plans b{font-size:21px}.desk main{max-width:100vw}.desk .switch button:last-child{margin:0}}
 @media print{.desk>aside,.toolbar,.switch{display:none}}
-.glass{display:block;position:relative;isolation:isolate;color:var(--vz-surface-2);background:var(--vz-text);--line:#233d782e;overflow:clip;min-height:100dvh}
-.sky{position:absolute;inset:0;overflow:hidden;z-index:-1;background:radial-gradient(ellipse at 74% 40%,#233d7877,transparent 50%),linear-gradient(140deg,var(--vz-text),var(--vz-text) 52%,var(--vz-text))}
-.sky i{position:absolute;width:60vw;height:52vw;filter:blur(75px);opacity:.62;animation:drift 17s ease-in-out infinite alternate;border-radius:48%}
-.sky i:first-child{background:radial-gradient(closest-side,var(--vz-accent),transparent);top:-12%;right:-2%}
-.sky i:nth-child(2){background:radial-gradient(closest-side,#6753a6ac,transparent);left:-25%;top:33%;animation-delay:-7s}
-.sky i:last-child{background:radial-gradient(closest-side,#d68d3880,transparent);bottom:-25%;right:-10%;animation-delay:-12s}
-.sky:after{content:'';position:absolute;inset:0;background-image:radial-gradient(#fff6 .8px,transparent 1.1px),radial-gradient(#ffffff55 1px,transparent 1.3px);background-size:89px 101px,137px 97px;background-position:24px 12px,4px 39px;mask-image:linear-gradient(to left,#000,transparent 78%)}
+.glass{display:block;position:relative;isolation:isolate;color:var(--vz-surface-2);background:var(--vz-text);--line:color-mix(in srgb,var(--vz-accent) 18%,transparent);overflow:clip;min-height:100dvh}
 .glass .sitebar{background:var(--vz-surface)}
 .glass .sitebar>div,.glass main{width:min(90%,1190px);margin:auto;padding:0}
 .sitebar>div,.dashline,.glass footer,.sitelinks,.glass nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -70,25 +64,23 @@
 .glass .switch button:last-child{margin:0;color:inherit}
 .glass .switch button[aria-pressed=true]{color:white;background:#ffffff20;border:1px solid #ffffff36}
 .glass nav{gap:5px;display:flex}.glass nav button{color:var(--vz-border);font-size:14px;padding:6px 13px;border-radius:24px}
-.glass nav button[aria-current]{background:#233d781c;color:var(--vz-border);box-shadow:inset 0 0 0 1px #233d7837}
+.glass nav button[aria-current]{background:color-mix(in srgb,var(--vz-accent) 11%,transparent);color:var(--vz-border);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--vz-accent) 22%,transparent)}
 .glass .switch,.glass main>section:not(.banner),.glass .metrics button,.glass .deskgrid>section,.glass .mq-account>section,.glass .schedule{border-radius:20px}
 .glass main>.banner{margin:0;background:none;border:0;padding:3% 1%;min-height:320px;overflow:visible}
 .glass .banner>div{z-index:1;max-width:62%}.glass .banner small{letter-spacing:2.4px;text-transform:uppercase;font-size:12px;font-weight:700;color:var(--vz-border)}
 .glass .banner h2,.glass .pageheading{font-size:clamp(42px,4.7vw,72px);line-height:1.12;letter-spacing:-.038em;font-weight:750;margin:15px 0}
 .glass .banner em{color:#ffcb83;font-weight:400}.glass .banner p{color:var(--vz-border);font-size:17px}
 .glass .banner a,.glass .primary{border-radius:28px;padding:13px 22px;background:var(--vz-accent)}
-.cosmos{position:absolute;inset-inline-end:-1%;width:46%;max-height:350px;overflow:visible;pointer-events:none}
-.scholar{animation:ascend 5.2s ease-in-out infinite}.sat{animation:turn 18s ease-in-out infinite alternate}.glint{animation:shine 3s ease-in-out infinite alternate}
 .glass .motion{position:absolute;inset-inline-end:0;bottom:2px;justify-content:center;min-height:36px;width:36px;border-radius:50%;border:1px solid #fff4;color:var(--vz-surface);background:#fff1}
 .glass .metrics button{color:var(--vz-border);}
 .glass .metrics button:nth-child(2){animation-delay:.09s}.glass .metrics button:last-child{animation-delay:.18s}
-.glass .metrics button:hover{background:#ffffff1f;border-color:#233d788a}
-.glass .metrics svg:first-child{color:var(--vz-border);background:#233d7826}
+.glass .metrics button:hover{background:#ffffff1f;border-color:color-mix(in srgb,var(--vz-accent) 54%,transparent)}
+.glass .metrics svg:first-child{color:var(--vz-border);background:color-mix(in srgb,var(--vz-accent) 15%,transparent)}
 .glass .metrics button:nth-child(2) svg:first-child{color:var(--vz-border);background:#95aaff2b}
 .glass .metrics button:last-child svg:first-child{color:#ffcf79;background:#fbc06326}
 .glass .metrics b,.glass .plans b,.glass .mq-account,.glass .shortcut svg:first-child{color:white}
 .glass small,.glass main p,.glass .week button,.glass .metrics svg:last-child,.glass .shortcut svg:last-child,.glass .appointment svg{color:var(--vz-border)}
-.glass .week button[aria-pressed=true],.glass .plans button[aria-pressed=true]{color:white;background:#233d7821;box-shadow:inset 0 0 0 1px #233d788a}
+.glass .week button[aria-pressed=true],.glass .plans button[aria-pressed=true]{color:white;background:color-mix(in srgb,var(--vz-accent) 13%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--vz-accent) 54%,transparent)}
 .glass .appointment span,.glass .paymentrow :is(button,a),.glass .mq-account summary{color:var(--vz-border)}
 .glass .paymentrow span{background:#ffffff12}.glass .mq-account :is(input,textarea,select,.schedule form,.thread p){color:var(--vz-text)}
 .glass .mq-account button{background:#ffffff18;color:white}.glass .schedule form button{background:var(--vz-accent)}
@@ -97,10 +89,6 @@
 .glass main [role=alert]{color:#ffbc9b}
 .glass footer{padding:24px 0;margin-top:44px;border-top:1px solid var(--line);font-size:13px;color:var(--vz-border)}
 .glass .shortcut:hover,.glass nav button:hover,.glass .sitelinks a:hover{color:var(--vz-border)}
-@keyframes ascend{0%,100%{transform:translateY(6px)}50%{transform:translateY(-8px)}}
-@keyframes turn{from{transform:rotate(-9deg)}to{transform:rotate(15deg)}}
-@keyframes drift{to{transform:translate(-12%,15%) scale(1.14)}}
-@keyframes shine{from{opacity:.35}to{opacity:1}}
 @keyframes appear{from{opacity:0;translate:0 14px}to{opacity:1;translate:0}}
 .glass.still *{animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){.glass *{animation:none!important;transition:none!important}.motion{display:none!important}}
@@ -110,9 +98,6 @@
 
 
 /* Dashboard on the theme variables. These rules come last, so they win over the older ones above. */
-.sky{background:linear-gradient(140deg,var(--vz-bg),var(--vz-surface-2))}
-.sky i{opacity:var(--sky-opacity,.12)}
-.sky:after{opacity:var(--sky-opacity,.12)}
 .glass{color:var(--vz-text);background:var(--vz-bg);--line:var(--vz-border)}
 .glass .sitebar{background:color-mix(in srgb,var(--vz-surface) 88%,transparent);border-bottom:1px solid var(--vz-border)}
 .sitelinks{color:var(--vz-text-2)}
@@ -123,19 +108,19 @@
 .glass nav button{color:var(--vz-text-2)}
 .glass nav button[aria-current]{background:var(--vz-accent);color:var(--vz-accent-text);box-shadow:none}
 .glass .switch,.glass main>section:not(.banner),.glass .metrics button,.glass .deskgrid>section,.glass .mq-account>section,.glass .schedule{background:var(--vz-surface);backdrop-filter:none;border:1px solid var(--vz-border);box-shadow:var(--vz-shadow);border-radius:20px}
-.glass .banner small{color:var(--vz-accent)}
-.glass .banner em{color:var(--vz-accent)}
+.glass .banner small{color:var(--vz-accent-2)}
+.glass .banner em{color:var(--vz-accent-2)}
 .glass .banner p{color:var(--vz-text-2)}
 .glass .banner a,.glass .primary{background:var(--vz-accent);color:var(--vz-accent-text);box-shadow:none}
 .glass .motion{color:var(--vz-text);background:var(--vz-surface);border:1px solid var(--vz-border)}
 .glass .metrics button{color:var(--vz-text)}
 .glass .metrics button:hover{background:var(--vz-surface-2);border-color:var(--vz-accent)}
-.glass .metrics svg:first-child{color:var(--vz-accent);background:color-mix(in srgb,var(--vz-accent) 14%,transparent)}
-.glass .metrics button:nth-child(2) svg:first-child,.glass .metrics button:last-child svg:first-child{color:var(--vz-accent);background:color-mix(in srgb,var(--vz-accent) 14%,transparent)}
+.glass .metrics svg:first-child{color:var(--vz-accent-2);background:color-mix(in srgb,var(--vz-accent) 14%,transparent)}
+.glass .metrics button:nth-child(2) svg:first-child,.glass .metrics button:last-child svg:first-child{color:var(--vz-accent-2);background:color-mix(in srgb,var(--vz-accent) 14%,transparent)}
 .glass .metrics b,.glass .plans b,.glass .mq-account,.glass .shortcut svg:first-child{color:var(--vz-text)}
 .glass small,.glass main p,.glass .week button,.glass .metrics svg:last-child,.glass .shortcut svg:last-child,.glass .appointment svg{color:var(--vz-text-2)}
 .glass .week button[aria-pressed=true],.glass .plans button[aria-pressed=true]{color:var(--vz-accent-text);background:var(--vz-accent);box-shadow:none}
-.glass .appointment span,.glass .paymentrow :is(button,a),.glass .mq-account summary{color:var(--vz-accent)}
+.glass .appointment span,.glass .paymentrow :is(button,a),.glass .mq-account summary{color:var(--vz-accent-2)}
 .glass .paymentrow span{background:var(--vz-surface-2)}
 .glass .mq-account :is(input,textarea,select,.thread p){color:var(--vz-text);background:var(--vz-surface)}
 .glass main .schedule form,.glass main .schedule form p{color:var(--vz-text)}
@@ -145,8 +130,7 @@
 .glass .mq-account article{border-color:var(--vz-border)}
 .glass main [role=alert]{color:#b42318}
 .glass footer{color:var(--vz-text-2);border-top:1px solid var(--vz-border)}
-.glass .shortcut:hover,.glass nav button:hover,.glass .sitelinks a:hover{color:var(--vz-accent)}
-:root[data-theme="midnight"],:root[data-theme="graphite"]{--sky-opacity:.5}
+.glass .shortcut:hover,.glass nav button:hover,.glass .sitelinks a:hover{color:var(--vz-accent-2)}
 .glass .banner h2,.glass .pageheading{color:var(--vz-text)}
 .glass .pageheading{font-size:30px;line-height:1.3;letter-spacing:-.02em;margin:18px 0}
 .glass nav button,.glass .toolbar button:last-child,.glass .primary,.glass .desk-more summary{border-radius:12px}
@@ -156,3 +140,9 @@
 .desk .marketplace td button{background:var(--vz-surface);color:var(--vz-accent)}
 @media(max-width:700px){.glass .sitebar>div{min-height:64px;padding-block:6px;flex-wrap:nowrap}.sitebar .wordmark{font-size:18px;gap:6px}.desk .sitebar .wordmark svg{width:26px;height:26px}.glass .toolbar{flex-wrap:nowrap;gap:2px}.glass .toolbar>*{padding:6px;gap:5px}.glass .toolbar button:last-child{font-size:0;gap:0;border:0;padding:6px}
 .glass .dashline{display:block;padding-top:8px}.glass .dashline nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.glass .dashline nav>button,.glass .desk-more summary{width:100%;min-height:56px;justify-content:center;padding:6px 2px;font-size:12px;text-align:center}.glass .desk-more summary{display:flex;align-items:center;flex-direction:column;gap:4px}.glass .dashline .reload{display:none}}
+.palettes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr));gap:12px;margin-top:16px}
+.desk .palettes button{display:grid;gap:10px;padding:10px;border:1px solid var(--vz-border);border-radius:12px;background:var(--vz-surface);color:var(--vz-text);text-align:start}
+.desk .palettes button:hover{border-color:var(--vz-accent)}
+.desk .palettes button[aria-pressed=true]{border-color:var(--vz-accent);box-shadow:inset 0 0 0 1px var(--vz-accent)}
+.swatch{display:grid;grid-template-columns:repeat(4,1fr);height:44px;border-radius:8px;overflow:hidden}
+.swatch i:nth-child(1){background:var(--p-primary)}.swatch i:nth-child(2){background:var(--p-aqua)}.swatch i:nth-child(3){background:var(--p-accent)}.swatch i:nth-child(4){background:var(--p-surface-2)}

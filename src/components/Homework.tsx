@@ -6,12 +6,12 @@ export function Homework({work:w,id,teacher,ar,busy,run}:Props){
  const action=!w?teacher?'assign':'':!w.answer?!teacher?'submit':'':teacher&&w.score===null?'grade':''
  if(!w&&!teacher)return null
  return <div className="my-4 rounded-2xl border border-[var(--vz-border)] bg-[var(--vz-surface-2)] p-4 text-[var(--vz-text)]">
- <b className="text-[var(--vz-accent)]">{t('Homework','الواجب')}</b>
+ <b className="text-[var(--vz-accent-2)]">{t('Homework','الواجب')}</b>
  {w&&<div className="space-y-2 break-words whitespace-pre-wrap">
  <div dir="auto">{w.task}</div>
  <small>{!w.answer&&w.due_date<today?t('Overdue','متأخر'):t('Due','موعد التسليم')} · {new Date(w.due_date).toLocaleDateString(ar?'ar-EG':'en-GB',{timeZone:'UTC',dateStyle:'medium'})}</small>
  {w.answer&&<div><b>{t('Submitted answer','الإجابة')}</b><div dir="auto">{w.answer}</div></div>}
- {w.score!==null?<div className="rounded-xl bg-[var(--vz-surface)] p-3"><b className="text-[var(--vz-accent)]">{w.score}/100 · {t('Tutor feedback','ملاحظات المعلم')}</b><div dir="auto">{w.feedback}</div></div>:<small className="block">{w.answer?t('Awaiting feedback','بانتظار التصحيح'):t('Awaiting submission','بانتظار الإجابة')}</small>}
+ {w.score!==null?<div className="rounded-xl bg-[var(--vz-surface)] p-3"><b className="text-[var(--vz-accent-2)]">{w.score}/100 · {t('Tutor feedback','ملاحظات المعلم')}</b><div dir="auto">{w.feedback}</div></div>:<small className="block">{w.answer?t('Awaiting feedback','بانتظار التصحيح'):t('Awaiting submission','بانتظار الإجابة')}</small>}
  </div>}
  {action&&<form key={action} onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);void run('calendar',{id,action,text:f.get('text'),due:f.get('due'),score:Number(f.get('score'))})}}>
  {action==='assign'&&<label>{t('Due date','موعد التسليم')}<input type="date" name="due" required min={today}/></label>}

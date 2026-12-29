@@ -49,7 +49,7 @@ export function Pricing({ onBook }: PricingProps) {
                 }`}
               >
                 {featured ? (
-                  <span className="mb-3 w-fit rounded-full bg-[var(--vz-accent)] px-3 py-1 text-xs font-semibold text-[var(--vz-accent-text)]">
+                  <span className="mb-3 w-fit rounded-full bg-[var(--vz-highlight)] px-3 py-1 text-xs font-semibold text-[var(--vz-highlight-text)]">
                     {t.pricing.popular}
                   </span>
                 ) : (
@@ -61,7 +61,7 @@ export function Pricing({ onBook }: PricingProps) {
                 <ul className={"mt-5 mb-6 space-y-2 text-sm"}>
                   {plan.points.map((point) => (
                     <li key={point} className="flex gap-2">
-                      <span aria-hidden="true" className="text-[var(--vz-accent)]">✓</span>
+                      <span aria-hidden="true" className="text-[var(--vz-accent-2)]">✓</span>
                       <span>{point}</span>
                     </li>
                   ))}
@@ -79,7 +79,7 @@ export function Pricing({ onBook }: PricingProps) {
             )
           })}
         </div>
-        <a className="mt-6 inline-block font-bold text-[var(--vz-accent)]" href="#dashboard/orders">{language==="ar"?"الباقات والمدفوعات":"Packages & payments"} ↗</a><p className="mt-6 text-sm text-[var(--vz-text-2)]">{t.pricing.note}</p>
+        <a className="mt-6 inline-block font-bold text-[var(--vz-accent-2)]" href="#dashboard/orders">{language==="ar"?"الباقات والمدفوعات":"Packages & payments"} ↗</a><p className="mt-6 text-sm text-[var(--vz-text-2)]">{t.pricing.note}</p>
       </div>
     </section>
   )

@@ -99,7 +99,7 @@ export function Profile({tutor,sample,booking=false,onRequest}:{tutor:Tutor,samp
  const price=currency==='SAR'?tutor.monthlyFromSar:tutor.monthlyFromAed
  const chip='rounded-full border border-[var(--vz-border)] bg-[var(--vz-surface)] px-3 py-1 text-xs font-medium text-[var(--vz-text)]'
  const group=(title:string,items:string[])=>items.length?<div className="grid gap-2"><h4 className="text-xs font-bold uppercase tracking-wider text-[var(--vz-text-2)]">{title}</h4><div className="flex flex-wrap gap-2">{items.map((x,i)=><span key={i} className={chip}>{x}</span>)}</div></div>:null
- return <>{booking?<button type="button" className="rounded-2xl bg-[var(--vz-accent)] px-3 py-2.5 text-sm font-semibold text-[var(--vz-accent-text)] hover:bg-[var(--vz-accent-hover)]" onClick={()=>toggle(true)}>{t.tutors.book}</button>:<button className="mt-4 text-start text-sm font-bold text-[var(--vz-accent)] underline underline-offset-4" onClick={()=>toggle(true)}>{ar?'الملف الشخصي والمواعيد':'Profile & availability'} ↗</button>}
+ return <>{booking?<button type="button" className="rounded-2xl bg-[var(--vz-accent)] px-3 py-2.5 text-sm font-semibold text-[var(--vz-accent-text)] hover:bg-[var(--vz-accent-hover)]" onClick={()=>toggle(true)}>{t.tutors.book}</button>:<button className="mt-4 text-start text-sm font-bold text-[var(--vz-accent-2)] underline underline-offset-4" onClick={()=>toggle(true)}>{ar?'الملف الشخصي والمواعيد':'Profile & availability'} ↗</button>}
  <Modal wide open={show} onClose={()=>toggle(false)} title={booking?t.tutors.book:tutor.name[language]}>
  {booking?<>
   <header className="flex items-center gap-3 text-start">
@@ -116,8 +116,8 @@ export function Profile({tutor,sample,booking=false,onRequest}:{tutor:Tutor,samp
      <h3 className="text-xl font-bold text-[var(--vz-text)]">{tutor.name[language]}</h3>
      <p className="text-sm text-[var(--vz-text-2)]">{tutor.origin[language]} · {t.tutors.languages}: {tutor.languages[language]}</p>
      <div className="mt-1 flex flex-wrap gap-2 text-sm">
-      {!sample&&<span className="font-semibold text-[var(--vz-accent)]">{tutor.rating?.count?'★ '+tutor.rating.average+' / 5 · '+tutor.rating.count+(ar?' تقييمات حصص موثقة':' verified lesson ratings'):ar?'لا تقييمات بعد':'No ratings yet'}</span>}
-      <span className="rounded-full bg-[var(--vz-accent)]/10 px-2.5 py-0.5 text-xs font-semibold text-[var(--vz-accent)]">{sample?(ar?'ملف تجريبي':'Sample profile'):t.tutors.verified}</span>
+      {!sample&&<span className="font-semibold text-[var(--vz-accent-2)]">{tutor.rating?.count?'★ '+tutor.rating.average+' / 5 · '+tutor.rating.count+(ar?' تقييمات حصص موثقة':' verified lesson ratings'):ar?'لا تقييمات بعد':'No ratings yet'}</span>}
+      <span className="rounded-full bg-[var(--vz-surface-2)] px-2.5 py-0.5 text-xs font-semibold text-[var(--vz-accent-2)]">{sample?(ar?'ملف تجريبي':'Sample profile'):t.tutors.verified}</span>
       {tutor.gender==='female'&&<span className={chip}>{t.tutors.female}</span>}
      </div>
     </div>

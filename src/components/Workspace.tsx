@@ -107,7 +107,7 @@ export function Workspace({onSession}:{onSession?:(signedIn:boolean)=>void}){
    {!rows.length&&<p>{t('Nothing here yet. Use the shortcuts to get started.','لا توجد سجلات بعد. استخدم الروابط للبدء.')}</p>}
    {rows.map(x=><article key={x.id}><strong>{x.teacher_name||x.parent_name||x.full_name} {x.order_id&&t(' · Package lesson',' · حصة باقة')}</strong> · {x.status==='cancelled'?t('Cancelled','ملغى'):l(x.status)}
    <p>{booking?[x.student_grade,x.curriculum_slug,x.notes].filter(Boolean).join(' · '):[x.qualifications,x.subjects?.join(', '),x.curricula?.join(', '),x.years_experience+' '+t('years','سنوات'),x.demo_availability].join(' · ')}</p>
-   {booking&&user?.role==='parent'&&x.learner_id&&<b className="text-[var(--vz-accent)]">{learners.find(s=>s.id===x.learner_id)?.nickname}</b>}
+   {booking&&user?.role==='parent'&&x.learner_id&&<b className="text-[var(--vz-accent-2)]">{learners.find(s=>s.id===x.learner_id)?.nickname}</b>}
    {booking&&user?.role==='parent'&&!x.learner_id&&learners.length>0&&<details><summary>{t('Assign to student','تعيين لطالب')}</summary>
    <form onSubmit={e=>{e.preventDefault();void run('family',{action:'link',id:x.id,learner:new FormData(e.currentTarget).get('learner')})}}>
    <select required name="learner" defaultValue=""><option disabled value="">{t('Choose student','اختر الطالب')}</option>{learners.map(s=><option key={s.id} value={s.id}>{s.nickname}</option>)}</select><button disabled={busy}>{t('Confirm permanent link','تأكيد الربط الدائم')}</button></form></details>}

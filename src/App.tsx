@@ -32,7 +32,7 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-paper">
+    <div className="min-h-screen bg-[var(--vz-bg)]">
       <Workspace onSession={setSession} />
       {!shell&&<>
       <Navbar signedIn={!!signedIn} />

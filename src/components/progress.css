@@ -12,7 +12,7 @@
 @media print{
  body:has(.lp-paper)>:not(.lp-paper){display:none!important}
  body:has(.lp-paper){background:white!important;color:black!important}
- .lp-paper{display:block;color:var(--vz-accent);font:11pt/1.5 Arial;overflow-wrap:anywhere}
+ .lp-paper{display:block;color:var(--vz-accent-2);font:11pt/1.5 Arial;overflow-wrap:anywhere}
  .lp-paper h1{font-size:20pt;font-weight:bold}
  .lp-paper article{break-inside:avoid;border-top:1px solid #999;margin-top:14px;padding-top:10px}
 }

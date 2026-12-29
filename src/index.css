@@ -1,39 +1,43 @@
 @import "tailwindcss";
+@import "./palettes.css";
 
 @theme {
   --font-sans: "Readex Pro", ui-sans-serif, system-ui, sans-serif;
   --font-arabic: "Readex Pro", ui-sans-serif, system-ui, sans-serif;
-  --color-navy: #233d78;
-  --color-navy-deep: #14213d;
-  --color-navy-soft: #233d78;
-  --color-emerald: #233d78;
-  --color-emerald-dark: #1a2f5e;
-  --color-sand: #f3f6fb;
-  --color-sand-dark: #dbe3f0;
-  --color-gold: #233d78;
-  --color-ink: #14213d;
-  --color-muted: #4a5878;
-  --color-paper: #ffffff;
+  --color-navy: var(--vz-accent);
+  --color-navy-deep: var(--vz-text);
+  --color-navy-soft: var(--vz-accent);
+  --color-emerald: var(--vz-accent);
+  --color-emerald-dark: var(--vz-accent-hover);
+  --color-sand: var(--vz-surface-2);
+  --color-sand-dark: var(--vz-border);
+  --color-gold: var(--vz-accent-2);
+  --color-ink: var(--vz-text);
+  --color-muted: var(--vz-text-2);
+  --color-paper: var(--vz-surface);
 }
 
-/* The site theme: navy on white. Every colour on the site comes from these variables. */
+/* What each palette colour is used for. The values are in palettes.css. */
 :root {
-  --vz-bg: #ffffff;
+  --vz-bg: var(--p-page);
   --vz-surface: #ffffff;
-  --vz-surface-2: #f3f6fb;
-  --vz-text: #14213d;
-  --vz-text-2: #4a5878;
-  --vz-border: #dbe3f0;
-  --vz-border-strong: #b9c6dc;
-  --vz-accent: #233d78;
-  --vz-accent-hover: #1a2f5e;
-  --vz-accent-text: #ffffff;
-  /* Kept as separate names for the parts that use them. All navy, so the site has one colour. */
-  --vz-highlight: #233d78;
-  --vz-highlight-text: #ffffff;
-  --vz-accent-2: #233d78;
-  --vz-accent-2-text: #ffffff;
-  --vz-rating: #233d78;
+  --vz-surface-2: var(--p-surface-2);
+  --vz-text: var(--p-heading);
+  --vz-text-2: var(--p-body);
+  --vz-border: var(--p-border);
+  /* Input borders need to be easier to see than card borders. */
+  --vz-border-strong: color-mix(in srgb, var(--p-border) 55%, var(--p-body));
+  /* Buttons and selected items: navy. */
+  --vz-accent: var(--p-primary);
+  --vz-accent-hover: var(--p-hover);
+  --vz-accent-text: var(--p-on-primary);
+  /* Links, icons and small labels: the palette's own colour. */
+  --vz-accent-2: var(--p-accent);
+  --vz-accent-2-text: var(--p-on-accent);
+  /* What is chosen or happening now: aqua, always with dark text on it. */
+  --vz-highlight: var(--p-aqua);
+  --vz-highlight-text: var(--p-on-aqua);
+  --vz-rating: var(--p-star);
   --vz-shadow: none;
 }
 
@@ -60,7 +64,7 @@ html[lang="ar"] body {
 }
 
 ::selection {
-  background: #233d7833;
+  background: color-mix(in srgb, var(--vz-highlight) 35%, transparent);
 }
 
 .hero-grid {
@@ -109,7 +113,7 @@ html[dir="rtl"] .ltr-isolate {
 .mq-account .days{grid-template-columns:repeat(7,1fr);gap:4px}
 .mq-account .days button{padding:8px 2px;margin:0;font-size:12px}
 .mq-profile,.schedule form{padding:18px;border-radius:16px;background:var(--vz-surface-2);line-height:1.9;margin-top:12px}
-.mq-account summary{cursor:pointer;color:var(--vz-accent);font-weight:700}
+.mq-account summary{cursor:pointer;color:var(--vz-accent-2);font-weight:700}
 @media(max-width:720px){.mq-layout{grid-template-columns:1fr;gap:4px}.mq-layout aside{display:flex;flex-wrap:wrap;border:0;padding:0}.mq-layout aside :is(button,a){width:auto;margin:0;padding:8px}.mq-layout aside p{width:100%}.mq-account .days{grid-template-columns:repeat(4,1fr)}.mq-summary{padding:14px;font-size:12px}}
 
 /* Selected states */
@@ -128,13 +132,15 @@ html[dir="rtl"] .ltr-isolate {
 .hero-cta a:first-child:hover{background:var(--vz-accent-hover)}
 .hero-cta a:last-child:hover{background:var(--vz-surface-2)}
 .hero-tutor{margin:22px 0 0;font-size:15px;color:var(--vz-text-2)}
-.hero-tutor a{display:inline-block;padding:8px 0;font-weight:600;color:var(--vz-accent);text-decoration:underline;text-underline-offset:4px}
+.hero-tutor a{display:inline-block;padding:8px 0;font-weight:600;color:var(--vz-accent-2);text-decoration:underline;text-underline-offset:4px}
 .hero-bids{padding:clamp(18px,2.4vw,28px);border-radius:20px;background:var(--vz-accent);color:var(--vz-accent-text)}
 .hero-bids>p{margin:0 0 4px;font-size:20px;font-weight:600}
-.hero-bids>small{display:block;margin-bottom:18px;font-size:15px;color:#dbe3f0}
+.hero-bids>small{display:block;margin-bottom:18px;font-size:15px;color:var(--vz-border)}
 .hero-bids ul{display:grid;gap:10px;margin:0;padding:0;list-style:none}
 .hero-bids li{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:12px;background:var(--vz-surface);color:var(--vz-text)}
 .hero-bids li div{flex:1;min-width:0}
+/* One bid is marked, as a family would choose it. */
+.hero-bids li:nth-child(2){box-shadow:0 0 0 3px var(--vz-highlight)}
 .hero-bids li :is(strong,b){font-weight:600}
 .hero-bids li b{white-space:nowrap;font-size:18px}
 .hero-bids li small{display:block;font-size:14px;color:var(--vz-text-2)}

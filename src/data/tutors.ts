@@ -70,7 +70,7 @@ export const tutors: Tutor[] = [
     result: { en: '96% A/A* IGCSE Maths pass rate', ar: 'نسبة نجاح 96٪ بدرجة A/A* في رياضيات IGCSE' },
     monthlyFromAed: 799,
     monthlyFromSar: 819,
-    accent: '#233D78',
+    accent: 'var(--vz-accent)',
   },
   {
     id: 'omar-elsayed',
@@ -85,7 +85,7 @@ export const tutors: Tutor[] = [
     result: { en: 'Avg. +14 Qudurat points after 8 weeks', ar: 'متوسط ارتفاع 14 درجة في القدرات بعد 8 أسابيع' },
     monthlyFromAed: 749,
     monthlyFromSar: 769,
-    accent: '#233D78',
+    accent: 'var(--vz-accent)',
   },
   {
     id: 'fatima-hassan',
@@ -100,7 +100,7 @@ export const tutors: Tutor[] = [
     result: { en: 'Ijazah-track Tajweed; 120+ GCC students', ar: 'تجويد على مسار الإجازة؛ أكثر من 120 طالباً في الخليج' },
     monthlyFromAed: 699,
     monthlyFromSar: 719,
-    accent: '#233D78',
+    accent: 'var(--vz-accent)',
   },
   {
     id: 'james-whitaker',
@@ -115,7 +115,7 @@ export const tutors: Tutor[] = [
     result: { en: 'IB HL Maths: 86% scored 6 or 7', ar: 'رياضيات IB المستوى العالي: 86٪ حصلوا على 6 أو 7' },
     monthlyFromAed: 899,
     monthlyFromSar: 919,
-    accent: '#233D78',
+    accent: 'var(--vz-accent)',
   },
   {
     id: 'mariam-nasser',
@@ -130,7 +130,7 @@ export const tutors: Tutor[] = [
     result: { en: 'IGCSE English: 91% A*–B in last cohort', ar: 'لغة إنجليزية IGCSE: 91٪ بين A* و B في آخر دفعة' },
     monthlyFromAed: 779,
     monthlyFromSar: 799,
-    accent: '#233D78',
+    accent: 'var(--vz-accent)',
   },
   {
     id: 'hassan-raza',
@@ -145,7 +145,7 @@ export const tutors: Tutor[] = [
     result: { en: '94% A/A* IGCSE Chemistry pass rate', ar: 'نسبة نجاح 94٪ بدرجة A/A* في كيمياء IGCSE' },
     monthlyFromAed: 819,
     monthlyFromSar: 839,
-    accent: '#233D78',
+    accent: 'var(--vz-accent)',
   },
   {
     id: 'layla-haddad',
@@ -160,7 +160,7 @@ export const tutors: Tutor[] = [
     result: { en: 'IB English A: median grade 6', ar: 'اللغة الإنجليزية IB: الدرجة الوسيطة 6' },
     monthlyFromAed: 849,
     monthlyFromSar: 869,
-    accent: '#233D78',
+    accent: 'var(--vz-accent)',
   },
   {
     id: 'yusuf-karim',
@@ -175,7 +175,7 @@ export const tutors: Tutor[] = [
     result: { en: 'Tahsili science drills with weekly parent reports', ar: 'تدريبات علوم التحصيلي مع تقارير أسبوعية لولي الأمر' },
     monthlyFromAed: 759,
     monthlyFromSar: 779,
-    accent: '#233D78',
+    accent: 'var(--vz-accent)',
   },
   {
     id: 'sarah-mitchell',
@@ -190,7 +190,7 @@ export const tutors: Tutor[] = [
     result: { en: 'A Level Maths: 89% A*–A over 3 exam seasons', ar: 'رياضيات A Level: 89٪ بين A* و A خلال 3 مواسم امتحانات' },
     monthlyFromAed: 929,
     monthlyFromSar: 949,
-    accent: '#233D78',
+    accent: 'var(--vz-accent)',
   },
   {
     id: 'noura-farouk',
@@ -205,6 +205,6 @@ export const tutors: Tutor[] = [
     result: { en: 'Qudurat verbal: structured weekly mock reviews', ar: 'القدرات اللفظي: مراجعة أسبوعية منظمة للنماذج' },
     monthlyFromAed: 729,
     monthlyFromSar: 749,
-    accent: '#233D78',
+    accent: 'var(--vz-accent)',
   },
 ]

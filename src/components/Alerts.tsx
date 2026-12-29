@@ -32,10 +32,10 @@ export function Alerts({ar}:{ar:boolean}){
    if(route){show(false);location.hash=route;window.dispatchEvent(new Event('session-change'))}
   }catch{fail(true)}
  }
- return <><button aria-label={title} onClick={()=>show(true)}><Bell/>{unread>0&&<b className="rounded-full bg-[var(--vz-accent)] px-2 text-[var(--vz-accent-text)]">{unread}</b>}</button>
+ return <><button aria-label={title} onClick={()=>show(true)}><Bell/>{unread>0&&<b className="rounded-full bg-[var(--vz-highlight)] px-2 text-[var(--vz-highlight-text)]">{unread}</b>}</button>
  {createPortal(<Modal open={open} title={title} onClose={()=>show(false)}><div className="text-[var(--vz-text)]">
  {error?<p role="alert">{ar?'تعذر التحديث':'Cannot refresh alerts'}</p>:!items.length?<p>{ar?'لا إشعارات':'No notifications yet'}</p>:null}
- {unread>0&&<button className="mb-3 text-[var(--vz-accent)] font-bold" onClick={()=>mark('all')}>{ar?'تحديد الكل كمقروء':'Mark all as read'}</button>}
+ {unread>0&&<button className="mb-3 text-[var(--vz-accent-2)] font-bold" onClick={()=>mark('all')}>{ar?'تحديد الكل كمقروء':'Mark all as read'}</button>}
  {items.map(a=>{const [en,arabic,route]=labels[a.kind]??["Update","تحديث","jobs"];return <button key={a.id} onClick={()=>mark(a.id,['match','interview','awarded','declined','notSelected','requestClosed'].includes(a.kind)&&a.ref?'jobs/'+a.ref:route)} className={'block w-full text-start rounded-xl mb-2 p-4 '+(!a.seen_at?'bg-teal-50 font-bold':'bg-slate-50')}><span>{!a.seen_at?'● ':''}{ar?arabic:en}</span><small className="block font-normal text-slate-600">{new Date(a.created_at).toLocaleString(ar?'ar-EG':'en-GB')}</small></button>})}
  </div></Modal>,document.body)}</>
 }

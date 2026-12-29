@@ -34,7 +34,7 @@ export function AccountSettings({user,ar,refresh}:{user:NonNullable<Data['user']
    note(action==='profile'?t('Profile saved','تم حفظ الملف'):t('Password updated. Other sessions signed out.','تم التحديث وتسجيل الخروج من الجلسات الأخرى.'))
   }catch{note(t('Connection interrupted.','انقطع الاتصال.'))}finally{wait(false)}
  }
- return <><div role="status" className="font-semibold text-[var(--vz-accent)]">{message}</div>
+ return <><div role="status" className="font-semibold text-[var(--vz-accent-2)]">{message}</div>
  <div className="grid gap-5 md:grid-cols-2">
  <section className="min-w-0 rounded-3xl border border-[var(--vz-border)] bg-[var(--vz-surface)] p-6">
  <div className="flex items-center gap-4"><div className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-full bg-[var(--vz-accent)] text-2xl font-bold text-[var(--vz-accent-text)]">{avatar?<img src={avatar} alt={t('Preview','معاينة')}/>:user.email[0].toUpperCase()}</div>

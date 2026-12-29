@@ -1,3 +1,4 @@
+import {PaletteSetting} from './PaletteSetting'
 import {HealthCheck} from './HubSummary'
 import {DeskHome} from './DeskHome'
 import {Business,Support} from './Business'
@@ -87,5 +88,6 @@ export function Desk({data,tab,go,children,run,busy,login}:Props){
  {admin&&!demo&&tab==='users'&&<AdminUsers ar={ar} currentId={data?.user?.id}/>}
  {!demo&&tab==='support'&&<Support admin={admin} ar={ar} parent={parent}/>}
  {children}
+ {admin&&!demo&&tab==='settings'&&<PaletteSetting ar={ar}/>}
  {admin&&!demo&&tab==='settings'&&<section><h2>{t('System check','فحص النظام')}</h2><HealthCheck tr={t}/></section>}<footer><a href="#top">Vizprolms ↗</a><span>{demo?t('Interactive preview · Sample data','عرض تفاعلي · بيانات تجريبية'):name}</span></footer></main></div>
 }

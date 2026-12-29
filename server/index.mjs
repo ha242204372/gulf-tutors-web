@@ -62,9 +62,11 @@ app.get('/api/outcomes',async(req,res)=>{
 attach(app,pool)
 media(app,pool)
 business(app,pool)
+site(app,pool)
 startReminders(pool)
 market(app,pool)
 calendar(app,pool)
+import {site} from './site.mjs'
 import {academy} from './academy.mjs'
 academy(app,pool)
 import {groups} from './groups.mjs'

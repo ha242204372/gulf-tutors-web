@@ -155,7 +155,7 @@ export function AdminUsers({ar, currentId}: {ar: boolean; currentId?: string}) {
       {t(`Temporary password for ${issued.email}. Copy it now: it is shown only once. The user must choose a new password at sign-in.`,
         `كلمة المرور المؤقتة لـ ${issued.email}. انسخها الآن: تظهر مرة واحدة فقط. يجب على المستخدم اختيار كلمة مرور جديدة عند تسجيل الدخول.`)}
      </p>
-     <code className="break-all rounded-xl bg-[var(--vz-bg)] px-4 py-3 font-mono text-lg text-[var(--vz-accent)]">{issued.temporaryPassword}</code>
+     <code className="break-all rounded-xl bg-[var(--vz-bg)] px-4 py-3 font-mono text-lg text-[var(--vz-accent-2)]">{issued.temporaryPassword}</code>
      <div className="flex flex-wrap gap-3">
       <button type="button" className={primary} onClick={() => void navigator.clipboard?.writeText(issued.temporaryPassword)}>{t('Copy', 'نسخ')}</button>
       <button type="button" className={ghost} onClick={() => setIssued(null)}>{t('Done, hide it', 'تم، أخفِها')}</button>
@@ -188,7 +188,7 @@ export function AdminUsers({ar, currentId}: {ar: boolean; currentId?: string}) {
         className="flex w-full min-h-14 items-center justify-between gap-4 px-5 py-4 text-start transition hover:bg-[var(--vz-surface-2)] sm:px-6"
        >
         <span className="grid min-w-0 gap-2">
-         <span className="truncate text-base font-bold text-[var(--vz-text)]">{row.email}{own && <span className="ms-2 text-xs font-semibold text-[var(--vz-accent)]">({t('you', 'أنت')})</span>}</span>
+         <span className="truncate text-base font-bold text-[var(--vz-text)]">{row.email}{own && <span className="ms-2 text-xs font-semibold text-[var(--vz-accent-2)]">({t('you', 'أنت')})</span>}</span>
          <span className="flex flex-wrap gap-2">
           <span className={`${badge} bg-[var(--vz-surface-2)] text-[var(--vz-text-2)]`}>{row.role}</span>
           <span className={`${badge} ${row.disabled_at ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-700'}`}>{row.disabled_at ? t('Disabled', 'معطل') : t('Active', 'نشط')}</span>

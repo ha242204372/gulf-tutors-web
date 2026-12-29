@@ -1,8 +1,8 @@
-.marketplace .bid-editor summary{cursor:pointer;font-weight:700;color:var(--vz-accent);padding:14px 0}
+.marketplace .bid-editor summary{cursor:pointer;font-weight:700;color:var(--vz-accent-2);padding:14px 0}
 .marketplace .bid-editor form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}
 .marketplace .bid-editor form>label:first-child,.marketplace .bid-editor form>b{grid-column:1/-1}
 .marketplace .bid-editor textarea{min-height:84px}
-.marketplace table{border-collapse:collapse;font-size:14px}.marketplace th{background:var(--vz-surface-2);color:var(--vz-accent)}.marketplace td,.marketplace th{padding:12px;white-space:nowrap}.marketplace progress{border-radius:8px;overflow:hidden;height:6px;appearance:none}.marketplace progress::-webkit-progress-value{background:var(--vz-accent)}.marketplace progress::-webkit-progress-bar{background:var(--vz-border)}
+.marketplace table{border-collapse:collapse;font-size:14px}.marketplace th{background:var(--vz-surface-2);color:var(--vz-accent-2)}.marketplace td,.marketplace th{padding:12px;white-space:nowrap}.marketplace progress{border-radius:8px;overflow:hidden;height:6px;appearance:none}.marketplace progress::-webkit-progress-value{background:var(--vz-accent)}.marketplace progress::-webkit-progress-bar{background:var(--vz-border)}
 .job-page{min-height:100vh;background:var(--vz-bg);color:var(--vz-text);scroll-margin-top:70px}
 .job-width{width:min(1120px,93%);margin:auto}
 .job-band{background:var(--vz-bg);color:var(--vz-text)}
@@ -16,7 +16,7 @@
 .job-page .job-controls option{color:var(--vz-text)}
 .job-page .job-controls button:first-child{background:var(--vz-accent);color:var(--vz-accent-text)}
 .job-content{padding-bottom:90px}
-.job-content>p[role=status]{background:var(--vz-surface-2);color:var(--vz-accent);border-radius:12px;padding:14px;margin:12px 0}
+.job-content>p[role=status]{background:var(--vz-surface-2);color:var(--vz-accent-2);border-radius:12px;padding:14px;margin:12px 0}
 .job-content>p[role=status]:empty{display:none}
 .job-search,.job-grid aside,.job-tile,.job-page .panel{border:1px solid var(--vz-border);border-radius:18px;background:white}
 .job-search{margin-top:-24px;padding:5px 18px;flex-wrap:nowrap}
@@ -27,7 +27,7 @@
 .job-page .job-grid label,.job-grid aside>b{font-size:14px;font-weight:650}
 .job-page .job-grid :is(input,select){background:white;color:var(--vz-text);min-width:0;font-weight:500}
 .job-range{flex-wrap:nowrap}.job-range input{width:48%}
-.job-page .job-grid button{border:none;background:none;color:var(--vz-accent);margin:0;padding:7px;min-height:36px}
+.job-page .job-grid button{border:none;background:none;color:var(--vz-accent-2);margin:0;padding:7px;min-height:36px}
 .job-line b,.job-meta span,.job-bottom span,.job-bottom a,.job-page .save-job{display:inline-flex;align-items:center;gap:7px}
 .job-page .job-tabs{gap:4px;border-bottom:1px solid var(--vz-border);padding-bottom:10px}
 .job-page .job-tabs button{font-size:14px;color:var(--vz-text-2);padding-inline:12px}
@@ -36,14 +36,14 @@
 .job-list>.job-line{font-size:14px;margin:6px 0}
 .job-tile{padding:18px 24px;margin-bottom:16px;transition:border-color .2s}
 .job-tile:hover{border-color:var(--vz-accent)}
-.job-chip,.job-week small{background:var(--vz-surface-2);color:var(--vz-accent);font-size:12px;font-weight:bold;padding:5px 10px;border-radius:20px}
+.job-chip,.job-week small{background:var(--vz-surface-2);color:var(--vz-accent-2);font-size:12px;font-weight:bold;padding:5px 10px;border-radius:20px}
 .job-page .save-job[aria-pressed=true]{background:var(--vz-surface-2)}
 .job-tile h3,.job-page article.panel h3{font-size:clamp(19px,2.4vw,24px);font-weight:740;line-height:1.35;margin-block:12px}
-.job-tile h3:hover{color:var(--vz-accent)}
-.job-rate{font-size:19px;color:var(--vz-accent)}.job-rate small{font-size:13px;font-weight:500}
+.job-tile h3:hover{color:var(--vz-accent-2)}
+.job-rate{font-size:19px;color:var(--vz-accent-2)}.job-rate small{font-size:13px;font-weight:500}
 .job-meta,.job-bottom{color:var(--vz-text-2);font-size:14px}.job-meta{margin-top:16px;gap:19px}
 .job-bottom{border-top:1px solid var(--vz-surface-2);padding-top:14px;margin-top:18px}
-.job-bottom a{font-weight:bold;color:var(--vz-accent)}
+.job-bottom a{font-weight:bold;color:var(--vz-accent-2)}
 .job-progress,.job-weeks{margin-top:18px}.job-page progress{width:100%;display:block;margin:10px 0;accent-color:var(--vz-accent)}
 .job-week{border-inline-start:3px solid var(--vz-border);padding:10px 16px;margin-block:14px;background:var(--vz-surface-2);border-radius:8px}
 .job-week b{display:block;margin-top:8px}.job-page summary{cursor:pointer;font-weight:bold}
@@ -52,4 +52,4 @@
 .job-page .bid-profile>strong{font-size:19px}
 .job-page .bid-profile button,.job-page .panel button[type=submit]{background:var(--vz-accent)}
 @media(max-width:760px){.job-grid{grid-template-columns:100%;gap:12px;margin-top:18px}.job-grid aside{display:none}.job-grid aside.visible-filter{display:grid}.job-page .filter-mobile{display:flex;align-items:center;gap:4px;margin:0;font-size:13px}.job-tile{padding:16px}.job-page .job-tabs button{padding:5px 9px}.job-band .job-width{padding-top:22px}.job-search{padding:6px}.job-rate{font-size:16px}.job-band p{font-size:14px}.job-page .job-controls{gap:6px}.job-page .job-controls :is(button,select){font-size:13px;padding:7px}}
-.bid-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:16px}.bid-profile:only-child .job-weeks[open]{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,207px),1fr));gap:10px}.job-weeks>:is(summary,progress,small){grid-column:1/-1}.job-weeks .job-week{margin:4px 0}.job-weeks .job-week textarea{width:100%}.job-grid[hidden],.job-content [hidden]{display:none!important}.job-page .bid-profile>a{display:inline-block;margin-top:12px;color:var(--vz-accent)}.job-content>article.panel>p{color:var(--vz-text-2)}.job-content>article.panel>p:empty{display:none}
+.bid-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:16px}.bid-profile:only-child .job-weeks[open]{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,207px),1fr));gap:10px}.job-weeks>:is(summary,progress,small){grid-column:1/-1}.job-weeks .job-week{margin:4px 0}.job-weeks .job-week textarea{width:100%}.job-grid[hidden],.job-content [hidden]{display:none!important}.job-page .bid-profile>a{display:inline-block;margin-top:12px;color:var(--vz-accent-2)}.job-content>article.panel>p{color:var(--vz-text-2)}.job-content>article.panel>p:empty{display:none}
