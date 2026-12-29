@@ -64,9 +64,9 @@ export function TutorCard({ sample, tutor, onBook }: TutorCardProps) {
         ) : null}
       </div>
 
-      <Profile tutor={tutor} sample={sample} />
+      <Profile tutor={tutor} sample={sample} onRequest={() => onBook(tutor)} />
       <div className="mt-auto grid w-full gap-2 pt-5 sm:grid-cols-2">
-        {!sample?<Profile tutor={tutor} sample={false} booking/>:<button
+        {!sample?<Profile tutor={tutor} sample={false} booking onRequest={() => onBook(tutor)}/>:<button
           type="button"
           onClick={() => onBook(tutor)}
           className="rounded-2xl bg-[var(--vz-accent)] px-3 py-2.5 text-sm font-semibold text-[var(--vz-accent-text)] hover:bg-[var(--vz-accent-hover)]"
