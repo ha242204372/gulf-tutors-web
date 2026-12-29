@@ -80,7 +80,7 @@ export function Workspace({onSession}:{onSession?:(signedIn:boolean)=>void}){
    fail(failed!==null?t('The payment page could not be opened. You were not charged.','تعذر فتح صفحة الدفع. لم يتم خصم أي مبلغ.')+(failed?' Moyasar: '+failed:''):String(e).includes('409')?t('Already submitted or changed. Refresh to check.','سبق الإرسال أو التعديل. حدّث الصفحة.'):t('Request unavailable. Check the API and try again.','الخدمة غير متاحة. حاول مجدداً.'))}
   finally{wait(false)}
  }
- useEffect(()=>{if(ready||error)onSession?.(!!user)},[ready,error,!!user])
+ useEffect(()=>{if(ready)onSession?.(!!user)},[ready,!!user])
  useEffect(()=>{void run()},[dashboard,dashboard?hash:''])
  useEffect(()=>{const start=()=>openSignIn();window.addEventListener('account-open',start);return()=>window.removeEventListener('account-open',start)},[])
  // The dashboard needs an account, and the sign-in page is not for someone who is already in.
