@@ -221,6 +221,10 @@ assert((await call('workspace')).bookings.some(b=>b.learner_id===omar.id))
 console.log('PASS family, direct booking, matched booking')
 await call('calendar',reserve,409)
 assert.equal((await call('calendar')).slots.length,0)
+const taken=(await call('calendar?slug='+slug)).booked
+assert.equal(taken.length,1)
+assert.deepEqual(Object.keys(taken[0]).sort(),['slug','starts_at'])
+console.log('PASS booked times are shown without who booked them')
 cookie=tutor
 await call('family',{action:'create',nickname:'Demo'},403)
 let bookings=(await call('workspace')).bookings
@@ -492,6 +496,7 @@ const freshParent=cookie
 cookie=tutor
 await call('favourite',{slug,save:true},403)
 const series=new Date(+slot+12*3600000)
+await call('calendar',{action:'add',slot:series,weeks:2})
 await call('calendar',{action:'add',slot:series,weeks:2})
 cookie=freshParent
 await call('calendar',{...reserve,slot:series,weeks:2},400)
