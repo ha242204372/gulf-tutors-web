@@ -1,5 +1,5 @@
-/* Sign-in page: the form on one side, four steps on a light panel beside it. Colours come from the chosen theme. */
-.si{position:fixed;inset:0;z-index:100;overflow-y:auto;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);background:var(--vz-surface);color:var(--vz-text)}
+/* Sign-in page: the form on one side, an example request on a navy panel beside it. Colours come from the chosen theme. */
+.si{position:fixed;inset:0;z-index:100;overflow-y:auto;display:grid;grid-template-columns:minmax(0,46%) minmax(0,1fr);background:var(--vz-surface);color:var(--vz-text)}
 .si-form{display:flex;flex-direction:column;padding:24px clamp(20px,5vw,72px) 48px}
 .si-top{display:flex;align-items:center;justify-content:space-between;gap:16px}
 .si-top button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border-radius:12px;font-weight:600;font-size:14px;color:var(--vz-text-2);cursor:pointer}
@@ -43,25 +43,28 @@
 .si-roles svg{flex:none;width:20px;height:20px;color:var(--vz-accent)}
 .si-more{margin-top:24px;padding-top:20px;border-top:1px solid var(--vz-border);font-size:15px;color:var(--vz-text-2)}
 .si-more a{display:inline-block;padding:6px 0;font-weight:700;color:var(--vz-accent)}
-.si :is(.si-forgot,.si-more a):hover{text-decoration:underline}
-/* Light side panel. Each step sits a little further along, joined by a dashed line. */
-.si-steps{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:56px;padding:48px 32px;background:color-mix(in srgb,var(--vz-accent) 7%,var(--vz-surface))}
-.si-steps::before,.si-steps::after{content:"";position:absolute;z-index:-1;border-radius:50%;background:color-mix(in srgb,var(--vz-accent) 9%,var(--vz-surface))}
-.si-steps::before{width:300px;height:300px;top:-130px;inset-inline-end:-110px}
-.si-steps::after{width:380px;height:380px;bottom:-200px;inset-inline-start:-140px}
-.si-steps h2{max-width:11em;text-align:center;font-size:32px;line-height:1.35;font-weight:700;text-wrap:balance}
-.si-steps ol{display:grid;gap:32px;width:100%;max-width:340px}
-.si-steps li{position:relative;display:flex;align-items:center;gap:16px;margin-inline-start:calc(var(--i)*28px);font-size:16px;font-weight:600;line-height:1.4}
-.si-steps span{flex:none;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--vz-surface);color:var(--vz-accent);box-shadow:0 4px 14px color-mix(in srgb,var(--vz-accent) 16%,transparent)}
-.si-steps span svg{width:22px;height:22px}
-.si-steps li:not(:last-child)::after{content:"";position:absolute;top:calc(50% + 28px);inset-inline-start:25px;height:32px;border-inline-start:2px dashed color-mix(in srgb,var(--vz-accent) 45%,var(--vz-surface));transform:skewX(41deg);transform-origin:top}
-[dir=rtl] .si-steps li:not(:last-child)::after{transform:skewX(-41deg)}
+.si :is(.si-forgot,.si-more p a):hover{text-decoration:underline}
+/* Navy panel with an example of one request and its bids. */
+.si-pitch{display:flex;flex-direction:column;justify-content:center;gap:40px;margin:16px;margin-inline-end:0;padding:48px clamp(28px,4vw,64px);border-radius:20px;background:var(--vz-accent);color:var(--vz-accent-text)}
+.si-pitch h2{max-width:13em;font-size:36px;line-height:1.3;font-weight:700;text-wrap:balance}
+.si-card{max-width:440px;padding:22px;border-radius:16px;background:var(--vz-surface);color:var(--vz-text)}
+.si-card p{display:grid;gap:2px;font-size:17px}
+.si-card small{font-size:13px;color:var(--vz-text-2)}
+.si-card ul{display:grid;gap:8px;margin-top:16px}
+.si-card li{display:flex;justify-content:space-between;gap:16px;padding:12px 14px;border:1px solid var(--vz-border);border-radius:12px}
+.si-card li.is-picked{border-color:var(--vz-accent);box-shadow:inset 0 0 0 1px var(--vz-accent);background:var(--vz-surface-2)}
+.si-card li span{display:grid;gap:2px;font-size:13px;line-height:1.5;color:var(--vz-text-2)}
+.si-card li span:last-child{text-align:end;white-space:nowrap}
+.si-card li b{font-size:15px;color:var(--vz-text)}
+.si-join{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.si-join a{display:grid;place-items:center;min-height:48px;padding:0 12px;text-align:center;border:1px solid var(--vz-accent);border-radius:12px}
+.si-join a:hover{background:var(--vz-surface-2);text-decoration:none}
 .si-wait{display:grid;place-content:center;justify-items:center;gap:16px;min-height:70svh;padding:24px;text-align:center}
 .si-wait .si-submit{width:auto;padding:0 24px}
 @media(max-width:900px){
  .si{grid-template-columns:minmax(0,1fr)}
  .si-form{padding-top:12px}
  .si-main{margin:0 auto}
- .si-steps{display:none}
+ .si-pitch{display:none}
  .si h1{font-size:28px}
 }
