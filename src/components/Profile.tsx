@@ -5,11 +5,12 @@ import {useApp} from '../context/AppContext'
 import type {Tutor} from '../data/tutors'
 import {Modal} from './Modal'
 type Slot={starts_at:string,slug?:string}
-export function Calendar({tutor}:{tutor?:Tutor}){
+// `order` books with that paid package, `booked` runs after a successful booking.
+export function Calendar({tutor,order,booked}:{tutor?:Tutor,order?:string,booked?:()=>void}){
  const {language,t,currency}=useApp()
  const tr=(en:string,ar:string)=>language==='ar'?ar:en
  const [zone,z]=useState(currency==='SAR'?'Riyadh':'Dubai'),[slots,set]=useState<Slot[]>([]),[message,say]=useState(''),[busy,wait]=useState(false),[role,roleSet]=useState('')
- const [orderId,setOrder]=useState('')
+ const [orderId,setOrder]=useState(order||'')
  const [students,setStudents]=useState<{id:string,nickname:string}[]>([])
  const [orders,credits]=useState<{grade?:string,curriculum?:string,id:string,name_en:string,name_ar:string,used:number,lesson_count:number,environment:string}[]>([])
  const [selected,choose]=useState('')
@@ -33,7 +34,7 @@ export function Calendar({tutor}:{tutor?:Tutor}){
    const r=await fetch('/api/calendar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
    if(!r.ok){say(tr('Time unavailable. Refresh and try a different slot.','الموعد غير متاح. اختر موعداً آخر.'));return}
    say(tutor?tr('Booked. See your dashboard.','تم الحجز. راجع مساحتي.'):tr('Availability updated','تم تحديث المواعيد'))
-   await refresh()
+   await refresh();booked?.()
   }catch{say(tr('Check the calendar before retrying.','تحقق من التقويم قبل إعادة المحاولة.'))}finally{wait(false)}
  }
  if(!tutor)return <Planner {...{slots,zone,z,action,message,busy}} ar={language==="ar"}/>
@@ -43,7 +44,7 @@ export function Calendar({tutor}:{tutor?:Tutor}){
  {!slot?<p>{tr('No times available. Choose a marked date.','اختر يوماً عليه نقطة.')}</p>:role!=='parent'?<p>{tr('Sign in as a parent to reserve a time.','سجل الدخول كولي أمر للحجز.')}</p>:
  <form className="pl-reserve" onSubmit={e=>{e.preventDefault();void action({...Object.fromEntries(new FormData(e.currentTarget)),action:'book',slug:tutor.id,slot})}}>
   {students.length>0&&<label>{tr('Student','الطالب')}<select name="learner" required defaultValue=""><option value="" disabled>{tr('Choose student','اختر الطالب')}</option>{students.map(s=><option key={s.id} value={s.id}>{s.nickname}</option>)}</select></label>}
- {tutor&&role==='parent'&&<>{orders.length>0&&<label>{tr('Booking type','نوع الحجز')}<select name="order" value={orderId} onChange={e=>{setOrder(e.target.value);const form=e.currentTarget.form!,option=e.currentTarget.selectedOptions[0];for(const key of ['grade','curriculum']){const field=form.elements.namedItem(key) as HTMLSelectElement;const value=option.dataset[key];if(value)field.value=value;field.style.pointerEvents=value?'none':''}}}><option value="">{tr('Free assessment','تقييم مجاني')}</option>{orders.map(o=><option data-grade={o.grade} data-curriculum={o.curriculum} key={o.id} value={o.id}>{o.environment} · {language==='ar'?o.name_ar:o.name_en} · {o.lesson_count-o.used}</option>)}</select></label>}<label>{t.finder.grade}<select required name="grade">{tutor.grades.map(g=><option key={g} value={g}>{t.grades[g]}</option>)}</select></label><label>{t.finder.curriculum}<select name="curriculum">{tutor.curricula.map(g=><option key={g} value={g}>{t.curricula[g]}</option>)}</select></label></>}
+ {tutor&&role==='parent'&&<>{order?<input type="hidden" name="order" value={order}/>:orders.length>0&&<label>{tr('Booking type','نوع الحجز')}<select name="order" value={orderId} onChange={e=>{setOrder(e.target.value);const form=e.currentTarget.form!,option=e.currentTarget.selectedOptions[0];for(const key of ['grade','curriculum']){const field=form.elements.namedItem(key) as HTMLSelectElement;const value=option.dataset[key];if(value)field.value=value;field.style.pointerEvents=value?'none':''}}}><option value="">{tr('Free assessment','تقييم مجاني')}</option>{orders.map(o=><option data-grade={o.grade} data-curriculum={o.curriculum} key={o.id} value={o.id}>{o.environment} · {language==='ar'?o.name_ar:o.name_en} · {o.lesson_count-o.used}</option>)}</select></label>}<label>{t.finder.grade}<select required name="grade" key={'g'+order} defaultValue={orders.find(o=>o.id===order)?.grade}>{tutor.grades.map(g=><option key={g} value={g}>{t.grades[g]}</option>)}</select></label><label>{t.finder.curriculum}<select name="curriculum" key={'c'+order} defaultValue={orders.find(o=>o.id===order)?.curriculum}>{tutor.curricula.map(g=><option key={g} value={g}>{t.curricula[g]}</option>)}</select></label></>}
  {orders.filter(o=>o.id===orderId).map(o=><label key={slot+o.id}>{tr('Weekly lessons','حصص أسبوعية')}<select name="weeks">{Array.from({length:Math.min(8,o.lesson_count-o.used)},(_,i)=>i+1).filter(n=>Array.from({length:n},(_,i)=>slots.some(s=>Date.parse(s.starts_at)===Date.parse(slot)+i*604800000)).every(Boolean)).map(n=><option key={n} value={n}>{n} · {n} {tr('credits','حصص')}</option>)}</select></label>)}
  <button type="submit" disabled={busy}>{tr('Confirm booking','تأكيد الحجز')}</button></form>}</>
  }}/>

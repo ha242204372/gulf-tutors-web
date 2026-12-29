@@ -10,15 +10,16 @@ export function business(app,db){
   const [rate]=await rows('SELECT id,rate FROM fee_history ORDER BY id DESC LIMIT 1')
   const [audience]=await rows(`SELECT count(*)::int families,(SELECT count(*)::int FROM learners) students,
    count(*) FILTER(WHERE EXISTS(SELECT FROM assessment_bookings b WHERE b.account_id=a.id AND b.cancelled_at IS NULL))::int booked,
-   count(*) FILTER(WHERE EXISTS(SELECT FROM package_orders o WHERE o.account_id=a.id AND o.status='paid' AND o.currency=$1 AND o.environment=$2))::int buyers
+   count(*) FILTER(WHERE EXISTS(SELECT FROM package_orders o WHERE o.account_id=a.id AND o.status IN ('paid','refunded') AND o.currency=$1 AND o.environment=$2))::int buyers
    FROM accounts a WHERE role='parent'`,args)
   const months=await rows(`WITH months AS (SELECT generate_series(date_trunc('month',now() AT TIME ZONE 'UTC')-interval '5 months',date_trunc('month',now() AT TIME ZONE 'UTC'),interval '1 month') m)
    SELECT to_char(m,'YYYY-MM') AS month,
     (SELECT count(*) FROM accounts WHERE role='parent' AND date_trunc('month',created_at AT TIME ZONE 'UTC')=m)::int families,
     (SELECT count(*) FROM learners WHERE date_trunc('month',created_at AT TIME ZONE 'UTC')=m)::int students,
     count(o.id)::int orders,coalesce(sum(o.amount_minor),0) gross,
-    coalesce(sum(round(o.amount_minor*o.fee_pct/100)),0) projected
-   FROM months LEFT JOIN package_orders o ON date_trunc('month',o.paid_at AT TIME ZONE 'UTC')=m AND o.status='paid' AND o.currency=$1 AND o.environment=$2
+    coalesce(sum(round((o.amount_minor-(SELECT coalesce(sum(amount_minor),0) FROM refunds WHERE package_order=o.id AND status='succeeded'))*o.fee_pct/100)),0) projected,
+    (SELECT coalesce(sum(r.amount_minor),0) FROM refunds r WHERE r.package_order IS NOT NULL AND r.status='succeeded' AND r.currency=$1 AND r.environment=$2 AND date_trunc('month',r.finished_at AT TIME ZONE 'UTC')=m) refunded
+   FROM months LEFT JOIN package_orders o ON date_trunc('month',o.paid_at AT TIME ZONE 'UTC')=m AND o.status IN ('paid','refunded') AND o.currency=$1 AND o.environment=$2
    GROUP BY m ORDER BY m`,args)
   const balances=await rows(`SELECT e.state,count(*)::int lessons,sum(e.amount_minor) amount,
     sum(floor(o.amount_minor::numeric/o.lesson_count)-e.amount_minor) spread
@@ -42,12 +43,12 @@ export function business(app,db){
  app.get('/api/support',async(req,res)=>{
   requireOk(req.user,401)
   const admin=req.user.role==='admin'
-  const tickets=await rows(`SELECT s.id,s.body,s.reply,s.state,s.created_at,s.order_id,o.currency,o.amount_minor,o.environment
-   FROM support_cases s LEFT JOIN package_orders o ON o.id=s.order_id WHERE s.owner_id=$1 OR $2
+  const tickets=await rows(`SELECT s.id,s.body,s.reply,s.state,s.created_at,s.order_id,o.currency,coalesce(r.amount_minor,CASE WHEN s.state='open' THEN unused_minor(o.id) ELSE o.amount_minor END) amount_minor,o.environment,r.status refund_status
+   FROM support_cases s LEFT JOIN package_orders o ON o.id=s.order_id LEFT JOIN refunds r ON r.case_id=s.id WHERE s.owner_id=$1 OR $2
    ORDER BY (s.state='open') DESC,s.created_at DESC`,[req.user.id,admin])
-  const eligible=await rows(`SELECT o.id,o.amount_minor,o.currency,o.environment FROM package_orders o
-   WHERE account_id=$1 AND status='paid' AND NOT EXISTS(SELECT FROM assessment_bookings WHERE order_id=o.id AND cancelled_at IS NULL)
-    AND NOT EXISTS(SELECT FROM support_cases WHERE order_id=o.id AND state IN ('open','approved'))`,[req.user.id])
+  const eligible=await rows(`SELECT o.id,unused_minor(o.id) amount_minor,o.currency,o.environment FROM package_orders o
+   WHERE account_id=$1 AND status='paid' AND unused_minor(o.id)>0
+    AND NOT EXISTS(SELECT FROM support_cases WHERE order_id=o.id AND state='open')`,[req.user.id])
   res.json({tickets,eligible})
  })
  app.post('/api/support',async(req,res)=>{
@@ -55,23 +56,35 @@ export function business(app,db){
   const {body,order,id,state}=req.body
   requireOk(queryText(body),400)
   const c=await db.connect()
+  let refund
   try{
    await c.query('BEGIN')
    if(req.user.role==='admin'){
     requireOk(['approved','declined','resolved'].includes(state),400)
     const result=await c.query(`UPDATE support_cases SET reply=$1,state=$2,agent=$3,decided_at=now()
-      WHERE id=$4 AND state='open' AND (order_id IS NULL)=($2='resolved') RETURNING owner_id`,[body.trim(),state,req.user.id,id])
+      WHERE id=$4 AND state='open' AND (order_id IS NULL)=($2='resolved') RETURNING owner_id,order_id,body AS request`,[body.trim(),state,req.user.id,id])
     requireOk(result.rowCount,409)
+    if(state==='approved'){
+     // Locking the order first keeps a booking made at the same moment out of the refund.
+     const orderId=result.rows[0].order_id
+     await c.query('SELECT FROM package_orders WHERE id=$1 FOR UPDATE',[orderId])
+     refund=(await c.query(`INSERT INTO refunds(package_order,case_id,environment,currency,amount_minor,reason,created_by)
+      SELECT id,$2,environment,currency,unused_minor(id),$3,$4 FROM package_orders WHERE id=$1 AND unused_minor(id)>0 RETURNING id`,[orderId,id,result.rows[0].request,req.user.id])).rows[0]?.id
+     requireOk(refund,409)
+     await c.query('UPDATE package_orders SET credits_closed_at=coalesce(credits_closed_at,now()) WHERE id=$1',[orderId])
+    }
     await c.query("INSERT INTO alerts(owner_id,kind) VALUES($1,'support')",[result.rows[0].owner_id])
    }else{
     if(order){
      requireOk((await c.query("SELECT FROM package_orders WHERE id=$1 AND account_id=$2 AND status='paid' FOR UPDATE",[order,req.user.id])).rowCount)
-     requireOk(!(await c.query('SELECT FROM assessment_bookings WHERE order_id=$1 AND cancelled_at IS NULL',[order])).rowCount,409)
+     requireOk((await c.query('SELECT unused_minor($1) n',[order])).rows[0].n>0,409)
     }
     await c.query('INSERT INTO support_cases(owner_id,order_id,body) VALUES($1,$2,$3)',[req.user.id,order||null,body.trim()])
     await c.query("INSERT INTO alerts(owner_id,kind) SELECT id,'support' FROM accounts WHERE role='admin'")
    }
-   await c.query('COMMIT');res.json({ok:true})
+   await c.query('COMMIT')
+   if(refund)app.locals.sendRefund?.(refund)
+   res.json({ok:true})
   }catch(e){await c.query('ROLLBACK');if(e.code==='23505')e.status=409;throw e}finally{c.release()}
  })
 }

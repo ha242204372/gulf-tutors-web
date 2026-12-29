@@ -71,6 +71,8 @@ advanced(app,pool)
 classrooms(app,pool)
 import {users} from './users.mjs'
 users(app,pool)
+import {finance} from './finance.mjs'
+finance(app,pool)
 
 function isNonEmpty(value) {
   return typeof value === 'string' && value.trim().length > 0
@@ -326,7 +328,9 @@ app.post('/api/tutor-applications', async (req, res) => {
 
 app.use((err,req,res,next)=>{
   const status=Number(err.status)||500
-  res.status(status).json({error:status===401?'Invalid credentials':status===409?'Conflict':status===403?'Forbidden':'Request failed'})
+  // A test account opened by an admin, and an admin, see why Moyasar refused. Everyone else sees only that it did.
+  const payment=err.payment?{code:'payment',...(req.user?.role==='admin'||req.user?.impersonator_id?{detail:err.reason}:{})}:{}
+  res.status(status).json({...payment,error:status===401?'Invalid credentials':status===409?'Conflict':status===403?'Forbidden':status===428?'Bank details needed':'Request failed'})
 })
 app.listen(port, process.env.BIND_HOST||'127.0.0.1', () => {
   console.log(`Vizprolms API listening on http://localhost:${port}`)

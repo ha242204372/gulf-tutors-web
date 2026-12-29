@@ -5,12 +5,13 @@ const paragraph=v=>typeof v==='string' && v.trim().length>=5 && v.length<=600 &&
 const free="NOT EXISTS (SELECT 1 FROM assessment_bookings b WHERE b.teacher_account=s.teacher AND b.intro_time=s.starts_at AND b.status<>'closed')"
 export function calendar(app,db){
  settlement(db)
+ app.locals.changeEarning=(u,id,action)=>change(db,u,id,action)
  app.get('/api/earnings',async(req,res)=>{
   valid(req.user,401)
   const {rows}=await db.query(`SELECT b.id booking_id,b.intro_time,b.teacher_account,b.seconds_present,o.environment,o.currency,o.fee_pct,
    (SELECT full_name FROM tutors WHERE teacher_account=b.teacher_account LIMIT 1) tutor_name,
    (SELECT state FROM report_outbox WHERE booking_id=b.id) report_state,
-   f.state fund_state,f.gross,f.commission,f.batch_date,CASE WHEN b.account_id=$1 OR $2 THEN f.issue END AS issue,e.available_at,
+   f.state fund_state,f.gross,f.commission,(SELECT state FROM payouts WHERE id=e.payout_id) payout_state,CASE WHEN b.account_id=$1 OR $2 THEN f.issue END AS issue,e.available_at,
    coalesce(e.amount_minor,f.gross-f.commission) amount_minor,coalesce(e.state,f.state) state,
    f.state='released' AS available,
    ((f.state='held' AND b.intro_time<=now()) OR (f.state='audit' AND f.completed_at+interval '24 hours'>now())) can_dispute
@@ -29,9 +30,10 @@ export function calendar(app,db){
    valid((await db.query("UPDATE report_outbox SET state='queued' WHERE booking_id=$1 AND state='failed'",[id])).rowCount,409)
    return res.json({ok:true})
   }
-  const allowed={parent:['disputed'],tutor:['requested'],admin:['approved','void','review']}
+  const allowed={parent:['disputed'],tutor:['requested'],admin:['void','review']}
   valid(allowed[u.role]?.includes(action))
-  await change(db,u,id,action,req.body.reason)
+  const refund=await change(db,u,id,action,req.body.reason)
+  if(refund)app.locals.sendRefund?.(refund)
   res.json({ok:true})
  })
  app.get('/api/calendar',async(req,res)=>{
@@ -163,9 +165,9 @@ export function calendar(app,db){
         FOR UPDATE OF s`,[b.slug,slot,b.grade,b.curriculum])
       valid(t,409)
       if(b.order){
-       const receipt=await one("SELECT * FROM package_orders WHERE id=$1 AND account_id=$2 AND status='paid' AND lesson_count IS NOT NULL AND environment=$3 AND (offer_id IS NULL OR EXISTS(SELECT FROM matched_plans m WHERE m.id=package_orders.offer_id AND m.tutor_id=$4 AND m.grade=$5 AND m.curriculum=$6 AND m.ready)) FOR UPDATE",[b.order,u.id,app.locals.paymentMode,t.teacher_account,b.grade,b.curriculum])
+       const receipt=await one("SELECT * FROM package_orders WHERE id=$1 AND account_id=$2 AND status='paid' AND lesson_count IS NOT NULL AND credits_closed_at IS NULL AND environment=$3 AND (offer_id IS NULL OR EXISTS(SELECT FROM matched_plans m WHERE m.id=package_orders.offer_id AND m.tutor_id=$4 AND m.grade=$5 AND m.curriculum=$6 AND m.ready)) FOR UPDATE",[b.order,u.id,app.locals.paymentMode,t.teacher_account,b.grade,b.curriculum])
        valid(receipt)
-       valid(!await one("SELECT id FROM support_cases WHERE order_id=$1 AND state IN ('open','approved')",[b.order]),409)
+       valid(!await one("SELECT id FROM support_cases WHERE order_id=$1 AND state='open'",[b.order]),409)
        const used=await one('SELECT count(*)::int AS n FROM assessment_bookings WHERE order_id=$1 AND cancelled_at IS NULL',[b.order])
        valid(used.n+weeks<=receipt.lesson_count,409)
       }

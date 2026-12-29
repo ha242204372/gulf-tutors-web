@@ -242,9 +242,13 @@ assert.equal((await call('earnings')).find(x=>x.booking_id===paid.id).fund_state
  assert.equal(splitRows.length,1)
  assert.equal(splitRows[0].gross,splitRows[0].tutor_minor+splitRows[0].platform_minor)
  cookie=tutor
+ if(splitRows[0].tutor_minor>=20000){
+  await call('earnings',{id:paid.id,action:'requested'},428)
+  await call('payouts',{action:'bank',name:'Demo Tutor',iban:'SA0380000000608010167519',city:'Riyadh',mobile:'+966500000000',password})
+ }
  await call('earnings',{id:paid.id,action:'requested'},splitRows[0].tutor_minor>=20000?200:409)
  cookie=admin
- if(splitRows[0].tutor_minor>=20000)await call('earnings',{id:paid.id,action:'approved'})
+ if(splitRows[0].tutor_minor>=20000)await call('finance',{action:'bankPayout',id:(await call('finance?mode=test')).payouts[0].id,reference:'QA-1'})
  console.log('PASS 40-minute joint presence, dispute freeze, unique ledger split and SAR threshold')
 console.log('PASS monthly package redemption and review')
 console.log('PASS lesson access, messaging and simulated gateway amount checks, callback and single receipt')

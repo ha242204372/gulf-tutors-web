@@ -8,7 +8,7 @@ Use the Windows PostgreSQL 17 database specified by DATABASE_URL. Run npm run db
 2. In another browser profile, create a tutor account and submit the application while signed in. Guest applications have no linked account. Verify qualifications and identity independently before approval.
 3. For admin access create a separate account. After independently verifying ownership of that account, run node scripts/admin.mjs followed by the account email in the project directory. Sign in again. Account shows application and assessment queues. Requests has publish and close actions.
 4. Approve an application and publish a request. Matching approved tutors can refresh Requests to submit one package proposal. As parent refresh and shortlist a proposal. Booking reserves a free introductory assessment. It does not collect money.
-5. The parent account shows package orders. Moyasar hosted checkout requires a server-only test secret and HTTPS PUBLIC_ORIGIN. Return to the account and verify using the server-side invoice lookup. No live charge, payout, webhook or escrow is enabled.
+5. The parent account shows package orders. Moyasar hosted checkout requires a server-only test secret and HTTPS PUBLIC_ORIGIN. Return to the account and verify using the server-side invoice lookup. Webhooks, refunds, tutor withdrawals and receipts are described in docs/PAYMENTS.md. This is not licensed escrow.
 
 ## Checks and boundaries
 

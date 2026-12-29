@@ -12,6 +12,7 @@ import {ForcePasswordChange} from './ForcePasswordChange'
 import {ImpersonationBanner} from './ImpersonationBanner'
 import {Planner} from './Planner'
 import {Desk} from './Desk'
+import {Package} from './Package'
 import {Archive} from './Board'
 import {Lesson} from './Lesson'
 import {Calendar} from './Profile'
@@ -19,7 +20,7 @@ import {useEffect,useState} from 'react'
 import {useApp} from '../context/AppContext'
 import {Modal} from './Modal'
 type Item={attendance_auto?:boolean,learner_id?:string,attendance?:string,subject?:string,homework?:Work,teacher_slug?:string,stars?:number,order_id?:string,paired:boolean,account_id?:string,teacher_name?:string,intro_time?:string,strengths?:string,next_steps?:string,id:string,status:string,parent_name?:string,parent_email?:string,parent_whatsapp?:string,student_grade?:string,curriculum_slug?:string,notes?:string,full_name?:string,email?:string,whatsapp?:string,qualifications?:string,subjects?:string[],demo_availability?:string,years_experience?:number,curricula?:string[]}
-export type Data={learners:{id:string,nickname:string}[],feedback:{booking_id:string,comment_text:string,stars:number,moderation:string}[],agreements:{id:string,full_name:string,plan:string,grade:string,subject:string,curriculum:string,currency:string,sessions:number,amount:number,ready:boolean}[],mode:string,currencies:string[],user?:{id?:string,impersonator_id?:string|null,must_change_password?:boolean,email:string,role:string,display_name?:string,avatar?:string,demoMode?:boolean,verified_at?:string,wa?:boolean},bookings:Item[],applications:Item[],enabled:boolean,packages:{sessions_per_month:number|null,id:string,name_en:string,name_ar:string,price_sar:string,price_aed:string}[],orders:{held?:boolean,offer_id?:string,lesson_count:number,used:number,name_en:string,name_ar:string,environment:string,created_at:string,package_id:string,issued_at?:string,id:string,amount_minor:number,currency:string,status:string,checkout_url?:string}[]}
+export type Data={learners:{id:string,nickname:string}[],feedback:{booking_id:string,comment_text:string,stars:number,moderation:string}[],agreements:{id:string,full_name:string,plan:string,grade:string,subject:string,curriculum:string,currency:string,sessions:number,amount:number,ready:boolean}[],mode:string,currencies:string[],user?:{id?:string,impersonator_id?:string|null,must_change_password?:boolean,email:string,role:string,display_name?:string,avatar?:string,demoMode?:boolean,verified_at?:string,wa?:boolean},bookings:Item[],applications:Item[],enabled:boolean,packages:{sessions_per_month:number|null,id:string,name_en:string,name_ar:string,price_sar:string,price_aed:string}[],orders:{slug?:string,held?:boolean,closed?:boolean,refunded?:number,document_id?:string,refund_documents?:string[],offer_id?:string,lesson_count:number,used:number,name_en:string,name_ar:string,environment:string,created_at:string,package_id:string,issued_at?:string,id:string,amount_minor:number,currency:string,status:string,checkout_url?:string}[]}
 const labels:Record<string,string>={pending:'بانتظار المراجعة',contacted:'تم التواصل',scheduled:'تمت الجدولة',closed:'مغلق',accepted:'مقبول',reviewing:'قيد المراجعة',rejected:'مرفوض',admin:'مشرف',parent:'ولي الأمر',tutor:'معلم',open:'مفتوح',paid:'مدفوع'}
 export function Workspace(){
  const {language,currency}=useApp()
@@ -30,7 +31,7 @@ export function Workspace(){
  const [open,show]=useState(location.hash==='#account'),[register,reg]=useState(false),[busy,wait]=useState(false),[error,fail]=useState(''),[data,set]=useState<Data>()
  const [hash,route]=useState(location.hash)
  const dashboard=hash.startsWith('#dashboard')
- const tab=hash.split('/')[1]||'home'
+ const tab=hash.split('/')[1]?.split('?')[0]||'home'
  function go(key:string){location.hash='dashboard/'+key}
  useEffect(()=>{const changed=()=>{route(location.hash);if(location.hash.startsWith('#dashboard'))window.scrollTo(0,0)};window.addEventListener('hashchange',changed);return()=>window.removeEventListener('hashchange',changed)},[])
  const [notice,note]=useState('')
@@ -42,12 +43,15 @@ export function Workspace(){
  const visible=(data?.bookings||[]).filter(b=>!active||b.learner_id===active.id)
  async function run(path='workspace',body?:unknown){
   wait(true);fail('');note('')
-  try{
-   const request=async(url:string,values?:unknown)=>{
-    const res=await fetch('/api/'+url,values?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(values)}:{})
-    if(!res.ok||!res.headers.get('content-type')?.includes('application/json'))throw Error(String(res.status))
-    return res.json()
+  const request=async(url:string,values?:unknown)=>{
+   const res=await fetch('/api/'+url,values?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(values)}:{})
+   if(!res.ok||!res.headers.get('content-type')?.includes('application/json')){
+    const problem=await res.json().catch(()=>null)
+    throw Error(problem?.code==='payment'?'payment '+(problem.detail||''):String(res.status))
    }
+   return res.json()
+  }
+  try{
    const result=await request(path,body)
    if(result.url){location.assign(result.url);return}
    set(body?await request('workspace'):result)
@@ -57,7 +61,9 @@ export function Workspace(){
    
    if(path==='calendar'||path==='review'||path==='family')note(t('Changes saved','تم الحفظ'))
    if(body) window.dispatchEvent(new Event('session-change'))
-  }catch(e){fail(String(e).includes('401')?t('Check your email and password.','تحقق من بيانات الدخول.'):String(e).includes('409')?t('Already submitted or changed. Refresh to check.','سبق الإرسال أو التعديل. حدّث الصفحة.'):t('Request unavailable. Check the API and try again.','الخدمة غير متاحة. حاول مجدداً.'))}
+  }catch(e){const failed=e instanceof Error&&e.message.startsWith('payment ')?e.message.slice(8):null
+   if(failed!==null&&path==='checkout')void request('workspace').then(set).catch(()=>{})
+   fail(failed!==null?t('The payment page could not be opened. You were not charged.','تعذر فتح صفحة الدفع. لم يتم خصم أي مبلغ.')+(failed?' Moyasar: '+failed:''):String(e).includes('401')?t('Check your email and password.','تحقق من بيانات الدخول.'):String(e).includes('409')?t('Already submitted or changed. Refresh to check.','سبق الإرسال أو التعديل. حدّث الصفحة.'):t('Request unavailable. Check the API and try again.','الخدمة غير متاحة. حاول مجدداً.'))}
   finally{wait(false)}
  }
  useEffect(()=>{void run()},[dashboard])
@@ -121,6 +127,7 @@ export function Workspace(){
  {error&&!open&&<p role="alert">{error}</p>}
  {user&&data&&<div className="mq-account">
  <a href="#academy">{t('Live courses','دورات مباشرة')} ↗</a><p role="status">{notice}</p>
+ {user.role==='parent'&&tab==='package'&&<Package key={hash} data={data} id={hash.split('/')[2]?.split('?')[0]||''} busy={busy} run={run}/>}
  {user.role==='parent'&&tab==='family'&&<section><h2>{t('Student profiles','ملفات الطلاب')}</h2>
  <p>{t('Use a nickname only. It stays in your family account.','استخدم اسماً مستعاراً يظهر في حساب الأسرة فقط.')}</p>
  {[...learners,{id:'',nickname:''}].map(s=><form key={s.id||learners.length} onSubmit={e=>{e.preventDefault();void run('family',{action:s.id?'rename':'create',id:s.id,nickname:new FormData(e.currentTarget).get('nickname')})}}>

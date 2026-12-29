@@ -36,6 +36,25 @@ services:
       LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:-}
       LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-}
       JOIN_EARLY_MINUTES: ${JOIN_EARLY_MINUTES:-}
+      # Payments. A test key (sk_test_...) is enough to turn on test checkout.
+      # A live key charges real cards and stays off until ENABLE_LIVE_PAYMENTS=true.
+      MOYASAR_SECRET_KEY: ${MOYASAR_SECRET_KEY:-}
+      MOYASAR_CURRENCIES: ${MOYASAR_CURRENCIES:-}
+      ENABLE_LIVE_PAYMENTS: ${ENABLE_LIVE_PAYMENTS:-false}
+      # Any random text of 16 or more characters. The same text goes in the webhook on the Moyasar dashboard.
+      MOYASAR_WEBHOOK_SECRET: ${MOYASAR_WEBHOOK_SECRET:-}
+      # Optional: Moyasar payout account id, to send tutor withdrawals through Moyasar.
+      MOYASAR_PAYOUT_ACCOUNT_ID: ${MOYASAR_PAYOUT_ACCOUNT_ID:-}
+      # Printed on receipts. VAT is shown only when a 15-digit Saudi VAT number is set.
+      SELLER_NAME: ${SELLER_NAME:-}
+      VAT_NUMBER: ${VAT_NUMBER:-}
+      VAT_RATE: ${VAT_RATE:-}
+      # Email for password reset and address verification.
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      MAIL_FROM: ${MAIL_FROM:-}
     ports:
       - "127.0.0.1:4000:4000"
       - "127.0.0.1:5173:5173"

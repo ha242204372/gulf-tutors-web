@@ -1,5 +1,6 @@
 import {earlyDemo} from './demo.mjs'
 import {interaction} from './interactions.mjs'
+import {settledPayment,seller} from './moyasar.mjs'
 import {AccessToken,RoomServiceClient,TrackSource} from 'livekit-server-sdk'
 const check=(v,status=403)=>{if(!v)throw Object.assign(Error(),{status})}
 const earlyMinutes=Math.min(1440,Math.max(0,Number.isInteger(Number(process.env.JOIN_EARLY_MINUTES))&&process.env.JOIN_EARLY_MINUTES!==''?Number(process.env.JOIN_EARLY_MINUTES):10))
@@ -82,11 +83,13 @@ export function groups(app,db){
   check(order&&order.environment===mode&&mode!=='off')
   if(order.status==='paid')return {paid:true,review:order.needs_review}
   check(order.status==='pending'&&order.provider_ref,409)
+  let payment=null
   if(mode==='demo')check(simulate)
   else{
    const v=await pay.invoice(order.provider_ref)
-   check(v.id===order.provider_ref&&v.metadata?.order===order.id&&v.currency==='SAR'&&Number(v.amount)===order.amount_halalas,409)
-   if(v.status!=='paid'){
+   check(v.id===order.provider_ref&&(!v.metadata?.order||v.metadata.order===order.id)&&v.currency==='SAR'&&Number(v.amount)===order.amount_halalas,409)
+   payment=settledPayment(v)?.id||null
+   if(v.status!=='paid'&&!(payment&&['refunded','voided'].includes(v.status))){
     if(['expired','canceled','cancelled'].includes(v.status))await db.query("UPDATE course_orders SET status='failed' WHERE id=$1 AND status='pending'",[order.id])
     return {paid:false}
    }
@@ -104,12 +107,18 @@ export function groups(app,db){
     if(!review)await client.query('INSERT INTO batch_enrollments(batch_id,learner_id,owner_id) VALUES($1,$2,$3) ON CONFLICT DO NOTHING',[...args,order.owner_id])
     await client.query('DELETE FROM seat_reservations WHERE batch_id=$1 AND learner_id=$2',args)
     await client.query('DELETE FROM course_waitlist WHERE batch_id=$1 AND learner_id=$2',args)
-    await client.query("UPDATE course_orders SET status='paid',needs_review=$2 WHERE id=$1",[order.id,review])
+    await client.query("UPDATE course_orders SET status='paid',needs_review=$2,paid_at=now(),payment_id=$3 WHERE id=$1",[order.id,review,payment])
+    if(mode!=='demo'){
+     await client.query(`SELECT issue_document('receipt',$1,NULL,$2,$3,(SELECT title FROM courses WHERE id=$4),$5,'SAR',$6,$7,$8)`,[order.id,order.owner_id,mode,b.course_id,order.amount_halalas,...seller()])
+     await client.query("INSERT INTO alerts(owner_id,kind,ref) VALUES($1,'coursePaid',$2) ON CONFLICT DO NOTHING",[order.owner_id,order.id])
+     if(review)await client.query("INSERT INTO alerts(owner_id,kind,ref) SELECT id,'courseReview',$1 FROM accounts WHERE role='admin' ON CONFLICT DO NOTHING",[order.id])
+    }
    }else check(current.status==='paid',409)
    await client.query('COMMIT')
    return {paid:true,review}
   }catch(e){await client.query('ROLLBACK');throw e}finally{client.release()}
  }
+ app.locals.verifyCourse=settle
  app.post('/api/course-payment',async(req,res)=>{
   const {id,learner,action}=req.body,u=req.user
   check(u?.role==='parent'&&valid(id)&&valid(learner)&&mode!=='off')
@@ -129,11 +138,10 @@ export function groups(app,db){
   }
   if(existing){check(existing.checkout_url,409);return res.json({url:existing.checkout_url})}
   const back=pay.origin+'/#academy'
-  const v=await pay.invoice(null,{currency:'SAR',amount:order.amount_halalas,description:'Vizprolms Academy '+order.id,metadata:{order:order.id},success_url:back,back_url:back,callback_url:pay.origin+'/api/course-callback/'+order.id}).catch(async e=>{
+  const v=await pay.invoice(null,{currency:'SAR',amount:order.amount_halalas,description:'Vizprolms Academy '+order.id,metadata:{order:order.id},success_url:back,back_url:back,callback_url:pay.origin+'/api/course-callback/'+order.id,expired_at:new Date(Date.now()+900000).toISOString()}).catch(async e=>{
    if(e.definite)await db.query("UPDATE course_orders SET status='failed' WHERE id=$1 AND status='pending'",[order.id])
    throw e
   })
-  check(v.id&&/^https:\/\/([\w-]+\.)*moyasar\.com\//i.test(v.url),502)
   await db.query('UPDATE course_orders SET provider_ref=$2,checkout_url=$3 WHERE id=$1',[order.id,v.id,v.url])
   res.json({url:v.url})
  })
