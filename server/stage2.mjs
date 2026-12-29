@@ -89,18 +89,22 @@ export function attach(app,db,send){
  app.post('/api/family',async(req,res)=>{
   demand(req.user?.role==='parent')
   const owner=req.user.id,{action,id,nickname,learner}=req.body
+  let created
   if(action==='link'){
    demand((await query(`UPDATE assessment_bookings SET learner_id=$1 WHERE id=$2 AND account_id=$3 AND learner_id IS NULL
     AND EXISTS(SELECT FROM learners WHERE id=$1 AND owner_id=$3) RETURNING id`,[learner,id,owner])).length,409)
   }else{
    demand(typeof nickname==='string'&&/^[\p{L}][\p{L}\p{M} '-]{0,31}$/u.test(nickname.trim()),400)
-   if(action==='create')demand((await query('INSERT INTO learners(owner_id,nickname) VALUES($1,$2) ON CONFLICT DO NOTHING RETURNING id',[owner,nickname.trim()])).length,409)
+   if(action==='create'){
+    [created]=await query('INSERT INTO learners(owner_id,nickname) VALUES($1,$2) ON CONFLICT DO NOTHING RETURNING id',[owner,nickname.trim()])
+    demand(created,409)
+   }
    else if(action==='rename'){
     try{demand((await query('UPDATE learners SET nickname=$3 WHERE id=$1 AND owner_id=$2 RETURNING id',[id,owner,nickname.trim()])).length)}
     catch(e){if(e.code==='23505')e.status=409;throw e}
    }else demand(false,400)
   }
-  res.json({ok:true})
+  res.json({ok:true,id:created?.id})
  })
  app.get('/api/workspace',async(req,res)=>{
   let user=req.user
