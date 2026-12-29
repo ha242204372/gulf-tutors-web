@@ -12,7 +12,7 @@ export function groups(app,db){
  app.get('/api/groups',async(req,res)=>{
   res.set('Cache-Control','private, no-store')
   const uid=req.user?.id
-  if(!uid)return res.json({sessions:[],orders:[],mode})
+  if(!uid)return res.json({sessions:[],orders:[],mode,early:earlyMinutes})
   const sessions=(await db.query(`SELECT s.id,s.batch_id,s.starts_at,s.ended,c.title,e.learner_id,t.teacher_account=$1 AS teacher,
     a.joined_at,a.seconds_present, (now()>=s.starts_at-($3::int*interval '1 minute') OR $2) AND now()<s.starts_at+s.minutes*interval '1 minute' AND NOT s.ended AS available
    FROM batch_sessions s JOIN course_batches b ON b.id=s.batch_id JOIN courses c ON c.id=b.course_id
@@ -21,8 +21,9 @@ export function groups(app,db){
    LEFT JOIN batch_attendance a ON a.session_id=s.id AND a.learner_id=e.learner_id
    WHERE t.teacher_account=$1 OR e.member IS NOT NULL ORDER BY s.starts_at`,[uid,demo,earlyMinutes])).rows
   const orders=(await db.query("SELECT batch_id,learner_id,status,needs_review FROM course_orders WHERE owner_id=$1 AND (status='pending' OR needs_review)",[uid])).rows
+  const receipts=(await db.query("SELECT o.batch_id,o.learner_id,d.id FROM course_orders o JOIN payment_documents d ON d.order_id=o.id AND d.kind='receipt' WHERE o.owner_id=$1 AND o.status='paid'",[uid])).rows
   const reviews=req.user.role==='admin'?(await db.query("SELECT o.id,c.title,o.amount_halalas,o.environment FROM course_orders o JOIN course_batches b ON b.id=o.batch_id JOIN courses c ON c.id=b.course_id WHERE o.needs_review OR (o.status='pending' AND o.provider_ref IS NULL)")).rows:[]
-  res.json({sessions,orders,mode,reviews})
+  res.json({sessions,orders,mode,reviews,receipts,early:earlyMinutes})
  })
  app.post('/api/groups',async(req,res)=>{
   const {id,action,learner,member}=req.body,u=req.user
@@ -123,9 +124,16 @@ export function groups(app,db){
   const {id,learner,action}=req.body,u=req.user
   check(u?.role==='parent'&&valid(id)&&valid(learner)&&mode!=='off')
   const args=[id,learner,u.id]
-  const existing=(await db.query("SELECT * FROM course_orders WHERE batch_id=$1 AND learner_id=$2 AND owner_id=$3 AND status IN ('pending','paid')",args)).rows[0]
+  const current=async()=>(await db.query("SELECT * FROM course_orders WHERE batch_id=$1 AND learner_id=$2 AND owner_id=$3 AND status IN ('pending','paid')",args)).rows[0]
+  let existing=await current()
   if(action==='verify'||existing?.status==='paid')return res.json(await settle(existing,mode==='demo'))
   check(action==='checkout')
+  // An earlier payment page may have expired or been paid since. Ask Moyasar before sending the parent back to it.
+  if(existing?.provider_ref&&mode!=='demo'){
+   const v=await settle(existing)
+   if(v.paid)return res.json(v)
+   existing=await current()
+  }
   const order=existing||(await db.query(`INSERT INTO course_orders(batch_id,learner_id,owner_id,amount_halalas,status,environment)
    SELECT b.id,r.learner_id,r.owner_id,b.price_sar*100,'pending',$4 FROM course_batches b JOIN seat_reservations r ON b.id=r.batch_id
    WHERE b.id=$1 AND r.learner_id=$2 AND r.owner_id=$3 AND r.expires_at>now() AND b.price_sar>0 AND NOT b.closed AND b.starts_at>now()
