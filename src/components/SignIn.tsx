@@ -1,6 +1,6 @@
-import {useEffect, useRef, useState, type FormEvent, type ReactNode} from 'react'
+import {useEffect, useRef, useState, type CSSProperties, type FormEvent, type ReactNode} from 'react'
 import {createPortal} from 'react-dom'
-import {ArrowLeft, Check, Eye, EyeOff, GraduationCap, Globe2, Users} from 'lucide-react'
+import {ArrowLeft, CalendarCheck, ChartColumn, Check, Eye, EyeOff, FileCheck, Globe2, GraduationCap, HandCoins, Search, Users, Video, Wallet} from 'lucide-react'
 import {brand} from '../config/brand'
 import {useApp} from '../context/AppContext'
 import {whatsappUrl} from '../lib/whatsapp'
@@ -188,21 +188,21 @@ function Password({fresh, label, t}: {fresh: boolean; label: string; t: Tr}) {
 function Steps({tutor, t}: {tutor: boolean; t: Tr}) {
  const steps = tutor
   ? [
-   [t('Apply once', 'قدّم طلبك مرة واحدة'), t('Send your subjects and qualifications for review.', 'أرسل موادك ومؤهلاتك للمراجعة.')],
-   [t('Bid on requests', 'قدّم عروضك'), t('Send your plan and price to families who need you.', 'أرسل خطتك وسعرك للعائلات.')],
-   [t('Teach online', 'درّس عبر الإنترنت'), t('Set your free times and meet in the live classroom.', 'حدد أوقاتك ودرّس في الفصل المباشر.')],
-   [t('Withdraw earnings', 'اسحب أرباحك'), t('Follow your balance and ask for a withdrawal.', 'تابع رصيدك واطلب السحب.')],
-  ]
+   [FileCheck, t('Apply once', 'قدّم طلبك مرة واحدة')],
+   [HandCoins, t('Bid on family requests', 'قدّم عروضك للعائلات')],
+   [Video, t('Teach live online', 'درّس مباشرة عبر الإنترنت')],
+   [Wallet, t('Withdraw your earnings', 'اسحب أرباحك')],
+  ] as const
   : [
-   [t('Find your tutor', 'ابحث عن معلمك'), t('Choose from verified tutors, or post a request and compare bids.', 'اختر من المعلمين الموثقين أو أضف طلباً وقارن العروض.')],
-   [t('Book a time', 'احجز موعدك'), t('Start with a free assessment at a time that suits you.', 'ابدأ بتقييم مجاني في وقت يناسبك.')],
-   [t('Learn live', 'تعلّم مباشرة'), t('Meet your tutor one-to-one in the online classroom.', 'التق بمعلمك وجهاً لوجه في الفصل الافتراضي.')],
-   [t('See the progress', 'تابع التقدم'), t('Read a report after each lesson and know what comes next.', 'اقرأ تقريراً بعد كل حصة واعرف الخطوة التالية.')],
-  ]
+   [Search, t('Find a tutor or get bids', 'ابحث عن معلم أو استقبل العروض')],
+   [CalendarCheck, t('Book your time', 'احجز موعدك')],
+   [Video, t('Learn live, one to one', 'تعلّم مباشرة مع معلمك')],
+   [ChartColumn, t('See the progress', 'تابع التقدم')],
+  ] as const
  return (
   <aside className="si-steps">
    <h2>{tutor ? t('Start teaching in four steps', 'ابدأ التدريس في أربع خطوات') : t('Your learning journey starts here', 'رحلتك التعليمية تبدأ من هنا')}</h2>
-   <ol>{steps.map(([name, text], i) => <li key={i}><b aria-hidden="true">{(i + 1).toLocaleString(t('en', 'ar-EG'))}</b><div><h3>{name}</h3><p>{text}</p></div></li>)}</ol>
+   <ol>{steps.map(([Icon, name], i) => <li key={i} style={{'--i': i} as CSSProperties}><span><Icon aria-hidden="true" /></span>{name}</li>)}</ol>
   </aside>
  )
 }
