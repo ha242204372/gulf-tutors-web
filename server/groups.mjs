@@ -142,7 +142,6 @@ export function groups(app,db){
    if(e.definite)await db.query("UPDATE course_orders SET status='failed' WHERE id=$1 AND status='pending'",[order.id])
    throw e
   })
-  check(v.id&&/^https:\/\/([\w-]+\.)*moyasar\.com\//i.test(v.url),502)
   await db.query('UPDATE course_orders SET provider_ref=$2,checkout_url=$3 WHERE id=$1',[order.id,v.id,v.url])
   res.json({url:v.url})
  })

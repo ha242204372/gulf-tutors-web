@@ -28,6 +28,7 @@ In the Moyasar dashboard add a webhook to `https://<your site>/api/moyasar/webho
 
 ## When something fails
 
+- **The payment page does not open.** **Finance > Payment setup** shows whether Moyasar accepts the key and why the last checkout failed. `docker compose exec api node scripts/moyasar-check.mjs` prints the same without showing the key.
 - **A refund or withdrawal says "Needs you".** The reason is shown. Try again, or do it by bank and record the reference.
 - **The connection drops while money is being sent.** The result is read back from Moyasar before anything is sent again, so it is not sent twice.
 - **A refund is made in the Moyasar dashboard.** The webhook records it here.

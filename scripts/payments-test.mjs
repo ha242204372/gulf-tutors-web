@@ -96,10 +96,29 @@ try{
  console.log('PASS payment confirmed with no callback and no webhook')
  o=await buy();assert.equal((await call(parent.cookie,'checkout/cancel',{id:o.id})).status,'canceled')
  o=await buy();bank.pay(o.invoice_id);assert.equal((await call(parent.cookie,'checkout/cancel',{id:o.id})).status,'paid')
- bank.state.next='lost';await call(parent.cookie,'checkout',{id:pack.id,currency:'SAR'},500)
+ bank.state.next='lost';await call(parent.cookie,'checkout',{id:pack.id,currency:'SAR'},424)
  await c.query("UPDATE package_orders SET created_at=now()-interval '40 minutes' WHERE status='creating'")
  await until('abandoned order released',async()=>!(await one("SELECT FROM package_orders WHERE status='creating'")))
  console.log('PASS cancel, cancel after payment, and an interrupted checkout')
+
+ // ---- A checkout that Moyasar refuses: the parent can retry at once, and only an admin sees the reason
+ const setup=async()=>(await call(admin.cookie,'finance')).setup
+ await until('key accepted',async()=>(await setup()).connection?.ok)
+ bank.state.next='invalid'
+ let refusal=await call(parent.cookie,'checkout',{id:pack.id,currency:'SAR'},424)
+ assert.equal(refusal.code,'payment');assert.equal(refusal.detail,undefined)
+ assert.match((await setup()).checkout.reason,/Data validation failed amount: must be an integer/)
+ await c.query('UPDATE sessions SET impersonator_id=$1 WHERE account_id=$2',[admin.id,parent.id])
+ bank.state.badKey=true
+ refusal=await call(parent.cookie,'checkout',{id:pack.id,currency:'SAR'},424)
+ assert.match(refusal.detail,/Invalid authorization credentials/)
+ await until('key refused',async()=>(await setup()).connection?.gateway===401)
+ bank.state.badKey=false
+ await c.query('UPDATE sessions SET impersonator_id=NULL WHERE account_id=$1',[parent.id])
+ o=await buy();assert.equal((await setup()).checkout,null)
+ await call(parent.cookie,'checkout/cancel',{id:o.id})
+ await until('key accepted again',async()=>(await setup()).connection?.ok)
+ console.log('PASS a refused checkout shows its reason to an admin only')
 
  // ---- Receipts
  const docs=await call(parent.cookie,'documents'),doc=await call(parent.cookie,'documents/'+docs[0].id)

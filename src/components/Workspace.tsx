@@ -42,12 +42,15 @@ export function Workspace(){
  const visible=(data?.bookings||[]).filter(b=>!active||b.learner_id===active.id)
  async function run(path='workspace',body?:unknown){
   wait(true);fail('');note('')
-  try{
-   const request=async(url:string,values?:unknown)=>{
-    const res=await fetch('/api/'+url,values?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(values)}:{})
-    if(!res.ok||!res.headers.get('content-type')?.includes('application/json'))throw Error(String(res.status))
-    return res.json()
+  const request=async(url:string,values?:unknown)=>{
+   const res=await fetch('/api/'+url,values?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(values)}:{})
+   if(!res.ok||!res.headers.get('content-type')?.includes('application/json')){
+    const problem=await res.json().catch(()=>null)
+    throw Error(problem?.code==='payment'?'payment '+(problem.detail||''):String(res.status))
    }
+   return res.json()
+  }
+  try{
    const result=await request(path,body)
    if(result.url){location.assign(result.url);return}
    set(body?await request('workspace'):result)
@@ -57,7 +60,9 @@ export function Workspace(){
    
    if(path==='calendar'||path==='review'||path==='family')note(t('Changes saved','تم الحفظ'))
    if(body) window.dispatchEvent(new Event('session-change'))
-  }catch(e){fail(String(e).includes('401')?t('Check your email and password.','تحقق من بيانات الدخول.'):String(e).includes('409')?t('Already submitted or changed. Refresh to check.','سبق الإرسال أو التعديل. حدّث الصفحة.'):t('Request unavailable. Check the API and try again.','الخدمة غير متاحة. حاول مجدداً.'))}
+  }catch(e){const failed=e instanceof Error&&e.message.startsWith('payment ')?e.message.slice(8):null
+   if(failed!==null&&path==='checkout')void request('workspace').then(set).catch(()=>{})
+   fail(failed!==null?t('The payment page could not be opened. You were not charged.','تعذر فتح صفحة الدفع. لم يتم خصم أي مبلغ.')+(failed?' Moyasar: '+failed:''):String(e).includes('401')?t('Check your email and password.','تحقق من بيانات الدخول.'):String(e).includes('409')?t('Already submitted or changed. Refresh to check.','سبق الإرسال أو التعديل. حدّث الصفحة.'):t('Request unavailable. Check the API and try again.','الخدمة غير متاحة. حاول مجدداً.'))}
   finally{wait(false)}
  }
  useEffect(()=>{void run()},[dashboard])

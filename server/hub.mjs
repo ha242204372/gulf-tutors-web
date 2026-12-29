@@ -77,7 +77,6 @@ export function hub(app,db,demo){
    const back=g.origin+'/#jobs/'+o.request_id
    try{
     const v=await g.invoice(null,{amount:fee,currency:'SAR',description:'Vizprolms sponsored offer',metadata:{promotion:row.id},success_url:back,back_url:back,callback_url:g.origin+'/api/promotion/'+row.id})
-    need(v.id&&/^https:\/\/([\w-]+\.)*moyasar\.com\//i.test(v.url),502)
     await db.query("UPDATE offer_promotions SET status='open',invoice_id=$2,checkout_url=$3 WHERE id=$1",[row.id,v.id,v.url])
     return res.json({url:v.url})
    }catch(e){if(e.definite)await db.query("UPDATE offer_promotions SET status='failed' WHERE id=$1",[row.id]);throw e}
