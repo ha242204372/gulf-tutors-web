@@ -97,7 +97,7 @@ export function Profile({tutor,sample,booking=false,onRequest}:{tutor:Tutor,samp
  const {language,t,currency}=useApp()
  const ar=language==='ar'
  const price=currency==='SAR'?tutor.monthlyFromSar:tutor.monthlyFromAed
- const chip='rounded-full bg-[var(--vz-surface-2)] px-3 py-1 text-xs font-medium text-[var(--vz-text)]'
+ const chip='rounded-full border border-[var(--vz-border)] bg-[var(--vz-surface)] px-3 py-1 text-xs font-medium text-[var(--vz-text)]'
  const group=(title:string,items:string[])=>items.length?<div className="grid gap-2"><h4 className="text-xs font-bold uppercase tracking-wider text-[var(--vz-text-2)]">{title}</h4><div className="flex flex-wrap gap-2">{items.map((x,i)=><span key={i} className={chip}>{x}</span>)}</div></div>:null
  return <>{booking?<button type="button" className="rounded-2xl bg-[var(--vz-accent)] px-3 py-2.5 text-sm font-semibold text-[var(--vz-accent-text)] hover:bg-[var(--vz-accent-hover)]" onClick={()=>toggle(true)}>{t.tutors.book}</button>:<button className="mt-4 text-start text-sm font-bold text-[var(--vz-accent)] underline underline-offset-4" onClick={()=>toggle(true)}>{ar?'الملف الشخصي والمواعيد':'Profile & availability'} ↗</button>}
  <Modal wide open={show} onClose={()=>toggle(false)} title={booking?t.tutors.book:tutor.name[language]}>
@@ -110,7 +110,7 @@ export function Profile({tutor,sample,booking=false,onRequest}:{tutor:Tutor,samp
   <Calendar key={start} tutor={tutor} free start={start} onRequest={request}/></>:
  <div className="mq-profile grid gap-6 text-start md:grid-cols-[minmax(0,1fr)_300px]">
   <div className="grid gap-6">
-   <header className="grid gap-4 rounded-2xl border border-[var(--vz-border)] bg-[var(--vz-surface-2)] p-5 sm:flex sm:items-center">
+   <header className="grid gap-4 rounded-2xl border border-[var(--vz-border)] bg-[var(--vz-surface)] p-5 sm:flex sm:items-center">
     <b className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full text-2xl font-bold text-white ring-4 ring-[var(--vz-surface)]" style={{background:tutor.accent}} aria-hidden="true">{tutor.initials}</b>
     <div className="grid gap-1">
      <h3 className="text-xl font-bold text-[var(--vz-text)]">{tutor.name[language]}</h3>

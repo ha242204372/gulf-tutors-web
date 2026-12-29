@@ -7,7 +7,7 @@ type NavbarProps = {
   signedIn: boolean
 }
 
-const accountStyle = 'inline-flex min-h-10 items-center whitespace-nowrap rounded-full border border-white/40 px-4 text-sm font-semibold'
+const accountStyle = 'inline-flex min-h-11 items-center whitespace-nowrap rounded-xl border border-[var(--vz-border-strong)] px-4 text-sm font-semibold'
 
 export function Navbar({ signedIn }: NavbarProps) {
   const { language, setLanguage, currency, setCurrency, t } = useApp()
@@ -24,7 +24,7 @@ export function Navbar({ signedIn }: NavbarProps) {
     { href: '#apply', label: t.nav.apply },
   ]
   return (
-    <header className="sticky top-0 z-40 border-b border-white/10 bg-[var(--vz-nav-bg)] text-[var(--vz-nav-text)] backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-[var(--vz-border)] bg-[var(--vz-surface)] text-[var(--vz-text)]">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
         <a href="#top" className="flex items-center gap-3">
           <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[var(--vz-accent)] text-[var(--vz-accent-text)]" aria-hidden="true">
@@ -36,7 +36,7 @@ export function Navbar({ signedIn }: NavbarProps) {
           <span className="text-base font-semibold tracking-tight">{name}</span>
         </a>
 
-        <nav className="hidden items-center gap-6 text-sm text-[var(--vz-text-2)] lg:flex">
+        <nav className="hidden items-center gap-5 whitespace-nowrap text-sm text-[var(--vz-text-2)] lg:flex">
           {links.map((link) => (
             <a key={link.href} href={link.href} className="hover:text-[var(--vz-accent)]">
               {link.label}
@@ -45,7 +45,7 @@ export function Navbar({ signedIn }: NavbarProps) {
         </nav>
 
         <div className="flex items-center gap-2">
-          <div className="hidden sm:flex rounded-full border border-white/15 p-0.5 text-xs font-semibold">
+          <div className="hidden sm:flex rounded-full border border-[var(--vz-border-strong)] p-0.5 text-xs font-semibold">
             <button
               type="button"
               onClick={() => setLanguage('en')}
@@ -61,7 +61,7 @@ export function Navbar({ signedIn }: NavbarProps) {
               AR
             </button>
           </div>
-          <div className="hidden rounded-full border border-white/15 p-0.5 text-xs font-semibold sm:flex">
+          <div className="hidden rounded-full border border-[var(--vz-border-strong)] p-0.5 text-xs font-semibold sm:flex">
             <button
               type="button"
               onClick={() => setCurrency('SAR')}
@@ -81,12 +81,12 @@ export function Navbar({ signedIn }: NavbarProps) {
           {signedIn
             ? <a href="#dashboard/home" className={accountStyle}>{ar ? 'لوحة التحكم' : 'Dashboard'}</a>
             : <button type="button" onClick={() => window.dispatchEvent(new Event('account-open'))} className={accountStyle}>{ar ? 'تسجيل الدخول' : 'Sign in'}</button>}
-          <a href="#jobs/new" className="hidden min-h-10 items-center whitespace-nowrap rounded-full bg-[var(--vz-highlight)] px-4 text-sm font-semibold text-[var(--vz-highlight-text)] md:inline-flex">
+          <a href="#jobs/new" className="hidden min-h-11 items-center whitespace-nowrap rounded-xl bg-[var(--vz-accent)] px-4 text-sm font-semibold text-[var(--vz-accent-text)] hover:bg-[var(--vz-accent-hover)] md:inline-flex">
             {ar ? 'أضف طلباً' : 'Post a request'}
           </a>
           <button
             type="button"
-            className="min-w-[4.75rem] rounded-full border border-white/20 px-3 py-2 text-sm lg:hidden"
+            className="min-w-[4.75rem] rounded-xl border border-[var(--vz-border-strong)] px-3 py-2 text-sm lg:hidden"
             onClick={() => setOpen((value) => !value)}
             aria-expanded={open}
           >
@@ -96,7 +96,7 @@ export function Navbar({ signedIn }: NavbarProps) {
       </div>
 
       {open ? (
-        <div className="border-t border-white/10 px-4 py-4 lg:hidden">
+        <div className="border-t border-[var(--vz-border)] px-4 py-4 lg:hidden">
           <div className="flex flex-col gap-3 text-sm">
             {links.map((link) => (
               <a key={link.href} href={link.href} onClick={() => setOpen(false)}>
@@ -104,7 +104,7 @@ export function Navbar({ signedIn }: NavbarProps) {
               </a>
             ))}
             <div className="flex gap-2 pt-2 sm:hidden">
-              <button type="button" onClick={() => setLanguage(ar ? 'en' : 'ar')} className="rounded-full border border-white/40 px-3 py-1">
+              <button type="button" onClick={() => setLanguage(ar ? 'en' : 'ar')} className="rounded-full border border-[var(--vz-border-strong)] px-3 py-1">
                 {ar ? 'English' : 'العربية'}
               </button>
               <button
@@ -122,7 +122,7 @@ export function Navbar({ signedIn }: NavbarProps) {
                 AED
               </button>
             </div>
-            <a href="#jobs/new" onClick={() => setOpen(false)} className="rounded-full bg-[var(--vz-highlight)] px-4 py-2 text-center font-semibold text-[var(--vz-highlight-text)]">
+            <a href="#jobs/new" onClick={() => setOpen(false)} className="rounded-xl bg-[var(--vz-accent)] px-4 py-3 text-center font-semibold text-[var(--vz-accent-text)]">
               {ar ? 'أضف طلباً' : 'Post a request'}
             </a>
           </div>

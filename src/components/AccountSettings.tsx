@@ -34,17 +34,17 @@ export function AccountSettings({user,ar,refresh}:{user:NonNullable<Data['user']
    note(action==='profile'?t('Profile saved','تم حفظ الملف'):t('Password updated. Other sessions signed out.','تم التحديث وتسجيل الخروج من الجلسات الأخرى.'))
   }catch{note(t('Connection interrupted.','انقطع الاتصال.'))}finally{wait(false)}
  }
- return <><div role="status" className="text-teal-200">{message}</div>
+ return <><div role="status" className="font-semibold text-[var(--vz-accent)]">{message}</div>
  <div className="grid gap-5 md:grid-cols-2">
- <section className="min-w-0 rounded-3xl border border-white/20 bg-[var(--vz-surface)]/5 p-6">
- <div className="flex items-center gap-4"><div className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-full bg-teal-200 text-2xl font-bold text-slate-950">{avatar?<img src={avatar} alt={t('Preview','معاينة')}/>:user.email[0].toUpperCase()}</div>
+ <section className="min-w-0 rounded-3xl border border-[var(--vz-border)] bg-[var(--vz-surface)] p-6">
+ <div className="flex items-center gap-4"><div className="grid size-16 shrink-0 place-items-center overflow-hidden rounded-full bg-[var(--vz-accent)] text-2xl font-bold text-[var(--vz-accent-text)]">{avatar?<img src={avatar} alt={t('Preview','معاينة')}/>:user.email[0].toUpperCase()}</div>
  <div className="min-w-0"><h2>{t('Private profile','الملف الخاص')}</h2><small className="break-all">{user.email}</small></div></div>
  <form onSubmit={e=>{e.preventDefault();void save(e.currentTarget,'profile')}}>
  <label>{t('Display name','الاسم المعروض')}<input name="name" defaultValue={user.display_name||''} maxLength={48}/></label>
  <label>{t('Profile picture','الصورة الشخصية')}<input className="max-w-full" type="file" disabled={busy} accept="image/jpeg,image/png,image/webp" onChange={e=>{const f=e.target.files?.[0];if(f)void upload(f);e.target.value=''}}/></label>
  {avatar&&<button type="button" disabled={busy} onClick={()=>photo(null)}>{t('Remove picture','حذف الصورة')}</button>}
  <button disabled={busy}>{t('Save profile','حفظ الملف')}</button></form></section>
- <section className="rounded-3xl border border-white/20 bg-[var(--vz-surface)]/5 p-6"><h2>{t('Change password','تغيير كلمة المرور')}</h2>
+ <section className="rounded-3xl border border-[var(--vz-border)] bg-[var(--vz-surface)] p-6"><h2>{t('Change password','تغيير كلمة المرور')}</h2>
  {user.demoMode?<p>{t('Password changes are disabled on shared demo accounts.','تغيير كلمة المرور غير متاح في الحسابات التجريبية.')}</p>:
  <form onSubmit={e=>{e.preventDefault();void save(e.currentTarget,'password')}}>
  {['current','password','confirm'].map((k,i)=><label key={k}>{[t('Current password','كلمة المرور الحالية'),t('New password · 10+ characters','كلمة مرور جديدة · ١٠ أحرف على الأقل'),t('Confirm password','تأكيد كلمة المرور')][i]}<input type="password" required name={k} minLength={10} maxLength={200} autoComplete={i?'new-password':'current-password'}/></label>)}

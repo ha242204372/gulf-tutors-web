@@ -1,3 +1,4 @@
+import './integrated.css'
 import {OfferTools,score,type Setup} from './MarketplaceHub'
 import './hub.css'
 import {JobShelf} from './JobShelf'

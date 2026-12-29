@@ -17,7 +17,7 @@ export function ApplySection({ onApply }: ApplySectionProps) {
         <button
           type="button"
           onClick={onApply}
-          className="rounded-full bg-[var(--vz-accent)] px-6 py-3 text-sm font-semibold text-[var(--vz-accent-text)] hover:bg-[var(--vz-accent-hover)]"
+          className="min-h-12 rounded-xl bg-[var(--vz-accent)] px-6 py-3 text-sm font-semibold text-[var(--vz-accent-text)] hover:bg-[var(--vz-accent-hover)]"
         >
           {t.apply.cta}
         </button>

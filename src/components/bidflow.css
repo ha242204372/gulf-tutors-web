@@ -76,7 +76,7 @@
 .bf-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 .marketplace.bf :is(input:not([type=checkbox],[type=radio]),select,textarea){border-color:var(--vz-border-strong);background:var(--vz-surface);color:var(--vz-text)}
 .job-page.bf{background:transparent;min-height:0;scroll-margin-top:90px}
-.job-page.bf.public{background:var(--vz-surface-2);min-height:80vh;padding:34px 0 60px}
+.job-page.bf.public{background:var(--vz-bg);min-height:80vh;padding:34px 0 60px}
 .job-page.bf .job-week{background:var(--vz-surface-2);border-color:var(--vz-accent)}
 .job-page.bf .job-week button{background:var(--vz-accent);color:var(--vz-accent-text)}
 .job-page.bf .job-week small{background:var(--vz-surface);color:var(--vz-text)}

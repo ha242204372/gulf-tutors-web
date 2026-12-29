@@ -115,7 +115,7 @@
   & .pl-days,& .pl-grid{gap:3px}
   & .pl-legend{padding-inline:12px}
   & .pl-days b{display:none}
-  & .pl-days i{display:inline;font-size:12px}
+  & .pl-days i{display:inline;font-size:11px;white-space:nowrap}
   & .pl-cell{min-height:58px}
   & .pl-chips{display:none}
   & .pl-date{height:100%;flex-direction:column;justify-content:flex-start;gap:3px;padding:5px 0}

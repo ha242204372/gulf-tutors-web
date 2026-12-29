@@ -53,7 +53,6 @@ export function Desk({data,tab,go,children,run,busy,login}:Props){
   return()=>{active=false;clearTimeout(timer)}
  },[waiting,data?.enabled])
  return <div className="desk glass still">
- <div className="sky" aria-hidden="true"><i/><i/><i/></div>
  <header className="sitebar"><div>
  <a className="wordmark" href="#top"><GraduationCap/>{t('Vizprolms','فيزبرولمز')}</a>
  <div className="toolbar">{!demo&&<Alerts key={data.user?.email} ar={ar}/>}<button onClick={()=>setCurrency(currency==='SAR'?'AED':'SAR')}>{currency}</button><button onClick={()=>setLanguage(ar?'en':'ar')}><Globe2/>{ar?'EN':'العربية'}</button>

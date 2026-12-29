@@ -16,7 +16,7 @@ async function get(id:string){
 export function Intro({id,ar}:{id:string,ar:boolean}){
  const [src,set]=useState(''),[error,fail]=useState(false)
  useEffect(()=>()=>{if(src)URL.revokeObjectURL(src)},[src])
- return <div>{src?<video controls autoPlay={false} playsInline src={src} className="w-full max-h-80" onError={()=>fail(true)}/>:<button type="button" className="my-2 rounded-xl bg-teal-700 p-3 text-white" onClick={()=>get(id).then(set).catch(()=>fail(true))}>{ar?'عرض المقدمة':'View introduction'}</button>}{error&&<p>{ar?'تعذر تشغيل الفيديو':'Video unavailable'}</p>}</div>
+ return <div>{src?<video controls autoPlay={false} playsInline src={src} className="w-full max-h-80" onError={()=>fail(true)}/>:<button type="button" className="my-2 rounded-xl bg-[var(--vz-accent)] p-3 text-[var(--vz-accent-text)]" onClick={()=>get(id).then(set).catch(()=>fail(true))}>{ar?'عرض المقدمة':'View introduction'}</button>}{error&&<p>{ar?'تعذر تشغيل الفيديو':'Video unavailable'}</p>}</div>
 }
 export function Materials({booking,application,ar,admin,readonly}:{booking?:string,application?:string,ar:boolean,admin?:boolean,readonly?:boolean}){
  const [files,set]=useState<FileItem[]>([]),[busy,wait]=useState(false),[message,note]=useState('')
