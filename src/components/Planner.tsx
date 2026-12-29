@@ -86,17 +86,15 @@ export function Planner({slots,taken=[],value,onPick,foot,zone,z,ar,message,busy
  const rows=!action&&!busyHours.length?[]:Array.from({length:bottom-top+1},(_,i)=>top+i)
  const dayItems:TimeItem[]=(action?dayHours.map(h=>at(day,h)):within(events,day,shift(day,1))).map(key=>({time:utc(key),state:stateOf(key)}))
  return <div className={'planner'+(request?' pl-small':'')}>
- <div className="pl-top">
+ <div className="pl-top"><strong aria-live="polite">{heading}</strong>
   <div className="pl-nav"><button type="button" disabled={from<=lower} aria-label={t('Previous','السابق')} onClick={()=>step(-1)}><ChevronLeft size={18}/></button>
   <button type="button" disabled={today<lower} onClick={()=>pick(today)}>{t('Today','اليوم')}</button>
   <button type="button" disabled={to>last} aria-label={t('Next','التالي')} onClick={()=>step(1)}><ChevronRight size={18}/></button></div>
   {!request&&<div className="pl-views" role="group" aria-label={t('View','العرض')}>{([['day',t('Day','يوم')],['week',t('Week','أسبوع')],['month',t('Month','شهر')]] as [View,string][]).map(([id,label])=><button type="button" key={id} aria-pressed={view===id} onClick={()=>{pick(day);look(id)}}>{label}</button>)}</div>}
-  <strong aria-live="polite">{heading}</strong>
  </div>
  <div className="pl-info">
   <label><Clock3 size={15}/>{t('All times are','جميع الأوقات')}<select aria-label={t('Time zone','المنطقة الزمنية')} value={zone} onChange={e=>{z(e.target.value);pick('')}}><option value="Riyadh">{t('Riyadh time','بتوقيت الرياض')}</option><option value="Dubai">{t('Dubai time','بتوقيت دبي')}</option></select></label>
   {title&&<span className="pl-name">{title}</span>}
-  {!request&&<ul><li data-state="open">{scheduled?t('Upcoming lesson','حصة قادمة'):t('Open','متاح')} · {count}</li>{!scheduled&&(onPick||action)&&<li data-state="booked">{t('Booked','محجوز')}</li>}{onPick&&<li data-state="mine">{t('Your choice','اختيارك')}</li>}</ul>}
  </div>
  {action&&<div className="pl-help"><p>{view==='month'?t('Choose a day to open or close its times.','اختر يوماً لفتح مواعيده أو إغلاقها.'):t('Tap a time to open it for booking. Tap again to close it.','اضغط على الوقت لفتحه للحجز، واضغط مرة أخرى لإغلاقه.')}</p>
   {view!=='month'&&<label>{t('Repeat when I open a time','التكرار عند فتح موعد')}<select value={weeks} onChange={e=>repeat(+e.target.value)}>{Array.from({length:8},(_,i)=><option key={i} value={i+1}>{i?t('Weekly, '+(i+1)+' weeks','أسبوعياً، '+(i+1)+' أسابيع'):t('This date only','هذا التاريخ فقط')}</option>)}</select></label>}</div>}
@@ -122,6 +120,7 @@ export function Planner({slots,taken=[],value,onPick,foot,zone,z,ar,message,busy
  {later&&<button type="button" className="pl-next" onClick={()=>pick(later.slice(0,10))}>{t('Next open day','أقرب يوم متاح')}: {format(later.slice(0,10),{weekday:'short',day:'numeric',month:'long'})}<ArrowRight size={16}/></button>}
  {detail&&<div className="pl-agenda"><strong>{format(day,{weekday:'long',day:'numeric',month:'long'})}</strong>{!exam&&!scheduled&&<p>{t('60-minute lessons','حصص ٦٠ دقيقة')}</p>}
  {detail(day,within(open,day,shift(day,1)).map(utc),dayHours)}</div>}
+ {!request&&<ul className="pl-legend"><li data-state="open">{scheduled?t('Upcoming lesson','حصة قادمة'):t('Open','متاح')} · {count}</li>{!scheduled&&(onPick||action)&&<li data-state="booked">{t('Booked','محجوز')}</li>}{onPick&&<li data-state="mine">{t('Your choice','اختيارك')}</li>}</ul>}
  {foot&&<div className="pl-foot">{foot}</div>}
  <div role="status">{message}</div></div>
 }
