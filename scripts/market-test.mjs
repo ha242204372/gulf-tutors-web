@@ -78,6 +78,68 @@ await call('market',{...offer,weekly:['Diagnostic','Practice','Timed mock','Revi
 assert.equal((await call('market')).requests[0].offers[0].weekly.length,4)
 await call('market',{...offer,weekly:['Diagnostic','Practice','Timed mock','Review mistakes']},409)
 assert.equal((await call('market')).remaining,9)
+const firstBid=(await call('market')).requests[0].offers[0]
+assert(firstBid.mine)
+cookie=parent
+await call('market',{id,offer:firstBid.id,action:'withdraw'},403)
+await call('market',{id,offer:firstBid.id,action:'shortlist'})
+cookie=tutor
+await call('market',{id,offer:firstBid.id,action:'withdraw'},409)
+cookie=parent
+await call('market',{id,offer:firstBid.id,action:'shortlist'})
+cookie=tutor
+await call('market',{id,offer:firstBid.id,action:'withdraw'})
+assert.equal((await call('market')).remaining,10)
+assert.equal((await call('market')).requests[0].offers.length,0)
+await call('market',{id,offer:firstBid.id,action:'withdraw'},409)
+await call('market',{...offer,weekly:['Diagnostic','Practice','Timed mock','Review mistakes']})
+assert.equal((await call('market')).remaining,9)
+console.log('PASS bid withdrawal returns the credit, and a shortlisted bid stays')
+{
+ // A second request: "other" subject, new time, award expiry, award again, close.
+ cookie=parent
+ const later=new Date(+goalRequest.slot+7*86400000)
+ await call('market',{...goalRequest,subject:'other',other_subject:'Computer science',budget:10},400)
+ await call('market',{...goalRequest,subject:'other'},400)
+ await call('market',{...goalRequest,female:false,subject:'other',other_subject:'Computer science'})
+ const find=async()=>(await call('market')).requests.find(r=>r.id!==id)
+ const two=(await find()).id
+ cookie=admin
+ await call('market',{action:'publish',id:two},409)
+ await call('market',{action:'classify',id:two,curriculum:'igcse',subject:'maths'})
+ await call('market',{action:'publish',id:two})
+ cookie=tutor
+ await call('market',{...offer,id:two,weekly:['Diagnostic','Practice','Timed mock','Review mistakes']})
+ await call('market',{action:'retime',id:two,slot:later},403)
+ await call('market',{action:'close',id:two},403)
+ cookie=parent
+ await c.query("UPDATE learning_requests SET first_slot=now()-interval '1 hour' WHERE id=$1",[two])
+ const bid=(await find()).offers[0].id
+ await call('market',{action:'shortlist',id:two,offer:bid},409)
+ await call('market',{action:'retime',id:two,slot:new Date(0)},400)
+ await call('market',{action:'retime',id:two,slot:later})
+ assert.equal(Date.parse((await find()).first_slot),+later)
+ await call('market',{action:'shortlist',id:two,offer:bid})
+ await call('market',{action:'book',id:two,offer:bid})
+ await call('market',{action:'shortlist',id:two,offer:bid},409)
+ await call('market',{action:'retime',id:two,slot:later},409)
+ await call('market',{action:'close',id:two},409)
+ await c.query("UPDATE teaching_offers SET accept_by=now()-interval '1 minute' WHERE id=$1",[bid])
+ cookie=tutor
+ await call('market',{action:'accept',id:two,offer:bid},409)
+ cookie=parent
+ await call('market',{action:'book',id:two,offer:bid})
+ await c.query("UPDATE teaching_offers SET accept_by=now()-interval '1 minute' WHERE id=$1",[bid])
+ await call('market',{action:'close',id:two})
+ assert.equal((await find()).state,'closed')
+ await call('market',{action:'close',id:two},409)
+ cookie=tutor
+ assert((await call('alerts')).items.some(a=>a.kind==='requestClosed'&&a.ref===bid))
+ // Remove the second request, so the rest of the script sees one request and one used credit.
+ for(const q of ['DELETE FROM bid_usage WHERE offer_id=$1','DELETE FROM job_milestones WHERE offer_id=$1','DELETE FROM teaching_offers WHERE id=$1'])await c.query(q,[bid])
+ await c.query('DELETE FROM learning_requests WHERE id=$1',[two])
+}
+console.log('PASS other subject, new lesson time, award expiry and second award, close by the parent')
 cookie=parent
 const choice={id,offer:(await call('market')).requests[0].offers[0].id}
 await call('hub',{...choice,action:'promote'},403)
