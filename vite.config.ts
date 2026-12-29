@@ -5,6 +5,7 @@ import tailwindcss from '@tailwindcss/vite'
 const publicHost = (() => {
   try { return new URL(process.env.PUBLIC_ORIGIN || '').hostname } catch { return '' }
 })()
+const api = 'http://127.0.0.1:' + (process.env.VIZPROLMS_PORT || process.env.MUTQAN_PORT || process.env.PORT || '4033')
 const allowedHosts = ['localhost', ...(publicHost ? [publicHost] : [])]
 
 export default defineConfig({
@@ -15,7 +16,8 @@ export default defineConfig({
     host: process.env.BIND_HOST || '127.0.0.1',
     allowedHosts: allowedHosts,
     proxy: {
-      '/api': 'http://127.0.0.1:' + (process.env.VIZPROLMS_PORT || process.env.MUTQAN_PORT || process.env.PORT || '4033'),
+      // Keep the browser's Host header: the API compares it with the page's origin. The short form replaces it.
+      '/api': { target: api, changeOrigin: false },
     },
   },
   preview: {

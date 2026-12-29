@@ -39,22 +39,3 @@ export function Alerts({ar}:{ar:boolean}){
  {items.map(a=>{const [en,arabic,route]=labels[a.kind]??["Update","تحديث","jobs"];return <button key={a.id} onClick={()=>mark(a.id,['match','interview'].includes(a.kind)&&a.ref?'jobs/'+a.ref:route)} className={'block w-full text-start rounded-xl mb-2 p-4 '+(!a.seen_at?'bg-teal-50 font-bold':'bg-slate-50')}><span>{!a.seen_at?'● ':''}{ar?arabic:en}</span><small className="block font-normal text-slate-600">{new Date(a.created_at).toLocaleString(ar?'ar-EG':'en-GB')}</small></button>})}
  </div></Modal>,document.body)}</>
 }
-export function Recovery({ar,reset,close}:{ar:boolean,reset:string,close:()=>void}){
- const t=(e:string,a:string)=>ar?a:e
- const [message,note]=useState(''),[busy,wait]=useState(false),[done,finish]=useState(false)
- async function send(form:HTMLFormElement){
-  const values=Object.fromEntries(new FormData(form))
-  if(reset&&values.password!==values.confirm){note(t('Passwords do not match.','كلمتا المرور لا تتطابقان.'));return}
-  wait(true)
-  try{
-   const r=await fetch(reset?'/api/reset':'/api/recover',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(reset?{token:reset,password:values.password}:values)})
-   if(r.ok){finish(true);note(reset?t('Password changed. Sign in again.','تم التغيير. سجل الدخول مجدداً.'):t('If the account exists, check your email. The link expires in 20 minutes.','إذا كان الحساب موجوداً، تحقق من بريدك. تنتهي صلاحية الرابط خلال ٢٠ دقيقة.'))}
-   else note(r.status===503?t('Email recovery is not enabled here.','استعادة الحساب غير مفعلة هنا.'):r.status===429?t('Too many requests. Try later.','حاول لاحقاً.'):t('Check your email or request a new link.','تحقق من البريد أو اطلب رابطاً جديداً.'))
-  }catch{note(t('Connection interrupted.','انقطع الاتصال.'))}finally{wait(false)}
- }
- return <Modal open title={reset?t('New password','كلمة مرور جديدة'):t('Reset password','استعادة كلمة المرور')} onClose={close}>
- <div className="mq-account">{!done&&<form onSubmit={e=>{e.preventDefault();void send(e.currentTarget)}}>
- {reset?['password','confirm'].map((k,i)=><label key={k}>{i?t('Confirm password','تأكيد كلمة المرور'):t('New password · 10+ characters','كلمة مرور جديدة من ١٠ أحرف')}<input type="password" autoComplete="new-password" name={k} required minLength={10} maxLength={200}/></label>):<label>{t('Account email','البريد الإلكتروني')}<input type="email" name="email" required autoComplete="email"/></label>}
- <button disabled={busy}>{reset?t('Update password','تغيير كلمة المرور'):t('Send reset link','إرسال رابط الاستعادة')}</button></form>}
- <p role="status">{message}</p><button onClick={close}>{t('Back to sign in','العودة للدخول')}</button></div></Modal>
-}

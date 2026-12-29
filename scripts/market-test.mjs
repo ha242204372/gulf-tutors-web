@@ -415,7 +415,9 @@ const expired=link
 await c.query("UPDATE password_links SET expires_at=now()-interval '1 minute'")
 await assert.rejects(resetCall('reset',{token:expired,password}),{status:400})
 await resetCall('recover',{email:auth.email})
+await c.query('UPDATE accounts SET must_change_password=true WHERE id=$1',[account.id])
 await resetCall('reset',{token:link,password})
+assert.equal((await c.query('SELECT must_change_password FROM accounts WHERE id=$1',[account.id])).rows[0].must_change_password,false)
 await assert.rejects(resetCall('reset',{token:link,password}),{status:400})
 assert.equal((await c.query("SELECT * FROM sessions WHERE account_id=$1",[account.id])).rowCount,0)
 cookie=''

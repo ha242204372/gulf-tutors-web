@@ -26,7 +26,9 @@ services:
       DATABASE_URL: postgresql://postgres:${DB_PASSWORD}@db:5432/gulf_tutors
       BIND_HOST: 0.0.0.0
       PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-}
-      TRUST_PROXY: ${TRUST_PROXY:-0}
+      # One proxy (the web server in this container) sits in front of the API, and both ports are open to this PC only.
+      # With 0, all visitors would share one sign-in limit.
+      TRUST_PROXY: ${TRUST_PROXY:-1}
       PORT: 4000
       SEED_DEMO: ${SEED_DEMO:-0}
       DEMO_PASSWORD: ${DEMO_PASSWORD:-}
