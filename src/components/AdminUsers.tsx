@@ -1,6 +1,6 @@
 import {useEffect, useRef, useState} from 'react'
 
-type Row = {id: string; email: string; role: 'parent' | 'tutor' | 'admin'; created_at: string; must_change_password: boolean; disabled_at: string | null; test_account: boolean; application_status: string | null}
+type Row = {id: string; email: string; display_name: string | null; whatsapp: string | null; role: 'parent' | 'tutor' | 'admin'; created_at: string; must_change_password: boolean; disabled_at: string | null; test_account: boolean; application_status: string | null}
 type Issued = {email: string; temporaryPassword: string}
 const roles: Row['role'][] = ['parent', 'tutor', 'admin']
 
@@ -189,6 +189,7 @@ export function AdminUsers({ar, currentId}: {ar: boolean; currentId?: string}) {
        >
         <span className="grid min-w-0 gap-2">
          <span className="truncate text-base font-bold text-[var(--vz-text)]">{row.email}{own && <span className="ms-2 text-xs font-semibold text-[var(--vz-accent-2)]">({t('you', 'أنت')})</span>}</span>
+         {(row.display_name || row.whatsapp) && <span className="text-sm text-[var(--vz-text-2)]">{row.display_name}{row.display_name && row.whatsapp && ' · '}{row.whatsapp && <bdi dir="ltr">{row.whatsapp}</bdi>}</span>}
          <span className="flex flex-wrap gap-2">
           <span className={`${badge} bg-[var(--vz-surface-2)] text-[var(--vz-text-2)]`}>{row.role}</span>
           <span className={`${badge} ${row.disabled_at ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-700'}`}>{row.disabled_at ? t('Disabled', 'معطل') : t('Active', 'نشط')}</span>

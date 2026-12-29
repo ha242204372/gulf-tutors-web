@@ -33,6 +33,32 @@ await call('family',{action:'create',nickname:'amal'},409)
 const [amal,omar]=(await call('workspace')).learners
 assert.equal(amal.nickname,'Amal')
 await call('bookings',{parent_name:'Demo',parent_email:'parent@example.invalid',student_grade:'10',curriculum_slug:'igcse'},201)
+{
+ // Sign-up details and the student profile that fills in a request.
+ const profile={curriculum:'igcse',grade:'g9-10',subjects:['maths','physics'],times:['evening','weekend']}
+ const update=(more,status=200)=>call('family',{action:'update',id:amal.id,nickname:'Amal',profile:{...profile,...more}},status)
+ for(const wrong of [{curriculum:'constructor'},{grade:'g1'},{subjects:[]},{subjects:['quran']},{subjects:['maths','maths']},{subjects:'maths'},{times:['midnight']},{subjects:['other']},{curriculum:'other',subjects:['other'],other_subject:'French'}])await update(wrong,400)
+ await call('family',{action:'update',id:amal.id,nickname:'Omar',profile},409)
+ await call('family',{action:'update',id:amal.id,nickname:'Amal'},400)
+ await update({})
+ const kept=(await call('workspace')).learners[0]
+ assert.deepEqual([kept.curriculum,kept.grade,kept.subjects,kept.study_times,kept.other_subject],['igcse','g9-10',['maths','physics'],['evening','weekend'],null])
+ assert.deepEqual((await call('market')).learners[0],kept)
+ await call('family',{action:'rename',id:amal.id,nickname:'Amal'})
+ assert.equal((await call('workspace')).learners[0].curriculum,'igcse')
+ const account={role:'parent',password,action:'register',email:'mona@example.invalid',name:' Mona ',whatsapp:'+966501234567'}
+ cookie='';await call('account',{...account,whatsapp:'0501234567'},400)
+ await call('account',{...account,name:'<b>'},400)
+ await call('account',account)
+ assert.deepEqual((({display_name,whatsapp})=>[display_name,whatsapp])((await call('workspace')).user),['Mona','+966501234567'])
+ await update({},403)
+ await call('settings',{action:'profile',name:'Mona',avatar:null})
+ assert.equal((await call('workspace')).user.whatsapp,'+966501234567')
+ await call('settings',{action:'profile',name:'Mona',avatar:null,whatsapp:'+971501234567'})
+ assert.equal((await call('workspace')).user.whatsapp,'+971501234567')
+ cookie=parent
+ console.log('PASS parent sign-up details and student profiles')
+}
 const goalRequest={learner:amal.id,action:'create',curriculum:'igcse',subject:'maths',grade:'g9-10',goal:'exam',female:true,budget:800,currency:'SAR',sessions:8,slot:new Date(Math.ceil(Date.now()/3600000+48)*3600000)}
 await call('market',{...goalRequest,exam:'2020-01-01'},400)
 await call('market',{...goalRequest,target:'101%'},400)
@@ -41,6 +67,7 @@ await call('market',{...goalRequest,screening:'How will you diagnose learning ga
 const savedGoal=(await call('market')).requests[0]
 assert.equal(savedGoal.city,'Dammam');assert.equal(savedGoal.board,'Edexcel')
 assert.equal(savedGoal.target_grade,'A*')
+assert.deepEqual(savedGoal.study_times,['evening','weekend'])
 assert.equal(savedGoal.exam_date,examDay)
 console.log('PASS exam date and target grade')
 const id=(await call('market')).requests[0].id
@@ -53,6 +80,12 @@ await call('market',{action:'publish',id})
 cookie=tutor;assert.equal((await call('market')).requests.length,0)
 cookie=admin;await call('review',{kind:'application',id:app,previous:'pending',status:'accepted'})
 cookie=tutor;assert.equal((await call('market')).requests.length,1)
+{
+ // The tutor sees the study times, never the student.
+ const seen=await call('market')
+ assert.deepEqual(seen.requests[0].study_times,['evening','weekend'])
+ assert.equal(seen.requests[0].learner_id,null);assert.equal(seen.learners.length,0);assert(!JSON.stringify(seen).includes('Amal'))
+}
 assert((await call('alerts')).items.some(a=>a.kind==='match'&&a.ref===id))
 await call('hub/status',undefined,403)
 cookie=admin

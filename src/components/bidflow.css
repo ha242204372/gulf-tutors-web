@@ -68,7 +68,7 @@
 .bf-form :is(legend,label>span){display:block;font-weight:700;margin-bottom:9px;font-size:15px}
 .bf-chips{display:flex;flex-wrap:wrap;gap:8px}
 .bf-chips label{position:relative;cursor:pointer}
-.marketplace .bf-chips input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;min-height:0;cursor:pointer}
+:is(.marketplace,.students) .bf-chips input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;min-height:0;cursor:pointer}
 .bf-chips label>span{margin:0;min-height:44px;display:flex;align-items:center;padding:8px 18px;border-radius:99px;border:1px solid var(--vz-border-strong);background:var(--vz-surface);color:var(--vz-text);font-weight:600}
 .bf-chips label:hover>span{border-color:var(--vz-accent)}
 .bf-chips input:checked+span{background:var(--vz-accent);border-color:var(--vz-accent);color:var(--vz-accent-text)}
@@ -98,3 +98,12 @@
 .desk-more>summary.on{background:var(--vz-accent);color:var(--vz-accent-text)}
 .desk-more>div{position:absolute;inset-inline-end:0;top:calc(100% + 6px);z-index:30;display:grid;min-width:210px;padding:8px;border:1px solid var(--vz-border);border-radius:16px;background:var(--vz-surface);box-shadow:0 18px 40px -16px rgba(15,23,42,.35)}
 .glass nav .desk-more>div button{width:100%;flex-direction:row;justify-content:flex-start;border-radius:10px;font-size:14px;padding:8px 12px;gap:10px}
+/* Student profiles */
+.bf-hint{margin:-5px 0 9px}
+.bf-times{margin-top:10px}
+.bf-from{padding:14px 18px;border-radius:14px;background:var(--vz-surface-2)}
+.bf .bf-error{padding:12px 14px;border-radius:12px;background:#fef2f2;color:#991b1b}
+/* Phone number with its country code. Numbers read left to right in both languages. */
+.vz-phone{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px}
+.si-field .vz-phone select{min-height:50px;padding:0 10px;font-size:16px;font-weight:400;color:var(--vz-text);background:var(--vz-surface);border:1px solid color-mix(in srgb,var(--vz-text-2) 65%,var(--vz-surface));border-radius:12px}
+[dir=rtl] .si-field .vz-phone input{text-align:left}

@@ -6,19 +6,22 @@ import {RequestTable} from './RequestTable'
 import {HowBidding,RequestCard,Steps,useNames} from './BidFlow'
 import {answered,bookedBid,isLapsed,isLive,isOver,isStale,liveAward,nextStep,when} from '../lib/bidFlow'
 import './bids.css'
+import {Chips} from './Chips'
+import {studentLine,subjectName} from './Students'
+import {isComplete,timeName,type Student} from '../lib/student'
 import {Intro} from './Materials'
 import {RequestDates} from './Planner'
 import {useEffect,useState,type ReactNode} from 'react'
 import {useApp} from '../context/AppContext'
 import {curricula,gradesByCurriculum,subjectsByCurriculum,type CurriculumId,type SubjectId,type GradeId} from '../data/tutors'
 type Offer={mine?:boolean,assessed?:boolean,paid?:string,awarded?:string,acceptBy?:string,accepted?:string,declined?:string,notSelected?:string,checks:string[],invited?:string,started?:string,promoted:boolean,diagnostic?:string,verified:boolean,rating?:number,milestones?:{week:number,objective:string,demo?:boolean,hold?:{amount:number,state:'funded'|'review'|'disputed'|'released'|'refunded',reason?:string,until?:string},evidence?:string,approved?:string}[],weekly?:string[],intro?:string,profile?:string,id:string,name:string,country:string,experience:number,plan:string,amount:number,shortlisted:boolean,booked:boolean}
-export type RequestRow={saved:boolean,other_curriculum?:string,other_subject?:string,screening?:string,baseline?:string,min_budget?:number,city?:string,board?:string,learner_id?:string,cancelled?:boolean,target_grade?:string,exam_date?:string,id:string,curriculum:CurriculumId,subject:SubjectId,grade:GradeId,goal:string,state:string,first_slot:string,sessions:number,budget:number,currency:string,female_only:boolean,offers:Offer[]}
+export type RequestRow={saved:boolean,study_times?:string[],other_curriculum?:string,other_subject?:string,screening?:string,baseline?:string,min_budget?:number,city?:string,board?:string,learner_id?:string,cancelled?:boolean,target_grade?:string,exam_date?:string,id:string,curriculum:CurriculumId,subject:SubjectId,grade:GradeId,goal:string,state:string,first_slot:string,sessions:number,budget:number,currency:string,female_only:boolean,offers:Offer[]}
 type Act=(body:object)=>void
 const pages=['new','bids']
 export function Market({inside=false}:{inside?:boolean}){
  const {t,language,currency}=useApp(),names=useNames()
  const tr=(en:string,ar:string)=>language==='ar'?ar:en
- const [students,setStudents]=useState<{id:string,nickname:string}[]>([])
+ const [students,setStudents]=useState<Student[]>([])
  const [role,setRole]=useState<string>(),[rows,setRows]=useState<RequestRow[]>([]),[busy,wait]=useState(false),[notice,msg]=useState('')
  const [page,turn]=useState(()=>location.hash.split('/')[1]||'')
  const [zone,setZone]=useState(currency==='AED'?'Dubai':'Riyadh')
@@ -29,7 +32,7 @@ export function Market({inside=false}:{inside?:boolean}){
  // A link may carry the request, or one of its bids (notifications do).
  const row=page&&!pages.includes(page)?rows.find(r=>r.id===page||r.offers.some(b=>b.id===page)):undefined
  const at=(iso:string)=>when(iso,language,zone)
- function fill(data:{setup:Setup,remaining?:number,role?:string,requests:RequestRow[],learners?:{id:string,nickname:string}[]}){
+ function fill(data:{setup:Setup,remaining?:number,role?:string,requests:RequestRow[],learners?:Student[]}){
   configure(data.setup||{demo:false,video:false,payments:'off',fee:0});balance(data.remaining??0);setRole(data.role||'');setRows(data.requests);setStudents(data.learners||[])
  }
  useEffect(()=>{
@@ -75,7 +78,7 @@ export function Market({inside=false}:{inside?:boolean}){
  return <section id="jobs" className={'marketplace job-page bf'+(inside?'':' public')}><div className={inside?'':'job-width'}>
  {posting?<>
   <div className="bf-head"><h1>{tr('Post a request','أضف طلباً')}</h1><a className="bf-link" href="#jobs">{tr('Cancel','إلغاء')}</a></div>{status}
-  <PostRequest {...{students,zone,setZone,busy,act,msg}}/>
+  <PostRequest key={location.hash} {...{students,zone,setZone,busy,act,msg}}/>
  </>:page&&!pages.includes(page)?<>
   <a className="bf-link" href="#jobs">{tr('←','→')}&nbsp;{parent?tr('My requests','طلباتي'):teacher?tr('All jobs','كل الطلبات'):tr('All requests','كل الطلبات')}</a>
   {status}{row?<Detail key={row.id} row={row} {...{role,setup,busy,act,msg,zone,setZone,sort,sortBy,student,tr,at}} refresh={()=>void load()}/>:!busy&&<p>{tr('This request is no longer available.','هذا الطلب لم يعد متاحاً.')}</p>}
@@ -103,7 +106,7 @@ function Detail({row:v,msg,zone,setZone,sort,sortBy,student,...tools}:Tools&{row
   const bids=[...v.offers].sort((a,b)=>sort==='price'?a.amount-b.amount:sort==='rating'?Number(b.rating||0)-Number(a.rating||0):sort==='years'?b.experience-a.experience:Number(b.shortlisted)-Number(a.shortlisted)||score(b)-score(a))
   const others=booked?bids.filter(b=>b!==booked):[]
   const goal:Record<string,string>={exam:tr('Exam preparation','الاستعداد للاختبار'),revision:tr('Mock exam review','مراجعة الاختبار التجريبي'),foundation:tr('Build foundations','تأسيس المهارات')}
-  const facts=[[tr('First lesson','أول حصة'),at(v.first_slot)],[tr('Lessons','الحصص'),v.sessions+' '+tr('in four weeks','في أربعة أسابيع')],[tr('Budget','الميزانية'),v.currency+' '+(v.min_budget?v.min_budget+' – ':'')+v.budget],[tr('Goal','الهدف'),goal[v.goal]],[tr('Student','الطالب'),parent&&student(v.learner_id)],[tr('Score','الدرجة'),[v.baseline,v.target_grade].filter(Boolean).join(' → ')],[tr('Exam','الاختبار'),v.exam_date&&new Date(v.exam_date).toLocaleDateString(language==='ar'?'ar-SA-u-ca-gregory':'en-GB',{dateStyle:'medium',timeZone:'UTC'})],[tr('City','المدينة'),v.city],[tr('Tutor','المعلم'),v.female_only&&tr('Female only','معلمة فقط')]].filter(f=>f[1]) as [string,ReactNode][]
+  const facts=[[tr('First lesson','أول حصة'),at(v.first_slot)],[tr('Lessons','الحصص'),v.sessions+' '+tr('in four weeks','في أربعة أسابيع')],[tr('Budget','الميزانية'),v.currency+' '+(v.min_budget?v.min_budget+' – ':'')+v.budget],[tr('Goal','الهدف'),goal[v.goal]],[tr('Student','الطالب'),parent&&student(v.learner_id)],[tr('Score','الدرجة'),[v.baseline,v.target_grade].filter(Boolean).join(' → ')],[tr('Exam','الاختبار'),v.exam_date&&new Date(v.exam_date).toLocaleDateString(language==='ar'?'ar-SA-u-ca-gregory':'en-GB',{dateStyle:'medium',timeZone:'UTC'})],[tr('Best study time','أفضل وقت للدراسة'),v.study_times?.map(x=>timeName(x,tr)).join(tr(', ','، '))],[tr('City','المدينة'),v.city],[tr('Tutor','المعلم'),v.female_only&&tr('Female only','معلمة فقط')]].filter(f=>f[1]) as [string,ReactNode][]
   const unclassified=(v.curriculum as string)==='other'||(v.subject as string)==='other'
   const here=next.href==='#jobs/'+v.id
   return <>
@@ -177,15 +180,27 @@ function BidCard({v,b,award,...tools}:Tools&{v:RequestRow,b:Offer,award?:Offer})
     <button className={b.shortlisted?'bf-link':'bf-btn quiet'} disabled={busy} onClick={()=>act({action:'shortlist',id:v.id,offer:b.id})}>{b.shortlisted?tr('Remove from shortlist','إزالة من القائمة'):tr('Shortlist','أضف للقائمة المختصرة')}</button></>}
   </div></article>
 }
-function Chips({name,legend,options,value,change}:{name:string,legend:string,options:[string,string][],value:string,change:(v:string)=>void}){
- return <fieldset><legend>{legend}</legend><div className="bf-chips">{options.map(([k,label])=><label key={k}><input type="radio" name={name} value={k} required checked={value===k} onChange={()=>change(k)}/><span>{label}</span></label>)}</div></fieldset>
-}
-function PostRequest({students,zone,setZone,busy,act,msg}:{students:{id:string,nickname:string}[],zone:string,setZone:(s:string)=>void,busy:boolean,act:Act,msg:(s:string)=>void}){
+function PostRequest({students,zone,setZone,busy,act,msg}:{students:Student[],zone:string,setZone:(s:string)=>void,busy:boolean,act:Act,msg:(s:string)=>void}){
  const {t,language,finder,currency}=useApp()
  const tr=(en:string,ar:string)=>language==='ar'?ar:en
- const [cur,choose]=useState<string>(finder.curriculum||''),[subject,study]=useState<string>(finder.subject||''),[grade,level]=useState<string>(finder.grade||''),[goal,aim]=useState('exam'),[learner,who]=useState(students.length===1?students[0].id:'')
+ const [cur,choose]=useState<string>(finder.curriculum||''),[subject,study]=useState<string>(finder.subject||''),[grade,level]=useState<string>(finder.grade||''),[goal,aim]=useState('exam'),[learner,who]=useState('')
+ const [course,nameCourse]=useState(''),[topic,nameTopic]=useState(''),[full,showAll]=useState(false)
+ const child=students.find(s=>s.id===learner)
+ // A complete profile answers curriculum, class and subjects. "Change" opens every choice again.
+ const short=isComplete(child)&&!full
  const [step,move]=useState(1),[budget,quote]=useState(800),[volume,lessons]=useState('8')
- useEffect(()=>{if(students.length===1)who(students[0].id)},[students])
+ function selectStudent(id:string){
+  who(id);showAll(false)
+  const s=students.find(v=>v.id===id)
+  if(!s||!isComplete(s))return
+  choose(s.curriculum!);level(s.grade!);nameCourse(s.other_curriculum||'');nameTopic(s.other_subject||'')
+  study(s.subjects!.length===1?s.subjects![0]:s.subjects!.includes(subject)?subject:'')
+ }
+ // The link from a student's card names the student. With one student there is nothing to ask.
+ useEffect(()=>{
+  const first=students.length===1?students[0]:students.find(s=>s.id===location.hash.split('/')[2])
+  if(!learner&&first)selectStudent(first.id)
+ },[students])
  const other=cur==='other',known=cur as CurriculumId
  const question=tr('How will you find and fix my child’s weakest topic?','كيف ستحدد أضعف موضوع لدى طفلي وتعالجه؟')
  function swap(v:string){choose(v);const next=v as CurriculumId;if(v==='other')study('other');else if(!subjectsByCurriculum[next].includes(subject as SubjectId))study('');if(!gradesByCurriculum[v==='other'?'igcse':next].includes(grade as GradeId))level('')}
@@ -194,23 +209,26 @@ function PostRequest({students,zone,setZone,busy,act,msg}:{students:{id:string,n
   if(step===1){msg('');move(2);window.scrollTo(0,0);return}
   const d=Object.fromEntries(new FormData(e.currentTarget)) as Record<string,string>
   if(!d.slot){msg(tr('Choose the day and time of the first lesson.','اختر يوم ووقت أول حصة.'));window.scrollTo(0,0);return}
-  act({action:'create',curriculum:cur,subject,grade,goal,learner:learner||undefined,other_curriculum:d.other_curriculum,other_subject:d.other_subject,baseline:d.baseline,target:d.target,board:cur==='igcse'?d.board:'',city:d.city,screening:d.screening?.trim()||question,female:!!d.female,sessions:Number(volume),budget,currency,zone,exam:d.exam,slot:d.slot+(zone==='Dubai'?'+04:00':'+03:00')})
+  act({action:'create',curriculum:cur,subject,grade,goal,learner:learner||undefined,other_curriculum:course,other_subject:topic,baseline:d.baseline,target:d.target,board:cur==='igcse'?d.board:'',city:d.city,screening:d.screening?.trim()||question,female:!!d.female,sessions:Number(volume),budget,currency,zone,exam:d.exam,slot:d.slot+(zone==='Dubai'?'+04:00':'+03:00')})
  }
  return <form className="bf-card bf-form" onSubmit={submit}>
   <p className="bf-mute">{tr('Step','الخطوة')} {step} / 2</p>
   <div className="bf-form" hidden={step!==1} style={step!==1?{display:'none'}:undefined}>
-   {students.length>1&&<Chips name="learner" legend={tr('Who is it for?','لمن الطلب؟')} value={learner} change={who} options={students.map(s=>[s.id,s.nickname])}/>}
-   <Chips name="curriculum" legend={t.finder.curriculum} value={cur} change={swap} options={[...curricula.map(v=>[v,t.curricula[v]] as [string,string]),['other',tr('Other','أخرى')]]}/>
+   {students.length>1&&<Chips name="learner" legend={tr('Who is it for?','لمن الطلب؟')} value={learner} change={selectStudent} options={students.map(s=>[s.id,s.nickname])}/>}
+   {!isComplete(child)&&<p className="bf-mute">{students.length?child&&tr('Tip: save the class and subjects once, and this step is filled in for you. ','نصيحة: احفظ الصف والمواد مرة واحدة لتُملأ هذه الخطوة تلقائياً. '):tr('Tip: add the student once, and this step is filled in for you. ','نصيحة: أضف الطالب مرة واحدة لتُملأ هذه الخطوة تلقائياً. ')}{(!students.length||child)&&<a className="bf-link" href={'#dashboard/family'+(child?'/'+child.id:'')}>{child?tr('Add class and subjects','أضف الصف والمواد'):tr('Add a student','أضف طالباً')}</a>}</p>}
+   {short&&<><div className="bf-line bf-from"><div><b>{child!.nickname}</b><p className="bf-mute">{studentLine(child!,t)}</p></div><button type="button" className="bf-link" onClick={()=>showAll(true)}>{tr('Change','تغيير')}</button></div>
+    <Chips name="subject" legend={t.finder.subject} value={subject} change={study} options={child!.subjects!.map(v=>[v,subjectName(v,child!,t)])}/></>}
+   {!short&&<><Chips name="curriculum" legend={t.finder.curriculum} value={cur} change={swap} options={[...curricula.map(v=>[v,t.curricula[v]] as [string,string]),['other',tr('Other','أخرى')]]}/>
    {cur&&!other&&<Chips name="subject" legend={t.finder.subject} value={subject} change={study} options={[...subjectsByCurriculum[known].map(v=>[v,t.subjects[v]] as [string,string]),['other',tr('Other','أخرى')]]}/>}
-   {other&&<label><span>{tr('Which course?','أي منهج؟')}</span><input name="other_curriculum" required maxLength={120}/></label>}
-   {(other||subject==='other')&&<label><span>{tr('Which subject?','أي مادة؟')}</span><input name="other_subject" required maxLength={120}/></label>}
-   {cur&&<Chips name="grade" legend={t.finder.grade} value={grade} change={level} options={gradesByCurriculum[other?'igcse':known].map(v=>[v,t.grades[v]])}/>}
+   {other&&<label><span>{tr('Which course?','أي منهج؟')}</span><input name="other_curriculum" required maxLength={120} value={course} onChange={e=>nameCourse(e.target.value)}/></label>}
+   {(other||subject==='other')&&<label><span>{tr('Which subject?','أي مادة؟')}</span><input name="other_subject" required maxLength={120} value={topic} onChange={e=>nameTopic(e.target.value)}/></label>}
+   {cur&&<Chips name="grade" legend={t.finder.grade} value={grade} change={level} options={gradesByCurriculum[other?'igcse':known].map(v=>[v,t.grades[v]])}/>}</>}
    <Chips name="goal" legend={tr('Goal','الهدف')} value={goal} change={aim} options={[['exam',tr('Exam preparation','الاستعداد للاختبار')],['revision',tr('Mock exam review','مراجعة الاختبار التجريبي')],['foundation',tr('Build foundations','تأسيس المهارات')]]}/>
   </div>
   <div className="bf-form" hidden={step!==2} style={step!==2?{display:'none'}:undefined}>
    <Chips name="sessions" legend={tr('Lessons in four weeks','الحصص في أربعة أسابيع')} value={volume} change={lessons} options={['4','8','12','16'].map(n=>[n,n])}/>
    <label><span>{tr('Your highest budget for these lessons','أعلى ميزانية لهذه الحصص')} · {currency}</span><input name="budget" type="number" min="50" max="30000" required={step===2} value={budget||''} onChange={e=>quote(Number(e.target.value))}/><small className="bf-mute">{currency} {(budget/Number(volume)).toFixed(2)} / {tr('lesson','حصة')}</small></label>
-   <div><span style={{fontWeight:700}}>{tr('First lesson (free assessment)','أول حصة (تقييم مجاني)')}</span><RequestDates zone={zone} z={setZone} ar={language==='ar'}/></div>
+   <div><span style={{fontWeight:700}}>{tr('First lesson (free assessment)','أول حصة (تقييم مجاني)')}</span>{!!child?.study_times?.length&&<p className="bf-mute">{child.nickname}: {child.study_times.map(v=>timeName(v,tr)).join(tr(', ','، '))}</p>}<RequestDates zone={zone} z={setZone} ar={language==='ar'}/></div>
    <label><input type="checkbox" name="female" defaultChecked={finder.femaleOnly}/> {tr('Female tutor only','معلمة فقط')}</label>
    <details><summary>{tr('More details (optional)','تفاصيل أكثر (اختياري)')}</summary><div className="bf-two">
     <label><span>{tr('Score now','الدرجة الحالية')}</span><input name="baseline" placeholder="C, 6, 65%" pattern="A[*]|[A-F]|[0-9]{1,2}%?|100%?" maxLength={5}/></label>
