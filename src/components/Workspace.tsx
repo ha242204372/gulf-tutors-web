@@ -8,7 +8,7 @@ import {subjectsByCurriculum,type CurriculumId} from '../data/tutors'
 import {Homework,type Work} from './Homework'
 import {Materials} from './Materials'
 import {VerifyLink,Replace} from './Growth'
-import {Recovery} from './Alerts'
+import {SignIn} from './SignIn'
 import {AccountSettings} from './AccountSettings'
 import {ForcePasswordChange} from './ForcePasswordChange'
 import {ImpersonationBanner} from './ImpersonationBanner'
@@ -18,9 +18,9 @@ import {Package} from './Package'
 import {Archive} from './Board'
 import {Lesson} from './Lesson'
 import {Calendar} from './Profile'
-import {useEffect,useState} from 'react'
+import {useEffect,useRef,useState} from 'react'
 import {useApp} from '../context/AppContext'
-import {Modal} from './Modal'
+import {authView,openSignIn,takeNext} from '../lib/signin'
 type Item={attendance_auto?:boolean,learner_id?:string,attendance?:string,subject?:string,homework?:Work,teacher_slug?:string,stars?:number,order_id?:string,paired:boolean,account_id?:string,teacher_name?:string,intro_time?:string,strengths?:string,next_steps?:string,id:string,status:string,parent_name?:string,parent_email?:string,parent_whatsapp?:string,student_grade?:string,curriculum_slug?:string,notes?:string,full_name?:string,email?:string,whatsapp?:string,qualifications?:string,subjects?:string[],demo_availability?:string,years_experience?:number,curricula?:string[]}
 export type Data={learners:{id:string,nickname:string}[],feedback:{booking_id:string,comment_text:string,stars:number,moderation:string}[],agreements:{id:string,full_name:string,plan:string,grade:string,subject:string,curriculum:string,currency:string,sessions:number,amount:number,ready:boolean}[],mode:string,currencies:string[],user?:{id?:string,impersonator_id?:string|null,must_change_password?:boolean,email:string,role:string,display_name?:string,avatar?:string,demoMode?:boolean,verified_at?:string,wa?:boolean},bookings:Item[],applications:Item[],enabled:boolean,packages:{sessions_per_month:number|null,id:string,name_en:string,name_ar:string,price_sar:string,price_aed:string}[],orders:{slug?:string,held?:boolean,closed?:boolean,refunded?:number,document_id?:string,refund_documents?:string[],offer_id?:string,lesson_count:number,used:number,name_en:string,name_ar:string,environment:string,created_at:string,package_id:string,issued_at?:string,id:string,amount_minor:number,currency:string,status:string,checkout_url?:string}[]}
 const labels:Record<string,string>={pending:'بانتظار المراجعة',contacted:'تم التواصل',scheduled:'تمت الجدولة',closed:'مغلق',accepted:'مقبول',reviewing:'قيد المراجعة',rejected:'مرفوض',admin:'مشرف',parent:'ولي الأمر',tutor:'معلم',open:'مفتوح',paid:'مدفوع'}
@@ -28,13 +28,12 @@ export function Workspace({onSession}:{onSession?:(signedIn:boolean)=>void}){
  const {language,currency}=useApp()
  const [calendarZone,setCalendarZone]=useState(currency==='AED'?'Dubai':'Riyadh')
  const ar=language==='ar',t=(en:string,arab:string)=>ar?arab:en,l=(v:string)=>ar?labels[v]||v:v
- const [recovery,recover]=useState(()=>location.hash.startsWith('#reset/')?location.hash.slice(7):'')
- useEffect(()=>{if(recovery&&location.hash.startsWith('#reset/'))history.replaceState(null,'',location.pathname+location.search)},[recovery])
- const [open,show]=useState(location.hash==='#account'),[register,reg]=useState(false),[busy,wait]=useState(false),[error,fail]=useState(''),[data,set]=useState<Data>()
+ // `ready` is false until the server has said who is signed in, so no page guesses it.
+ const [ready,settle]=useState(false),[expired,expire]=useState(false),[busy,wait]=useState(false),[error,fail]=useState(''),[data,set]=useState<Data>()
  const [hash,route]=useState(location.hash)
  // Requests and bids open inside the dashboard for anyone with an account.
  const jobs=hash.startsWith('#jobs')&&!!data?.user
- const dashboard=hash.startsWith('#dashboard')||jobs
+ const dashboard=hash.startsWith('#dashboard')||jobs,auth=authView(hash)
  const tab=jobs?'jobs':hash.split('/')[1]?.split('?')[0]||'home'
  function go(key:string){location.hash=['jobs','academy'].includes(key)?key:'dashboard/'+key}
  useEffect(()=>{const changed=()=>{route(location.hash);if(location.hash.startsWith('#dashboard'))window.scrollTo(0,0)};window.addEventListener('hashchange',changed);return()=>window.removeEventListener('hashchange',changed)},[])
@@ -45,6 +44,15 @@ export function Workspace({onSession}:{onSession?:(signedIn:boolean)=>void}){
  const learners=data?.learners||[]
  const active=learners.find(s=>s.id===filterStudent)
  const visible=(data?.bookings||[]).filter(b=>!active||b.learner_id===active.id)
+ const turn=useRef(0),known=useRef(false),entering=useRef(false)
+ // Only the newest answer counts: a slow one from before a sign-in must not sign the user out again.
+ function apply(mine:number,next:Data){
+  if(mine!==turn.current)return
+  if(next.user)expire(false)
+  else if(known.current)expire(true)
+  known.current=!!next.user
+  set(next);settle(true)
+ }
  async function run(path='workspace',body?:unknown){
   wait(true);fail('');note('')
   const request=async(url:string,values?:unknown)=>{
@@ -56,25 +64,43 @@ export function Workspace({onSession}:{onSession?:(signedIn:boolean)=>void}){
    return res.json()
   }
   try{
-   const result=await request(path,body)
-   if(result.url){location.assign(result.url);return}
-   set(body?await request('workspace'):result)
-   if(path==='logout'){location.hash='top';set(undefined)}
-   if(path==='account'){show(false);if(!hash.startsWith('#academy')&&!hash.startsWith('#jobs'))go(tab==='orders'?'orders':'home')}
-   if(path==='verify')note(result.status)
-   
+   if(body){
+    const result=await request(path,body)
+    if(result.url){location.assign(result.url);return}
+    if(path==='verify')note(result.status)
+    if(path==='logout'){known.current=false;location.hash='top'}
+   }
+   const mine=++turn.current
+   apply(mine,await request('workspace'))
    if(path==='calendar'||path==='review'||path==='family')note(t('Changes saved','تم الحفظ'))
    if(body) window.dispatchEvent(new Event('session-change'))
   }catch(e){const failed=e instanceof Error&&e.message.startsWith('payment ')?e.message.slice(8):null
-   if(failed!==null&&path==='checkout')void request('workspace').then(set).catch(()=>{})
-   fail(failed!==null?t('The payment page could not be opened. You were not charged.','تعذر فتح صفحة الدفع. لم يتم خصم أي مبلغ.')+(failed?' Moyasar: '+failed:''):String(e).includes('401')?t('Check your email and password.','تحقق من بيانات الدخول.'):String(e).includes('409')?t('Already submitted or changed. Refresh to check.','سبق الإرسال أو التعديل. حدّث الصفحة.'):t('Request unavailable. Check the API and try again.','الخدمة غير متاحة. حاول مجدداً.'))}
-  finally{wait(false);settle(true)}
+   // A refused action can mean the session ended. Asking again shows the sign-in page if it did.
+   if(failed!==null&&path==='checkout'||body&&/40[13]/.test(String(e))){const mine=++turn.current;void request('workspace').then(v=>apply(mine,v)).catch(()=>{})}
+   fail(failed!==null?t('The payment page could not be opened. You were not charged.','تعذر فتح صفحة الدفع. لم يتم خصم أي مبلغ.')+(failed?' Moyasar: '+failed:''):String(e).includes('409')?t('Already submitted or changed. Refresh to check.','سبق الإرسال أو التعديل. حدّث الصفحة.'):t('Request unavailable. Check the API and try again.','الخدمة غير متاحة. حاول مجدداً.'))}
+  finally{wait(false)}
  }
- const [settled,settle]=useState(false)
- useEffect(()=>{if(settled)onSession?.(!!user)},[settled,!!user])
- useEffect(()=>{void run()},[dashboard])
- useEffect(()=>{const start=()=>show(true);window.addEventListener('account-open',start);return()=>window.removeEventListener('account-open',start)},[])
- useEffect(()=>{if(open||tab==='orders')void run()},[open,hash])
+ useEffect(()=>{if(ready||error)onSession?.(!!user)},[ready,error,!!user])
+ useEffect(()=>{void run()},[dashboard,dashboard?hash:''])
+ useEffect(()=>{const start=()=>openSignIn();window.addEventListener('account-open',start);return()=>window.removeEventListener('account-open',start)},[])
+ // The dashboard needs an account, and the sign-in page is not for someone who is already in.
+ useEffect(()=>{
+  if(!ready)return
+  if(dashboard&&!user)openSignIn(true)
+  // Read from the address bar: `auth` can be one step behind it here.
+  const page=authView(location.hash)
+  if((page==='signin'||page==='signup')&&user&&!entering.current)location.replace(takeNext()||'#dashboard/home')
+ },[ready,user,dashboard,auth])
+ async function entered(created?:string){
+  entering.current=true
+  // A new tutor's first step is the application. Everyone else goes back to where they were.
+  // Other pages listen for session-change and may move on from here, so the page is set first.
+  await run()
+  const next=takeNext()
+  location.replace(created==='tutor'?'#apply':next||'#dashboard/home')
+  window.dispatchEvent(new Event('session-change'))
+  entering.current=false
+ }
  function queue(rows:Item[],kind:string){
   const booking=kind==='booking'
   return <section><h3>{booking?t('Lessons and assessments','الحصص والتقييمات'):t('Tutor applications','طلبات المعلمين')} · {rows.length}</h3>
@@ -121,13 +147,13 @@ export function Workspace({onSession}:{onSession?:(signedIn:boolean)=>void}){
  }
  return <>
  {user?.impersonator_id&&<ImpersonationBanner email={user.email} ar={ar}/>}
- {user?.must_change_password&&<ForcePasswordChange ar={ar} refresh={()=>run()}/>}
+ {user?.must_change_password&&<ForcePasswordChange ar={ar} refresh={()=>void run()} leave={()=>void run('logout',{})}/>}
  {hash.startsWith('#academy')&&<Academy key={user?.email} ar={ar} role={user?.role} learners={learners}/>}
  <VerifyLink ar={ar}/>
- {recovery&&<Recovery ar={ar} reset={recovery==='request'?'':recovery} close={()=>{if(recovery!=='request'){location.hash='account';location.reload()}else{recover('');show(true)}}}/>}
- {dashboard&&
- <Desk data={user?data:undefined} busy={busy} run={run} tab={tab} go={go} login={()=>show(true)}>
- {error&&!open&&<p role="alert">{error}</p>}
+ {auth?<SignIn view={auth} hash={hash} expired={expired} done={entered}/>:!dashboard?null:
+ !user?<div className="si-wait">{error?<><p role="alert">{t('The server is not responding.','الخادم لا يستجيب.')}</p><button className="si-submit" disabled={busy} onClick={()=>run()}>{t('Try again','حاول مجدداً')}</button></>:<p role="status">{t('Loading your dashboard…','جارٍ تحميل لوحتك…')}</p>}</div>:
+ user.must_change_password?null:<Desk data={data} busy={busy} run={run} tab={tab} go={go} login={()=>openSignIn()}>
+ {error&&<p role="alert">{error}</p>}
  {jobs&&<div><Market inside/></div>}
  {user&&data&&!jobs&&<div className="mq-account">
  {notice&&<p role="status">{notice}</p>}
@@ -148,18 +174,7 @@ export function Workspace({onSession}:{onSession?:(signedIn:boolean)=>void}){
  {tab==='applications'&&user.role!=='parent'&&queue(data.applications,'application')}
  </div>}
  </Desk>}
-  <Modal wide={!!user} open={open} onClose={()=>{show(false);fail('')}} title={user?(admin?t('Admin dashboard','لوحة الإدارة'):user.role==='tutor'?t('Tutor studio','مساحة المعلم'):t('Family dashboard','لوحة الأسرة')):register?t('Create account','إنشاء حساب'):t('Sign in','دخول')}>
- <div className="mq-account">
- {error&&<p role="alert" className="text-red-700">{error}</p>}
- {!user?<form onSubmit={e=>{e.preventDefault();void run('account',{...Object.fromEntries(new FormData(e.currentTarget)),action:register?'register':'login'})}}>
- {register&&<label>{t('Account type','نوع الحساب')}<select name="role"><option value="parent">{l('parent')}</option><option value="tutor">{l('tutor')}</option></select></label>}
- <label>{t('Email','البريد الإلكتروني')}<input type="email" name="email" autoComplete="email" required/></label>
- <label>{t('Password · 10 characters minimum','كلمة المرور ١٠ أحرف على الأقل')}<input type="password" name="password" autoComplete={register?'new-password':'current-password'} required minLength={10} maxLength={200}/></label>
- <button disabled={busy}>{register?t('Register','تسجيل'):t('Sign in','دخول')}</button>
- {!register&&<button type="button" onClick={()=>{show(false);recover('request')}}>{t('Forgot password?','نسيت كلمة المرور؟')}</button>}
- <button type="button" onClick={()=>reg(!register)}>{register?t('Already registered?','لديك حساب؟'):t('Create account','إنشاء حساب')}</button></form>
- :<button onClick={()=>{show(false);go('home')}}>{t('My dashboard','لوحة التحكم')}</button>}
- </div></Modal></>
+ </>
 }
 
 

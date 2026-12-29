@@ -8,7 +8,7 @@ export function ImpersonationBanner({email, ar}: {email: string; ar: boolean}) {
   location.reload()
  }
  return (
-  <div role="status" className="fixed inset-x-0 top-0 z-[60] flex flex-wrap items-center justify-between gap-3 border-b border-[var(--vz-border)] bg-[var(--vz-surface-2)] px-4 py-3 text-sm text-[var(--vz-text)]">
+  <div role="status" className="sticky top-0 z-[60] flex flex-wrap items-center justify-between gap-3 border-b border-[var(--vz-border)] bg-[var(--vz-surface-2)] px-4 py-3 text-sm text-[var(--vz-text)]">
    <span className="min-w-0 truncate">
     {t('Acting as', 'تعمل كحساب')} <strong>{email}</strong> {t('(test account)', '(حساب تجريبي)')}
    </span>

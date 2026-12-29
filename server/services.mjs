@@ -78,7 +78,7 @@ export function services(app,query,{random,digest,derive,demand},send){
   demand(typeof token==='string'&&/^[a-f0-9]{64}$/.test(token)&&typeof password==='string'&&password.length>=10&&password.length<=200,400)
   const salt=random(),hash=salt+':'+(await derive(password,salt,64)).toString('hex')
   const rows=await query(`WITH used AS (DELETE FROM password_links WHERE digest=$1 AND expires_at>now() RETURNING owner_id),
-   changed AS (UPDATE accounts SET password_hash=$2 WHERE id IN (SELECT owner_id FROM used) RETURNING id),
+   changed AS (UPDATE accounts SET password_hash=$2,must_change_password=false WHERE id IN (SELECT owner_id FROM used) RETURNING id),
    revoked AS (DELETE FROM sessions WHERE account_id IN (SELECT id FROM changed))
    SELECT id FROM changed`,[digest(token),hash])
   demand(rows.length,400)
