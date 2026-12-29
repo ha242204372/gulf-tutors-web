@@ -6,6 +6,7 @@ export function academy(app,db){
   const invite=uuid(req.query.invite)?req.query.invite:null
   const {rows}=await db.query(`SELECT b.id,b.invite IS NOT NULL AS private_group,CASE WHEN c.creator=$1 THEN b.invite END AS share,c.title,c.overview,b.starts_at,b.capacity,b.price_sar,b.closed,t.full_name,
     (SELECT count(*)::int FROM batch_sessions WHERE batch_id=b.id) lessons,
+    (SELECT max(starts_at) FROM batch_sessions WHERE batch_id=b.id) ends_at,
     b.capacity-(SELECT count(*) FROM batch_enrollments WHERE batch_id=b.id)-(SELECT count(*) FROM seat_reservations WHERE batch_id=b.id AND expires_at>now()) AS remaining,
     (SELECT count(*)::int FROM batch_enrollments WHERE batch_id=b.id) enrolled,
     ARRAY(SELECT learner_id FROM batch_enrollments WHERE batch_id=b.id AND owner_id=$1) mine,
@@ -24,6 +25,7 @@ export function academy(app,db){
   if(u?.role!==(manage?'admin':'parent'))return res.sendStatus(403)
   const range=(x,a,b)=>Number.isInteger(x)&&x>=a&&x<=b
   const client=await db.connect()
+  let state
   try{
    await client.query('BEGIN')
    const q=(s,p)=>client.query(s,p)
@@ -60,10 +62,13 @@ export function academy(app,db){
       if(action!=='join'||b.closed||+b.starts_at<=Date.now())return await reject(409)
       await q('DELETE FROM seat_reservations WHERE batch_id=$1 AND expires_at<=now()',[id])
       const count=(await q('SELECT count(*)::int AS total,bool_or(learner_id=$2) AS mine FROM (SELECT learner_id FROM seat_reservations WHERE batch_id=$1 UNION ALL SELECT learner_id FROM batch_enrollments WHERE batch_id=$1) s',pair)).rows[0]
+      state=b.price_sar?'held':'enrolled'
       if(!count.mine){
        if(b.invite&&count.total>=b.capacity)return await reject(409)
-       if(count.total>=b.capacity)await q('INSERT INTO course_waitlist(batch_id,learner_id,owner_id) VALUES($1,$2,$3) ON CONFLICT DO NOTHING',args)
-       else{
+       if(count.total>=b.capacity){
+        await q('INSERT INTO course_waitlist(batch_id,learner_id,owner_id) VALUES($1,$2,$3) ON CONFLICT DO NOTHING',args)
+        state='waitlist'
+       }else{
         await q('DELETE FROM course_waitlist WHERE batch_id=$1 AND learner_id=$2',pair)
         await q(b.price_sar?"INSERT INTO seat_reservations VALUES($1,$2,$3,now()+interval '15 minutes')":"INSERT INTO batch_enrollments(batch_id,learner_id,owner_id) VALUES($1,$2,$3)",args)
        }
@@ -72,7 +77,7 @@ export function academy(app,db){
     }
    }
    await q('COMMIT')
-   res.json({ok:true})
+   res.json({ok:true,state})
   }catch(e){await client.query('ROLLBACK');throw e}finally{client.release()}
  })
 }

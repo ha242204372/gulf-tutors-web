@@ -50,6 +50,6 @@ export function mapApiTutor(row: ApiTutorRow): Tutor {
     },
     monthlyFromAed: Number(row.monthly_price_aed),
     monthlyFromSar: Number(row.monthly_price_sar),
-    accent: row.accent || '#1B7A5A',
+    accent: 'var(--vz-accent)',
   }
 }

@@ -24,7 +24,7 @@ export function finance(app,db){
  async function tick(){
   if(running)return
   running=true
-  try{for(const work of [reconcile,back.tick,out.tick])await quietly(work);lastCheck=new Date().toISOString()}finally{running=false}
+  try{for(const work of [api.check,reconcile,back.tick,out.tick])await quietly(work);lastCheck=new Date().toISOString()}finally{running=false}
  }
  const pause=Number(process.env.PAYMENT_CHECK_SECONDS)
  setInterval(tick,(pause>=1&&pause<=600?pause:60)*1000).unref()
@@ -88,7 +88,7 @@ export function finance(app,db){
   const [name,vat]=seller()
   res.json({totals,refunds:refundRows,courses,
    payouts:payoutRows.map(({attempt,decided_by,checked_at,...p})=>({...p,iban:['paid','rejected'].includes(p.state)?masked(p.iban):p.iban,sendable:out.sendable(p)})),
-   setup:{payments:api.enabled?api.mode:'off',currencies:api.currencies,webhook:(process.env.MOYASAR_WEBHOOK_SECRET||'').length>=16,lastEvent:event.at,lastCheck,payouts:out.automatic,seller:name,vat:!!vat}})
+   setup:{payments:api.enabled?api.mode:'off',connection:api.health.connection,checkout:api.health.checkout,currencies:api.currencies,webhook:(process.env.MOYASAR_WEBHOOK_SECRET||'').length>=16,lastEvent:event.at,lastCheck,payouts:out.automatic,seller:name,vat:!!vat}})
  })
  app.post('/api/finance',async(req,res)=>{
   const u=req.user,{action,id}=req.body

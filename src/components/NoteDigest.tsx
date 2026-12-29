@@ -32,7 +32,7 @@ export function NoteDigest({notes,ar}:{notes:string,ar:boolean}){
    show(text);set('done')
   }catch{set('failed')}finally{model?.destroy()}
  }
- return <div className="my-3 rounded-xl border border-teal-500/30 p-3 text-sm" aria-live="polite">
+ return <div className="my-3 rounded-xl border border-[var(--vz-border)] p-3 text-sm" aria-live="polite">
  {status==='ready'&&<button type="button" onClick={generate}>{t('Summarize notes on this device','تلخيص الملاحظات على هذا الجهاز')}</button>}
  {status==='busy'&&t('Summarizing…','جارٍ التلخيص…')}
  {status==='done'&&<><b>{t('AI draft · Check against tutor notes','مسودة آلية · راجع ملاحظات المعلم')}</b><p className="whitespace-pre-line" dir="auto">{result}</p></>}

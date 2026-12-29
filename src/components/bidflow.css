@@ -1,0 +1,109 @@
+/* Bidding screens. Colours come from the theme variables only. */
+.bf-steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;list-style:none;margin:14px 0 4px;padding:0}
+.bf-steps li{border-top:4px solid var(--vz-border);padding-top:7px;font-size:12.5px;line-height:1.3;color:var(--vz-text-2)}
+.bf-steps .past{border-color:var(--vz-accent)}
+.bf-steps .now{border-color:var(--vz-highlight,var(--vz-accent));color:var(--vz-text);font-weight:750}
+.bf-steps.off li{border-color:var(--vz-border);font-weight:400;color:var(--vz-text-2)}
+.bf-how{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;list-style:none;margin:28px 0 0;padding:0;counter-reset:how}
+.bf-how li{counter-increment:how;border:1px solid var(--vz-border);background:var(--vz-surface);border-radius:20px;padding:22px}
+.bf-how li:before{content:counter(how);display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--vz-accent);color:var(--vz-accent-text);font-weight:800}
+.bf-how b{display:block;margin:14px 0 6px;font-size:17px;color:var(--vz-text)}
+.bf-how p{font-size:14.5px;line-height:1.6;color:var(--vz-text-2)}
+
+/* Shared by the dashboard home and the request pages. The prefix raises specificity over the older button rules. */
+.bf{color:var(--vz-text);font-size:15px;line-height:1.55}
+.bf h1{font-size:clamp(26px,3.2vw,36px);font-weight:780;letter-spacing:-.025em;line-height:1.2;color:var(--vz-text)}
+.bf h2{font-size:20px;font-weight:750;letter-spacing:-.01em;color:var(--vz-text)}
+.bf h3{font-size:18px;font-weight:720;line-height:1.35;color:var(--vz-text)}
+[dir=rtl] .bf :is(h1,h2,h3){letter-spacing:0}
+.bf .bf-mute{color:var(--vz-text-2);font-size:14.5px}
+.bf-head,.bf-line,.bf-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px 14px}
+.bf-head,.bf-line{justify-content:space-between}
+.bf-head{margin:14px 0 24px}
+.bf-group{margin:0 0 30px}
+.bf-group>.bf-line{margin-bottom:12px}
+.bf .bf-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin:0;padding:9px 20px;border-radius:12px;border:1px solid var(--vz-accent);background:var(--vz-accent);color:var(--vz-accent-text);font-size:15px;font-weight:700;text-decoration:none;cursor:pointer;white-space:nowrap}
+.bf .bf-btn:hover{background:var(--vz-accent-hover);filter:none}
+.bf .bf-btn.quiet{background:transparent;border-color:var(--vz-border-strong);color:var(--vz-text)}
+.bf .bf-btn.quiet:hover{background:var(--vz-surface-2)}
+.bf .bf-btn:disabled{opacity:.5;cursor:not-allowed}
+.bf.bf.bf :is(a,button).bf-link{display:inline-flex;align-items:center;min-height:44px;margin:0;padding:0;border:0;background:none;color:var(--vz-accent-2);font-size:15px;font-weight:700;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.bf .bf-card{border:1px solid var(--vz-border);background:var(--vz-surface);border-radius:18px;padding:20px 22px;margin-bottom:14px;overflow-wrap:anywhere}
+.bf .bf-card.act{border-color:var(--vz-accent)}
+.bf-next{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 16px;margin-top:14px}
+.bf-next>span{font-weight:650}
+.bf-tag{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:99px;background:var(--vz-surface-2);color:var(--vz-text);font-size:13px;font-weight:650}
+.bf-tag.act{background:var(--vz-highlight);color:var(--vz-highlight-text)}
+.bf-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.bf-rows{border:1px solid var(--vz-border);background:var(--vz-surface);border-radius:18px;overflow:hidden}
+.bf .bf-rows>a{display:flex;align-items:center;gap:14px;min-height:58px;padding:12px 20px;color:var(--vz-text);font-weight:650;text-decoration:none}
+.bf-rows>a+a{border-top:1px solid var(--vz-border)}
+.bf-rows>a:hover{background:var(--vz-surface-2)}
+.bf-rows b{min-width:34px;font-size:20px;font-variant-numeric:tabular-nums}
+.bf-rows .zero{color:var(--vz-text-2);font-weight:500}
+.bf-rows svg{margin-inline-start:auto}
+.bf-when{min-width:150px;color:var(--vz-text-2);font-weight:600;font-variant-numeric:tabular-nums}
+.bf-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:14px 22px;margin:18px 0 0}
+.bf-facts dt{font-size:13px;color:var(--vz-text-2)}.bf-facts dd{margin:2px 0 0;font-weight:680}
+.bf-bids{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;align-items:start}
+.bf .bf-bids .bf-card{margin:0}
+.bf .bf-bids .chosen{border:2px solid var(--vz-accent)}
+.bf-price{font-size:22px;font-weight:780;font-variant-numeric:tabular-nums}
+.bf .bf-price small{display:block;font-size:13px;font-weight:500;color:var(--vz-text-2)}
+.bf details>summary{cursor:pointer;min-height:40px;display:flex;align-items:center;font-weight:680;color:var(--vz-accent-2)}
+.bf-plan{margin:4px 0 10px;padding-inline-start:20px;list-style:decimal}
+.bf-actions{margin-top:14px;padding-top:14px;border-top:1px solid var(--vz-border)}
+.bf-actions:empty{display:none}
+.bf .bf-note{border-radius:12px;padding:12px 16px;margin:0 0 16px;background:var(--vz-surface-2);color:var(--vz-text);font-weight:600}
+.bf-tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.bf .bf-tabs button{min-height:42px;margin:0;padding:7px 16px;border-radius:99px;border:1px solid var(--vz-border-strong);background:var(--vz-surface);color:var(--vz-text);font-weight:650}
+.bf .bf-tabs button[aria-pressed=true]{background:var(--vz-accent);border-color:var(--vz-accent);color:var(--vz-accent-text)}
+.bf .bf-line>select{width:auto}
+.bf table :is(td,th){white-space:normal}
+.bf table :is(a,button){white-space:nowrap;overflow-wrap:normal}
+.bf .bf-price{text-align:end}
+/* Tap-to-choose form */
+.bf-form{display:grid;gap:24px;max-width:760px}
+.bf-form fieldset{border:0;margin:0;padding:0;min-width:0}
+.bf-form :is(legend,label>span){display:block;font-weight:700;margin-bottom:9px;font-size:15px}
+.bf-chips{display:flex;flex-wrap:wrap;gap:8px}
+.bf-chips label{position:relative;cursor:pointer}
+:is(.marketplace,.students) .bf-chips input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;min-height:0;cursor:pointer}
+.bf-chips label>span{margin:0;min-height:44px;display:flex;align-items:center;padding:8px 18px;border-radius:99px;border:1px solid var(--vz-border-strong);background:var(--vz-surface);color:var(--vz-text);font-weight:600}
+.bf-chips label:hover>span{border-color:var(--vz-accent)}
+.bf-chips input:checked+span{background:var(--vz-accent);border-color:var(--vz-accent);color:var(--vz-accent-text)}
+.bf-chips input:focus-visible+span{outline:3px solid var(--vz-accent);outline-offset:2px}
+.bf-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.marketplace.bf :is(input:not([type=checkbox],[type=radio]),select,textarea){border-color:var(--vz-border-strong);background:var(--vz-surface);color:var(--vz-text)}
+.job-page.bf{background:transparent;min-height:0;scroll-margin-top:90px}
+.job-page.bf.public{background:var(--vz-bg);min-height:80vh;padding:34px 0 60px}
+.job-page.bf .job-week{background:var(--vz-surface-2);border-color:var(--vz-accent)}
+.job-page.bf .job-week button{background:var(--vz-accent);color:var(--vz-accent-text)}
+.job-page.bf .job-week small{background:var(--vz-surface);color:var(--vz-text)}
+@media(max-width:900px){.bf-how{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){
+ .bf-how,.bf-two{grid-template-columns:1fr}
+ .bf-steps{gap:4px}.bf-steps li{font-size:0;padding:0}.bf-steps li.now{font-size:13px;padding-top:7px;white-space:nowrap}
+ .bf-steps{grid-template-columns:repeat(6,minmax(0,1fr))}
+ .bf .bf-card{padding:16px}.bf .bf-price{text-align:start}
+ .bf-head>.bf-line{width:100%}
+ .bf-next .bf-btn,.bf-head .bf-btn{width:100%}
+ .bf-when{min-width:0}
+ .bf-rows>a{flex-wrap:wrap;gap:2px 12px}
+}
+/* The dashboard menu's "More" list */
+.desk-more{position:relative}
+.desk-more>summary{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:6px 13px;border-radius:24px;font-weight:600;font-size:14px;cursor:pointer;list-style:none;color:var(--vz-text-2)}
+.desk-more>summary::-webkit-details-marker{display:none}
+.desk-more>summary.on{background:var(--vz-accent);color:var(--vz-accent-text)}
+.desk-more>div{position:absolute;inset-inline-end:0;top:calc(100% + 6px);z-index:30;display:grid;min-width:210px;padding:8px;border:1px solid var(--vz-border);border-radius:16px;background:var(--vz-surface);box-shadow:0 18px 40px -16px rgba(15,23,42,.35)}
+.glass nav .desk-more>div button{width:100%;flex-direction:row;justify-content:flex-start;border-radius:10px;font-size:14px;padding:8px 12px;gap:10px}
+/* Student profiles */
+.bf-hint{margin:-5px 0 9px}
+.bf-times{margin-top:10px}
+.bf-from{padding:14px 18px;border-radius:14px;background:var(--vz-surface-2)}
+.bf .bf-error{padding:12px 14px;border-radius:12px;background:#fef2f2;color:#991b1b}
+/* Phone number with its country code. Numbers read left to right in both languages. */
+.vz-phone{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px}
+.si-field .vz-phone select{min-height:50px;padding:0 10px;font-size:16px;font-weight:400;color:var(--vz-text);background:var(--vz-surface);border:1px solid color-mix(in srgb,var(--vz-text-2) 65%,var(--vz-surface));border-radius:12px}
+[dir=rtl] .si-field .vz-phone input{text-align:left}

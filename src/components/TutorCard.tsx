@@ -32,7 +32,7 @@ export function TutorCard({ sample, tutor, onBook }: TutorCardProps) {
         {tutor.origin[language]} · {t.tutors.languages}: {tutor.languages[language]}
       </p>
       {!sample && !!tutor.rating?.count && (
-        <b className="mt-2 text-sm text-[var(--vz-accent)]">★ {tutor.rating.average} · {tutor.rating.count} {language === 'ar' ? 'تقييمات' : 'ratings'}</b>
+        <b className="mt-2 text-sm text-[var(--vz-accent-2)]">★ {tutor.rating.average} · {tutor.rating.count} {language === 'ar' ? 'تقييمات' : 'ratings'}</b>
       )}
 
       <p className="mt-3 text-sm font-medium leading-6 text-[var(--vz-text)]">{tutor.result[language]}</p>
@@ -44,7 +44,7 @@ export function TutorCard({ sample, tutor, onBook }: TutorCardProps) {
         </div>
         <div>
           <small className="block text-xs text-[var(--vz-text-2)]">{language === 'ar' ? 'الحالة' : 'Status'}</small>
-          <span className="text-sm font-semibold text-[var(--vz-accent)]">{badge}</span>
+          <span className="text-sm font-semibold text-[var(--vz-accent-2)]">{badge}</span>
         </div>
       </div>
 
@@ -64,9 +64,9 @@ export function TutorCard({ sample, tutor, onBook }: TutorCardProps) {
         ) : null}
       </div>
 
-      <Profile tutor={tutor} sample={sample} />
+      <Profile tutor={tutor} sample={sample} onRequest={() => onBook(tutor)} />
       <div className="mt-auto grid w-full gap-2 pt-5 sm:grid-cols-2">
-        {!sample?<Profile tutor={tutor} sample={false} booking/>:<button
+        {!sample?<Profile tutor={tutor} sample={false} booking onRequest={() => onBook(tutor)}/>:<button
           type="button"
           onClick={() => onBook(tutor)}
           className="rounded-2xl bg-[var(--vz-accent)] px-3 py-2.5 text-sm font-semibold text-[var(--vz-accent-text)] hover:bg-[var(--vz-accent-hover)]"

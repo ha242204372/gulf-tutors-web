@@ -5,6 +5,8 @@ import { ApplySection } from './components/ApplySection'
 import { AssessmentModal } from './components/AssessmentModal'
 import { Footer } from './components/Footer'
 import { Hero } from './components/Hero'
+import { HowBidding } from './components/BidFlow'
+import { TutorFinder } from './components/TutorFinder'
 import { Navbar } from './components/Navbar'
 import { Pricing } from './components/Pricing'
 import { TrustSafety } from './components/TrustSafety'
@@ -17,6 +19,9 @@ export default function App() {
   const [jobs,showJobs]=useState(location.hash.startsWith('#jobs'))
   const [desk,setDesk]=useState((location.hash.startsWith('#dashboard')||location.hash.startsWith('#academy')))
   useEffect(()=>{function changed(){showJobs(location.hash.startsWith('#jobs'));setDesk((location.hash.startsWith('#dashboard')||location.hash.startsWith('#academy')));requestAnimationFrame(()=>document.getElementById(location.hash.slice(1))?.scrollIntoView())}window.addEventListener('hashchange',changed);return()=>window.removeEventListener('hashchange',changed)},[])
+  // Unknown until the first answer from the server, so requests do not flash the signed-out page.
+  const [signedIn,setSession]=useState<boolean>()
+  const shell=desk||jobs&&signedIn!==false
   const [assessmentOpen, setAssessmentOpen] = useState(false)
   const [applyOpen, setApplyOpen] = useState(false)
   const [selectedTutor, setSelectedTutor] = useState<Tutor | null>(null)
@@ -27,12 +32,14 @@ export default function App() {
   }
 
   return (
-    <div className="min-h-screen bg-paper">
-      <Workspace />
-      {!desk&&<>
-      <Navbar onBook={() => openAssessment()} />
+    <div className="min-h-screen bg-[var(--vz-bg)]">
+      <Workspace onSession={setSession} />
+      {!shell&&<>
+      <Navbar signedIn={!!signedIn} />
       {jobs?<Market/>:<>
       <Hero />
+      <HowBidding />
+      <div className="mx-auto max-w-6xl px-4 sm:px-6" id="finder"><TutorFinder /></div>
       <TutorGrid onBook={(tutor) => openAssessment(tutor)} />
 
       <Pricing onBook={() => openAssessment()} />

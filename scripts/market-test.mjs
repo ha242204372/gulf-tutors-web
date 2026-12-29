@@ -33,6 +33,32 @@ await call('family',{action:'create',nickname:'amal'},409)
 const [amal,omar]=(await call('workspace')).learners
 assert.equal(amal.nickname,'Amal')
 await call('bookings',{parent_name:'Demo',parent_email:'parent@example.invalid',student_grade:'10',curriculum_slug:'igcse'},201)
+{
+ // Sign-up details and the student profile that fills in a request.
+ const profile={curriculum:'igcse',grade:'g9-10',subjects:['maths','physics'],times:['evening','weekend']}
+ const update=(more,status=200)=>call('family',{action:'update',id:amal.id,nickname:'Amal',profile:{...profile,...more}},status)
+ for(const wrong of [{curriculum:'constructor'},{grade:'g1'},{subjects:[]},{subjects:['quran']},{subjects:['maths','maths']},{subjects:'maths'},{times:['midnight']},{subjects:['other']},{curriculum:'other',subjects:['other'],other_subject:'French'}])await update(wrong,400)
+ await call('family',{action:'update',id:amal.id,nickname:'Omar',profile},409)
+ await call('family',{action:'update',id:amal.id,nickname:'Amal'},400)
+ await update({})
+ const kept=(await call('workspace')).learners[0]
+ assert.deepEqual([kept.curriculum,kept.grade,kept.subjects,kept.study_times,kept.other_subject],['igcse','g9-10',['maths','physics'],['evening','weekend'],null])
+ assert.deepEqual((await call('market')).learners[0],kept)
+ await call('family',{action:'rename',id:amal.id,nickname:'Amal'})
+ assert.equal((await call('workspace')).learners[0].curriculum,'igcse')
+ const account={role:'parent',password,action:'register',email:'mona@example.invalid',name:' Mona ',whatsapp:'+966501234567'}
+ cookie='';await call('account',{...account,whatsapp:'0501234567'},400)
+ await call('account',{...account,name:'<b>'},400)
+ await call('account',account)
+ assert.deepEqual((({display_name,whatsapp})=>[display_name,whatsapp])((await call('workspace')).user),['Mona','+966501234567'])
+ await update({},403)
+ await call('settings',{action:'profile',name:'Mona',avatar:null})
+ assert.equal((await call('workspace')).user.whatsapp,'+966501234567')
+ await call('settings',{action:'profile',name:'Mona',avatar:null,whatsapp:'+971501234567'})
+ assert.equal((await call('workspace')).user.whatsapp,'+971501234567')
+ cookie=parent
+ console.log('PASS parent sign-up details and student profiles')
+}
 const goalRequest={learner:amal.id,action:'create',curriculum:'igcse',subject:'maths',grade:'g9-10',goal:'exam',female:true,budget:800,currency:'SAR',sessions:8,slot:new Date(Math.ceil(Date.now()/3600000+48)*3600000)}
 await call('market',{...goalRequest,exam:'2020-01-01'},400)
 await call('market',{...goalRequest,target:'101%'},400)
@@ -41,6 +67,7 @@ await call('market',{...goalRequest,screening:'How will you diagnose learning ga
 const savedGoal=(await call('market')).requests[0]
 assert.equal(savedGoal.city,'Dammam');assert.equal(savedGoal.board,'Edexcel')
 assert.equal(savedGoal.target_grade,'A*')
+assert.deepEqual(savedGoal.study_times,['evening','weekend'])
 assert.equal(savedGoal.exam_date,examDay)
 console.log('PASS exam date and target grade')
 const id=(await call('market')).requests[0].id
@@ -53,6 +80,12 @@ await call('market',{action:'publish',id})
 cookie=tutor;assert.equal((await call('market')).requests.length,0)
 cookie=admin;await call('review',{kind:'application',id:app,previous:'pending',status:'accepted'})
 cookie=tutor;assert.equal((await call('market')).requests.length,1)
+{
+ // The tutor sees the study times, never the student.
+ const seen=await call('market')
+ assert.deepEqual(seen.requests[0].study_times,['evening','weekend'])
+ assert.equal(seen.requests[0].learner_id,null);assert.equal(seen.learners.length,0);assert(!JSON.stringify(seen).includes('Amal'))
+}
 assert((await call('alerts')).items.some(a=>a.kind==='match'&&a.ref===id))
 await call('hub/status',undefined,403)
 cookie=admin
@@ -78,6 +111,68 @@ await call('market',{...offer,weekly:['Diagnostic','Practice','Timed mock','Revi
 assert.equal((await call('market')).requests[0].offers[0].weekly.length,4)
 await call('market',{...offer,weekly:['Diagnostic','Practice','Timed mock','Review mistakes']},409)
 assert.equal((await call('market')).remaining,9)
+const firstBid=(await call('market')).requests[0].offers[0]
+assert(firstBid.mine)
+cookie=parent
+await call('market',{id,offer:firstBid.id,action:'withdraw'},403)
+await call('market',{id,offer:firstBid.id,action:'shortlist'})
+cookie=tutor
+await call('market',{id,offer:firstBid.id,action:'withdraw'},409)
+cookie=parent
+await call('market',{id,offer:firstBid.id,action:'shortlist'})
+cookie=tutor
+await call('market',{id,offer:firstBid.id,action:'withdraw'})
+assert.equal((await call('market')).remaining,10)
+assert.equal((await call('market')).requests[0].offers.length,0)
+await call('market',{id,offer:firstBid.id,action:'withdraw'},409)
+await call('market',{...offer,weekly:['Diagnostic','Practice','Timed mock','Review mistakes']})
+assert.equal((await call('market')).remaining,9)
+console.log('PASS bid withdrawal returns the credit, and a shortlisted bid stays')
+{
+ // A second request: "other" subject, new time, award expiry, award again, close.
+ cookie=parent
+ const later=new Date(+goalRequest.slot+7*86400000)
+ await call('market',{...goalRequest,subject:'other',other_subject:'Computer science',budget:10},400)
+ await call('market',{...goalRequest,subject:'other'},400)
+ await call('market',{...goalRequest,female:false,subject:'other',other_subject:'Computer science'})
+ const find=async()=>(await call('market')).requests.find(r=>r.id!==id)
+ const two=(await find()).id
+ cookie=admin
+ await call('market',{action:'publish',id:two},409)
+ await call('market',{action:'classify',id:two,curriculum:'igcse',subject:'maths'})
+ await call('market',{action:'publish',id:two})
+ cookie=tutor
+ await call('market',{...offer,id:two,weekly:['Diagnostic','Practice','Timed mock','Review mistakes']})
+ await call('market',{action:'retime',id:two,slot:later},403)
+ await call('market',{action:'close',id:two},403)
+ cookie=parent
+ await c.query("UPDATE learning_requests SET first_slot=now()-interval '1 hour' WHERE id=$1",[two])
+ const bid=(await find()).offers[0].id
+ await call('market',{action:'shortlist',id:two,offer:bid},409)
+ await call('market',{action:'retime',id:two,slot:new Date(0)},400)
+ await call('market',{action:'retime',id:two,slot:later})
+ assert.equal(Date.parse((await find()).first_slot),+later)
+ await call('market',{action:'shortlist',id:two,offer:bid})
+ await call('market',{action:'book',id:two,offer:bid})
+ await call('market',{action:'shortlist',id:two,offer:bid},409)
+ await call('market',{action:'retime',id:two,slot:later},409)
+ await call('market',{action:'close',id:two},409)
+ await c.query("UPDATE teaching_offers SET accept_by=now()-interval '1 minute' WHERE id=$1",[bid])
+ cookie=tutor
+ await call('market',{action:'accept',id:two,offer:bid},409)
+ cookie=parent
+ await call('market',{action:'book',id:two,offer:bid})
+ await c.query("UPDATE teaching_offers SET accept_by=now()-interval '1 minute' WHERE id=$1",[bid])
+ await call('market',{action:'close',id:two})
+ assert.equal((await find()).state,'closed')
+ await call('market',{action:'close',id:two},409)
+ cookie=tutor
+ assert((await call('alerts')).items.some(a=>a.kind==='requestClosed'&&a.ref===bid))
+ // Remove the second request, so the rest of the script sees one request and one used credit.
+ for(const q of ['DELETE FROM bid_usage WHERE offer_id=$1','DELETE FROM job_milestones WHERE offer_id=$1','DELETE FROM teaching_offers WHERE id=$1'])await c.query(q,[bid])
+ await c.query('DELETE FROM learning_requests WHERE id=$1',[two])
+}
+console.log('PASS other subject, new lesson time, award expiry and second award, close by the parent')
 cookie=parent
 const choice={id,offer:(await call('market')).requests[0].offers[0].id}
 await call('hub',{...choice,action:'promote'},403)
@@ -159,6 +254,10 @@ assert((await call('workspace')).bookings.some(b=>b.learner_id===omar.id))
 console.log('PASS family, direct booking, matched booking')
 await call('calendar',reserve,409)
 assert.equal((await call('calendar')).slots.length,0)
+const taken=(await call('calendar?slug='+slug)).booked
+assert.equal(taken.length,1)
+assert.deepEqual(Object.keys(taken[0]).sort(),['slug','starts_at'])
+console.log('PASS booked times are shown without who booked them')
 cookie=tutor
 await call('family',{action:'create',nickname:'Demo'},403)
 let bookings=(await call('workspace')).bookings
@@ -415,7 +514,9 @@ const expired=link
 await c.query("UPDATE password_links SET expires_at=now()-interval '1 minute'")
 await assert.rejects(resetCall('reset',{token:expired,password}),{status:400})
 await resetCall('recover',{email:auth.email})
+await c.query('UPDATE accounts SET must_change_password=true WHERE id=$1',[account.id])
 await resetCall('reset',{token:link,password})
+assert.equal((await c.query('SELECT must_change_password FROM accounts WHERE id=$1',[account.id])).rows[0].must_change_password,false)
 await assert.rejects(resetCall('reset',{token:link,password}),{status:400})
 assert.equal((await c.query("SELECT * FROM sessions WHERE account_id=$1",[account.id])).rowCount,0)
 cookie=''
@@ -428,6 +529,7 @@ const freshParent=cookie
 cookie=tutor
 await call('favourite',{slug,save:true},403)
 const series=new Date(+slot+12*3600000)
+await call('calendar',{action:'add',slot:series,weeks:2})
 await call('calendar',{action:'add',slot:series,weeks:2})
 cookie=freshParent
 await call('calendar',{...reserve,slot:series,weeks:2},400)
@@ -481,6 +583,7 @@ await call('support',{id:ticket.id,state:'resolved',body:'Please check your less
 const insights=await call('business?currency=SAR&mode=test')
 assert.equal(insights.months.reduce((n,m)=>n+m.orders,0),2)
 assert.equal((await call('business?currency=SAR&mode=live')).months.reduce((n,m)=>n+m.orders,0),0)
+await call('site',{palette:'neon'},400);await call('site',{palette:'rose'});assert.equal((await call('site')).palette,'rose')
 await call('commission',{version:insights.rate.id,rate:35})
 await call('commission',{version:insights.rate.id,rate:20},409)
 assert.equal(Number((await c.query('SELECT fee_pct FROM package_orders LIMIT 1')).rows[0].fee_pct),40)

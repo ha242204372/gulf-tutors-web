@@ -4,25 +4,27 @@ import { useApp } from '../context/AppContext'
 import { GlobalSearch } from './GlobalSearch'
 
 type NavbarProps = {
-  onBook: () => void
+  signedIn: boolean
 }
 
-export function Navbar({ onBook }: NavbarProps) {
+const accountStyle = 'inline-flex min-h-11 items-center whitespace-nowrap rounded-xl border border-[var(--vz-border-strong)] px-4 text-sm font-semibold'
+
+export function Navbar({ signedIn }: NavbarProps) {
   const { language, setLanguage, currency, setCurrency, t } = useApp()
   const [open, setOpen] = useState(false)
   const name = brand.name[language]
 
+  const ar = language === 'ar'
   const links = [
+    { href: '#top', label: ar ? 'الرئيسية' : 'Home' },
+    { href: '#how', label: ar ? 'كيف يعمل' : 'How it works' },
     { href: '#tutors', label: t.nav.tutors },
-    { href: '#academy', label: language==='ar'?'دورات مباشرة':'Live courses' },
-    { href: '#jobs', label: language==='ar'?'مركز السوق':'Marketplace Hub' },
+    { href: '#academy', label: ar ? 'دورات مباشرة' : 'Live courses' },
     { href: '#packages', label: t.nav.packages },
-    { href: '#safety', label: t.nav.safety },
     { href: '#apply', label: t.nav.apply },
   ]
-
   return (
-    <header className="sticky top-0 z-40 border-b border-white/10 bg-[var(--vz-nav-bg)] text-[var(--vz-nav-text)] backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-[var(--vz-border)] bg-[var(--vz-surface)] text-[var(--vz-text)]">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
         <a href="#top" className="flex items-center gap-3">
           <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[var(--vz-accent)] text-[var(--vz-accent-text)]" aria-hidden="true">
@@ -34,7 +36,7 @@ export function Navbar({ onBook }: NavbarProps) {
           <span className="text-base font-semibold tracking-tight">{name}</span>
         </a>
 
-        <nav className="hidden items-center gap-6 text-sm text-[var(--vz-text-2)] lg:flex">
+        <nav className="hidden items-center gap-5 whitespace-nowrap text-sm text-[var(--vz-text-2)] lg:flex">
           {links.map((link) => (
             <a key={link.href} href={link.href} className="hover:text-[var(--vz-accent)]">
               {link.label}
@@ -43,7 +45,7 @@ export function Navbar({ onBook }: NavbarProps) {
         </nav>
 
         <div className="flex items-center gap-2">
-          <div className="flex rounded-full border border-white/15 p-0.5 text-xs font-semibold">
+          <div className="hidden sm:flex rounded-full border border-[var(--vz-border-strong)] p-0.5 text-xs font-semibold">
             <button
               type="button"
               onClick={() => setLanguage('en')}
@@ -59,7 +61,7 @@ export function Navbar({ onBook }: NavbarProps) {
               AR
             </button>
           </div>
-          <div className="hidden rounded-full border border-white/15 p-0.5 text-xs font-semibold sm:flex">
+          <div className="hidden rounded-full border border-[var(--vz-border-strong)] p-0.5 text-xs font-semibold sm:flex">
             <button
               type="button"
               onClick={() => setCurrency('SAR')}
@@ -75,17 +77,16 @@ export function Navbar({ onBook }: NavbarProps) {
               AED
             </button>
           </div>
-          <GlobalSearch />
+          <div className="hidden sm:block"><GlobalSearch /></div>
+          {signedIn
+            ? <a href="#dashboard/home" className={accountStyle}>{ar ? 'لوحة التحكم' : 'Dashboard'}</a>
+            : <button type="button" onClick={() => window.dispatchEvent(new Event('account-open'))} className={accountStyle}>{ar ? 'تسجيل الدخول' : 'Sign in'}</button>}
+          <a href="#jobs/new" className="hidden min-h-11 items-center whitespace-nowrap rounded-xl bg-[var(--vz-accent)] px-4 text-sm font-semibold text-[var(--vz-accent-text)] hover:bg-[var(--vz-accent-hover)] md:inline-flex">
+            {ar ? 'أضف طلباً' : 'Post a request'}
+          </a>
           <button
             type="button"
-            onClick={onBook}
-            className="hidden rounded-full bg-[var(--vz-accent)] px-4 py-2 text-sm font-semibold text-[var(--vz-accent-text)] hover:bg-[var(--vz-accent-hover)] md:inline-flex"
-          >
-            {t.nav.book}
-          </button>
-          <button
-            type="button"
-            className="min-w-[4.75rem] rounded-full border border-white/20 px-3 py-2 text-sm lg:hidden"
+            className="min-w-[4.75rem] rounded-xl border border-[var(--vz-border-strong)] px-3 py-2 text-sm lg:hidden"
             onClick={() => setOpen((value) => !value)}
             aria-expanded={open}
           >
@@ -95,7 +96,7 @@ export function Navbar({ onBook }: NavbarProps) {
       </div>
 
       {open ? (
-        <div className="border-t border-white/10 px-4 py-4 lg:hidden">
+        <div className="border-t border-[var(--vz-border)] px-4 py-4 lg:hidden">
           <div className="flex flex-col gap-3 text-sm">
             {links.map((link) => (
               <a key={link.href} href={link.href} onClick={() => setOpen(false)}>
@@ -103,6 +104,9 @@ export function Navbar({ onBook }: NavbarProps) {
               </a>
             ))}
             <div className="flex gap-2 pt-2 sm:hidden">
+              <button type="button" onClick={() => setLanguage(ar ? 'en' : 'ar')} className="rounded-full border border-[var(--vz-border-strong)] px-3 py-1">
+                {ar ? 'English' : 'العربية'}
+              </button>
               <button
                 type="button"
                 onClick={() => setCurrency('SAR')}
@@ -118,16 +122,9 @@ export function Navbar({ onBook }: NavbarProps) {
                 AED
               </button>
             </div>
-            <button
-              type="button"
-              onClick={() => {
-                setOpen(false)
-                onBook()
-              }}
-              className="rounded-full bg-[var(--vz-accent)] px-4 py-2 font-semibold text-[var(--vz-accent-text)]"
-            >
-              {t.nav.book}
-            </button>
+            <a href="#jobs/new" onClick={() => setOpen(false)} className="rounded-xl bg-[var(--vz-accent)] px-4 py-3 text-center font-semibold text-[var(--vz-accent-text)]">
+              {ar ? 'أضف طلباً' : 'Post a request'}
+            </a>
           </div>
         </div>
       ) : null}

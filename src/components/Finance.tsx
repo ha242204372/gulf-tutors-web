@@ -6,7 +6,7 @@ import './payments.css'
 type Refund={id:string,amount_minor:number,currency:string,reason:string,status:string,method:string,reference?:string,failure?:string,created_at:string,order_id:string,email:string,document_id?:string}
 type Payout={id:string,amount_minor:number,currency:string,lessons:number,state:string,method?:string,name?:string,iban?:string,city?:string,mobile?:string,reference?:string,failure?:string,requested_at:string,email:string,sendable:boolean}
 type Course={id:string,title:string,amount_minor:number,status:string,needs_review:boolean,created_at:string,email:string,document_id?:string,refunding:boolean}
-type Info={totals:{currency:string,collected:number,refunded:number,paid_out:number,owed:number}[],refunds:Refund[],payouts:Payout[],courses:Course[],setup:{payments:string,currencies:string[],webhook:boolean,lastEvent?:string,lastCheck?:string,payouts:boolean,seller:string,vat:boolean}}
+type Info={totals:{currency:string,collected:number,refunded:number,paid_out:number,owed:number}[],refunds:Refund[],payouts:Payout[],courses:Course[],setup:{payments:string,connection?:{ok:boolean,reason?:string,gateway?:number}|null,checkout?:{at:string,reason:string}|null,currencies:string[],webhook:boolean,lastEvent?:string,lastCheck?:string,payouts:boolean,seller:string,vat:boolean}}
 export function Finance({ar,initial}:{ar:boolean,initial:string}){
  const t=(en:string,a:string)=>ar?a:en
  const [mode,choose]=useState(initial),[data,set]=useState<Info>(),[busy,wait]=useState(false),[message,note]=useState(''),[doc,open]=useState('')
@@ -58,8 +58,10 @@ export function Finance({ar,initial}:{ar:boolean,initial:string}){
  <small>{c.email} · {date(c.created_at)} · {c.id.slice(0,8)}</small>
  <div className="pay-actions">{c.document_id&&<button onClick={()=>open(c.document_id!)}>{t('Receipt','إيصال')}</button>}
  {c.status==='paid'&&!c.refunding&&<button disabled={busy} onClick={()=>act({action:'refundCourse',id:c.id},t('Refund the full amount and free the seat?','استرداد المبلغ كاملاً وإخلاء المقعد؟'))}>{t('Refund in full','استرداد كامل')}</button>}</div></div>)}</section>}
- {s&&<section><h2>{t('Payment setup','إعداد المدفوعات')}</h2><ul className="pay-setup">{([
+ {s&&<section id="payment-setup"><h2>{t('Payment setup','إعداد المدفوعات')}</h2><ul className="pay-setup">{([
   [s.payments!=='off',s.payments==='live'?t('Moyasar checkout is on with a live key','الدفع عبر ميسر مفعّل بمفتاح فعلي'):s.payments==='test'?t('Moyasar checkout is on with a test key','الدفع عبر ميسر مفعّل بمفتاح تجريبي'):t('Checkout is off. Add MOYASAR_SECRET_KEY and PUBLIC_ORIGIN to .env','الدفع متوقف. أضف MOYASAR_SECRET_KEY و PUBLIC_ORIGIN')],
+  ...(s.connection?[[s.connection.ok,s.connection.ok?t('Moyasar accepts the key','ميسر يقبل المفتاح'):(s.connection.gateway===401?t('Moyasar does not accept this secret key. Copy the full secret key again from the Moyasar dashboard','ميسر لا يقبل المفتاح السري. انسخه كاملاً من لوحة ميسر'):s.connection.gateway?t('Moyasar refused the connection check','رفض ميسر فحص الاتصال'):t('The server cannot reach Moyasar','لا يستطيع الخادم الوصول إلى ميسر'))+' · '+s.connection.reason]]:[]),
+  ...(s.checkout?[[false,t('Last checkout could not start','تعذر بدء آخر عملية دفع')+' · '+date(s.checkout.at)+' · '+s.checkout.reason]]:[]),
   [s.webhook,s.webhook?t('Webhook secret is set','سر الإشعارات مضبوط')+(s.lastEvent?' · '+t('last event','آخر إشعار')+' '+date(s.lastEvent):' · '+t('nothing received yet','لم يصل شيء بعد')):t('No webhook secret. Payments are still checked every minute','لا يوجد سر للإشعارات. يتم فحص المدفوعات كل دقيقة')],
   [s.payouts,s.payouts?t('Tutor transfers can be sent through Moyasar','يمكن إرسال تحويلات المعلمين عبر ميسر'):t('Tutor transfers are made by bank and recorded here','تتم تحويلات المعلمين بنكياً وتسجل هنا')],
   [s.vat,s.vat?t('Receipts show VAT','الإيصالات تعرض الضريبة'):t('Receipts show no VAT, because VAT_NUMBER is not set','الإيصالات دون ضريبة لأن VAT_NUMBER غير مضبوط')]] as [boolean,string][]).map(([ok,label])=><li key={label} className={ok?'':'off'}>{ok?<Check size={18}/>:<CircleAlert size={18}/>}<span>{label}</span></li>)}</ul></section>}

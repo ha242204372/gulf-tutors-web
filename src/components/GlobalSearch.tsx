@@ -7,9 +7,10 @@ import {mapApiTutor} from '../lib/mapTutor'
 import {buildIndex, highlight, search, type Entry} from '../lib/search'
 
 const PAGES = [
+ {href: '#how', en: 'How bidding works', ar: 'كيف تعمل العروض'},
  {href: '#tutors', en: 'Tutors', ar: 'المعلمون'},
  {href: '#academy', en: 'Live courses', ar: 'دورات مباشرة'},
- {href: '#jobs', en: 'Marketplace Hub', ar: 'مركز السوق'},
+ {href: '#jobs', en: 'Requests and bids', ar: 'الطلبات والعروض'},
  {href: '#packages', en: 'Packages', ar: 'الباقات'},
  {href: '#safety', en: 'Trust & safety', ar: 'الثقة والأمان'},
  {href: '#apply', en: 'Teach with us', ar: 'درّس معنا'},
@@ -103,6 +104,7 @@ export function GlobalSearch() {
   setOpen(false)
   if (location.hash !== href) location.hash = href.slice(1)
   // Scroll to the chosen tutor card and flash it, so the user lands on that tutor.
+  if (target) window.dispatchEvent(new Event('show-all-tutors'))
   setTimeout(() => {
    const el = target ? document.getElementById(target) : null
    if (!el) return
@@ -119,7 +121,7 @@ export function GlobalSearch() {
  }
 
  return <>
-  <button type="button" onClick={() => setOpen(true)} aria-label={ar ? 'بحث' : 'Search'} title={ar ? 'بحث (/)' : 'Search (/)'} className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/25 text-[var(--vz-nav-text)] hover:bg-white/10">
+  <button type="button" onClick={() => setOpen(true)} aria-label={ar ? 'بحث' : 'Search'} title={ar ? 'بحث (/)' : 'Search (/)'} className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-[var(--vz-border-strong)] text-[var(--vz-text)] hover:bg-[var(--vz-surface-2)]">
    <Search size={16} aria-hidden="true" />
   </button>
   {open && (
@@ -135,23 +137,23 @@ export function GlobalSearch() {
       {!deferred.trim() && (
        <div className="px-3 py-4">
         {recent.length > 0 && <>
-         <p className="pb-2 text-xs font-bold uppercase tracking-wider" style={{color: '#4a5878'}}>{ar ? 'بحث سابق' : 'Recent'}</p>
+         <p className="pb-2 text-xs font-bold uppercase tracking-wider" style={{color: 'var(--vz-text-2)'}}>{ar ? 'بحث سابق' : 'Recent'}</p>
          <div className="flex flex-wrap gap-2">{recent.map((r) => <button key={r} type="button" onClick={() => setQuery(r)} className="rounded-full border border-[var(--vz-border-strong)] bg-[var(--vz-surface-2)] px-3 py-1 text-sm font-medium hover:bg-[var(--vz-border)]" style={{color: "var(--vz-text)"}}>{r}</button>)}</div>
         </>}
-        <p className="pt-4 text-sm" style={{color: '#4a5878'}}>{ar ? 'اكتب اسم معلم أو مادة أو صفحة. استخدم الأسهم و Enter.' : 'Type a tutor, subject or page. Use arrow keys and Enter.'}</p>
+        <p className="pt-4 text-sm" style={{color: 'var(--vz-text-2)'}}>{ar ? 'اكتب اسم معلم أو مادة أو صفحة. استخدم الأسهم و Enter.' : 'Type a tutor, subject or page. Use arrow keys and Enter.'}</p>
        </div>
       )}
-      {deferred.trim() && !results.length && <p className="px-3 py-6 text-center text-sm" style={{color: '#4a5878'}}>{ar ? 'لا توجد نتائج' : 'No results'}</p>}
+      {deferred.trim() && !results.length && <p className="px-3 py-6 text-center text-sm" style={{color: 'var(--vz-text-2)'}}>{ar ? 'لا توجد نتائج' : 'No results'}</p>}
       {groups.map(([group, items]) => (
        <div key={group} className="mb-2" role="group" aria-label={group}>
-        <p className="px-3 pb-1 pt-2 text-xs font-bold uppercase tracking-wider" style={{color: '#4a5878'}}>{group} · {items.length}</p>
+        <p className="px-3 pb-1 pt-2 text-xs font-bold uppercase tracking-wider" style={{color: 'var(--vz-text-2)'}}>{group} · {items.length}</p>
         {items.map((h) => {
          const i = flat.indexOf(h)
          const isActive = i === active
          return <button key={h.id} id={'vz-hit-' + i} role="option" aria-selected={isActive} type="button" onMouseEnter={() => setActive(i)} onClick={() => go(h.href, query, h.target)} className={'flex w-full items-center justify-between gap-3 rounded-xl px-3 py-2.5 text-start text-[var(--vz-text)] ' + (isActive ? 'bg-[var(--vz-highlight)]/25' : 'hover:bg-[var(--vz-surface-2)]')}>
           <span className="min-w-0">
            <span className="block font-semibold" style={{color: "var(--vz-text)"}}>{highlight(h.title, deferred).map((seg, k) => seg.hit ? <mark key={k} className="rounded bg-[var(--vz-highlight)]/50 px-0.5" style={{color: "inherit"}}>{seg.text}</mark> : <span key={k}>{seg.text}</span>)}</span>
-           {h.subtitle && <span className="block truncate text-sm" style={{color: '#4a5878'}}>{h.subtitle}</span>}
+           {h.subtitle && <span className="block truncate text-sm" style={{color: 'var(--vz-text-2)'}}>{h.subtitle}</span>}
           </span>
           {isActive && <CornerDownLeft size={14} aria-hidden="true" className="shrink-0 text-[var(--vz-text-2)]" />}
          </button>
@@ -160,7 +162,7 @@ export function GlobalSearch() {
       ))}
      </div>
 
-     <div className="flex items-center justify-between border-t border-[var(--vz-border)] px-4 py-2 text-xs" style={{color: '#4a5878'}}>
+     <div className="flex items-center justify-between border-t border-[var(--vz-border)] px-4 py-2 text-xs" style={{color: 'var(--vz-text-2)'}}>
       <span>{ar ? '↑ ↓ للتنقل · Enter للفتح' : '↑ ↓ to move · Enter to open'}</span>
       <span>{flat.length ? `${flat.length} ${ar ? 'نتيجة' : 'results'}` : ''}</span>
      </div>

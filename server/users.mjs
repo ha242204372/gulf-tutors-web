@@ -1,4 +1,4 @@
-import {createHash, randomBytes} from 'node:crypto'
+import {createHash, randomBytes, randomInt} from 'node:crypto'
 import {hashPassword} from './stage2.mjs'
 
 const digest=x=>createHash('sha256').update(x).digest('hex')
@@ -9,8 +9,9 @@ const need=(ok,status=403)=>{if(!ok)throw Object.assign(Error(),{status})}
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 const roles=['parent','tutor','admin']
 const emailPattern=/^\S+@\S+\.\S+$/
-// 12 URL-safe characters: long enough for the 10-character minimum, short enough to read out.
-const temporaryPassword=()=>randomBytes(9).toString('base64url')
+// 12 characters without look-alikes (0 and o, 1 and l and i), because people often retype it from a message.
+const letters='abcdefghjkmnpqrstuvwxyz23456789'
+const temporaryPassword=()=>Array.from({length:12},()=>letters[randomInt(letters.length)]).join('')
 
 // Admin-only user management: list, create, change role, and issue temporary passwords.
 export function users(app,db){
@@ -33,7 +34,7 @@ export function users(app,db){
  app.get('/api/admin/users',async(req,res)=>{
   need(req.user?.role==='admin')
   const q=typeof req.query.q==='string'?req.query.q.trim().toLowerCase().slice(0,254):''
-  const {rows}=await db.query(`SELECT a.id,a.email,a.role,a.created_at,a.must_change_password,a.disabled_at,a.test_account,
+  const {rows}=await db.query(`SELECT a.id,a.email,a.display_name,a.whatsapp,a.role,a.created_at,a.must_change_password,a.disabled_at,a.test_account,
     (SELECT t.status FROM tutor_applications t WHERE t.account_id=a.id ORDER BY t.created_at DESC LIMIT 1) AS application_status
     FROM accounts a WHERE ($1='' OR strpos(a.email,$1)>0) ORDER BY a.created_at DESC LIMIT 50`,[q])
   res.set('Cache-Control','no-store').json(rows)

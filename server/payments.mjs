@@ -1,7 +1,6 @@
 import {timingSafeEqual,createHash} from 'node:crypto'
 import {moyasar,settledPayment,returnedMinor,seller} from './moyasar.mjs'
 const requireValue=(ok,status=403)=>{if(!ok)throw Object.assign(Error(),{status})}
-const hosted=/^https:\/\/([\w-]+\.)*moyasar\.com\//i
 const same=(a,b)=>timingSafeEqual(...[a,b].map(v=>createHash('sha256').update(String(v)).digest()))
 export function gateway(app,db,transport=fetch){
  const api=moyasar(transport)
@@ -30,10 +29,9 @@ export function gateway(app,db,transport=fetch){
     ON CONFLICT DO NOTHING RETURNING *`,[req.user.id,currency,id,mode])
   requireValue(row,409)
   try{
-   const url=origin+'/#dashboard/orders'
-   const v=await invoice(null,{amount:row.amount_minor,currency,description:'Vizprolms learning package '+row.id,metadata:{order:row.id},success_url:url,back_url:url,callback_url:origin+'/api/moyasar/callback/'+row.id,
+   const url=origin+'/#dashboard/package/'+row.id
+   const v=await invoice(null,{amount:row.amount_minor,currency,description:'Vizprolms learning package '+row.id,metadata:{order:row.id},success_url:url,back_url:origin+'/#dashboard/orders',callback_url:origin+'/api/moyasar/callback/'+row.id,
     expired_at:new Date(Date.now()+86400000).toISOString()})
-   requireValue(v.id&&hosted.test(v.url),502)
    await db.query("UPDATE package_orders SET invoice_id=$1,checkout_url=$2,status='open' WHERE id=$3",[v.id,v.url,row.id])
    res.json({url:v.url})
   }catch(e){

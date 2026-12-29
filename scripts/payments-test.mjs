@@ -96,10 +96,29 @@ try{
  console.log('PASS payment confirmed with no callback and no webhook')
  o=await buy();assert.equal((await call(parent.cookie,'checkout/cancel',{id:o.id})).status,'canceled')
  o=await buy();bank.pay(o.invoice_id);assert.equal((await call(parent.cookie,'checkout/cancel',{id:o.id})).status,'paid')
- bank.state.next='lost';await call(parent.cookie,'checkout',{id:pack.id,currency:'SAR'},500)
+ bank.state.next='lost';await call(parent.cookie,'checkout',{id:pack.id,currency:'SAR'},424)
  await c.query("UPDATE package_orders SET created_at=now()-interval '40 minutes' WHERE status='creating'")
  await until('abandoned order released',async()=>!(await one("SELECT FROM package_orders WHERE status='creating'")))
  console.log('PASS cancel, cancel after payment, and an interrupted checkout')
+
+ // ---- A checkout that Moyasar refuses: the parent can retry at once, and only an admin sees the reason
+ const setup=async()=>(await call(admin.cookie,'finance')).setup
+ await until('key accepted',async()=>(await setup()).connection?.ok)
+ bank.state.next='invalid'
+ let refusal=await call(parent.cookie,'checkout',{id:pack.id,currency:'SAR'},424)
+ assert.equal(refusal.code,'payment');assert.equal(refusal.detail,undefined)
+ assert.match((await setup()).checkout.reason,/Data validation failed amount: must be an integer/)
+ await c.query('UPDATE sessions SET impersonator_id=$1 WHERE account_id=$2',[admin.id,parent.id])
+ bank.state.badKey=true
+ refusal=await call(parent.cookie,'checkout',{id:pack.id,currency:'SAR'},424)
+ assert.match(refusal.detail,/Invalid authorization credentials/)
+ await until('key refused',async()=>(await setup()).connection?.gateway===401)
+ bank.state.badKey=false
+ await c.query('UPDATE sessions SET impersonator_id=NULL WHERE account_id=$1',[parent.id])
+ o=await buy();assert.equal((await setup()).checkout,null)
+ await call(parent.cookie,'checkout/cancel',{id:o.id})
+ await until('key accepted again',async()=>(await setup()).connection?.ok)
+ console.log('PASS a refused checkout shows its reason to an admin only')
 
  // ---- Receipts
  const docs=await call(parent.cookie,'documents'),doc=await call(parent.cookie,'documents/'+docs[0].id)
@@ -209,15 +228,24 @@ try{
  // ---- Course payment
  const course=await one("INSERT INTO courses(title,overview,creator) VALUES('Algebra','Weekly',$1) RETURNING id",[admin.id])
  const batch=await one("INSERT INTO course_batches(course_id,capacity,price_sar,starts_at) VALUES($1,2,300,now()+interval '5 days') RETURNING id",[course.id])
- await call(parent.cookie,'family',{action:'create',nickname:'Amal'})
- const learner=await one('SELECT id FROM learners WHERE owner_id=$1',[parent.id])
- await c.query("INSERT INTO seat_reservations(batch_id,learner_id,owner_id,expires_at) VALUES($1,$2,$3,now()+interval '15 minutes')",[batch.id,learner.id,parent.id])
- await call(parent.cookie,'course-payment',{id:batch.id,learner:learner.id,action:'checkout'})
- let co=await one('SELECT * FROM course_orders');p=bank.pay(co.provider_ref)
+ const learner=await call(parent.cookie,'family',{action:'create',nickname:'Amal'})
+ assert.equal(learner.id,(await one('SELECT id FROM learners WHERE owner_id=$1',[parent.id])).id)
+ const seat=()=>call(parent.cookie,'academy',{action:'join',id:batch.id,learner:learner.id}),checkout=()=>call(parent.cookie,'course-payment',{id:batch.id,learner:learner.id,action:'checkout'})
+ assert.equal((await seat()).state,'held')
+ const page=(await checkout()).url
+ assert.equal((await checkout()).url,page)
+ // An expired payment page is replaced, not opened again.
+ bank.invoices.get(page.split('/').pop()).status='expired'
+ assert.notEqual((await checkout()).url,page)
+ let co=await one("SELECT * FROM course_orders WHERE status='pending'");p=bank.pay(co.provider_ref)
  await hook('payment_paid',{id:p.id,invoice_id:co.provider_ref})
  await until('course seat',async()=>(await q('SELECT FROM batch_enrollments')).length===1)
+ assert.equal((await checkout()).paid,true)
+ const own=await call(parent.cookie,'groups')
+ assert.equal(own.receipts.length,1);assert.equal((await call(parent.cookie,'documents/'+own.receipts[0].id)).amount_minor,30000)
+ assert.equal((await call(other.cookie,'groups')).receipts.length,0)
  await call(admin.cookie,'finance',{action:'refundCourse',id:co.id})
- assert.equal((await one('SELECT status FROM course_orders')).status,'refunded');assert.equal(p.refunded,30000)
+ assert.equal((await one('SELECT status FROM course_orders WHERE id=$1',[co.id])).status,'refunded');assert.equal(p.refunded,30000)
  assert.equal((await q('SELECT FROM batch_enrollments')).length,0)
  await call(admin.cookie,'finance',{action:'refundCourse',id:co.id},409)
  console.log('PASS course payment by webhook and full refund')
