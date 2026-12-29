@@ -1,4 +1,6 @@
 import {Academy} from './Academy'
+import {Students} from './Students'
+import type {Student} from '../lib/student'
 import {Market} from './Market'
 import {modules} from '../config/modules'
 import {Replays} from './ReplayList'
@@ -22,7 +24,7 @@ import {useEffect,useRef,useState} from 'react'
 import {useApp} from '../context/AppContext'
 import {authView,openSignIn,takeNext} from '../lib/signin'
 type Item={attendance_auto?:boolean,learner_id?:string,attendance?:string,subject?:string,homework?:Work,teacher_slug?:string,stars?:number,order_id?:string,paired:boolean,account_id?:string,teacher_name?:string,intro_time?:string,strengths?:string,next_steps?:string,id:string,status:string,parent_name?:string,parent_email?:string,parent_whatsapp?:string,student_grade?:string,curriculum_slug?:string,notes?:string,full_name?:string,email?:string,whatsapp?:string,qualifications?:string,subjects?:string[],demo_availability?:string,years_experience?:number,curricula?:string[]}
-export type Data={learners:{id:string,nickname:string}[],feedback:{booking_id:string,comment_text:string,stars:number,moderation:string}[],agreements:{id:string,full_name:string,plan:string,grade:string,subject:string,curriculum:string,currency:string,sessions:number,amount:number,ready:boolean}[],mode:string,currencies:string[],user?:{id?:string,impersonator_id?:string|null,must_change_password?:boolean,email:string,role:string,display_name?:string,avatar?:string,demoMode?:boolean,verified_at?:string,wa?:boolean},bookings:Item[],applications:Item[],enabled:boolean,packages:{sessions_per_month:number|null,id:string,name_en:string,name_ar:string,price_sar:string,price_aed:string}[],orders:{slug?:string,held?:boolean,closed?:boolean,refunded?:number,document_id?:string,refund_documents?:string[],offer_id?:string,lesson_count:number,used:number,name_en:string,name_ar:string,environment:string,created_at:string,package_id:string,issued_at?:string,id:string,amount_minor:number,currency:string,status:string,checkout_url?:string}[]}
+export type Data={learners:Student[],feedback:{booking_id:string,comment_text:string,stars:number,moderation:string}[],agreements:{id:string,full_name:string,plan:string,grade:string,subject:string,curriculum:string,currency:string,sessions:number,amount:number,ready:boolean}[],mode:string,currencies:string[],user?:{id?:string,impersonator_id?:string|null,must_change_password?:boolean,email:string,role:string,display_name?:string,whatsapp?:string,avatar?:string,demoMode?:boolean,verified_at?:string,wa?:boolean},bookings:Item[],applications:Item[],enabled:boolean,packages:{sessions_per_month:number|null,id:string,name_en:string,name_ar:string,price_sar:string,price_aed:string}[],orders:{slug?:string,held?:boolean,closed?:boolean,refunded?:number,document_id?:string,refund_documents?:string[],offer_id?:string,lesson_count:number,used:number,name_en:string,name_ar:string,environment:string,created_at:string,package_id:string,issued_at?:string,id:string,amount_minor:number,currency:string,status:string,checkout_url?:string}[]}
 const labels:Record<string,string>={pending:'بانتظار المراجعة',contacted:'تم التواصل',scheduled:'تمت الجدولة',closed:'مغلق',accepted:'مقبول',reviewing:'قيد المراجعة',rejected:'مرفوض',admin:'مشرف',parent:'ولي الأمر',tutor:'معلم',open:'مفتوح',paid:'مدفوع'}
 export function Workspace({onSession}:{onSession?:(signedIn:boolean)=>void}){
  const {language,currency}=useApp()
@@ -93,11 +95,11 @@ export function Workspace({onSession}:{onSession?:(signedIn:boolean)=>void}){
  },[ready,user,dashboard,auth])
  async function entered(created?:string){
   entering.current=true
-  // A new tutor's first step is the application. Everyone else goes back to where they were.
+  // A new tutor applies first and a new parent adds a student, unless they came from a page that waits for them.
   // Other pages listen for session-change and may move on from here, so the page is set first.
   await run()
   const next=takeNext()
-  location.replace(created==='tutor'?'#apply':next||'#dashboard/home')
+  location.replace(created==='tutor'?'#apply':next&&!next.startsWith('#dashboard')?next:created==='parent'?'#dashboard/family':next||'#dashboard/home')
   window.dispatchEvent(new Event('session-change'))
   entering.current=false
  }
@@ -158,11 +160,7 @@ export function Workspace({onSession}:{onSession?:(signedIn:boolean)=>void}){
  {user&&data&&!jobs&&<div className="mq-account">
  {notice&&<p role="status">{notice}</p>}
  {user.role==='parent'&&tab==='package'&&<Package key={hash} data={data} id={hash.split('/')[2]?.split('?')[0]||''} busy={busy} run={run}/>}
- {user.role==='parent'&&tab==='family'&&<section><h2>{t('Student profiles','ملفات الطلاب')}</h2>
- <p>{t('Use a nickname only. It stays in your family account.','استخدم اسماً مستعاراً يظهر في حساب الأسرة فقط.')}</p>
- {[...learners,{id:'',nickname:''}].map(s=><form key={s.id||learners.length} onSubmit={e=>{e.preventDefault();void run('family',{action:s.id?'rename':'create',id:s.id,nickname:new FormData(e.currentTarget).get('nickname')})}}>
- <label>{s.id?t('Nickname','الاسم المستعار'):t('New student','طالب جديد')}<input name="nickname" required maxLength={32} defaultValue={s.nickname} placeholder={t('First name or nickname','الاسم الأول أو المستعار')}/></label>
- <button disabled={busy}>{s.id?t('Save name','حفظ الاسم'):t('Add student','إضافة طالب')}</button></form>)}</section>}
+ {user.role==='parent'&&tab==='family'&&<Students key={hash} learners={learners} start={hash.split('/')[2]} refresh={()=>run()}/>}
  {user.role==='parent'&&['reports','bookings'].includes(tab)&&<div className="mt-4"><label>{t('Student','الطالب')}<select value={active?.id||''} onChange={e=>chooseStudent(e.target.value)}><option value="">{t('All students','كل الطلاب')}</option>{learners.map(s=><option key={s.id} value={s.id}>{s.nickname}</option>)}</select></label></div>}
  {tab==='settings'&&<AccountSettings key={user.email} user={user} ar={ar} refresh={()=>run()}/>}
  {tab==='slots'&&user.role==='tutor'&&(data.applications.some(a=>a.status==='accepted')?<Calendar/>:<p>{t('Your calendar opens after approval.','يتاح التقويم بعد الموافقة.')}</p>)}

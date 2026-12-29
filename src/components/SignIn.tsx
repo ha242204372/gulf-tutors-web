@@ -3,7 +3,8 @@ import {createPortal} from 'react-dom'
 import {ArrowLeft, Check, Eye, EyeOff, Globe2, GraduationCap, Users} from 'lucide-react'
 import {brand} from '../config/brand'
 import {useApp} from '../context/AppContext'
-import {whatsappUrl} from '../lib/whatsapp'
+import {joinPhone, whatsappUrl} from '../lib/whatsapp'
+import {PhoneField} from './PhoneField'
 import type {AuthView} from '../lib/signin'
 import './signin.css'
 
@@ -72,11 +73,18 @@ export function SignIn({view, hash, expired, done}: Props) {
 
  async function submit(event: FormEvent<HTMLFormElement>) {
   event.preventDefault()
-  const password = String(new FormData(event.currentTarget).get('password') || '')
+  const form = new FormData(event.currentTarget)
+  const password = String(form.get('password') || '')
+  const contact = view === 'signup' && role === 'parent' ? {name: String(form.get('name') || '').trim(), whatsapp: joinPhone(String(form.get('code')), String(form.get('phone')))} : {}
+  if (contact.whatsapp === '') {
+   setError(t('Check the WhatsApp number. Example: 50 123 4567', 'تحقق من رقم واتساب. مثال: \u206650 123 4567\u2069'))
+   document.getElementById('vz-phone')?.focus()
+   return
+  }
   const [path, body] =
    view === 'forgot' ? ['recover', {email}]
    : view === 'reset' ? ['reset', {token, password}]
-   : ['account', {email, password, action: view === 'signup' ? 'register' : 'login', ...(view === 'signup' ? {role} : {})}]
+   : ['account', {email, password, action: view === 'signup' ? 'register' : 'login', ...(view === 'signup' ? {role, ...contact} : {})}]
   setBusy(true)
   setError('')
   try {
@@ -134,7 +142,7 @@ export function SignIn({view, hash, expired, done}: Props) {
        <a className="si-submit" href="#signin">{t('Go to sign in', 'تسجيل الدخول')}</a>
       </div>
      ) : (
-      <form onSubmit={(event) => void submit(event)}>
+      <form onSubmit={(event) => void submit(event)} onChange={() => { if (error) setError('') }}>
        {view === 'signup' && (
         <fieldset className="si-roles">
          <legend>{t('I am a', 'أنا')}</legend>
@@ -146,11 +154,17 @@ export function SignIn({view, hash, expired, done}: Props) {
          ))}
         </fieldset>
        )}
+       {view === 'signup' && role === 'parent' && (
+        <label className="si-field">{t('Your name', 'اسمك')}
+         <input name="name" autoComplete="name" maxLength={48} required pattern=".*\S.*" />
+        </label>
+       )}
        {view !== 'reset' && (
         <label className="si-field">{t('Email', 'البريد الإلكتروني')}
          <input type="email" name="email" dir="ltr" autoComplete="email" inputMode="email" maxLength={254} required value={email} onChange={(event) => setEmail(event.target.value)} />
         </label>
        )}
+       {view === 'signup' && role === 'parent' && <PhoneField className="si-field" required label={t('WhatsApp number', 'رقم واتساب')} hint={t('Only our team sees it. Tutors do not.', 'يراه فريقنا فقط، ولا يراه المعلمون.')} />}
        {view !== 'forgot' && <Password key={view} fresh={view !== 'signin'} label={view === 'reset' ? t('New password', 'كلمة مرور جديدة') : t('Password', 'كلمة المرور')} t={t} />}
        {view === 'signin' && <a className="si-forgot" href="#forgot">{t('Forgot password?', 'نسيت كلمة المرور؟')}</a>}
        {error && <p className="si-error" role="alert">{error}</p>}
