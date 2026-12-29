@@ -417,5 +417,52 @@ html body header.sticky a[href="#apply"],html body header.sticky button{white-sp
 .hero-trust{display:flex;flex-wrap:wrap;gap:10px 28px;padding:18px clamp(20px,6vw,96px);background:rgba(0,0,0,.18);color:var(--vz-hero-text);font-size:14px;font-weight:600}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media(max-width:700px){.hero-stage{min-height:60svh;padding:48px 20px}.hero-slide h1,.hero-slide h2{font-size:clamp(32px,9vw,44px)}}
+
+/* Split hero: copy on one side, a learning-scene card on the other, education art behind both. */
+.hero-full{position:relative;overflow:hidden;isolation:isolate}
+.hero-art{position:absolute;inset:0;width:100%;height:100%;color:#fff;opacity:.14;pointer-events:none;z-index:0}
+.hero-stage,.hero-controls,.hero-trust,.intro-shell{position:relative;z-index:1}
+.hero-slide{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:center;gap:clamp(28px,4vw,72px);max-width:none;width:100%}
+.hero-copy{min-width:0}
+.hero-slide.is-on .hero-copy{animation:hero-rise .7s ease both}
+.hero-visual{position:relative;min-height:340px;display:grid;place-items:center;padding:18px}
+.hero-visual.is-live{animation:hero-rise .8s .15s ease both}
+.hero-card{position:relative;width:min(440px,100%);display:grid;gap:16px;padding:22px;border-radius:24px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 30px 60px -30px rgba(0,0,0,.45);color:var(--vz-hero-text)}
+.hero-card-head{display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--vz-hero-text-2)}
+.hero-dot-live{width:10px;height:10px;border-radius:50%;background:var(--vz-highlight);animation:hero-pulse 1.8s infinite}
+.hero-ring-row{display:flex;align-items:center;gap:18px}
+.hero-ring-row strong{display:block;font-size:18px}
+.hero-ring-row p{margin:4px 0 0;color:var(--vz-hero-text-2);font-size:14px}
+.hero-ring{width:104px;height:104px;flex:none;transform:rotate(-90deg)}
+.hero-ring circle{fill:none;stroke-width:10}
+.hero-ring-track{stroke:rgba(255,255,255,.18)}
+.hero-ring-fill{stroke:var(--vz-highlight);stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100}
+.hero-visual.is-live .hero-ring-fill{animation:hero-fill 1.6s .3s ease forwards}
+.hero-board{padding:14px 16px;border-radius:14px;background:rgba(0,0,0,.22);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:15px;direction:ltr;text-align:start}
+.hero-bar-row{display:grid;grid-template-columns:96px minmax(0,1fr) 44px;align-items:center;gap:12px;font-size:14px}
+.hero-bar{height:10px;border-radius:999px;background:rgba(255,255,255,.18);overflow:hidden}
+.hero-bar i{display:block;height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,var(--vz-highlight),var(--vz-accent-2))}
+.hero-visual.is-live .hero-bar i{animation:hero-grow 1.2s .25s ease forwards}
+.hero-slots{display:flex;flex-wrap:wrap;gap:8px}
+.hero-slots span{padding:8px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.3);font-size:13px;font-weight:700}
+.hero-slots .is-picked{background:var(--vz-highlight);color:var(--vz-highlight-text);border-color:transparent}
+.hero-verified{color:var(--vz-highlight)}
+.hero-avatar{width:56px;height:56px;flex:none;display:grid;place-items:center;border-radius:16px;background:var(--vz-accent-2);color:var(--vz-hero-from);font-weight:900}
+.hero-chip{position:absolute;padding:8px 14px;border-radius:999px;background:#fff;color:var(--vz-hero-to);font-size:13px;font-weight:800;white-space:nowrap;box-shadow:0 12px 24px -12px rgba(0,0,0,.4)}
+.hero-chip-gold{position:static;justify-self:start;background:var(--vz-accent-2);color:#14213d}
+.hero-chip-1{top:-6px;inset-inline-start:-6px}
+.hero-chip-2{bottom:-6px;inset-inline-end:-6px}
+.hero-chip-float{animation:hero-float-y 5s ease-in-out infinite}
+.hero-chip-2.hero-chip-float{animation-delay:-2.5s}
+.hero-float{animation:hero-float-y 9s ease-in-out infinite}
+.hero-float-b{animation-duration:11s;animation-delay:-3s}
+.hero-float-c{animation-duration:13s;animation-delay:-6s}
+@keyframes hero-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes hero-float-y{0%,100%{translate:0 0}50%{translate:0 -12px}}
+@keyframes hero-fill{to{stroke-dashoffset:18}}
+@keyframes hero-grow{to{width:var(--w)}}
+@keyframes hero-pulse{0%{box-shadow:0 0 0 0 rgba(0,194,168,.6)}70%{box-shadow:0 0 0 10px rgba(0,194,168,0)}100%{box-shadow:0 0 0 0 rgba(0,194,168,0)}}
+@media(max-width:860px){.hero-slide{grid-template-columns:1fr;gap:26px}.hero-visual{min-height:0;padding:0}.hero-card{width:100%}.hero-chip-1,.hero-chip-2{display:none}}
+@media(prefers-reduced-motion:reduce){.hero-art *,.hero-visual,.hero-visual *,.hero-slide.is-on .hero-copy,.hero-chip-float{animation:none!important}.hero-ring-fill{stroke-dashoffset:18}.hero-bar i{width:var(--w)}.hero-slide{transition:none}}
 /* Same specificity as the hero's navy base rule, so the education pattern is not overridden. */
 html body section.hero-full{background-color:var(--vz-hero-to);background-image:radial-gradient(circle at 88% 18%,color-mix(in srgb,var(--vz-accent-2) 38%,transparent),transparent 42%),radial-gradient(color-mix(in srgb,#fff 12%,transparent) 1px,transparent 1px),linear-gradient(135deg,var(--vz-hero-from),var(--vz-hero-to));background-size:auto,22px 22px,auto;}
