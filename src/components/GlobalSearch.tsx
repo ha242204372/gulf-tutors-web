@@ -7,9 +7,10 @@ import {mapApiTutor} from '../lib/mapTutor'
 import {buildIndex, highlight, search, type Entry} from '../lib/search'
 
 const PAGES = [
+ {href: '#how', en: 'How bidding works', ar: 'كيف تعمل العروض'},
  {href: '#tutors', en: 'Tutors', ar: 'المعلمون'},
  {href: '#academy', en: 'Live courses', ar: 'دورات مباشرة'},
- {href: '#jobs', en: 'Marketplace Hub', ar: 'مركز السوق'},
+ {href: '#jobs', en: 'Requests and bids', ar: 'الطلبات والعروض'},
  {href: '#packages', en: 'Packages', ar: 'الباقات'},
  {href: '#safety', en: 'Trust & safety', ar: 'الثقة والأمان'},
  {href: '#apply', en: 'Teach with us', ar: 'درّس معنا'},
@@ -103,6 +104,7 @@ export function GlobalSearch() {
   setOpen(false)
   if (location.hash !== href) location.hash = href.slice(1)
   // Scroll to the chosen tutor card and flash it, so the user lands on that tutor.
+  if (target) window.dispatchEvent(new Event('show-all-tutors'))
   setTimeout(() => {
    const el = target ? document.getElementById(target) : null
    if (!el) return

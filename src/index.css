@@ -466,3 +466,10 @@ html body header.sticky a[href="#apply"],html body header.sticky button{white-sp
 @media(prefers-reduced-motion:reduce){.hero-art *,.hero-visual,.hero-visual *,.hero-slide.is-on .hero-copy,.hero-chip-float{animation:none!important}.hero-ring-fill{stroke-dashoffset:18}.hero-bar i{width:var(--w)}.hero-slide{transition:none}}
 /* Same specificity as the hero's navy base rule, so the education pattern is not overridden. */
 html body section.hero-full{background-color:var(--vz-hero-to);background-image:radial-gradient(circle at 88% 18%,color-mix(in srgb,var(--vz-accent-2) 38%,transparent),transparent 42%),radial-gradient(color-mix(in srgb,#fff 12%,transparent) 1px,transparent 1px),linear-gradient(135deg,var(--vz-hero-from),var(--vz-hero-to));background-size:auto,22px 22px,auto;}
+/* Hero: supporting line and the example list of bids. */
+.hero-copy .hero-text{max-width:34em;margin:-8px 0 28px;font-size:18px;line-height:1.6;color:var(--vz-hero-text-2)}
+.hero-bid{display:grid;grid-template-columns:minmax(0,1fr) auto 78px;align-items:center;gap:14px;padding:13px 16px;border-radius:14px;background:rgba(255,255,255,.1)}
+.hero-bid small{display:block;color:var(--vz-hero-text-2)}
+.hero-slide .hero-bid small{padding:0;background:none;letter-spacing:0;text-transform:none;font-weight:500;font-size:13px}
+.hero-bid>span:empty{visibility:hidden}
+.hero-bid.is-picked>span{padding:6px 10px;border-radius:99px;background:var(--vz-highlight);color:var(--vz-highlight-text);text-align:center;font-size:13px;font-weight:750}
