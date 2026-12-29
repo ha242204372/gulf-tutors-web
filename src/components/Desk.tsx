@@ -6,6 +6,7 @@ import {Celestial} from './Celestial'
 import {Earnings} from './Earnings'
 import {Finance} from './Finance'
 import {Receipt} from './Receipt'
+import {LessonsToBook} from './Package'
 import {useEffect,useState} from 'react'
 import {ChartColumn,LifeBuoy,Settings,ShieldCheck,ArrowRight,ReceiptText,BookOpen,CalendarCheck,Wallet,LayoutDashboard,CalendarDays,Users,GraduationCap,Globe2,Pause,Play,LogOut,RefreshCw,ChevronRight,ClipboardList,ArrowUpRight,Check,LockKeyhole} from 'lucide-react'
 import {useApp} from '../context/AppContext'
@@ -37,17 +38,18 @@ export function Desk({data,tab,go,children,run,busy,login}:Props){
  const canPay=data?.enabled&&data.currencies.includes(currency)&&!!pack?.sessions_per_month
  const action=parent?t('Find a tutor','ابحث عن معلم'):teacher?t('Explore requests','تصفح الطلبات'):t('Review requests','مراجعة الطلبات')
 
- const [still,stop]=useState(false),[receipt,openReceipt]=useState(''),[confirmed,confirmPaid]=useState(false)
+ const [still,stop]=useState(false),[receipt,openReceipt]=useState('')
  const orderStates:Record<string,string>={creating:t('Starting','قيد الإنشاء'),open:t('Waiting for payment','بانتظار الدفع'),paid:t('Paid','مدفوع'),expired:t('Expired','منتهي'),canceled:t('Cancelled','ملغى'),failed:t('Not completed','لم يكتمل'),refunded:t('Refunded','مسترد')}
  // Back from Moyasar: check waiting orders a few times, so the parent does not have to press Verify.
- const waiting=parent&&!demo&&tab==='orders'?data.orders.filter(v=>v.status==='open'&&v.environment===data.mode).map(v=>v.id).join():''
+ const waiting=parent&&!demo&&['orders','package'].includes(tab)?data.orders.filter(v=>v.status==='open'&&v.environment===data.mode).map(v=>v.id).join():''
  useEffect(()=>{
   if(!waiting||!data?.enabled)return
   let tries=0,active=true
   const look=async()=>{
    const found=await Promise.all(waiting.split(',').map(id=>fetch('/api/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id})}).then(r=>r.ok?r.json():null).catch(()=>null)))
    if(!active)return
-   if(found.some(v=>v?.status==='paid'))confirmPaid(true)
+   const paid=found.findIndex(v=>v?.status==='paid')
+   if(paid>=0)go('package/'+waiting.split(',')[paid])
    if(found.some(v=>v&&v.status!=='open'))void run()
    else if(++tries<5)timer=setTimeout(look,6000)
   }
@@ -62,10 +64,10 @@ export function Desk({data,tab,go,children,run,busy,login}:Props){
  <div className="toolbar">{!demo&&<Alerts key={data.user?.email} ar={ar}/>}<button onClick={()=>setCurrency(currency==='SAR'?'AED':'SAR')}>{currency}</button><button onClick={()=>setLanguage(ar?'en':'ar')}><Globe2/>{ar?'EN':'العربية'}</button>
  <button onClick={()=>demo?login():run('logout',{})}>{!demo&&<LogOut/>}{demo?t('Sign in','دخول'):t('Sign out','خروج')}</button></div></div></header>
  <main>
- <div className="dashline"><nav>{nav.map(([key,label,Icon])=><button key={key} aria-current={tab===key?'page':undefined} onClick={()=>{pick('');go(key)}}><Icon/>{label}</button>)}</nav>
+ <div className="dashline"><nav>{nav.map(([key,label,Icon])=><button key={key} aria-current={tab===key||tab==='package'&&key==='orders'?'page':undefined} onClick={()=>{pick('');go(key)}}><Icon/>{label}</button>)}</nav>
  {demo?<div className="switch"><span>{t('Preview','معاينة')}</span>{['parent','tutor','admin'].map((v,i)=><button key={v} aria-pressed={v===role} onClick={()=>{choose(v);pick('');go('home')}}>{[t('Parent','ولي الأمر'),t('Tutor','معلم'),t('Admin','مشرف')][i]}</button>)}</div>:<button className="reload" disabled={busy} onClick={()=>run()}><RefreshCw/>{data?.user?.avatar&&<img className="size-7 rounded-full" alt="" src={data.user.avatar}/>}{data?.user?.display_name||data?.user?.email}</button>}</div>
  {!demo&&tab==='bookings'&&<HubSummary key={data.user?.email} role={current} tr={t}/>}
- {tab!=='home'&&<h1 className="pageheading">{title}</h1>}
+ {!['home','package'].includes(tab)&&<h1 className="pageheading">{title}</h1>}
   {tab==='home'&&<>
  <section className="banner"><div><small>{name} · {date(days[0],{month:'long',year:'numeric'})}</small>
  <h2>{parent?<>{t('Your learning','أسبوعك')} <em>{t('week.','الدراسي')}</em></>:teacher?t('Your teaching week','أسبوع التدريس'):t('Marketplace operations','إدارة المنصة')}</h2>
@@ -80,7 +82,7 @@ export function Desk({data,tab,go,children,run,busy,login}:Props){
  <a className="shortcut" href="#jobs"><BookOpen/>{parent?t('Request a tutor','طلب معلم'):t('Learning requests','طلبات التعلم')}<ArrowUpRight/></a>
  <button className="shortcut" onClick={()=>go(teacher?'slots':'orders')}><Wallet/>{teacher?t('Set availability','إضافة موعد'):t('Payments & receipts','المدفوعات والإيصالات')}<ChevronRight/></button>
  <button className="shortcut" onClick={()=>go(parent?'reports':'applications')}><ShieldCheck/>{parent?t('Review progress','متابعة التقدم'):t('Check applications','مراجعة الطلبات')}<ChevronRight/></button></section></div></>}
- {confirmed&&tab==='orders'&&<section role="status"><h2><Check className="inline"/> {t('Payment received','تم استلام الدفع')}</h2><p>{t('Your lessons are ready. Choose a tutor and a time to book them.','حصصك جاهزة. اختر المعلم والموعد للحجز.')}</p><a className="primary" href="#tutors">{t('Book lessons','احجز الحصص')} <ArrowRight/></a></section>}
+ {parent&&!demo&&['home','orders'].includes(tab)&&<LessonsToBook data={data}/>}
  {receipt&&<Receipt id={receipt} ar={ar} close={()=>openReceipt('')}/>}
  {tab==='orders'&&!teacher&&<>
  {parent&&!demo&&data.agreements?.slice().sort((a,b)=>Number(location.hash.endsWith(b.id))-Number(location.hash.endsWith(a.id))).map(m=>{

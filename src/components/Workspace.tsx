@@ -12,6 +12,7 @@ import {ForcePasswordChange} from './ForcePasswordChange'
 import {ImpersonationBanner} from './ImpersonationBanner'
 import {Planner} from './Planner'
 import {Desk} from './Desk'
+import {Package} from './Package'
 import {Archive} from './Board'
 import {Lesson} from './Lesson'
 import {Calendar} from './Profile'
@@ -19,7 +20,7 @@ import {useEffect,useState} from 'react'
 import {useApp} from '../context/AppContext'
 import {Modal} from './Modal'
 type Item={attendance_auto?:boolean,learner_id?:string,attendance?:string,subject?:string,homework?:Work,teacher_slug?:string,stars?:number,order_id?:string,paired:boolean,account_id?:string,teacher_name?:string,intro_time?:string,strengths?:string,next_steps?:string,id:string,status:string,parent_name?:string,parent_email?:string,parent_whatsapp?:string,student_grade?:string,curriculum_slug?:string,notes?:string,full_name?:string,email?:string,whatsapp?:string,qualifications?:string,subjects?:string[],demo_availability?:string,years_experience?:number,curricula?:string[]}
-export type Data={learners:{id:string,nickname:string}[],feedback:{booking_id:string,comment_text:string,stars:number,moderation:string}[],agreements:{id:string,full_name:string,plan:string,grade:string,subject:string,curriculum:string,currency:string,sessions:number,amount:number,ready:boolean}[],mode:string,currencies:string[],user?:{id?:string,impersonator_id?:string|null,must_change_password?:boolean,email:string,role:string,display_name?:string,avatar?:string,demoMode?:boolean,verified_at?:string,wa?:boolean},bookings:Item[],applications:Item[],enabled:boolean,packages:{sessions_per_month:number|null,id:string,name_en:string,name_ar:string,price_sar:string,price_aed:string}[],orders:{held?:boolean,closed?:boolean,refunded?:number,document_id?:string,refund_documents?:string[],offer_id?:string,lesson_count:number,used:number,name_en:string,name_ar:string,environment:string,created_at:string,package_id:string,issued_at?:string,id:string,amount_minor:number,currency:string,status:string,checkout_url?:string}[]}
+export type Data={learners:{id:string,nickname:string}[],feedback:{booking_id:string,comment_text:string,stars:number,moderation:string}[],agreements:{id:string,full_name:string,plan:string,grade:string,subject:string,curriculum:string,currency:string,sessions:number,amount:number,ready:boolean}[],mode:string,currencies:string[],user?:{id?:string,impersonator_id?:string|null,must_change_password?:boolean,email:string,role:string,display_name?:string,avatar?:string,demoMode?:boolean,verified_at?:string,wa?:boolean},bookings:Item[],applications:Item[],enabled:boolean,packages:{sessions_per_month:number|null,id:string,name_en:string,name_ar:string,price_sar:string,price_aed:string}[],orders:{slug?:string,held?:boolean,closed?:boolean,refunded?:number,document_id?:string,refund_documents?:string[],offer_id?:string,lesson_count:number,used:number,name_en:string,name_ar:string,environment:string,created_at:string,package_id:string,issued_at?:string,id:string,amount_minor:number,currency:string,status:string,checkout_url?:string}[]}
 const labels:Record<string,string>={pending:'بانتظار المراجعة',contacted:'تم التواصل',scheduled:'تمت الجدولة',closed:'مغلق',accepted:'مقبول',reviewing:'قيد المراجعة',rejected:'مرفوض',admin:'مشرف',parent:'ولي الأمر',tutor:'معلم',open:'مفتوح',paid:'مدفوع'}
 export function Workspace(){
  const {language,currency}=useApp()
@@ -126,6 +127,7 @@ export function Workspace(){
  {error&&!open&&<p role="alert">{error}</p>}
  {user&&data&&<div className="mq-account">
  <a href="#academy">{t('Live courses','دورات مباشرة')} ↗</a><p role="status">{notice}</p>
+ {user.role==='parent'&&tab==='package'&&<Package key={hash} data={data} id={hash.split('/')[2]?.split('?')[0]||''} busy={busy} run={run}/>}
  {user.role==='parent'&&tab==='family'&&<section><h2>{t('Student profiles','ملفات الطلاب')}</h2>
  <p>{t('Use a nickname only. It stays in your family account.','استخدم اسماً مستعاراً يظهر في حساب الأسرة فقط.')}</p>
  {[...learners,{id:'',nickname:''}].map(s=><form key={s.id||learners.length} onSubmit={e=>{e.preventDefault();void run('family',{action:s.id?'rename':'create',id:s.id,nickname:new FormData(e.currentTarget).get('nickname')})}}>
