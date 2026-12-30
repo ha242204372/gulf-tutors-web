@@ -1,5 +1,7 @@
 // A visitor can pick a time before signing in. The choice waits here (this browser tab only, 30 minutes)
 // so the booking opens again on the same time after sign-in.
+import { go } from './route'
+
 const KEY = 'vz-pending-booking'
 type Pending = { slug: string; slot: string; at: number }
 
@@ -28,8 +30,8 @@ export function takeBooking(slug: string): string | null {
   return value.slot
 }
 
-// Sign-in sends the user to the dashboard. With a held time, go back to that tutor's card instead.
+// Sign-in sends the user to the dashboard. With a held time, go back to that tutor's page instead.
 window.addEventListener('session-change', () => {
   const value = read()
-  if (value) location.hash = 'tutor-' + value.slug
+  if (value) go('/tutors/' + value.slug)
 })

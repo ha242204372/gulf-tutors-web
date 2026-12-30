@@ -1,3 +1,4 @@
+import {demoFilter} from './demo.mjs'
 import nodemailer from 'nodemailer'
 import {allow} from './ratelimit.mjs'
 export function services(app,query,{random,digest,derive,demand},send){
@@ -17,7 +18,7 @@ export function services(app,query,{random,digest,derive,demand},send){
     WHERE b.account_id=$1 AND b.curriculum_slug=c.slug AND b.student_grade=ANY(t.grades) AND b.cancelled_at IS NULL) AS familiar,
    EXISTS(SELECT FROM teaching_slots s WHERE s.teacher=t.teacher_account AND s.starts_at BETWEEN now() AND now()+interval '7 days'
     AND NOT EXISTS(SELECT FROM assessment_bookings b WHERE b.teacher_account=s.teacher AND b.intro_time=s.starts_at AND b.status<>'closed')) AS soon
-   FROM tutors t LEFT JOIN favourites f ON f.tutor_id=t.id AND f.parent_id=$1 WHERE t.is_active AND t.is_verified`,[req.user.id])
+   FROM tutors t LEFT JOIN favourites f ON f.tutor_id=t.id AND f.parent_id=$1 WHERE t.is_active AND t.is_verified ${demoFilter('t')}`,[req.user.id])
   res.json({parent:true,items})
  })
  app.post('/api/favourite',async(req,res)=>{

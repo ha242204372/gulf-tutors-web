@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { tutors as fallbackTutors, type CurriculumId, type GradeId, type SubjectId, type Tutor } from '../data/tutors'
+import type { CurriculumId, GradeId, SubjectId, Tutor } from '../data/tutors'
+import { sampleTutors } from '../data/sampleTutors'
 import { useApp } from '../context/AppContext'
 import { fetchApiTutors } from '../lib/api'
 import { mapApiTutor } from '../lib/mapTutor'
@@ -27,19 +28,21 @@ export function TutorGrid({ onBook }: TutorGridProps) {
    }catch{note(ar?'تعذر الحفظ':'Could not save tutor')}
   }
   useEffect(()=>{void discover();window.addEventListener('session-change',discover);return()=>window.removeEventListener('session-change',discover)},[])
-  const [sample,mark]=useState(true)
+  const [state,settle]=useState<'loading'|'ready'|'error'>('loading')
   // Six tutors first, so the landing page stays short. A search always shows every match.
   const [every,showEvery]=useState(false)
   useEffect(()=>{const all=()=>showEvery(true);window.addEventListener('show-all-tutors',all);return()=>window.removeEventListener('show-all-tutors',all)},[])
-  const [tutors, setTutors] = useState<Tutor[]>(fallbackTutors)
+  const [published, setTutors] = useState<Tutor[]>([])
+  // Sample cards fill the section only while the server says that no tutor is published.
+  const samples = state === 'ready' && published.length === 0
+  const tutors = samples ? sampleTutors : published
 
   useEffect(() => {
     let cancelled = false
     const refresh=()=>fetchApiTutors().then((rows) => {
-      if(!cancelled&&rows?.length===0){mark(true);setTutors(fallbackTutors)}
-      if (!cancelled && rows && rows.length > 0) {
-        mark(false);setTutors(rows.map(mapApiTutor))
-      }
+      if (cancelled) return
+      settle(rows ? 'ready' : 'error')
+      if (rows) setTutors(rows.map(mapApiTutor))
     })
     refresh();window.addEventListener("session-change",refresh)
     return () => {
@@ -63,16 +66,26 @@ export function TutorGrid({ onBook }: TutorGridProps) {
     <section id="tutors" className="mx-auto max-w-6xl px-4 py-16 pb-24 sm:px-6">
       <div className="max-w-2xl">
         <h2 className="text-3xl font-bold tracking-tight text-[var(--vz-text)]">{t.tutors.heading}</h2>
-        {sample&&<p className="mt-2 text-sm text-[var(--vz-text-2)]">{language==="ar"?"نماذج تجريبية فقط":"Illustrative profiles and results · Request a verified match"}</p>}
-        {!sample&&<p className="mt-3 text-[var(--vz-text-2)]">{language==='ar'?'اختر معلماً واحجز تقييماً':'Choose a tutor to request an assessment.'}</p>}
+        {published.length>0&&<p className="mt-3 text-[var(--vz-text-2)]">{language==='ar'?'اختر معلماً واحجز تقييماً':'Choose a tutor to request an assessment.'}</p>}
       </div>
-      {parent&&!sample&&<div className="mt-4"><button className="min-h-11 rounded-xl bg-[var(--vz-accent)] px-5 py-2 text-[var(--vz-accent-text)]" aria-pressed={only} onClick={()=>filter(!only)}>{only?(ar?'جميع المعلمين':'Show all tutors'):(ar?'المفضلة':'♥ Favourites')+' · '+matches.filter(m=>m.saved).length}</button><p role="status">{notice}</p></div>}
-      {filtered.length === 0 ? (
+      {(samples||state==='error')&&(
+        <div className="mt-6 rounded-[20px] border border-[var(--vz-border)] bg-[var(--vz-surface)] p-6 sm:p-8">
+          <p className="max-w-2xl leading-7 text-[var(--vz-text-2)]">{state === 'error'
+            ? (ar ? 'تعذر تحميل قائمة المعلمين الآن. يمكنك إضافة طلبك وسيصلك الرد.' : 'The tutor list could not be loaded right now. You can still post your request.')
+            : (ar ? 'نراجع حالياً ملفات المعلمين قبل نشرها. أضف طلبك وسيرسل لك المعلمون المعتمدون عروضهم.' : 'We are checking tutor profiles before we publish them. Post your request and approved tutors will send you their bids.')}</p>
+          <a href="#jobs/new" className="mt-5 inline-flex min-h-11 items-center rounded-xl bg-[var(--vz-pop)] px-5 font-semibold text-[var(--vz-pop-text)] hover:bg-[var(--vz-pop-hover)]">{ar ? 'أضف طلباً' : 'Post a request'}</a>
+        </div>
+      )}
+      {samples&&<p className="mt-8 leading-7 text-[var(--vz-text-2)]">{ar?'الملفات أدناه أمثلة. اختر موعداً في أي منها وسنبحث لك عن معلم حقيقي.':'The profiles below are samples. Pick a time on any of them and we will look for a real tutor for you.'}</p>}
+      {parent&&published.length>0&&<div className="mt-4"><button className="min-h-11 rounded-xl bg-[var(--vz-accent)] px-5 py-2 text-[var(--vz-accent-text)]" aria-pressed={only} onClick={()=>filter(!only)}>{only?(ar?'جميع المعلمين':'Show all tutors'):(ar?'المفضلة':'♥ Favourites')+' · '+matches.filter(m=>m.saved).length}</button><p role="status">{notice}</p></div>}
+      {state === 'loading' ? (
+        <p role="status" className="mt-10 text-[var(--vz-text-2)]">{ar ? 'جارٍ تحميل المعلمين…' : 'Loading tutors…'}</p>
+      ) : tutors.length === 0 ? null : filtered.length === 0 ? (
         <p className="mt-10 rounded-3xl border border-[var(--vz-border)] bg-[var(--vz-surface)] p-6 text-[var(--vz-text-2)]">{t.tutors.empty}</p>
       ) : (
-        <div className="mt-10 grid gap-5 md:grid-cols-2">
+        <div className={(samples ? 'mt-4' : 'mt-10') + ' grid gap-5 md:grid-cols-2'}>
           {shown.map((tutor) => (
-            <div key={tutor.id} id={`tutor-${tutor.id}`} className="flex flex-col scroll-mt-28 rounded-3xl transition-shadow">{parent&&!sample&&<div className="flex items-center justify-between gap-2 p-2 text-sm text-[var(--vz-accent-2)]"><span>{match(tutor.id)?.familiar?(ar?'نفس المنهج والصف':'Matches a previous grade and curriculum'):''} {match(tutor.id)?.soon?(ar?' · متاح هذا الأسبوع':' · Available within 7 days'):''}</span><button aria-pressed={!!match(tutor.id)?.saved} onClick={()=>save(tutor.id)} className="rounded-full border px-3 py-2 font-bold">{match(tutor.id)?.saved?(ar?'♥ محفوظ':'♥ Saved'):(ar?'♡ حفظ':'♡ Save')}</button></div>}<TutorCard sample={sample} tutor={tutor} onBook={onBook} /></div>
+            <div key={tutor.id} id={`tutor-${tutor.id}`} className="flex flex-col scroll-mt-28 rounded-3xl transition-shadow">{parent&&!tutor.preview&&<div className="flex items-center justify-between gap-2 p-2 text-sm text-[var(--vz-accent-2)]"><span>{match(tutor.id)?.familiar?(ar?'نفس المنهج والصف':'Matches a previous grade and curriculum'):''} {match(tutor.id)?.soon?(ar?' · متاح هذا الأسبوع':' · Available within 7 days'):''}</span><button aria-pressed={!!match(tutor.id)?.saved} onClick={()=>save(tutor.id)} className="rounded-full border px-3 py-2 font-bold">{match(tutor.id)?.saved?(ar?'♥ محفوظ':'♥ Saved'):(ar?'♡ حفظ':'♡ Save')}</button></div>}<TutorCard sample={!!tutor.sample} tutor={tutor} onBook={onBook} /></div>
           ))}
         </div>
       )}

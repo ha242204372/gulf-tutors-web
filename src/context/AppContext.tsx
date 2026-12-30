@@ -9,6 +9,30 @@ import {
 } from 'react'
 import { brand, type Currency, type Language } from '../config/brand'
 import { messages, type Messages } from '../i18n/messages'
+import { pageLanguage, readRoute, showLanguage, splitPath } from '../lib/route'
+
+const LANGUAGE_KEY = 'vz-language'
+const CURRENCY_KEY = 'vz-currency'
+/** A choice the visitor made earlier in this browser. Storage can be blocked, so every use is guarded. */
+function saved<T extends string>(key: string, allowed: readonly T[]): T | undefined {
+  try {
+    return allowed.find((value) => value === localStorage.getItem(key))
+  } catch {
+    return undefined
+  }
+}
+function save(key: string, value: string) {
+  try {
+    localStorage.setItem(key, value)
+  } catch {
+    // The choice then lasts until the page is closed.
+  }
+}
+/** /ar/uae names its language. Otherwise the visitor's last choice counts, then the page's own language. */
+function firstLanguage(): Language {
+  const { lang, path } = splitPath(location.pathname)
+  return lang ?? saved(LANGUAGE_KEY, ['en', 'ar'] as const) ?? pageLanguage(path)
+}
 
 type FinderState = {
   curriculum: string
@@ -38,12 +62,20 @@ const defaultFinder: FinderState = {
 const AppContext = createContext<AppContextValue | null>(null)
 
 export function AppProvider({ children }: { children: ReactNode }) {
-  const [language, setLanguageState] = useState<Language>(brand.defaultLanguage)
-  const [currency, setCurrency] = useState<Currency>(brand.defaultCurrency)
+  const [language, setLanguageState] = useState<Language>(firstLanguage)
+  const [currency, setCurrencyState] = useState<Currency>(
+    () => saved(CURRENCY_KEY, ['SAR', 'AED'] as const) ?? readRoute().page?.currency ?? brand.defaultCurrency,
+  )
   const [finder, setFinderState] = useState<FinderState>(defaultFinder)
 
   const setLanguage = useCallback((next: Language) => {
+    save(LANGUAGE_KEY, next)
     setLanguageState(next)
+  }, [])
+
+  const setCurrency = useCallback((next: Currency) => {
+    save(CURRENCY_KEY, next)
+    setCurrencyState(next)
   }, [])
 
   const setFinder = useCallback((next: Partial<FinderState>) => {
@@ -57,10 +89,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.lang = language
     document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr'
-    document.title =
-      language === 'ar'
-        ? `${brand.name.ar} — تعليم فردي موثوق للسعودية والإمارات`
-        : `${brand.name.en} — Vetted 1-on-1 tutoring for KSA & UAE`
+    showLanguage(language)
   }, [language])
 
   const value = useMemo<AppContextValue>(
@@ -74,7 +103,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setFinder,
       resetFinder,
     }),
-    [language, setLanguage, currency, finder, setFinder, resetFinder],
+    [language, setLanguage, currency, setCurrency, finder, setFinder, resetFinder],
   )
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>

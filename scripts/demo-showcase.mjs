@@ -5,6 +5,7 @@ import {randomBytes, scrypt} from 'node:crypto'
 import {promisify} from 'node:util'
 import pg from 'pg'
 import {requireDatabaseUrl} from './load-env.mjs'
+import {showDemo} from '../server/demo.mjs'
 
 const {Client} = pg
 const derive = promisify(scrypt)
@@ -30,6 +31,7 @@ async function main() {
   console.log('Set DEMO_SHOWCASE=1 to load the showcase data.')
   process.exit(0)
  }
+ if (!showDemo()) throw new Error('This is a production server. Showcase data is for staging: set SHOW_DEMO=1 there.')
  const password = process.env.DEMO_PASSWORD || ''
  if (password.length < 12) throw new Error('DEMO_PASSWORD must be at least 12 characters')
 

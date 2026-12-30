@@ -1,0 +1,20 @@
+[
+  {
+    "path": "/",
+    "lang": "en",
+    "title": { "en": "Vizprolms: vetted 1-on-1 online tutors for Gulf families", "ar": "فيزبرولمز: معلمون معتمدون لحصص فردية عبر الإنترنت في الخليج" },
+    "description": { "en": "Post what your child needs, compare bids from approved tutors and start with a free assessment. IGCSE, IB, Qudurat, Tahsili, Quran and Arabic.", "ar": "اكتب ما يحتاجه طفلك، وقارن عروض معلمين معتمدين، وابدأ بتقييم مجاني. IGCSE والبكالوريا الدولية والقدرات والتحصيلي والقرآن والعربية." }
+  },
+  {
+    "path": "/tutors",
+    "lang": "en",
+    "title": { "en": "Find an online tutor | Vizprolms", "ar": "ابحث عن معلم عبر الإنترنت | فيزبرولمز" },
+    "description": { "en": "Search approved online tutors by curriculum, subject and grade, with a female-tutors-only filter. The first assessment is free.", "ar": "ابحث عن معلمين معتمدين حسب المنهج والمادة والصف، مع خيار المعلمات فقط. التقييم الأول مجاني." }
+  },
+  {
+    "path": "/academy",
+    "lang": "en",
+    "title": { "en": "Live group courses online | Vizprolms", "ar": "دورات جماعية مباشرة عبر الإنترنت | فيزبرولمز" },
+    "description": { "en": "Small live online courses, one class a week with a tutor. See the dates, the seats left and the full price before you enrol.", "ar": "دورات مباشرة بمجموعات صغيرة، حصة كل أسبوع مع معلم. تعرّف على المواعيد والمقاعد المتبقية والسعر الكامل قبل التسجيل." }
+  }
+]

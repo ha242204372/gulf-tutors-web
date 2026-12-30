@@ -1,15 +1,18 @@
 import {useDeferredValue, useEffect, useMemo, useRef, useState} from 'react'
 import {Search, X, CornerDownLeft} from 'lucide-react'
 import {useApp} from '../context/AppContext'
-import {tutors as fallbackTutors, type Tutor} from '../data/tutors'
+import type {Tutor} from '../data/tutors'
+import {messages} from '../i18n/messages'
+import {useDialogFocus} from '../lib/useDialogFocus'
 import {fetchApiTutors} from '../lib/api'
 import {mapApiTutor} from '../lib/mapTutor'
+import {go as openPage} from '../lib/route'
 import {buildIndex, highlight, search, type Entry} from '../lib/search'
 
 const PAGES = [
  {href: '#how', en: 'How bidding works', ar: 'كيف تعمل العروض'},
  {href: '#tutors', en: 'Tutors', ar: 'المعلمون'},
- {href: '#academy', en: 'Live courses', ar: 'دورات مباشرة'},
+ {href: '/academy', en: 'Live courses', ar: 'دورات مباشرة'},
  {href: '#jobs', en: 'Requests and bids', ar: 'الطلبات والعروض'},
  {href: '#packages', en: 'Packages', ar: 'الباقات'},
  {href: '#safety', en: 'Trust & safety', ar: 'الثقة والأمان'},
@@ -38,6 +41,8 @@ export function GlobalSearch() {
  const [active, setActive] = useState(0)
  const [recent, setRecent] = useState<string[]>([])
  const inputRef = useRef<HTMLInputElement>(null)
+ const box = useRef<HTMLDivElement>(null)
+ useDialogFocus(box, open)
 
  useEffect(() => {
   let alive = true
@@ -65,7 +70,7 @@ export function GlobalSearch() {
 
  // The index is built once per language and data change, not on every keystroke.
  const index = useMemo(() => {
-  const list = apiTutors ?? fallbackTutors
+  const list = apiTutors ?? []
   const tutorEntries = list.map((tu) => {
    const subjects = tu.subjects.map((s) => t.subjects[s]).join(' · ')
    const curricula = tu.curricula.map((c) => t.curricula[c]).join(' · ')
@@ -74,6 +79,8 @@ export function GlobalSearch() {
     group: ar ? 'المعلمون' : 'Tutors',
     title: tu.name[language],
     subtitle: [subjects, curricula, tu.origin[language]].filter(Boolean).join(' · '),
+    // Words in the other language find the tutor too: "رياضيات" on the English page, "math" on the Arabic one.
+    also: (['en', 'ar'] as const).map((l) => [tu.name[l], tu.origin[l], ...tu.subjects.map((s) => messages[l].subjects[s]), ...tu.curricula.map((c) => messages[l].curricula[c]), ...tu.subjects].join(' ')).join(' '),
     href: '#tutors',
     target: `tutor-${tu.id}`,
     rank: 2,
@@ -83,6 +90,7 @@ export function GlobalSearch() {
    id: 'page-' + p.href,
    group: ar ? 'الصفحات' : 'Pages',
    title: ar ? p.ar : p.en,
+   also: p.en + ' ' + p.ar,
    href: p.href,
    rank: 1,
   }))
@@ -102,7 +110,7 @@ export function GlobalSearch() {
  function go(href: string, q?: string, target?: string) {
   if (q?.trim()) saveRecent(q.trim())
   setOpen(false)
-  if (location.hash !== href) location.hash = href.slice(1)
+  openPage(href)
   // Scroll to the chosen tutor card and flash it, so the user lands on that tutor.
   if (target) window.dispatchEvent(new Event('show-all-tutors'))
   setTimeout(() => {
@@ -126,11 +134,11 @@ export function GlobalSearch() {
   </button>
   {open && (
    <div className="fixed inset-0 z-[90] flex items-start justify-center bg-slate-900/40 p-4 pt-[10vh] backdrop-blur-[2px]" onClick={() => setOpen(false)}>
-    <div role="dialog" aria-modal="true" aria-label={ar ? 'بحث في الموقع' : 'Search the site'} className="w-full max-w-xl overflow-hidden rounded-2xl border border-[var(--vz-border)] bg-[var(--vz-surface)] text-[var(--vz-text)] shadow-2xl" onClick={(e) => e.stopPropagation()}>
+    <div ref={box} tabIndex={-1} role="dialog" aria-modal="true" aria-label={ar ? 'بحث في الموقع' : 'Search the site'} className="w-full max-w-xl overflow-hidden rounded-2xl border border-[var(--vz-border)] bg-[var(--vz-surface)] text-[var(--vz-text)] shadow-2xl" onClick={(e) => e.stopPropagation()}>
      <div className="flex items-center gap-3 border-b border-[var(--vz-border)] px-4">
       <Search size={18} aria-hidden="true" className="text-[var(--vz-text-2)]" />
       <input ref={inputRef} role="combobox" aria-expanded={flat.length > 0} aria-controls="vz-search-list" aria-activedescendant={flat[active] ? 'vz-hit-' + active : undefined} value={query} onChange={(e) => setQuery(e.target.value)} onKeyDown={onInputKey} placeholder={ar ? 'ابحث عن معلم، مادة، أو صفحة' : 'Search tutors, subjects or pages'} className="min-h-12 flex-1 bg-transparent text-base outline-none placeholder:text-[var(--vz-text-2)]" />
-      <button type="button" onClick={() => setOpen(false)} aria-label={ar ? 'إغلاق' : 'Close'} className="rounded-full p-1 hover:bg-[var(--vz-surface-2)]"><X size={18} /></button>
+      <button type="button" onClick={() => setOpen(false)} aria-label={ar ? 'إغلاق' : 'Close'} className="grid h-11 w-11 shrink-0 place-items-center rounded-full hover:bg-[var(--vz-surface-2)]"><X size={18} /></button>
      </div>
 
      <div id="vz-search-list" role="listbox" className="max-h-[60vh] overflow-y-auto p-2">

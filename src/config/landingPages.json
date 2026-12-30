@@ -1,0 +1,22 @@
+[
+  {
+    "path": "/ksa", "lang": "ar", "currency": "SAR",
+    "title": { "en": "Online tutors in Saudi Arabia | Vizprolms", "ar": "معلمون عبر الإنترنت في السعودية | فيزبرولمز" },
+    "description": { "en": "One-to-one online tutors for families in Saudi Arabia: Qudurat, Tahsili, IGCSE and IB. Prices in riyals and a free first assessment.", "ar": "معلمون لحصص فردية عبر الإنترنت للأسر في السعودية: القدرات والتحصيلي وIGCSE والبكالوريا الدولية. الأسعار بالريال والتقييم الأول مجاني." }
+  },
+  {
+    "path": "/uae", "lang": "en", "currency": "AED",
+    "title": { "en": "Online tutors in the UAE | Vizprolms", "ar": "معلمون عبر الإنترنت في الإمارات | فيزبرولمز" },
+    "description": { "en": "One-to-one online tutors for families in the UAE: IGCSE, A Level and IB. Prices in dirhams and a free first assessment.", "ar": "معلمون لحصص فردية عبر الإنترنت للأسر في الإمارات: IGCSE وA Level والبكالوريا الدولية. الأسعار بالدرهم والتقييم الأول مجاني." }
+  },
+  {
+    "path": "/igcse-tutors", "lang": "en",
+    "title": { "en": "Online IGCSE tutors | Vizprolms", "ar": "معلمو IGCSE عبر الإنترنت | فيزبرولمز" },
+    "description": { "en": "One-to-one online IGCSE tutoring in maths, sciences, English and Arabic. Start with a free assessment.", "ar": "حصص IGCSE فردية عبر الإنترنت في الرياضيات والعلوم والإنجليزية والعربية. ابدأ بتقييم مجاني." }
+  },
+  {
+    "path": "/qudurat-tutors", "lang": "ar", "currency": "SAR",
+    "title": { "en": "Online Qudurat tutors | Vizprolms", "ar": "معلمو القدرات عبر الإنترنت | فيزبرولمز" },
+    "description": { "en": "One-to-one online preparation for the Saudi Qudurat test, quantitative and verbal. Start with a free assessment.", "ar": "تحضير فردي عبر الإنترنت لاختبار القدرات العامة، الكمي واللفظي. ابدأ بتقييم مجاني." }
+  }
+]

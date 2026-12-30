@@ -3,9 +3,14 @@ import {createPortal} from 'react-dom'
 import {CalendarDays,GraduationCap,LockKeyhole} from 'lucide-react'
 import {Modal} from './Modal'
 import {whatsappUrl} from '../lib/whatsapp'
+import {formatMoney} from '../lib/format'
 import './enrol.css'
 export type Learner={id:string,nickname:string}
-export type Batch={private_group:boolean,share:string|null,id:string,title:string,overview:string,starts_at:string,ends_at:string|null,lessons:number,price_sar:number,capacity:number,remaining:string,full_name:string,closed:boolean,enrolled:number,mine:string[],waiting:string[],holds:Record<string,string>|null}
+export type Batch={private_group:boolean,share:string|null,id:string,title:string,overview:string,title_ar?:string|null,overview_ar?:string|null,full_name_ar?:string|null,starts_at:string,ends_at:string|null,lessons:number,price_sar:number,capacity:number,remaining:string,full_name:string,closed:boolean,enrolled:number,mine:string[],waiting:string[],holds:Record<string,string>|null}
+// Private study groups use these fixed names.
+export const groupNames:Record<string,string>={'IGCSE Maths':'رياضيات IGCSE','Qudurat':'القدرات','STEP English':'الإنجليزية لاختبار STEP','IB Physics':'فيزياء IB','Arabic':'اللغة العربية'}
+/** The words of a course in the page's language. Without Arabic text the English text is shown. */
+export const courseText=(b:Batch,ar:boolean)=>({title:ar&&(b.title_ar||b.private_group&&groupNames[b.title])||b.title,overview:ar&&b.overview_ar||b.overview,tutor:ar&&b.full_name_ar||b.full_name})
 // Remembers the course while the parent signs in or pays on Moyasar's page.
 const kept=(key:string)=>({
  read():{id:string,learner:string}|undefined{
@@ -27,7 +32,7 @@ export function Enrol({batch:b,role,learners,chosen,mode,invite,ar,date,close,re
  const t=(en:string,a:string)=>ar?a:en
  const open=learners.filter(l=>!b.mine.includes(l.id))
  const [student,pick]=useState(chosen||open[0]?.id||'new'),[name,type]=useState(''),[busy,lock]=useState(false),[error,fail]=useState('')
- const full=Number(b.remaining)<=0&&!b.holds?.[student],price='SAR '+b.price_sar.toLocaleString('en-US')
+ const full=Number(b.remaining)<=0&&!b.holds?.[student],price=formatMoney(b.price_sar,'SAR',ar?'ar':'en'),text=courseText(b,ar)
  const offline=!!b.price_sar&&!full&&mode==='off'
  async function submit(e:React.FormEvent){
   e.preventDefault();lock(true);fail('')
@@ -56,12 +61,12 @@ export function Enrol({batch:b,role,learners,chosen,mode,invite,ar,date,close,re
   }
  }
  const facts=<dl className="en-facts">
-  {!b.private_group&&<div><dt>{t('Tutor','المعلم')}</dt><dd>{b.full_name}</dd></div>}
+  {!b.private_group&&<div><dt>{t('Tutor','المعلم')}</dt><dd>{text.tutor}</dd></div>}
   <div><dt>{b.private_group?t('Proposed time','الموعد المقترح'):t('First class','أول حصة')}</dt><dd>{date(b.starts_at)}</dd></div>
   {!b.private_group&&<div><dt>{t('Classes','الحصص')}</dt><dd>{b.lessons} × {t('60 minutes, every week','٦٠ دقيقة أسبوعياً')}</dd></div>}
   <div className="en-total"><dt>{t('Total for the full course','الإجمالي للدورة كاملة')}</dt><dd>{b.price_sar?price:t('Free','مجاني')}</dd></div>
  </dl>
- return createPortal(<div dir={ar?'rtl':'ltr'} className="enrol"><Modal open title={(b.private_group?t('Join ','الانضمام إلى '):t('Enrol in ','التسجيل في '))+b.title} onClose={()=>{if(!busy)close()}}>
+ return createPortal(<div dir={ar?'rtl':'ltr'} className="enrol"><Modal open title={(b.private_group?t('Join ','الانضمام إلى '):t('Enrol in ','التسجيل في '))+text.title} onClose={()=>{if(!busy)close()}}>
  {role!=='parent'?<div>
   {facts}
   <p>{t('Parents enrol a student from a parent account.','يسجّل ولي الأمر الطالب من حساب ولي الأمر.')} {role==='admin'?t('To see it as a parent, open Users and sign in as a parent test account.','لتجربة ذلك افتح صفحة المستخدمين وادخل بحساب ولي أمر تجريبي.'):t('Sign out and sign in with a parent account.','سجّل الخروج وادخل بحساب ولي أمر.')}</p>
@@ -76,7 +81,7 @@ export function Enrol({batch:b,role,learners,chosen,mode,invite,ar,date,close,re
   {facts}
   {error&&<p role="alert" className="en-error">{error}</p>}
   {offline?<><p>{t('Online payment is not switched on yet, so this course cannot be paid here. Message us and we will help you enrol.','الدفع الإلكتروني غير مفعّل حالياً. راسلنا لنساعدك في التسجيل.')}</p>
-   <a className="en-main" target="_blank" rel="noreferrer" href={whatsappUrl(t('Hello, I want to enrol in: ','مرحباً، أرغب بالتسجيل في: ')+b.title)}>{t('Enrol on WhatsApp','التسجيل عبر واتساب')}</a></>
+   <a className="en-main" target="_blank" rel="noreferrer" href={whatsappUrl(t('Hello, I want to enrol in: ','مرحباً، أرغب بالتسجيل في: ')+text.title)}>{t('Enrol on WhatsApp','التسجيل عبر واتساب')}</a></>
   :<><button className="en-main" disabled={busy}>{busy?t('Please wait…','يرجى الانتظار…'):full?t('Join the waitlist','الانضمام لقائمة الانتظار'):b.price_sar?t('Pay ','ادفع ')+price:b.private_group?t('Join group','انضم للمجموعة'):t('Confirm free enrolment','تأكيد التسجيل المجاني')}</button>
    <p className="en-note">{full?t('All seats are taken. You pay nothing now. If a seat opens, you can enrol from this page.','جميع المقاعد محجوزة. لن تدفع شيئاً الآن. إذا توفر مقعد يمكنك التسجيل من هذه الصفحة.'):b.price_sar?<><LockKeyhole/>{mode==='demo'?t('Demo checkout. No money is charged.','دفع تجريبي. لن يتم خصم أي مبلغ.'):t('You pay on Moyasar’s secure page. We hold the seat for 15 minutes.','تدفع عبر صفحة ميسر الآمنة، ونحجز المقعد لمدة ١٥ دقيقة.')+(mode==='test'?t(' Test mode: no real money.',' وضع الاختبار: لا تُخصم أموال حقيقية.'):'')}</>:t('You can cancel before the first class.','يمكنك الإلغاء قبل أول حصة.')}</p></>}
  </form>}

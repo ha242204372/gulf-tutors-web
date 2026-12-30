@@ -5,6 +5,7 @@ import { useApp } from '../context/AppContext'
 import { postBooking } from '../lib/api'
 import { isValidEmail, isValidPhone, whatsappUrl } from '../lib/whatsapp'
 import { Modal } from './Modal'
+import { spokenTime } from './SampleCalendar'
 
 type AssessmentModalProps = {
   open: boolean
@@ -15,7 +16,9 @@ type AssessmentModalProps = {
 const allGrades: GradeId[] = ['g6-8', 'g9-10', 'g11-12', 'university', 'adult']
 
 export function AssessmentModal({ open, tutor, onClose }: AssessmentModalProps) {
-  const { t, language, finder } = useApp()
+  const { t, language, finder, currency } = useApp()
+  // From a sample profile only the time counts. The sample itself is never sent as the wanted tutor.
+  const wanted = tutor?.wanted ? spokenTime(tutor.wanted, currency === 'AED' ? 'Dubai' : 'Riyadh', language === 'ar') : ''
   const [grade, setGrade] = useState(finder.grade)
   const [curriculum, setCurriculum] = useState(finder.curriculum)
   const [otherCurriculum, setOtherCurriculum] = useState('')
@@ -41,11 +44,11 @@ export function AssessmentModal({ open, tutor, onClose }: AssessmentModalProps) 
   }, [open, finder.grade, finder.curriculum, finder.femaleOnly, tutor])
 
   const summary = useMemo(() => {
-    const tutorLine = tutor ? `${tutor.name[language]} · ` : ''
+    const tutorLine = tutor && !tutor.preview ? `${tutor.name[language]} · ` : wanted ? `${wanted} · ` : ''
     const curriculumLabel = curriculum === 'other' ? otherCurriculum || '—' : curriculum ? t.curricula[curriculum as CurriculumId] : '—'
     const gradeLabel = grade ? t.grades[grade as GradeId] : '—'
     return `${tutorLine}${parentName} · ${curriculumLabel} · ${gradeLabel}`
-  }, [tutor, language, parentName, curriculum, grade, t])
+  }, [tutor, wanted, language, parentName, curriculum, otherCurriculum, grade, t])
 
   function resetAndClose() {
     setDone(false)
@@ -67,7 +70,7 @@ export function AssessmentModal({ open, tutor, onClose }: AssessmentModalProps) 
     }
     setError('')
     const result = await postBooking({
-      tutor_slug: tutor?.id ?? null,
+      tutor_slug: tutor && !tutor.preview ? tutor.id : null,
       parent_name: parentName.trim(),
       parent_whatsapp: whatsapp.trim() || null,
       parent_email: email.trim() || null,
@@ -75,7 +78,7 @@ export function AssessmentModal({ open, tutor, onClose }: AssessmentModalProps) 
       curriculum_slug: curriculum,
       other_curriculum: curriculum === 'other' ? otherCurriculum.trim() : null,
       preferred_gender: gender,
-      notes: notes.trim() || null,
+      notes: [wanted && (language === 'ar' ? 'الموعد المفضل: ' : 'Preferred time: ') + wanted, notes.trim()].filter(Boolean).join('\n') || null,
     })
     if(result==='unavailable'){
       setError(language==='ar'?'لم يتم الحفظ. الخدمة غير متاحة.':'Service offline. Nothing was saved.')
@@ -116,8 +119,9 @@ export function AssessmentModal({ open, tutor, onClose }: AssessmentModalProps) 
         <form className="space-y-3" onSubmit={handleSubmit} noValidate>
           <p className="text-sm text-[var(--vz-text-2)]">{t.assessment.subtitle}</p>
           {tutor ? (
-            <p className="rounded-2xl bg-[var(--vz-surface-2)] px-3 py-2 text-sm font-medium text-[var(--vz-text)]">{tutor.name[language]}</p>
+            <p className="rounded-2xl bg-[var(--vz-surface-2)] px-3 py-2 text-sm font-medium text-[var(--vz-text)]">{tutor.preview ? wanted : tutor.name[language]}</p>
           ) : null}
+          {tutor?.preview && <p className="text-sm text-[var(--vz-text-2)]">{language === 'ar' ? 'سيبحث فريقنا عن معلم حقيقي في هذا الموعد ثم يتواصل معك.' : 'Our team will look for a real tutor at this time and contact you.'}</p>}
           <label className="block text-sm">
             <span className="mb-1 block font-medium text-[var(--vz-text)]">{t.assessment.curriculum}</span>
             <select

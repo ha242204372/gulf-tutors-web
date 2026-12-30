@@ -59,6 +59,7 @@ export function media(app,db){
   res.json(result)
  })
  app.get('/api/media/:id',async(req,res)=>{
+  valid(/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(req.params.id),404)
   const row=await one(`SELECT f.mime,f.payload FROM class_files f LEFT JOIN assessment_bookings b ON b.id=f.booking_id
    LEFT JOIN tutor_applications a ON a.id=f.application_id
    WHERE f.id=$1 AND ((f.booking_id IS NOT NULL AND b.cancelled_at IS NULL AND (b.teacher_account=$2 OR b.account_id=$2))

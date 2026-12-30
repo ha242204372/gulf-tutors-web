@@ -6,6 +6,7 @@ import {useState,useEffect} from 'react'
 import {useApp} from '../context/AppContext'
 import type {Tutor} from '../data/tutors'
 import {Modal} from './Modal'
+import {SampleCalendar} from './SampleCalendar'
 type Slot={starts_at:string,slug?:string}
 type Order={grade?:string,curriculum?:string,id:string,name_en:string,name_ar:string,used:number,lesson_count:number,environment:string}
 // tutor: a parent books with this tutor. Without it, a tutor manages their own times.
@@ -85,7 +86,7 @@ export function Calendar({tutor,order,booked,free=false,start,onRequest}:{tutor?
  </form>
  return <Planner {...{slots,taken,zone,z,message,busy,ar,foot}} value={slot} onPick={choose}/>
 }
-export function Profile({tutor,sample,booking=false,onRequest}:{tutor:Tutor,sample:boolean,booking?:boolean,onRequest?:()=>void}){
+export function Profile({tutor,sample,booking=false,onRequest}:{tutor:Tutor,sample:boolean,booking?:boolean,onRequest?:(time?:string)=>void}){
  const [show,toggle]=useState(false),[start,resume]=useState<string>()
  // After sign-in, open again on the time that was picked before it. The dialog closes while signing in.
  useEffect(()=>{
@@ -93,13 +94,13 @@ export function Profile({tutor,sample,booking=false,onRequest}:{tutor:Tutor,samp
   back();window.addEventListener('session-change',back);window.addEventListener('booking-sign-in',hide)
   return()=>{window.removeEventListener('session-change',back);window.removeEventListener('booking-sign-in',hide)}
  },[booking,tutor.id])
- const request=onRequest&&(()=>{toggle(false);onRequest()})
+ const request=onRequest&&((time?:string)=>{toggle(false);onRequest(time)})
  const {language,t,currency}=useApp()
  const ar=language==='ar'
  const price=currency==='SAR'?tutor.monthlyFromSar:tutor.monthlyFromAed
  const chip='rounded-full border border-[var(--vz-border)] bg-[var(--vz-surface)] px-3 py-1 text-xs font-medium text-[var(--vz-text)]'
  const group=(title:string,items:string[])=>items.length?<div className="grid gap-2"><h4 className="text-xs font-bold uppercase tracking-wider text-[var(--vz-text-2)]">{title}</h4><div className="flex flex-wrap gap-2">{items.map((x,i)=><span key={i} className={chip}>{x}</span>)}</div></div>:null
- return <>{booking?<button type="button" className="rounded-2xl bg-[var(--vz-accent)] px-3 py-2.5 text-sm font-semibold text-[var(--vz-accent-text)] hover:bg-[var(--vz-accent-hover)]" onClick={()=>toggle(true)}>{t.tutors.book}</button>:<button className="mt-4 text-start text-sm font-bold text-[var(--vz-accent-2)] underline underline-offset-4" onClick={()=>toggle(true)}>{ar?'الملف الشخصي والمواعيد':'Profile & availability'} ↗</button>}
+ return <>{booking?<button type="button" className="rounded-2xl bg-[var(--vz-accent)] px-3 py-2.5 text-sm font-semibold text-[var(--vz-accent-text)] hover:bg-[var(--vz-accent-hover)]" onClick={()=>toggle(true)}>{t.tutors.book}</button>:<button className="mt-4 inline-flex min-h-11 items-center px-2 text-start text-sm font-bold text-[var(--vz-accent-2)] underline underline-offset-4" onClick={()=>toggle(true)}>{ar?'الملف الشخصي والمواعيد':'Profile & availability'} ↗</button>}
  <Modal wide open={show} onClose={()=>toggle(false)} title={booking?t.tutors.book:tutor.name[language]}>
  {booking?<>
   <header className="flex items-center gap-3 text-start">
@@ -107,7 +108,7 @@ export function Profile({tutor,sample,booking=false,onRequest}:{tutor:Tutor,samp
    <div><h3 className="text-lg font-bold text-[var(--vz-text)]">{tutor.name[language]}</h3>
    <p className="text-sm text-[var(--vz-text-2)]">{[...tutor.curricula.map(v=>t.curricula[v]),...tutor.subjects.map(v=>t.subjects[v])].join(' · ')}</p></div>
   </header>
-  <Calendar key={start} tutor={tutor} free start={start} onRequest={request}/></>:
+  {tutor.preview?<div className="mt-4"><SampleCalendar onRequest={time=>request?.(time)}/></div>:<Calendar key={start} tutor={tutor} free start={start} onRequest={()=>request?.()}/>}</>:
  <div className="mq-profile grid gap-6 text-start md:grid-cols-[minmax(0,1fr)_300px]">
   <div className="grid gap-6">
    <header className="grid gap-4 rounded-2xl border border-[var(--vz-border)] bg-[var(--vz-surface)] p-5 sm:flex sm:items-center">
@@ -116,21 +117,22 @@ export function Profile({tutor,sample,booking=false,onRequest}:{tutor:Tutor,samp
      <h3 className="text-xl font-bold text-[var(--vz-text)]">{tutor.name[language]}</h3>
      <p className="text-sm text-[var(--vz-text-2)]">{tutor.origin[language]} · {t.tutors.languages}: {tutor.languages[language]}</p>
      <div className="mt-1 flex flex-wrap gap-2 text-sm">
-      {!sample&&<span className="font-semibold text-[var(--vz-accent-2)]">{tutor.rating?.count?'★ '+tutor.rating.average+' / 5 · '+tutor.rating.count+(ar?' تقييمات حصص موثقة':' verified lesson ratings'):ar?'لا تقييمات بعد':'No ratings yet'}</span>}
+      <span className="font-semibold text-[var(--vz-accent-2)]">{tutor.rating?.count?'★ '+tutor.rating.average+' / 5 · '+tutor.rating.count+(ar?' تقييمات حصص موثقة':' verified lesson ratings'):ar?'لا تقييمات بعد':'No ratings yet'}</span>
       <span className="rounded-full bg-[var(--vz-surface-2)] px-2.5 py-0.5 text-xs font-semibold text-[var(--vz-accent-2)]">{sample?(ar?'ملف تجريبي':'Sample profile'):t.tutors.verified}</span>
       {tutor.gender==='female'&&<span className={chip}>{t.tutors.female}</span>}
      </div>
     </div>
    </header>
 
-   {!sample&&tutor.video_id&&<Intro id={tutor.video_id} ar={ar}/>}{!sample&&!tutor.video_id&&tutor.intro_file&&<video controls playsInline preload="none" aria-label={ar?'مقدمة المعلم':'Tutor introduction'} className="w-full rounded-xl" src={'/intros/'+tutor.intro_file}/>}
+   {tutor.video_id&&<Intro id={tutor.video_id} ar={ar}/>}{!tutor.video_id&&tutor.intro_file&&<video controls playsInline preload="none" aria-label={ar?'مقدمة المعلم':'Tutor introduction'} className="w-full rounded-xl" src={'/intros/'+tutor.intro_file}/>}
 
    <section className="grid gap-3">
     <h3 className="text-lg font-bold text-[var(--vz-text)]">{ar?'نبذة':'About'}</h3>
-    {sample?<p className="text-[var(--vz-text-2)]">{ar?'ملف تجريبي · غير متاح للحجز المباشر':'Illustrative profile · No live calendar'}</p>:<>
-     <p className="leading-7 text-[var(--vz-text-2)]">{tutor.bio}</p>
+    {tutor.preview&&<p className="text-sm font-semibold text-[var(--vz-text)]">{ar?'هذا مثال وليس لمعلم حقيقي. التفاصيل للتوضيح فقط.':'This is a sample, not a real tutor. The details are examples.'}</p>}
+    <>
+     <p className="leading-7 text-[var(--vz-text-2)]">{ar&&tutor.bioAr||tutor.bio}</p>
      <p className="text-sm font-semibold text-[var(--vz-text)]">{tutor.experience} {ar?'سنوات خبرة':'years of teaching experience'}</p>
-    </>}
+    </>
     <p className="text-sm font-medium leading-6 text-[var(--vz-text)]">{tutor.result[language]}</p>
    </section>
 
@@ -141,7 +143,7 @@ export function Profile({tutor,sample,booking=false,onRequest}:{tutor:Tutor,samp
     {group(ar?'الصفوف':'Grades',tutor.grades.map(v=>t.grades[v]))}
    </section>
 
-   {!sample&&!!tutor.comments?.length&&<section className="grid gap-3">
+   {!!tutor.comments?.length&&<section className="grid gap-3">
     <h3 className="text-lg font-bold text-[var(--vz-text)]">{ar?'آراء أولياء الأمور':'Parent reviews'}</h3>
     {tutor.comments.map((text,i)=><blockquote className="rounded-xl border border-[var(--vz-border)] bg-[var(--vz-surface-2)] p-4 text-[var(--vz-text)] break-words" key={i} dir="auto">{text}</blockquote>)}
    </section>}
@@ -153,11 +155,10 @@ export function Profile({tutor,sample,booking=false,onRequest}:{tutor:Tutor,samp
     <b className="text-2xl font-extrabold text-[var(--vz-text)]">{currency} {price}</b>
     <small className="block text-xs text-[var(--vz-text-2)]">{ar?'شهرياً':'per month'}</small>
    </div>
-   {sample?<p className="text-sm text-[var(--vz-text-2)]">{ar?'هذا ملف تجريبي. اطلب تقييماً من الصفحة الرئيسية للحصول على معلم مطابق.':'This is a sample. Request an assessment to get a matched tutor.'}</p>:
-    <a href="#profile-calendar" className="rounded-2xl bg-[var(--vz-accent)] px-4 py-3 text-center text-sm font-semibold text-[var(--vz-accent-text)] hover:bg-[var(--vz-accent-hover)]">{ar?'اختر موعداً':'Choose a time'}</a>}
+   <button type="button" onClick={()=>document.getElementById('profile-calendar')?.scrollIntoView({behavior:'smooth'})} className="rounded-2xl bg-[var(--vz-accent)] px-4 py-3 text-center text-sm font-semibold text-[var(--vz-accent-text)] hover:bg-[var(--vz-accent-hover)]">{ar?'اختر موعداً':'Choose a time'}</button>
   </aside>
 
-  {!sample&&<div id="profile-calendar" className="md:col-span-2"><Calendar tutor={tutor} onRequest={request}/></div>}
+  <div id="profile-calendar" className="md:col-span-2">{tutor.preview?<SampleCalendar onRequest={time=>request?.(time)}/>:<Calendar tutor={tutor} onRequest={()=>request?.()}/>}</div>
  </div>}
  </Modal></>
 }
