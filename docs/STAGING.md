@@ -18,7 +18,7 @@ Staging is a second copy of the site on the same PC, with its own empty database
    | Second tutor, for bids and replacements | `tutor2@staging.invalid` |
    | Admin | `admin@staging.invalid` |
 
-4. For a testing team on other computers, give the copy its own `https://` address. The ports above answer only on this PC, and browsers allow the camera and microphone only on `https://` or `localhost`. With Cloudflare Tunnel: add a second public hostname, for example `staging.your-domain.com`, that points to `http://localhost:5174`. Then add `STAGING_ORIGIN=https://staging.your-domain.com` to `.env` and run the command in step 2 again. Anyone with the address can open the page, so choose a strong `STAGING_PASSWORD` and send it privately.
+4. For a testing team on other computers, give the copy its own `https://` address. The ports above answer only on this PC, and browsers allow the camera and microphone only on `https://` or `localhost`. With Cloudflare Tunnel, in the Cloudflare dashboard: **Networking**, **Tunnels**, your tunnel, **Routes**, **Add route**, **Published application**, with the hostname `staging.your-domain.com` and the service URL `http://localhost:5174`. Then add `STAGING_ORIGIN=https://staging.your-domain.com` to `.env` and run the command in step 2 again. Anyone with the address can open the page, so choose a strong `STAGING_PASSWORD` and send it privately.
 
 5. Stop it and delete its data. Keep `-p vizprolms-staging`: without it, this command deletes the live database.
 
@@ -26,7 +26,7 @@ Staging is a second copy of the site on the same PC, with its own empty database
    docker compose -p vizprolms-staging -f docker-compose.yml -f docker-compose.staging.yml down -v
    ```
 
-The script that makes the accounts (`npm run staging:accounts`) stops if `APP_ENV` is not `staging`, if `PUBLIC_ORIGIN` is the live address, if the Moyasar key is a live key, or if the database has any real account.
+The script that makes the accounts (`npm run staging:accounts`) stops if `APP_ENV` is not `staging`, if `PUBLIC_ORIGIN` is the live address, if the Moyasar key is a live key, or if the database has real accounts and was not set up by this script. Accounts that testers create on the test copy do not stop it.
 
 What to check: follow the [test guide](TEST-GUIDE.md), process by process.
 Moyasar sends its answer to a public address. If that answer does not arrive, the site's own check confirms the payment within a few minutes.

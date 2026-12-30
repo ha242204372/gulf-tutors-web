@@ -27,7 +27,9 @@ await db.connect()
 const one = async (sql, args) => (await db.query(sql, args)).rows[0]
 try {
  // A database with families who really signed up is not a staging database, whatever APP_ENV says.
- const {n} = await one("SELECT count(*)::int n FROM accounts WHERE NOT test_account AND email NOT LIKE '%.invalid'")
+ // Once this script has set a database up, people testing sign-up may add accounts of their own.
+ const {n} = await one(`SELECT count(*)::int n FROM accounts WHERE NOT test_account AND email NOT LIKE '%.invalid'
+  AND NOT EXISTS(SELECT 1 FROM accounts WHERE email='admin@staging.invalid' AND test_account)`)
  if (n) throw Error('this database has ' + n + ' real account(s).')
  await db.query('BEGIN')
  const password = given || randomBytes(12).toString('base64url')

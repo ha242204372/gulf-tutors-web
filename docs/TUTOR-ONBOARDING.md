@@ -1,8 +1,10 @@
 # Tutor onboarding
 
-A new tutor goes through six steps: Applied, Documents submitted, Under review, Demo lesson, Approved, Published. With pictures: [user guide, stage 1](USER-GUIDE.md#1-the-tutor-joins). To test it: [test guide, DOC](TEST-GUIDE.md#doc-tutor-documents-and-verification).
+The tutor sees five steps on Home and under My application: Account created, Documents, Admin review, Demo lesson, Published. After sign-up the tutor lands on Home, and the application form opens from there.
 
-| Step | Who | What happens |
+The admin works with six: Applied, Documents submitted, Under review, Demo lesson, Approved, Published. The tutor does not see the application status (pending, reviewing, accepted). With pictures: [user guide, stage 1](USER-GUIDE.md#1-the-tutor-joins). To test it: [test guide, DOC](TEST-GUIDE.md#doc-tutor-documents-and-verification).
+
+| Admin step | Who | What happens |
 | --- | --- | --- |
 | Applied | Tutor | Signs up with name, email, WhatsApp and password, then sends the application form. |
 | Documents submitted | Tutor | Uploads ID or passport, degree, proof of teaching and a bank letter with IBAN. A video of up to 2 minutes is optional. |

@@ -141,6 +141,7 @@ export function TutorApplyModal({ open, onClose }: TutorApplyModalProps) {
     }
     setUnlinked(result === 'unlinked')
     setDone(true)
+    window.dispatchEvent(new Event('applied'))
   }
 
   const home = homeOf(country)

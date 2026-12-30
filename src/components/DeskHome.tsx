@@ -9,6 +9,7 @@ import {CallOffer, useCalls} from './Calls'
 import {Classes} from './Classes'
 import {useOnboarding} from '../lib/onboarding'
 import {HowBidding, RequestCard, useTr} from './BidFlow'
+import {TutorNextStep} from './Onboarding'
 
 type Market = {role: string | null; remaining: number | null; requests: RequestRow[]; learners: {id: string; nickname: string}[]}
 
@@ -33,7 +34,7 @@ export function DeskHome({data, busy, run}: {data: Data; busy: boolean; run: (pa
   return () => { controller.abort(); clearInterval(timer) }
  }, [role])
 
- const {rows: checks} = useOnboarding(role === 'tutor', data)
+ const {rows: checks, failed: checksFailed} = useOnboarding(role === 'tutor', data)
  const {lists: calls} = useCalls(role !== 'tutor')
 
  const rows = market?.requests || []
@@ -62,15 +63,13 @@ export function DeskHome({data, busy, run}: {data: Data; busy: boolean; run: (pa
  }
 
  if (role === 'tutor') {
-  const approved = data.applications.some((a) => a.status === 'accepted'), applied = data.applications.length > 0
+  const approved = data.applications.some((a) => a.status === 'accepted')
   const bids = rows.filter((r) => r.offers.some((b) => b.mine) && !isOver(r) && !r.offers.some((b) => b.mine && (b.notSelected || b.declined)))
   const answer = bids.filter((r) => liveAward(r)?.mine), rest = bids.filter((r) => !liveAward(r)?.mine)
   const jobs = rows.filter((r) => r.state === 'open' && !r.offers.some((b) => b.mine))
-  const missing = applied && !checks?.some((r) => r.published) && !!checks?.some((r) => r.stage === 'documents' && r.status !== 'rejected')
   return <div className="bf"><div className="bf-head"><div><h1>{hello}</h1>{approved && market && <p className="bf-mute">{market.remaining} / 10 {tr('bids left this month', 'عروض متبقية هذا الشهر')}</p>}</div>{approved && <a className="bf-btn" href="#jobs">{tr('Find jobs', 'ابحث عن طلبات')}</a>}</div>
    {approved && today}
-   {missing ? <div className="bf-card act"><h3>{tr('Upload your documents', 'ارفع مستنداتك')}</h3><div className="bf-next"><span>{tr('We review them before your profile is published.', 'نراجعها قبل نشر ملفك.')}</span><a className="bf-btn" href="#dashboard/applications">{tr('Continue', 'متابعة')}</a></div></div>
-   : !approved && <div className="bf-card act"><h3>{applied ? tr('We are reviewing your application', 'نراجع طلبك للتدريس') : tr('Apply to teach first', 'قدّم طلب التدريس أولاً')}</h3><div className="bf-next"><span>{tr('You can bid on requests once you are approved.', 'يمكنك تقديم العروض بعد الموافقة.')}</span><a className="bf-btn" href={applied ? '#dashboard/applications' : '#apply'}>{applied ? tr('See my application', 'عرض طلبي') : tr('Apply now', 'قدّم الآن')}</a></div></div>}
+   {checks ? <TutorNextStep rows={checks}/> : checksFailed && <p role="alert" className="bf-mute">{tr('Your verification could not be loaded.', 'تعذر تحميل حالة التحقق.')} <a className="bf-link" href="#dashboard/applications">{tr('My application', 'طلب التدريس')}</a></p>}
    {!market ? waiting : <>
     {answer.length > 0 && <div className="bf-group"><div className="bf-line"><h2>{tr('A family chose you', 'اختارتك أسرة')}</h2></div>{answer.map(card)}</div>}
     {nextLessons}

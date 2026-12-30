@@ -106,6 +106,8 @@ export function Workspace({onSession}:{onSession?:(signedIn:boolean)=>void}){
  useEffect(()=>{if(ready)onSession?.(!!user)},[ready,!!user])
  useEffect(()=>{void run()},[dashboard,dashboard?hash:''])
  useEffect(()=>{const start=()=>openSignIn();window.addEventListener('account-open',start);return()=>window.removeEventListener('account-open',start)},[])
+ // The application form was sent while the dashboard is open behind it.
+ useEffect(()=>{const sent=()=>void run();window.addEventListener('applied',sent);return()=>window.removeEventListener('applied',sent)},[])
  // The dashboard needs an account, and the sign-in page is not for someone who is already in.
  useEffect(()=>{
   if(!ready)return
@@ -117,11 +119,11 @@ export function Workspace({onSession}:{onSession?:(signedIn:boolean)=>void}){
  },[ready,user,dashboard,auth])
  async function entered(created?:string){
   entering.current=true
-  // A new tutor applies first and a new parent adds a student, unless they came from a page that waits for them.
+  // A new tutor sees the steps, starting with the new account, and a new parent adds a student, unless they came from a page that waits for them.
   // Other pages listen for session-change and may move on from here, so the page is set first.
   await run()
   const next=takeNext()
-  open(created==='tutor'?'#apply':next&&(!next.startsWith('#dashboard')||next===CALL_PAGE)?next:created==='parent'?'#dashboard/family':next||'#dashboard/home',true)
+  open(created==='tutor'?'#dashboard/home':next&&(!next.startsWith('#dashboard')||next===CALL_PAGE)?next:created==='parent'?'#dashboard/family':next||'#dashboard/home',true)
   window.dispatchEvent(new Event('session-change'))
   entering.current=false
  }
@@ -167,7 +169,7 @@ export function Workspace({onSession}:{onSession?:(signedIn:boolean)=>void}){
    <label>{t('Next steps','الخطوات التالية')}<input name="next" required minLength={5} maxLength={600}/></label>
    <button disabled={busy}>{t('Complete and share report','إنهاء ومشاركة التقرير')}</button></form>}
    {admin&&!booking&&(checkOf(x.id)?<AdminOnboarding row={checkOf(x.id)!} name={x.full_name||''} refresh={()=>run()}/>:checks.failed&&<p role="alert">{t('The documents could not be loaded. Refresh the page.','تعذر تحميل المستندات. حدّث الصفحة.')}</p>)}
-   {!booking&&x.status==='accepted'&&<details><summary>{t('Introduction video','فيديو تعريفي')}</summary><Materials application={x.id} ar={ar} admin={admin}/></details>}
+   {admin&&!booking&&x.status==='accepted'&&<details><summary>{t('Introduction video','فيديو تعريفي')}</summary><Materials application={x.id} ar={ar} admin={admin}/></details>}
    {admin&&!booking&&x.status==='accepted'&&<details><summary>{copy.vetting.heading} · {x.checks?.filter(k=>k in copy.vetting.steps).length||0}/4</summary>
    <form key={x.checks?.join()} onSubmit={e=>{e.preventDefault();void run('tutor-checks',{application:x.id,kinds:new FormData(e.currentTarget).getAll('kinds')})}}>
    <p>{t('Tick a check only after you have done it. Families see the ticks on the tutor’s profile.','ضع العلامة بعد إجراء الفحص فقط. ترى الأسر العلامات في ملف المعلم.')}</p>
@@ -202,7 +204,7 @@ export function Workspace({onSession}:{onSession?:(signedIn:boolean)=>void}){
  {tab==='call'&&user.role==='parent'&&<CallMe phone={user.whatsapp} students={learners.length}/>}
  {tab==='call'&&user.role!=='parent'&&<p>{t('Calls are for parent accounts.','المكالمات لحسابات أولياء الأمور.')}</p>}
  {tab==='calls'&&admin&&<Calls id={hash.split('/')[2]}/>}
- {tab==='applications'&&user.role==='tutor'&&<TutorOnboarding key={user.email} countries={Object.fromEntries((data?.applications||[]).map(a=>[a.id,a.country||'']))} refresh={()=>run()}/>}
+ {tab==='applications'&&user.role==='tutor'&&<TutorOnboarding key={user.email} countries={Object.fromEntries((data?.applications||[]).map(a=>[a.id,a.country||'']))} version={data?.applications.length||0} refresh={()=>run()}/>}
  {user&&data&&!jobs&&<div className="mq-account">
  {notice&&<p role="status">{notice}</p>}
  {user.role==='parent'&&tab==='package'&&<Package key={hash} data={data} id={hash.split('/')[2]?.split('?')[0]||''} busy={busy} run={run}/>}
@@ -217,7 +219,8 @@ export function Workspace({onSession}:{onSession?:(signedIn:boolean)=>void}){
  {tab==='reports'&&user.role==='parent'&&<WeeklyReport key={active?.id||'all'} rows={visible} students={active?[active]:learners}/>}
  {tab==='reports'&&user.role==='parent'&&<Progress ar={ar} rows={visible} student={active?.nickname}/>}
  {tab==='reports'&&queue(visible.filter(v=>v.strengths),'booking')}
- {tab==='applications'&&user.role!=='parent'&&(admin||data.applications.length>0)&&queue(admin?byStage(data.applications):data.applications,'application')}
+ {tab==='applications'&&admin&&queue(byStage(data.applications),'application')}
+ {tab==='applications'&&user.role==='tutor'&&data.applications.filter(a=>a.status==='accepted').map(a=><section key={a.id}><details><summary>{t('Introduction video','فيديو تعريفي')}</summary><Materials application={a.id} ar={ar} admin={false}/></details></section>)}
  </div>}
  </Desk>}
  </>
