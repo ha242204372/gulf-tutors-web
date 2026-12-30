@@ -146,3 +146,7 @@
 .desk .palettes button[aria-pressed=true]{border-color:var(--vz-accent);box-shadow:inset 0 0 0 1px var(--vz-accent)}
 .swatch{display:grid;grid-template-columns:repeat(4,1fr);height:44px;border-radius:8px;overflow:hidden}
 .swatch i:nth-child(1){background:var(--p-primary)}.swatch i:nth-child(2){background:var(--p-aqua)}.swatch i:nth-child(3){background:var(--p-accent)}.swatch i:nth-child(4){background:var(--p-surface-2)}
+/* Report issue: full-width form under the lesson row */
+.desk .paymentrow details[open]{flex-basis:100%}
+.desk .paymentrow label{display:block}
+.desk .paymentrow textarea{display:block;width:100%;min-height:88px;margin:6px 0 12px;padding:11px 14px;border:1px solid var(--vz-border-strong);border-radius:12px;background:var(--vz-surface);color:var(--vz-text)}

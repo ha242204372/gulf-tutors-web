@@ -91,6 +91,7 @@ html[dir="rtl"] .ltr-isolate {
 .mq-account label{display:block;font-weight:600}
 .mq-account :is(input,select,button){padding:11px 14px;margin:6px 0 12px;border-radius:12px;min-height:44px}
 .mq-account :is(input,select){border:1px solid var(--vz-border-strong);width:100%;background:white}
+.mq-account textarea{display:block;width:100%;min-height:88px;margin:6px 0 12px;padding:11px 14px;border:1px solid var(--vz-border-strong);border-radius:12px;background:var(--vz-surface);color:var(--vz-text);font-weight:400}
 .mq-account button{background:var(--vz-accent);color:white;font-weight:600;cursor:pointer;margin-inline-end:6px}
 .mq-account button:disabled{opacity:.55;cursor:not-allowed}
 .mq-account article button{display:block}
