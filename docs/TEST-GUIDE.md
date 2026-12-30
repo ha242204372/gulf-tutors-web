@@ -1,6 +1,6 @@
 # TutorsHubs test guide
 
-This guide helps a testing team check the whole site, process by process. For each test it says who does it, the steps, and what you should see. There are 96 tests.
+This guide helps a testing team check the whole site, process by process. For each test it says who does it, the steps, and what you should see. There are 108 tests.
 
 Work on the **test copy** of the site, never on the live site. Everything in the pictures is made-up data.
 
@@ -60,6 +60,7 @@ Report anything that is confusing, even if it works. Say how bad it is: **Blocks
 | LANG | [Arabic, currency and phone](#lang-arabic-currency-and-phone) | 6 | Visitor, Parent |
 | ACC | [Accounts and sign-in](#acc-accounts-and-sign-in) | 6 | Visitor, Parent |
 | TUT | [Tutor application and approval](#tut-tutor-application-and-approval) | 6 | Visitor, Admin, Tutor |
+| DOC | [Tutor documents and verification](#doc-tutor-documents-and-verification) | 12 | Tutor, Admin |
 | ASM | [Free assessment](#asm-free-assessment) | 5 | Parent, Admin |
 | CLS | [Live class](#cls-live-class) | 8 | Parent, Tutor, Admin |
 | REP | [Report, homework and review](#rep-report-homework-and-review) | 7 | Tutor, Parent, Admin |
@@ -74,7 +75,7 @@ Report anything that is confusing, even if it works. Say how bad it is: **Blocks
 
 ```mermaid
 flowchart TD
-  A["Tutor applies and is approved"] --> B["Tutor opens times"]
+  A["Tutor applies, sends documents and is published"] --> B["Tutor opens times"]
   B --> C["Parent books a free assessment"]
   B --> D["Parent posts a request, tutors bid"]
   D --> C
@@ -397,7 +398,9 @@ Result: ☐ Working ☐ Not working ☐ Not tested
 
 ## TUT. Tutor application and approval
 
-A new person applies, the admin checks and publishes them.
+A new person applies, sends documents, gives a demo lesson and is published.
+
+**Order:** do TUT-1, then DOC-1 to DOC-10 in the next section, then come back to TUT-2.
 
 ### TUT-1 Tutor signs up and applies
 
@@ -409,28 +412,30 @@ A new person applies, the admin checks and publishes them.
 
 <img src="test-guide/images/newt-form.webp" alt="Tutor application form" width="480">
 
-<img src="test-guide/images/newt-waiting.webp" alt="Tutor home while the application is reviewed" width="800">
+<img src="test-guide/images/doc-home.webp" alt="Tutor home asks for the documents" width="800">
 
 **You should see**
 
-- **Application received** is shown.
-- The tutor home page says **We are reviewing your application**.
+- **Application received** is shown, with the button **Upload your documents**.
+- The tutor home page says **Upload your documents**, with the button **Continue**.
+- The tutor is not in the public tutor list.
 
 Result: ☐ Working ☐ Not working ☐ Not tested
 
-### TUT-2 Admin accepts and checks
+### TUT-2 Admin completes the checks
 
 **Who:** Admin
 
-1. Open **Tutors** and find the new application.
-2. Change its status to **accepted** and confirm.
-3. Open **Tutor checks**, tick the four checks and press **Save checks**.
+1. Do DOC-1 to DOC-10 first. Recording the demo lesson already accepts the tutor.
+2. Open **Tutors** and then **Tutor checks** on the application.
+3. Tick **Live teaching check** and press **Save checks**.
 
 <img src="test-guide/images/a-checks.webp" alt="Tutor checks in the admin area" width="800">
 
 **You should see**
 
-- The application shows as accepted and the checks are saved.
+- **Identity**, **Qualifications** and **Demo lesson** are already ticked. They follow the documents and the demo result.
+- After saving, the line says **Tutor checks · 4/4**.
 
 Result: ☐ Working ☐ Not working ☐ Not tested
 
@@ -447,7 +452,8 @@ Result: ☐ Working ☐ Not working ☐ Not tested
 **You should see**
 
 - The tutor appears in the public tutor list, with the four checks on the profile.
-- The new tutor's home page now shows **Find jobs**.
+- The admin and the tutor both see **Published** on the timeline.
+- The tutor's application page says **Your profile is live and families can book you.**
 
 Result: ☐ Working ☐ Not working ☐ Not tested
 
@@ -485,15 +491,256 @@ Result: ☐ Working ☐ Not working ☐ Not tested
 
 1. Signed out, open **Teach with us** and send an application with a new email.
 2. Follow **Create a tutor account** on the confirmation and sign up with the same email.
-3. Admin: open **Tutors**, find the application and press **Connect account**. Then accept and publish it.
+3. Admin: open **Tutors**, find the application and press **Connect account**.
+4. Tutor: open **More**, **My application** and upload the documents. Then go on as in DOC-5 to DOC-10, TUT-2 and TUT-3.
 
 <img src="test-guide/images/a-connect.webp" alt="Connecting an account" width="800">
 
 **You should see**
 
 - The confirmation tells the person to create a tutor account.
-- Before the account is connected, the admin sees **No account connected** and cannot publish.
-- After connecting, the tutor sees the application on their home page and the admin can publish it.
+- Before the account is connected, the admin sees **No account connected** and cannot publish. The tutor cannot upload documents.
+- After connecting, the tutor sees **Upload your documents** on their home page.
+
+Result: ☐ Working ☐ Not working ☐ Not tested
+
+## DOC. Tutor documents and verification
+
+Use the new tutor from TUT-1. **Use made-up files only, never a real ID or bank letter.** Any picture or PDF with the words "Sample ID" is enough.
+
+Do each test in English. Then press **العربية** at the top and compare the screen with the line "In Arabic".
+
+The tutor and the admin see the same six steps:
+
+| Step | English | Arabic | What moves it on |
+|---|---|---|---|
+| 1 | Applied | تم التقديم | The tutor sends the application |
+| 2 | Documents submitted | إرسال المستندات | All four required documents are uploaded |
+| 3 | Under review | قيد المراجعة | The admin verifies all four |
+| 4 | Demo lesson | الحصة التجريبية | The admin records that the tutor passed |
+| 5 | Approved | مقبول | The application is accepted. This happens with step 4 |
+| 6 | Published | منشور | The admin publishes the profile |
+
+### DOC-1 Upload page and consent
+
+**Who:** Tutor
+
+1. Press **Continue** on the home page, or open **More**, **My application**.
+2. Before ticking anything, try to press **Upload** on a card.
+3. Tick the consent box.
+
+<img src="test-guide/images/doc-upload.webp" alt="Upload page with five cards" width="800">
+
+**You should see**
+
+- Five cards: **ID or passport**, **Degree**, **Proof of teaching**, **Bank letter with IBAN** and **Intro video**. The video says **Optional**, the others **Not uploaded**.
+- The timeline is on step 2, **Documents submitted**, and the label says **0 of 4 uploaded**.
+- **Upload** works only after the consent box is ticked.
+- The hint on the ID card fits the country in the application, for example Iqama for Saudi Arabia.
+
+**In Arabic:** the title is **التحقق من حسابك**. The cards are **الهوية أو جواز السفر**, **الشهادة الجامعية**, **إثبات الخبرة التدريسية**, **خطاب بنكي يحمل الآيبان** and **فيديو تعريفي**.
+
+Result: ☐ Working ☐ Not working ☐ Not tested
+
+### DOC-2 Files that must be refused
+
+**Who:** Tutor
+
+1. On a document card, choose a Word file or a text file. If the window hides it, choose **All files**.
+2. Rename a text file to `test.pdf` and choose it.
+3. Choose a PDF or picture larger than 8 MB.
+4. On the video card, choose a video longer than 2 minutes, then one larger than 40 MB.
+
+**You should see**
+
+- Each file is refused with a message on its card. Nothing is saved.
+- Wrong type: **Choose a PDF, JPEG or PNG file.**
+- Too large: **This file is larger than 8 MB. Choose a smaller one.**
+- Too long: **This video is longer than 2 minutes. Cut it and try again.**
+
+**In Arabic:** **اختر ملف PDF أو JPEG أو PNG.**, **حجم الملف أكبر من ٨ ميغابايت. اختر ملفاً أصغر.** and **مدة الفيديو أكثر من دقيقتين. اختصره وحاول مجدداً.**
+
+Result: ☐ Working ☐ Not working ☐ Not tested
+
+### DOC-3 Tutor sends the four documents
+
+**Who:** Tutor
+
+1. Upload a file on three of the four required cards.
+2. Press **Replace file** on one of them and choose another file.
+3. Upload the fourth.
+
+**You should see**
+
+- Each card shows the file name and **In review**. After three files the label says **3 of 4 uploaded**.
+- After the fourth the timeline moves to **Under review**: "We have your documents. A review usually takes 24 to 48 hours."
+- The admin gets one notification: **A tutor sent all documents for review**.
+
+**In Arabic:** the card says **قيد المراجعة**, the button **استبدال الملف**, and the admin notification **أرسل معلم كل مستنداته للمراجعة**.
+
+Result: ☐ Working ☐ Not working ☐ Not tested
+
+### DOC-4 Optional intro video
+
+**Who:** Tutor
+
+1. Upload an MP4 or WebM video of up to 2 minutes and 40 MB.
+
+**You should see**
+
+- The video card says **In review**.
+- The four documents alone are enough: the timeline moved to **Under review** without the video.
+- Families never see this video, also after publishing. Only the admin can play it.
+
+**In Arabic:** the card is **فيديو تعريفي** and says **اختياري** before the upload.
+
+Result: ☐ Working ☐ Not working ☐ Not tested
+
+### DOC-5 Admin opens the files
+
+**Who:** Admin
+
+1. Open **Tutors**. The application is under **Tutor applications**.
+2. Press **Open** on each document. A PDF opens in a new tab.
+3. Press **Access log**.
+
+<img src="test-guide/images/doc-viewer.webp" alt="Admin looks at a document" width="800">
+
+**You should see**
+
+- The application waiting for review is above those that still miss documents. Its label says **Review the documents**.
+- Pictures and the video open on the page, with the line **Private. Every opening is recorded with your name.**
+- The log lists who uploaded and who opened each file, with the time.
+
+**In Arabic:** **راجع المستندات**, **فتح** and **سجل الاطلاع**.
+
+Result: ☐ Working ☐ Not working ☐ Not tested
+
+### DOC-6 Admin verifies a document
+
+**Who:** Admin
+
+1. Press **Mark as verified** on **ID or passport**.
+
+**You should see**
+
+- The document says **Verified** for the admin and, within 30 seconds, for the tutor.
+- The tutor can no longer replace this file.
+
+**In Arabic:** the button is **اعتماد** and the label **تم التحقق**.
+
+Result: ☐ Working ☐ Not working ☐ Not tested
+
+### DOC-7 Admin sends a document back
+
+**Who:** Admin
+
+1. Press **Send back** on **Degree**.
+2. Choose **Other** and try to send it without a note.
+3. Choose **The name does not match the ID**, write a short note and press **Send back to the tutor**.
+
+<img src="test-guide/images/doc-review.webp" alt="Sending a document back with a reason" width="800">
+
+**You should see**
+
+- **Other** needs a note of at least 5 letters. With the other reasons the note is optional.
+- The document says **Upload again** and the application **Waiting for a new file**.
+
+**In Arabic:** **إعادة**, **السبب**, **إعادة إلى المعلم** and **بانتظار ملف جديد**.
+
+Result: ☐ Working ☐ Not working ☐ Not tested
+
+### DOC-8 Tutor sends a new file
+
+**Who:** Tutor
+
+1. Open the notification **A document needs a new file. See the reason.**
+2. Read the reason on the **Degree** card.
+3. Press **Replace file** and choose a new file.
+
+<img src="test-guide/images/doc-sent-back.webp" alt="Tutor sees why the degree was sent back" width="800">
+
+**You should see**
+
+- The label says **Action needed** and the timeline is back on **Documents submitted**.
+- The card shows the reason and the note. Only this card asks for a new file.
+- After the upload the card says **In review** and the timeline is on **Under review** again.
+
+**In Arabic:** **مطلوب إجراء**, **أعد الرفع** and **الاسم لا يطابق الهوية**. The note stays in the language the admin typed.
+
+Result: ☐ Working ☐ Not working ☐ Not tested
+
+### DOC-9 Publishing stays closed
+
+**Who:** Admin
+
+1. Before all documents are verified, change the status of the application to **accepted** and confirm.
+2. Look for **Publish verified profile**.
+3. In a private window, look for the tutor under **Tutors**.
+
+**You should see**
+
+- There is no **Publish verified profile**. Instead: **Publishing opens once the four documents are verified and the demo lesson is recorded.**
+- The tutor is not in the public list.
+- The tutor can already open **Find jobs**, because **accepted** opens bidding. This is how it works today.
+
+**In Arabic:** **يُتاح النشر بعد التحقق من المستندات الأربعة وتسجيل الحصة التجريبية.**
+
+Result: ☐ Working ☐ Not working ☐ Not tested
+
+### DOC-10 Demo lesson is recorded
+
+**Who:** Admin
+
+1. Press **Mark as verified** on the other three required documents.
+2. Hold the demo lesson with the tutor outside this page, for example in a video call.
+3. Press **Demo lesson passed** and confirm.
+
+<img src="test-guide/images/doc-demo.webp" alt="Recording the demo lesson" width="800">
+
+**You should see**
+
+- **Demo lesson passed** appears only after all four documents are verified.
+- Before it is pressed, the tutor reads that the documents are verified and that we will contact them on WhatsApp. The site itself sends no WhatsApp message for this.
+- After it, the application is **accepted**, the label says **Ready to publish** and **Publish verified profile** appears.
+- The tutor gets the notification **You passed the demo lesson and are approved**.
+
+**In Arabic:** the button is **اجتاز الحصة التجريبية** and the label **جاهز للنشر**.
+
+Result: ☐ Working ☐ Not working ☐ Not tested
+
+### DOC-11 Files stay private
+
+**Who:** Tutor and Visitor
+
+1. As the admin, open a PDF document and copy the address of the new tab.
+2. Open this address in the browser where the tutor is signed in.
+3. Open it in a private window without signing in.
+
+**You should see**
+
+- Both are refused. Only an admin can open the file, not even the tutor who sent it.
+- The public profile shows the checks, but no document, file name or IBAN.
+
+Result: ☐ Working ☐ Not working ☐ Not tested
+
+### DOC-12 Arabic on a phone
+
+**Who:** Tutor and Admin
+
+1. On a phone, open **My application** as the tutor and press **العربية**.
+2. Read each card and scroll to the end.
+3. Do the same as the admin under **Tutors**.
+
+<img src="test-guide/images/doc-phone-ar.webp" alt="Tutor documents in Arabic on a phone" width="390">
+
+**You should see**
+
+- The page reads from right to left. The six steps stand one below the other.
+- Nothing goes outside the screen sideways. Buttons are easy to press.
+- All text is Arabic, except file names and notes that people typed.
+
+**In Arabic:** the menu item is **طلب التدريس**.
 
 Result: ☐ Working ☐ Not working ☐ Not tested
 
@@ -1558,3 +1805,4 @@ Result: ☐ Working ☐ Not working ☐ Not tested
 | A class between two real devices has not been run before | Test CLS first and carefully |
 | A payment on Moyasar's own page has not been completed before. It was checked with a stand-in only | Test PKG-1 before the other money tests |
 | Safari, Firefox and real phones have not been checked | See SEC-7 |
+| There is no rule yet for how long tutor documents are kept | Use made-up files only |
