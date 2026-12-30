@@ -35,7 +35,7 @@ export function mapApiTutor(row: ApiTutorRow): Tutor {
 
   return {
     id: row.slug,
-    comments:row.comments,video_id:row.video_id,intro_file:row.intro_file,rating:row.rating,bio:row.bio_en, experience:row.years_experience,
+    comments:row.comments,video_id:row.video_id,intro_file:row.intro_file,rating:row.rating,bio:row.bio_en,bioAr:row.bio_ar,sample:row.is_demo, experience:row.years_experience,
     name: { en: row.full_name, ar: row.full_name_ar || row.full_name },
     initials: row.initials || row.full_name.slice(0, 2).toUpperCase(),
     origin: { en: row.origin_country, ar: row.origin_country_ar || row.origin_country },

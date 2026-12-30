@@ -26,11 +26,13 @@ services:
       DATABASE_URL: postgresql://postgres:${DB_PASSWORD}@db:5432/gulf_tutors
       BIND_HOST: 0.0.0.0
       PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-}
-      # One proxy (the web server in this container) sits in front of the API, and both ports are open to this PC only.
+      # One proxy (the Cloudflare Tunnel) sits in front, and both ports are open to this PC only.
       # With 0, all visitors would share one sign-in limit.
       TRUST_PROXY: ${TRUST_PROXY:-1}
       PORT: 4000
       SEED_DEMO: ${SEED_DEMO:-0}
+      # Staging only. 1 shows demo tutors, courses and requests on the public pages. Leave it out on the live site.
+      SHOW_DEMO: ${SHOW_DEMO:-0}
       DEMO_PASSWORD: ${DEMO_PASSWORD:-}
       DEMO_ADMIN_EMAIL: ${DEMO_ADMIN_EMAIL:-}
       DEMO_ADMIN_PASSWORD: ${DEMO_ADMIN_PASSWORD:-}
@@ -60,7 +62,7 @@ services:
     ports:
       - "127.0.0.1:4000:4000"
       - "127.0.0.1:5173:5173"
-    # Migrations are idempotent and safe on every start. Demo data is seeded only when SEED_DEMO=1.
+    # Migrations are idempotent and safe on every start. Demo data is seeded only when SEED_DEMO=1 and SHOW_DEMO=1.
     command: ["sh", "-c", "npm run db:migrate && if [ \"$$SEED_DEMO\" = \"1\" ]; then npm run db:seed; fi && npm start"]
 
 volumes:

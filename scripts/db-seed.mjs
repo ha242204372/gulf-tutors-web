@@ -4,6 +4,7 @@ import { promisify } from 'node:util'
 import { resolve } from 'node:path'
 import pg from 'pg'
 import { requireDatabaseUrl } from './load-env.mjs'
+import { showDemo } from '../server/demo.mjs'
 
 const { Client } = pg
 
@@ -49,6 +50,9 @@ async function seedDemoAccounts(client) {
        ON CONFLICT DO NOTHING`,
     )
   }
+}
+
+async function seedAdmin(client) {
   const adminEmail = process.env.DEMO_ADMIN_EMAIL
   const adminPassword = process.env.DEMO_ADMIN_PASSWORD
   if (adminEmail && adminPassword) {
@@ -109,11 +113,14 @@ async function main() {
     const sql = await readFile(resolve(process.cwd(), 'db/seed.sql'), 'utf8')
     await client.query('BEGIN')
     try {
-      await client.query(sql)
-      await seedDemoAccounts(client)
-      await makeSampleTutorsBookable(client)
+      await seedAdmin(client)
+      if (showDemo()) {
+        await client.query(sql)
+        await seedDemoAccounts(client)
+        await makeSampleTutorsBookable(client)
+      }
       await client.query('COMMIT')
-      console.log('Seed data applied (existing rows left unchanged).')
+      console.log(showDemo() ? 'Seed data applied (existing rows left unchanged).' : 'Production: demo tutors, parents and requests were not seeded. Set SHOW_DEMO=1 on a staging server to load them.')
     } catch (error) {
       await client.query('ROLLBACK')
       throw error

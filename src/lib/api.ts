@@ -3,6 +3,7 @@ import type { OpenTime, VettingStep } from '../data/tutors'
 export type ApiTutorRow = {
   id: string
   slug: string
+  is_demo?: boolean
   full_name: string
   full_name_ar: string | null
   comments?:string[]

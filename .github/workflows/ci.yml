@@ -3,7 +3,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [mutqan]
+    branches: [claude/project-thread-5bqgnr]
 
 jobs:
   checks:
@@ -37,5 +37,9 @@ jobs:
         run: npm run market-test
       - name: Payments test
         run: npm run payments-test
+      - name: Users test
+        run: npm run users-test
+      - name: Web test
+        run: npm run web-test
       - name: Adversarial suite (restart check skipped in CI)
         run: npm run qa:adversarial

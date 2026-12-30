@@ -1,4 +1,4 @@
--- Sample tutors and illustrative results only. Do not seed public deployments.
+-- Sample tutors only, with no result claims. scripts/db-seed.mjs skips this file in production unless SHOW_DEMO=1.
 -- Idempotent seed matching the v1 curricula, tutors, and packages.
 -- Re-running leaves existing slugs unchanged.
 
@@ -45,7 +45,7 @@ VALUES
     ARRAY['English', 'Urdu'],
     'IGCSE and IB mathematics and physics tutor focused on exam technique.',
     'معلّمة رياضيات وفيزياء لمساري IGCSE و IB مع تركيز على أسلوب الامتحان.',
-    '96% A/A* IGCSE Maths pass rate', 'نسبة نجاح 96٪ بدرجة A/A* في رياضيات IGCSE',
+    'IGCSE and IB maths and physics', 'رياضيات وفيزياء IGCSE و IB',
     8, 799, 819, ARRAY['g9-10', 'g11-12'], 'AR', '#1B7A5A', TRUE, TRUE
   ),
   (
@@ -53,7 +53,7 @@ VALUES
     ARRAY['Arabic', 'English'],
     'Qudurat quantitative and Tahsili maths coach for Saudi university entry.',
     'مدرب القدرات الكمي ورياضيات التحصيلي للقبول الجامعي في السعودية.',
-    'Avg. +14 Qudurat points after 8 weeks', 'متوسط ارتفاع 14 درجة في القدرات بعد 8 أسابيع',
+    'Qudurat quantitative and Tahsili maths', 'القدرات الكمي ورياضيات التحصيلي',
     9, 749, 769, ARRAY['g11-12', 'university'], 'OE', '#0B1F3A', TRUE, TRUE
   ),
   (
@@ -61,7 +61,7 @@ VALUES
     ARRAY['Arabic', 'English'],
     'Quran, Tajweed, and Arabic tutor for non-Arabic speaking families.',
     'معلّمة قرآن وتجويد وعربية للأسر غير الناطقة بالعربية.',
-    'Ijazah-track Tajweed; 120+ GCC students', 'تجويد على مسار الإجازة؛ أكثر من 120 طالباً في الخليج',
+    'Quran, Tajweed and Arabic', 'القرآن والتجويد والعربية',
     11, 699, 719, ARRAY['g6-8', 'g9-10', 'g11-12', 'adult'], 'FH', '#8A6A32', TRUE, TRUE
   ),
   (
@@ -69,7 +69,7 @@ VALUES
     ARRAY['English'],
     'IB and IGCSE mathematics, physics, and chemistry specialist.',
     'متخصص رياضيات وفيزياء وكيمياء لمساري IB و IGCSE.',
-    'IB HL Maths: 86% scored 6 or 7', 'رياضيات IB المستوى العالي: 86٪ حصلوا على 6 أو 7',
+    'IB and IGCSE maths, physics and chemistry', 'رياضيات وفيزياء وكيمياء IB و IGCSE',
     12, 899, 919, ARRAY['g9-10', 'g11-12'], 'JW', '#163056', TRUE, TRUE
   ),
   (
@@ -77,7 +77,7 @@ VALUES
     ARRAY['Arabic', 'English', 'French'],
     'IGCSE English and Arabic tutor for bilingual GCC students.',
     'معلّمة لغة إنجليزية وعربية لمسار IGCSE للطلاب ثنائيي اللغة في الخليج.',
-    'IGCSE English: 91% A*–B in last cohort', 'لغة إنجليزية IGCSE: 91٪ بين A* و B في آخر دفعة',
+    'IGCSE English and Arabic', 'الإنجليزية والعربية لمسار IGCSE',
     7, 779, 799, ARRAY['g6-8', 'g9-10', 'g11-12'], 'MN', '#1B7A5A', TRUE, TRUE
   ),
   (
@@ -85,7 +85,7 @@ VALUES
     ARRAY['English', 'Urdu'],
     'IGCSE and IB chemistry and biology tutor with past-paper drills.',
     'معلّم كيمياء وأحياء لمساري IGCSE و IB مع تدريبات الأوراق السابقة.',
-    '94% A/A* IGCSE Chemistry pass rate', 'نسبة نجاح 94٪ بدرجة A/A* في كيمياء IGCSE',
+    'IGCSE and IB chemistry and biology', 'كيمياء وأحياء IGCSE و IB',
     10, 819, 839, ARRAY['g9-10', 'g11-12'], 'HR', '#0F4C5C', TRUE, TRUE
   ),
   (
@@ -93,7 +93,7 @@ VALUES
     ARRAY['Arabic', 'English'],
     'IB and IGCSE English and biology tutor for diploma students.',
     'معلّمة لغة إنجليزية وأحياء لمساري IB و IGCSE لطلاب الدبلوم.',
-    'IB English A: median grade 6', 'اللغة الإنجليزية IB: الدرجة الوسيطة 6',
+    'IB and IGCSE English and biology', 'الإنجليزية والأحياء لمساري IB و IGCSE',
     8, 849, 869, ARRAY['g9-10', 'g11-12'], 'LH', '#3D5A40', TRUE, TRUE
   ),
   (
@@ -101,7 +101,7 @@ VALUES
     ARRAY['English', 'Arabic', 'Urdu'],
     'Qudurat quantitative, IGCSE maths, and physics tutor.',
     'معلّم القدرات الكمي ورياضيات وفيزياء IGCSE.',
-    'Tahsili science drills with weekly parent reports', 'تدريبات علوم التحصيلي مع تقارير أسبوعية لولي الأمر',
+    'Qudurat, Tahsili and IGCSE sciences', 'القدرات والتحصيلي وعلوم IGCSE',
     6, 759, 779, ARRAY['g11-12', 'university'], 'YK', '#0B1F3A', TRUE, TRUE
   ),
   (
@@ -109,7 +109,7 @@ VALUES
     ARRAY['English'],
     'A Level and IGCSE mathematics tutor for exam-season intensives.',
     'معلّمة رياضيات A Level و IGCSE للمراجعات المكثفة في موسم الامتحانات.',
-    'A Level Maths: 89% A*–A over 3 exam seasons', 'رياضيات A Level: 89٪ بين A* و A خلال 3 مواسم امتحانات',
+    'A Level and IGCSE maths', 'رياضيات A Level و IGCSE',
     13, 929, 949, ARRAY['g6-8', 'g9-10', 'g11-12'], 'SM', '#1B7A5A', TRUE, TRUE
   ),
   (
@@ -117,7 +117,7 @@ VALUES
     ARRAY['Arabic', 'English'],
     'Qudurat verbal, Arabic, and Quran tutor for Saudi exam pathways.',
     'معلّمة القدرات اللفظي والعربية والقرآن لمسارات الامتحانات السعودية.',
-    'Qudurat verbal: structured weekly mock reviews', 'القدرات اللفظي: مراجعة أسبوعية منظمة للنماذج',
+    'Qudurat verbal, Arabic and Quran', 'القدرات اللفظي والعربية والقرآن',
     7, 729, 749, ARRAY['g9-10', 'g11-12', 'adult'], 'NF', '#8A6A32', TRUE, TRUE
   )
 ON CONFLICT (slug) DO NOTHING;

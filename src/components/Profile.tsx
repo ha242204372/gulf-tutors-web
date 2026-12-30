@@ -99,7 +99,7 @@ export function Profile({tutor,sample,booking=false,onRequest}:{tutor:Tutor,samp
  const price=currency==='SAR'?tutor.monthlyFromSar:tutor.monthlyFromAed
  const chip='rounded-full border border-[var(--vz-border)] bg-[var(--vz-surface)] px-3 py-1 text-xs font-medium text-[var(--vz-text)]'
  const group=(title:string,items:string[])=>items.length?<div className="grid gap-2"><h4 className="text-xs font-bold uppercase tracking-wider text-[var(--vz-text-2)]">{title}</h4><div className="flex flex-wrap gap-2">{items.map((x,i)=><span key={i} className={chip}>{x}</span>)}</div></div>:null
- return <>{booking?<button type="button" className="rounded-2xl bg-[var(--vz-accent)] px-3 py-2.5 text-sm font-semibold text-[var(--vz-accent-text)] hover:bg-[var(--vz-accent-hover)]" onClick={()=>toggle(true)}>{t.tutors.book}</button>:<button className="mt-4 text-start text-sm font-bold text-[var(--vz-accent-2)] underline underline-offset-4" onClick={()=>toggle(true)}>{ar?'الملف الشخصي والمواعيد':'Profile & availability'} ↗</button>}
+ return <>{booking?<button type="button" className="rounded-2xl bg-[var(--vz-accent)] px-3 py-2.5 text-sm font-semibold text-[var(--vz-accent-text)] hover:bg-[var(--vz-accent-hover)]" onClick={()=>toggle(true)}>{t.tutors.book}</button>:<button className="mt-4 inline-flex min-h-11 items-center px-2 text-start text-sm font-bold text-[var(--vz-accent-2)] underline underline-offset-4" onClick={()=>toggle(true)}>{ar?'الملف الشخصي والمواعيد':'Profile & availability'} ↗</button>}
  <Modal wide open={show} onClose={()=>toggle(false)} title={booking?t.tutors.book:tutor.name[language]}>
  {booking?<>
   <header className="flex items-center gap-3 text-start">
@@ -116,21 +116,21 @@ export function Profile({tutor,sample,booking=false,onRequest}:{tutor:Tutor,samp
      <h3 className="text-xl font-bold text-[var(--vz-text)]">{tutor.name[language]}</h3>
      <p className="text-sm text-[var(--vz-text-2)]">{tutor.origin[language]} · {t.tutors.languages}: {tutor.languages[language]}</p>
      <div className="mt-1 flex flex-wrap gap-2 text-sm">
-      {!sample&&<span className="font-semibold text-[var(--vz-accent-2)]">{tutor.rating?.count?'★ '+tutor.rating.average+' / 5 · '+tutor.rating.count+(ar?' تقييمات حصص موثقة':' verified lesson ratings'):ar?'لا تقييمات بعد':'No ratings yet'}</span>}
+      <span className="font-semibold text-[var(--vz-accent-2)]">{tutor.rating?.count?'★ '+tutor.rating.average+' / 5 · '+tutor.rating.count+(ar?' تقييمات حصص موثقة':' verified lesson ratings'):ar?'لا تقييمات بعد':'No ratings yet'}</span>
       <span className="rounded-full bg-[var(--vz-surface-2)] px-2.5 py-0.5 text-xs font-semibold text-[var(--vz-accent-2)]">{sample?(ar?'ملف تجريبي':'Sample profile'):tutor.checks?.length?t.vetting.passed.replace('{n}',String(tutor.checks.length)):t.vetting.reviewed}</span>
       {tutor.gender==='female'&&<span className={chip}>{t.tutors.female}</span>}
      </div>
     </div>
    </header>
 
-   {!sample&&tutor.video_id&&<Intro id={tutor.video_id} ar={ar}/>}{!sample&&!tutor.video_id&&tutor.intro_file&&<video controls playsInline preload="none" aria-label={ar?'مقدمة المعلم':'Tutor introduction'} className="w-full rounded-xl" src={'/intros/'+tutor.intro_file}/>}
+   {tutor.video_id&&<Intro id={tutor.video_id} ar={ar}/>}{!tutor.video_id&&tutor.intro_file&&<video controls playsInline preload="none" aria-label={ar?'مقدمة المعلم':'Tutor introduction'} className="w-full rounded-xl" src={'/intros/'+tutor.intro_file}/>}
 
    <section className="grid gap-3">
     <h3 className="text-lg font-bold text-[var(--vz-text)]">{ar?'نبذة':'About'}</h3>
-    {sample?<p className="text-[var(--vz-text-2)]">{ar?'ملف تجريبي · غير متاح للحجز المباشر':'Illustrative profile · No live calendar'}</p>:<>
+    <>
      <p className="leading-7 text-[var(--vz-text-2)]">{tutor.bio}</p>
      <p className="text-sm font-semibold text-[var(--vz-text)]">{tutor.experience} {ar?'سنوات خبرة':'years of teaching experience'}</p>
-    </>}
+    </>
     <p className="text-sm font-medium leading-6 text-[var(--vz-text)]">{tutor.result[language]}</p>
    </section>
 
@@ -146,7 +146,7 @@ export function Profile({tutor,sample,booking=false,onRequest}:{tutor:Tutor,samp
     {group(ar?'الصفوف':'Grades',tutor.grades.map(v=>t.grades[v]))}
    </section>
 
-   {!sample&&!!tutor.comments?.length&&<section className="grid gap-3">
+   {!!tutor.comments?.length&&<section className="grid gap-3">
     <h3 className="text-lg font-bold text-[var(--vz-text)]">{ar?'آراء أولياء الأمور':'Parent reviews'}</h3>
     {tutor.comments.map((text,i)=><blockquote className="rounded-xl border border-[var(--vz-border)] bg-[var(--vz-surface-2)] p-4 text-[var(--vz-text)] break-words" key={i} dir="auto">{text}</blockquote>)}
    </section>}
@@ -158,11 +158,10 @@ export function Profile({tutor,sample,booking=false,onRequest}:{tutor:Tutor,samp
     <b className="text-2xl font-extrabold text-[var(--vz-text)]">{currency} {price}</b>
     <small className="block text-xs text-[var(--vz-text-2)]">{ar?'شهرياً':'per month'}</small>
    </div>
-   {sample?<p className="text-sm text-[var(--vz-text-2)]">{ar?'هذا ملف تجريبي. اطلب تقييماً من الصفحة الرئيسية للحصول على معلم مطابق.':'This is a sample. Request an assessment to get a matched tutor.'}</p>:
-    <a href="#profile-calendar" className="rounded-2xl bg-[var(--vz-accent)] px-4 py-3 text-center text-sm font-semibold text-[var(--vz-accent-text)] hover:bg-[var(--vz-accent-hover)]">{ar?'اختر موعداً':'Choose a time'}</a>}
+   <a href="#profile-calendar" className="rounded-2xl bg-[var(--vz-accent)] px-4 py-3 text-center text-sm font-semibold text-[var(--vz-accent-text)] hover:bg-[var(--vz-accent-hover)]">{ar?'اختر موعداً':'Choose a time'}</a>
   </aside>
 
-  {!sample&&<div id="profile-calendar" className="md:col-span-2"><Calendar tutor={tutor} onRequest={request}/></div>}
+  <div id="profile-calendar" className="md:col-span-2"><Calendar tutor={tutor} onRequest={request}/></div>
  </div>}
  </Modal></>
 }

@@ -15,6 +15,8 @@ services:
       ENABLE_LIVE_PAYMENTS: "false"
       MOYASAR_PAYOUT_ACCOUNT_ID: ""
       SEED_DEMO: "0"
+      # The staging tutors are test accounts, which the live site always hides.
+      SHOW_DEMO: "1"
       # No email leaves the test copy.
       SMTP_HOST: ""
     ports: !override

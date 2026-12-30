@@ -1,5 +1,6 @@
 import {settlement,change} from './settlement.mjs'
 import {subjects} from './market.mjs'
+import {demoFilter} from './demo.mjs'
 const valid=(ok,code=403)=>{if(!ok)throw Object.assign(Error(),{status:code})}
 const paragraph=v=>typeof v==='string' && v.trim().length>=5 && v.length<=600 && !/@|https?:|wa\.me|(?:\p{N}[\s().+-]*){7}/iu.test(v)
 const free="NOT EXISTS (SELECT 1 FROM assessment_bookings b WHERE b.teacher_account=s.teacher AND b.intro_time=s.starts_at AND b.status<>'closed')"
@@ -40,9 +41,10 @@ export function calendar(app,db){
  // ?slug= limits both to one tutor.
  app.get('/api/calendar',async(req,res)=>{
   const u=req.user,slug=typeof req.query.slug==='string'?req.query.slug:null
+  // Every tutor's open times are public, so demo tutors are left out. One tutor's times are also used to book paid lessons.
   const slots=(await db.query(`SELECT t.slug,s.starts_at FROM teaching_slots s JOIN tutors t ON t.teacher_account=s.teacher
    JOIN tutor_applications a ON a.id=t.application_id AND a.status='accepted'
-   WHERE t.is_active AND t.is_verified AND s.starts_at>now() AND ($1::text IS NULL OR t.slug=$1) AND ${free} ORDER BY s.starts_at`,[slug])).rows
+   WHERE t.is_active AND t.is_verified AND s.starts_at>now() AND ($1::text IS NULL ${demoFilter('t')} OR t.slug=$1) AND ${free} ORDER BY s.starts_at`,[slug])).rows
   const booked=slug?(await db.query(`SELECT t.slug,s.starts_at FROM teaching_slots s JOIN tutors t ON t.teacher_account=s.teacher
    WHERE t.is_active AND t.is_verified AND s.starts_at>now() AND t.slug=$1 AND NOT ${free} ORDER BY s.starts_at`,[slug])).rows:[]
   const mine=u?.role==='tutor'?(await db.query(`SELECT starts_at FROM teaching_slots s WHERE teacher=$1 AND starts_at>now() AND ${free} ORDER BY starts_at`,[u.id])).rows:[]

@@ -25,6 +25,8 @@ import {Calendar} from './Profile'
 import {useEffect,useRef,useState} from 'react'
 import {useApp} from '../context/AppContext'
 import {authView,CALL_PAGE,openSignIn,takeNext} from '../lib/signin'
+import {go as open} from '../lib/route'
+import {useRoute} from '../lib/useRoute'
 type Item={attendance_auto?:boolean,learner_id?:string,attendance?:string,subject?:string,homework?:Work,teacher_slug?:string,stars?:number,order_id?:string,paired:boolean,account_id?:string,teacher_name?:string,intro_time?:string,strengths?:string,next_steps?:string,id:string,status:string,parent_name?:string,parent_email?:string,parent_whatsapp?:string,student_grade?:string,curriculum_slug?:string,notes?:string,full_name?:string,email?:string,whatsapp?:string,qualifications?:string,subjects?:string[],demo_availability?:string,years_experience?:number,curricula?:string[],checks?:string[],permit_number?:string,country?:string}
 export type Data={learners:Student[],feedback:{booking_id:string,comment_text:string,stars:number,moderation:string}[],agreements:{id:string,full_name:string,plan:string,grade:string,subject:string,curriculum:string,currency:string,sessions:number,amount:number,ready:boolean}[],mode:string,currencies:string[],user?:{id?:string,impersonator_id?:string|null,must_change_password?:boolean,email:string,role:string,display_name?:string,whatsapp?:string,avatar?:string,demoMode?:boolean,verified_at?:string,wa?:boolean},bookings:Item[],applications:Item[],enabled:boolean,packages:{sessions_per_month:number|null,id:string,name_en:string,name_ar:string,price_sar:string,price_aed:string}[],orders:{slug?:string,held?:boolean,closed?:boolean,refunded?:number,document_id?:string,refund_documents?:string[],offer_id?:string,lesson_count:number,used:number,name_en:string,name_ar:string,environment:string,created_at:string,package_id:string,issued_at?:string,id:string,amount_minor:number,currency:string,status:string,checkout_url?:string}[]}
 const labels:Record<string,string>={pending:'بانتظار المراجعة',contacted:'تم التواصل',scheduled:'تمت الجدولة',closed:'مغلق',accepted:'مقبول',reviewing:'قيد المراجعة',rejected:'مرفوض',admin:'مشرف',parent:'ولي الأمر',tutor:'معلم',open:'مفتوح',paid:'مدفوع'}
@@ -34,13 +36,13 @@ export function Workspace({onSession}:{onSession?:(signedIn:boolean)=>void}){
  const ar=language==='ar',t=(en:string,arab:string)=>ar?arab:en,l=(v:string)=>ar?labels[v]||v:v
  // `ready` is false until the server has said who is signed in, so no page guesses it.
  const [ready,settle]=useState(false),[expired,expire]=useState(false),[busy,wait]=useState(false),[error,fail]=useState(''),[data,set]=useState<Data>()
- const [hash,route]=useState(location.hash)
+ const {hash,view}=useRoute()
  // Requests and bids open inside the dashboard for anyone with an account.
  const jobs=hash.startsWith('#jobs')&&!!data?.user
  const dashboard=hash.startsWith('#dashboard')||jobs,auth=authView(hash)
  const tab=jobs?'jobs':hash.split('/')[1]?.split('?')[0]||'home'
- function go(key:string){location.hash=['jobs','academy'].includes(key)?key:'dashboard/'+key}
- useEffect(()=>{const changed=()=>{route(location.hash);if(location.hash.startsWith('#dashboard'))window.scrollTo(0,0)};window.addEventListener('hashchange',changed);return()=>window.removeEventListener('hashchange',changed)},[])
+ function go(key:string){open(key==='academy'?'/academy':key==='jobs'?'#jobs':'#dashboard/'+key)}
+ useEffect(()=>{const changed=()=>{if(location.hash.startsWith('#dashboard'))window.scrollTo(0,0)};window.addEventListener('hashchange',changed);return()=>window.removeEventListener('hashchange',changed)},[])
  const [notice,note]=useState('')
  const {t:copy}=useApp()
  const user=data?.user,admin=user?.role==='admin'
@@ -72,7 +74,7 @@ export function Workspace({onSession}:{onSession?:(signedIn:boolean)=>void}){
     const result=await request(path,body)
     if(result.url){location.assign(result.url);return}
     if(path==='verify')note(result.status)
-    if(path==='logout'){known.current=false;location.hash='top'}
+    if(path==='logout'){known.current=false;open('/')}
    }
    const mine=++turn.current
    apply(mine,await request('workspace'))
@@ -94,7 +96,7 @@ export function Workspace({onSession}:{onSession?:(signedIn:boolean)=>void}){
   if(dashboard&&!user)openSignIn(true,hash===CALL_PAGE&&!known.current&&!expired?'signup':'signin')
   // Read from the address bar: `auth` can be one step behind it here.
   const page=authView(location.hash)
-  if((page==='signin'||page==='signup')&&user&&!entering.current)location.replace(takeNext()||'#dashboard/home')
+  if((page==='signin'||page==='signup')&&user&&!entering.current)open(takeNext()||'#dashboard/home',true)
  },[ready,user,dashboard,auth])
  async function entered(created?:string){
   entering.current=true
@@ -102,7 +104,7 @@ export function Workspace({onSession}:{onSession?:(signedIn:boolean)=>void}){
   // Other pages listen for session-change and may move on from here, so the page is set first.
   await run()
   const next=takeNext()
-  location.replace(created==='tutor'?'#apply':next&&(!next.startsWith('#dashboard')||next===CALL_PAGE)?next:created==='parent'?'#dashboard/family':next||'#dashboard/home')
+  open(created==='tutor'?'#apply':next&&(!next.startsWith('#dashboard')||next===CALL_PAGE)?next:created==='parent'?'#dashboard/family':next||'#dashboard/home',true)
   window.dispatchEvent(new Event('session-change'))
   entering.current=false
  }
@@ -158,7 +160,7 @@ export function Workspace({onSession}:{onSession?:(signedIn:boolean)=>void}){
  return <>
  {user?.impersonator_id&&<ImpersonationBanner email={user.email} ar={ar}/>}
  {user?.must_change_password&&<ForcePasswordChange ar={ar} refresh={()=>void run()} leave={()=>void run('logout',{})}/>}
- {hash.startsWith('#academy')&&<Academy key={user?.email} ar={ar} role={user?.role} learners={learners}/>}
+ {view==='academy'&&!auth&&<Academy key={user?.email} ar={ar} role={user?.role} learners={learners}/>}
  <VerifyLink ar={ar}/>
  {auth?<SignIn view={auth} hash={hash} expired={expired} done={entered}/>:!dashboard?null:
  !user?<div className="si-wait">{error?<><p role="alert">{t('The server is not responding.','الخادم لا يستجيب.')}</p><button className="si-submit" disabled={busy} onClick={()=>run()}>{t('Try again','حاول مجدداً')}</button></>:<p role="status">{t('Loading your dashboard…','جارٍ تحميل لوحتك…')}</p>}</div>:

@@ -1,4 +1,5 @@
 import {hub,settings} from './hub.mjs'
+import {showDemo} from './demo.mjs'
 export const subjects={igcse:['maths','physics','chemistry','biology','english','arabic'],ib:['maths','physics','chemistry','biology','english'],cbse:['maths','physics','chemistry','biology','english'],american:['maths','physics','chemistry','biology','english'],qudurat:['qudurat-quant','qudurat-verbal','tahsili','maths','physics','chemistry','biology'],quran:['quran','arabic']}
 function guard(condition,status=403){if(!condition)throw Object.assign(new Error(),{status})}
 const money=n=>Number.isInteger(n)&&n>=50&&n<=30000
@@ -17,6 +18,8 @@ export function market(app,db){
   const u=req.user
   if(!u)return res.json({role:null,requests:[]})
   const admin=u.role==='admin'
+  // In production a real tutor is not offered requests that belong to demo or test parents.
+  const demoRequests=showDemo()?'':"AND (EXISTS(SELECT FROM accounts WHERE id=$1 AND (test_account OR email LIKE '%@example.invalid')) OR NOT EXISTS(SELECT FROM accounts WHERE id=r.owner_id AND (test_account OR email LIKE '%@example.invalid'))) "
   const {rows}=await db.query(`SELECT CASE WHEN r.owner_id=$1 THEN r.learner_id END learner_id,r.id,r.created_at,EXISTS(SELECT FROM saved_jobs sj WHERE sj.request_id=r.id AND sj.tutor_id=$1) saved,EXISTS(SELECT FROM teaching_offers f JOIN assessment_bookings ab ON ab.offer_id=f.id WHERE f.request_id=r.id AND ab.cancelled_at IS NOT NULL) AS cancelled,r.screening,r.baseline,r.min_budget,r.city,r.board,r.target_grade,r.exam_date::text,r.subject,r.grade,r.curriculum,r.other_curriculum,r.other_subject,r.study_times,r.currency,r.budget,r.first_slot,r.sessions,r.goal,r.female_only,r.state,CASE WHEN r.owner_id=$1 OR $2 THEN r.written_by IS NOT NULL END AS advised,
    (SELECT coalesce(json_agg(json_build_object('id',o.id,'mine',o.tutor_id=$1,'name',a.full_name,'country',a.country,'experience',a.years_experience,'verified',a.status='accepted','diagnostic',o.diagnostic,
    'checks',ARRAY(SELECT kind FROM tutor_checks WHERE application_id=a.id),
@@ -28,7 +31,7 @@ export function market(app,db){
     WHERE o.request_id=r.id AND (r.owner_id=$1 OR o.tutor_id=$1 OR $2)) offers
     FROM learning_requests r WHERE r.owner_id=$1 OR $2 OR
     EXISTS(SELECT 1 FROM teaching_offers WHERE tutor_id=$1 AND request_id=r.id) OR
-    (r.state='open' AND r.first_slot>now() AND EXISTS(SELECT 1 FROM tutor_applications a WHERE a.account_id=$1 AND a.status='accepted' AND (NOT r.female_only OR a.gender='female') AND r.curriculum=ANY(a.curricula) AND r.subject=ANY(a.subjects)))
+    (r.state='open' AND r.first_slot>now() ${demoRequests}AND EXISTS(SELECT 1 FROM tutor_applications a WHERE a.account_id=$1 AND a.status='accepted' AND (NOT r.female_only OR a.gender='female') AND r.curriculum=ANY(a.curricula) AND r.subject=ANY(a.subjects)))
     ORDER BY r.created_at DESC`,[u.id,admin,demo,settings(app,demo).payments])
   res.json({setup:settings(app,demo),role:u.role,remaining:u.role==='tutor'?(await db.query(quota,[u.id])).rows[0].remaining:null,requests:rows,learners:(await db.query('SELECT id,nickname,curriculum,other_curriculum,grade,subjects,other_subject,study_times FROM learners WHERE owner_id=$1 ORDER BY created_at',[u.id])).rows})
  })
