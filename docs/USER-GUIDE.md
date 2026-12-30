@@ -236,9 +236,11 @@ The tutor now has **36 hours** to answer. The page shows the exact time.
 
 <img src="user-guide/images/parent-lessons-first.webp" alt="Lessons page with the booked assessment" width="480">
 
-When it is time, select **Join classroom**. The room opens **10 minutes before** the lesson and closes one hour after it starts.
+**Tutor:** select **Start class** on **Home** or **Lessons**. The button opens **10 minutes before** the lesson. The room closes one hour after the start time.
 
-<img src="user-guide/images/join-class.webp" alt="Lesson card with Join classroom marked" width="800">
+**Student:** use the parent's account. **Join class** appears by itself once the tutor has started. If someone does not come, see [How classes work](CLASS-FLOW.md).
+
+<img src="user-guide/images/join-class.webp" alt="Class card of the parent with Join class" width="800">
 
 <img src="user-guide/images/classroom-tutor.webp" alt="Classroom with two videos and a shared board" width="800">
 
@@ -247,7 +249,7 @@ When it is time, select **Join classroom**. The room opens **10 minutes before**
 - **Consent:** recording works only if **both** sides allow it. Clips are up to 10 minutes long and kept for 30 days.
 - **Microphone**, **Camera** and **Share screen** are under the video. **Leave** is at the top.
 
-A parent can also select **Observe class** on the lesson card to watch without camera or microphone.
+A parent can also select **Watch as parent** on the class card to watch without camera or microphone.
 
 **If the time does not suit:** a lesson can be moved or cancelled until 10 minutes before it starts. Select **Reschedule** on the lesson card and pick another open time.
 

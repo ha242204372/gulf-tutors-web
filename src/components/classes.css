@@ -11,3 +11,7 @@
 .cl-path li{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;align-items:start}
 .cl-path .bf-tag{justify-content:center}
 @media(max-width:760px){.cl-paths{grid-template-columns:1fr}.cl-do,.cl-do :is(button,a){width:100%}}
+/* The older button rules of the Lessons page are stronger than one class. */
+.bf.classes.classes .cl-do .bf-btn:not(.quiet){background:var(--vz-pop);color:var(--vz-pop-text);margin:0}
+.bf.classes.classes .cl-do .bf-btn:not(.quiet):hover{background:var(--vz-pop-hover)}
+.bf.classes.classes .cl-do .bf-btn.quiet{background:transparent;color:var(--vz-text);margin:0}
