@@ -27,6 +27,8 @@ export type Tutor = {
   bioAr?:string
   /** A demo profile. Never shown with a verified badge. */
   sample?:boolean
+  /** Shown only while no tutor is published. It is not on the server, so it has no page, calendar or booking. */
+  preview?:boolean
   experience?:number
   id: string
   name: { en: string; ar: string }

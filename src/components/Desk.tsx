@@ -8,8 +8,9 @@ import {Earnings} from './Earnings'
 import {Finance} from './Finance'
 import {Receipt} from './Receipt'
 import {LessonsToBook} from './Package'
+import {TutorMarket} from './TutorMarket'
 import {useEffect,useState} from 'react'
-import {ChartColumn,Phone,LifeBuoy,Settings,ShieldCheck,ReceiptText,BookOpen,CalendarCheck,Wallet,LayoutDashboard,CalendarDays,Users,GraduationCap,Globe2,LogOut,RefreshCw,ChevronDown,ClipboardList,Check,LockKeyhole} from 'lucide-react'
+import {UserSearch,ChartColumn,Phone,LifeBuoy,Settings,ShieldCheck,ReceiptText,BookOpen,CalendarCheck,Wallet,LayoutDashboard,CalendarDays,Users,GraduationCap,Globe2,LogOut,RefreshCw,ChevronDown,ClipboardList,Check,LockKeyhole} from 'lucide-react'
 import {useApp} from '../context/AppContext'
 import type {Data} from './Workspace'
 import './desk.css'
@@ -25,7 +26,7 @@ export function Desk({data,tab,go,children,run,busy,login}:Props){
  // The main menu follows the bidding flow. Everything used less often is under "More".
  type Item=[string,string,typeof Wallet]
  const courses:Item=['academy',t('Live courses','دورات مباشرة'),GraduationCap],reports:Item=['reports',admin?t('Reviews','التقييمات'):t('Reports','التقارير'),ClipboardList]
- const nav:Item[]=[['home',t('Home','الرئيسية'),LayoutDashboard],['jobs',parent?t('My requests','طلباتي'):teacher?t('Find jobs','الطلبات'):t('Requests','الطلبات'),BookOpen],...(admin?[['applications',t('Tutors','المعلمون'),ShieldCheck]] as Item[]:[]),['bookings',t('Lessons','الحصص'),CalendarCheck],
+ const nav:Item[]=[['home',t('Home','الرئيسية'),LayoutDashboard],['jobs',parent?t('My requests','طلباتي'):teacher?t('Find jobs','الطلبات'):t('Requests','الطلبات'),BookOpen],...(admin?[['applications',t('Tutors','المعلمون'),ShieldCheck]] as Item[]:parent?[['tutors',t('Tutors','المعلمون'),UserSearch]] as Item[]:[]),['bookings',t('Lessons','الحصص'),CalendarCheck],
   ...(parent?[courses,reports,['orders',t('Payments','المدفوعات'),Wallet]]:teacher?[['slots',t('My times','مواعيدي'),CalendarDays],['orders',t('Earnings','الأرباح'),Wallet]]:[['finance',t('Finance','المالية'),ReceiptText],['users',t('Users','المستخدمون'),Users]]) as Item[]]
  const more=[...(parent?[['family',t('Students','الطلاب'),Users],['call',t('Call me','اتصلوا بي'),Phone]]:teacher?[reports,courses,['applications',t('My application','طلب التدريس'),ShieldCheck]]:[['calls',t('Calls','المكالمات'),Phone],courses,['orders',t('Orders','المدفوعات'),Wallet],reports,['business',t('Insights','التحليلات'),ChartColumn]]),['support',t('Support','الدعم'),LifeBuoy],['settings',t('Settings','الإعدادات'),Settings]] as Item[]
  const link=([key,label,Icon]:Item)=><button key={key} aria-current={tab===key||tab==='package'&&key==='orders'?'page':undefined} onClick={e=>{e.currentTarget.closest('details')?.removeAttribute('open');pick('');go(key)}}><Icon/>{label}</button>
@@ -86,6 +87,7 @@ export function Desk({data,tab,go,children,run,busy,login}:Props){
  {admin&&!demo&&tab==='finance'&&<Finance ar={ar} initial={data.mode}/>}
  {admin&&!demo&&tab==='business'&&<Business ar={ar} currency={currency} initial={data.mode}/>}
  {admin&&!demo&&tab==='users'&&<AdminUsers ar={ar} currentId={data?.user?.id}/>}
+ {!demo&&parent&&tab==='tutors'&&<TutorMarket/>}
  {!demo&&tab==='support'&&<Support admin={admin} ar={ar} parent={parent}/>}
  {children}
  {admin&&!demo&&tab==='settings'&&<PaletteSetting ar={ar}/>}

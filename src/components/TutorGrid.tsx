@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { CurriculumId, GradeId, SubjectId, Tutor } from '../data/tutors'
+import { sampleTutors } from '../data/sampleTutors'
 import { useApp } from '../context/AppContext'
 import { fetchApiTutors } from '../lib/api'
 import { mapApiTutor } from '../lib/mapTutor'
@@ -31,7 +32,10 @@ export function TutorGrid({ onBook }: TutorGridProps) {
   // Six tutors first, so the landing page stays short. A search always shows every match.
   const [every,showEvery]=useState(false)
   useEffect(()=>{const all=()=>showEvery(true);window.addEventListener('show-all-tutors',all);return()=>window.removeEventListener('show-all-tutors',all)},[])
-  const [tutors, setTutors] = useState<Tutor[]>([])
+  const [published, setTutors] = useState<Tutor[]>([])
+  // Sample cards fill the section only while the server says that no tutor is published.
+  const samples = state === 'ready' && published.length === 0
+  const tutors = samples ? sampleTutors : published
 
   useEffect(() => {
     let cancelled = false
@@ -62,16 +66,18 @@ export function TutorGrid({ onBook }: TutorGridProps) {
     <section id="tutors" className="mx-auto max-w-6xl px-4 py-16 pb-24 sm:px-6">
       <div className="max-w-2xl">
         <h2 className="text-3xl font-bold tracking-tight text-[var(--vz-text)]">{t.tutors.heading}</h2>
-        {tutors.length>0&&<p className="mt-3 text-[var(--vz-text-2)]">{language==='ar'?'اختر معلماً واحجز تقييماً':'Choose a tutor to request an assessment.'}</p>}
+        {published.length>0&&<p className="mt-3 text-[var(--vz-text-2)]">{language==='ar'?'اختر معلماً واحجز تقييماً':'Choose a tutor to request an assessment.'}</p>}
       </div>
-      {parent&&tutors.length>0&&<div className="mt-4"><button className="min-h-11 rounded-xl bg-[var(--vz-accent)] px-5 py-2 text-[var(--vz-accent-text)]" aria-pressed={only} onClick={()=>filter(!only)}>{only?(ar?'جميع المعلمين':'Show all tutors'):(ar?'المفضلة':'♥ Favourites')+' · '+matches.filter(m=>m.saved).length}</button><p role="status">{notice}</p></div>}
+      {samples&&<div className="mt-4 rounded-[20px] border border-[var(--vz-border)] bg-[var(--vz-highlight-soft)] p-5 sm:flex sm:items-center sm:justify-between sm:gap-6">
+        <p className="max-w-2xl leading-7 text-[var(--vz-text)]">{ar?'هذه ملفات للمثال فقط ولا يمكن حجزها. نراجع حالياً ملفات المعلمين قبل نشرها. أضف طلبك وسيرسل لك المعلمون المعتمدون عروضهم.':'These profiles are samples and cannot be booked. We are checking tutor profiles before we publish them. Post your request and approved tutors will send you their bids.'}</p>
+        <a href="#jobs/new" className="mt-4 inline-flex min-h-11 shrink-0 items-center rounded-xl bg-[var(--vz-pop)] px-5 font-semibold text-[var(--vz-pop-text)] hover:bg-[var(--vz-pop-hover)] sm:mt-0">{ar?'أضف طلباً':'Post a request'}</a>
+      </div>}
+      {parent&&published.length>0&&<div className="mt-4"><button className="min-h-11 rounded-xl bg-[var(--vz-accent)] px-5 py-2 text-[var(--vz-accent-text)]" aria-pressed={only} onClick={()=>filter(!only)}>{only?(ar?'جميع المعلمين':'Show all tutors'):(ar?'المفضلة':'♥ Favourites')+' · '+matches.filter(m=>m.saved).length}</button><p role="status">{notice}</p></div>}
       {state === 'loading' ? (
         <p role="status" className="mt-10 text-[var(--vz-text-2)]">{ar ? 'جارٍ تحميل المعلمين…' : 'Loading tutors…'}</p>
       ) : tutors.length === 0 ? (
         <div className="mt-6 rounded-[20px] border border-[var(--vz-border)] bg-[var(--vz-surface)] p-6 sm:p-8">
-          <p className="max-w-2xl leading-7 text-[var(--vz-text-2)]">{state === 'error'
-            ? (ar ? 'تعذر تحميل قائمة المعلمين الآن. يمكنك إضافة طلبك وسيصلك الرد.' : 'The tutor list could not be loaded right now. You can still post your request.')
-            : (ar ? 'نراجع حالياً ملفات المعلمين قبل نشرها. أضف طلبك وسيرسل لك المعلمون المعتمدون عروضهم.' : 'We are checking tutor profiles before we publish them. Post your request and approved tutors will send you their bids.')}</p>
+          <p className="max-w-2xl leading-7 text-[var(--vz-text-2)]">{ar ? 'تعذر تحميل قائمة المعلمين الآن. يمكنك إضافة طلبك وسيصلك الرد.' : 'The tutor list could not be loaded right now. You can still post your request.'}</p>
           <a href="#jobs/new" className="mt-5 inline-flex min-h-11 items-center rounded-xl bg-[var(--vz-pop)] px-5 font-semibold text-[var(--vz-pop-text)] hover:bg-[var(--vz-pop-hover)]">{ar ? 'أضف طلباً' : 'Post a request'}</a>
         </div>
       ) : filtered.length === 0 ? (
@@ -79,7 +85,7 @@ export function TutorGrid({ onBook }: TutorGridProps) {
       ) : (
         <div className="mt-10 grid gap-5 md:grid-cols-2">
           {shown.map((tutor) => (
-            <div key={tutor.id} id={`tutor-${tutor.id}`} className="flex flex-col scroll-mt-28 rounded-3xl transition-shadow">{parent&&<div className="flex items-center justify-between gap-2 p-2 text-sm text-[var(--vz-accent-2)]"><span>{match(tutor.id)?.familiar?(ar?'نفس المنهج والصف':'Matches a previous grade and curriculum'):''} {match(tutor.id)?.soon?(ar?' · متاح هذا الأسبوع':' · Available within 7 days'):''}</span><button aria-pressed={!!match(tutor.id)?.saved} onClick={()=>save(tutor.id)} className="rounded-full border px-3 py-2 font-bold">{match(tutor.id)?.saved?(ar?'♥ محفوظ':'♥ Saved'):(ar?'♡ حفظ':'♡ Save')}</button></div>}<TutorCard sample={!!tutor.sample} tutor={tutor} onBook={onBook} /></div>
+            <div key={tutor.id} id={`tutor-${tutor.id}`} className="flex flex-col scroll-mt-28 rounded-3xl transition-shadow">{parent&&!tutor.preview&&<div className="flex items-center justify-between gap-2 p-2 text-sm text-[var(--vz-accent-2)]"><span>{match(tutor.id)?.familiar?(ar?'نفس المنهج والصف':'Matches a previous grade and curriculum'):''} {match(tutor.id)?.soon?(ar?' · متاح هذا الأسبوع':' · Available within 7 days'):''}</span><button aria-pressed={!!match(tutor.id)?.saved} onClick={()=>save(tutor.id)} className="rounded-full border px-3 py-2 font-bold">{match(tutor.id)?.saved?(ar?'♥ محفوظ':'♥ Saved'):(ar?'♡ حفظ':'♡ Save')}</button></div>}<TutorCard sample={!!tutor.sample} tutor={tutor} onBook={onBook} /></div>
           ))}
         </div>
       )}
