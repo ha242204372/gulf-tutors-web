@@ -3,12 +3,14 @@
  * Until that answer arrives, a new visitor sees the default named in index.html.
  *
  * Every palette shares the navy, the aqua and the text colours below.
+ * About 60% of a screen is navy and white, 25% aqua, and 15% the third colour (--p-pop).
  */
 :root {
   --p-primary: #233d78;
   --p-on-primary: #ffffff;
   --p-aqua: #00c2a8;
   --p-on-aqua: #12223c;
+  --p-aqua-soft: #d9f5f0;
   --p-on-accent: #ffffff;
   --p-heading: #172c56;
   --p-body: #455568;
@@ -16,12 +18,35 @@
 
 :root[data-palette="coral"],
 .swatch-coral {
-  --p-accent: #b6434b;
-  --p-page: #fff9f7;
-  --p-surface-2: #fff0ed;
-  --p-border: #e9d9d6;
-  --p-hover: #192f60;
-  --p-star: #b6434b;
+  --p-pop: #ff7d6b;
+  --p-pop-hover: #ff6753;
+}
+
+:root[data-palette="lime"],
+.swatch-lime {
+  --p-pop: #c8f135;
+  --p-pop-hover: #b7e01f;
+}
+
+/* Coral and lime are bright, so they fill buttons and badges and carry dark text. Links are deep aqua. */
+:root:is([data-palette="coral"], [data-palette="lime"]),
+.swatch-coral,
+.swatch-lime {
+  --p-on-pop: #12223c;
+  --p-accent: #006e61;
+  --p-page: #f7f9fd;
+  --p-surface-2: #e4f7f4;
+  --p-border: #d6dfec;
+  --p-hover: #182c5a;
+  --p-star: #006e61;
+}
+
+/* The softer palettes use their own colour for the main button too. */
+:root:is([data-palette="orange"], [data-palette="gold"], [data-palette="lavender"], [data-palette="rose"], [data-palette="sky"]),
+.swatch:is(.swatch-orange, .swatch-gold, .swatch-lavender, .swatch-rose, .swatch-sky) {
+  --p-pop: var(--p-accent);
+  --p-pop-hover: color-mix(in srgb, var(--p-accent) 85%, black);
+  --p-on-pop: #ffffff;
 }
 
 :root[data-palette="orange"],

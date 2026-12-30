@@ -81,7 +81,7 @@ export function Navbar({ signedIn }: NavbarProps) {
           {signedIn
             ? <a href="#dashboard/home" className={accountStyle}>{ar ? 'لوحة التحكم' : 'Dashboard'}</a>
             : <button type="button" onClick={() => window.dispatchEvent(new Event('account-open'))} className={accountStyle}>{ar ? 'تسجيل الدخول' : 'Sign in'}</button>}
-          <a href="#jobs/new" className="hidden min-h-11 items-center whitespace-nowrap rounded-xl bg-[var(--vz-accent)] px-4 text-sm font-semibold text-[var(--vz-accent-text)] hover:bg-[var(--vz-accent-hover)] md:inline-flex">
+          <a href="#jobs/new" className="hidden min-h-11 items-center whitespace-nowrap rounded-xl bg-[var(--vz-pop)] px-4 text-sm font-semibold text-[var(--vz-pop-text)] hover:bg-[var(--vz-pop-hover)] md:inline-flex">
             {ar ? 'أضف طلباً' : 'Post a request'}
           </a>
           <button
@@ -122,7 +122,7 @@ export function Navbar({ signedIn }: NavbarProps) {
                 AED
               </button>
             </div>
-            <a href="#jobs/new" onClick={() => setOpen(false)} className="rounded-xl bg-[var(--vz-accent)] px-4 py-3 text-center font-semibold text-[var(--vz-accent-text)]">
+            <a href="#jobs/new" onClick={() => setOpen(false)} className="rounded-xl bg-[var(--vz-pop)] px-4 py-3 text-center font-semibold text-[var(--vz-pop-text)]">
               {ar ? 'أضف طلباً' : 'Post a request'}
             </a>
           </div>

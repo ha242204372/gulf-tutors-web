@@ -27,16 +27,21 @@
   --vz-border: var(--p-border);
   /* Input borders need to be easier to see than card borders. */
   --vz-border-strong: color-mix(in srgb, var(--p-border) 55%, var(--p-body));
-  /* Buttons and selected items: navy. */
+  /* Ordinary buttons and selected items: navy. */
   --vz-accent: var(--p-primary);
   --vz-accent-hover: var(--p-hover);
   --vz-accent-text: var(--p-on-primary);
-  /* Links, icons and small labels: the palette's own colour. */
+  /* Links, icons and small labels. */
   --vz-accent-2: var(--p-accent);
   --vz-accent-2-text: var(--p-on-accent);
   /* What is chosen or happening now: aqua, always with dark text on it. */
   --vz-highlight: var(--p-aqua);
   --vz-highlight-text: var(--p-on-aqua);
+  --vz-highlight-soft: var(--p-aqua-soft);
+  /* The one main action on a screen, small badges and the current step: the bright third colour. */
+  --vz-pop: var(--p-pop);
+  --vz-pop-hover: var(--p-pop-hover);
+  --vz-pop-text: var(--p-on-pop);
   --vz-rating: var(--p-star);
   --vz-shadow: none;
 }
@@ -123,28 +128,9 @@ html[dir="rtl"] .ltr-isolate {
 .glass .plans button[aria-pressed=true] :is(b,small,span,p){color:inherit}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-/* Home page opening: the promise on one side, an example of the bids a family receives on the other. */
-.hero{max-width:72rem;margin:auto;padding:clamp(40px,6vw,84px) 24px clamp(36px,5vw,64px);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(32px,5vw,72px);align-items:center;scroll-margin-top:80px}
-.hero h1{margin:0;font-size:clamp(34px,5vw,58px);line-height:1.15;font-weight:700;letter-spacing:-.02em;color:var(--vz-text);text-wrap:balance}
-.hero-text{max-width:32em;margin:20px 0 28px;font-size:18px;line-height:1.65;color:var(--vz-text-2)}
-.hero-cta{display:flex;flex-wrap:wrap;gap:12px}
-.hero-cta a{display:inline-flex;align-items:center;min-height:52px;padding:0 24px;border-radius:12px;border:1px solid var(--vz-accent);font-weight:600;color:var(--vz-accent)}
-.hero-cta a:first-child{background:var(--vz-accent);color:var(--vz-accent-text)}
-.hero-cta a:first-child:hover{background:var(--vz-accent-hover)}
-.hero-cta a:last-child:hover{background:var(--vz-surface-2)}
-.hero-tutor{margin:22px 0 0;font-size:15px;color:var(--vz-text-2)}
-.hero-next{margin-top:4px}
-.hero-tutor a{display:inline-block;padding:8px 0;font-weight:600;color:var(--vz-accent-2);text-decoration:underline;text-underline-offset:4px}
-.hero-bids{padding:clamp(18px,2.4vw,28px);border-radius:20px;background:var(--vz-accent);color:var(--vz-accent-text)}
-.hero-bids>p{margin:0 0 4px;font-size:20px;font-weight:600}
-.hero-bids>small{display:block;margin-bottom:18px;font-size:15px;color:var(--vz-border)}
-.hero-bids ul{display:grid;gap:10px;margin:0;padding:0;list-style:none}
-.hero-bids li{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:12px;background:var(--vz-surface);color:var(--vz-text)}
-.hero-bids li div{flex:1;min-width:0}
-/* One bid is marked, as a family would choose it. */
-.hero-bids li:nth-child(2){box-shadow:0 0 0 3px var(--vz-highlight)}
-.hero-bids li :is(strong,b){font-weight:600}
-.hero-bids li b{white-space:nowrap;font-size:18px}
-.hero-bids li small{display:block;font-size:14px;color:var(--vz-text-2)}
-@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
 html[lang="ar"] :is(h1,h2,h3){letter-spacing:0}
+
+/* Tutor initials take turns in the three site colours. */
+.tutor-avatar{background:var(--vz-accent);color:var(--vz-accent-text)}
+#tutors .grid>:nth-child(4n+2) .tutor-avatar,#tutors .grid>:nth-child(4n+3) .tutor-avatar{background:var(--vz-highlight);color:var(--vz-highlight-text)}
+#tutors .grid>:nth-child(4n+4) .tutor-avatar{background:var(--vz-pop);color:var(--vz-pop-text)}
