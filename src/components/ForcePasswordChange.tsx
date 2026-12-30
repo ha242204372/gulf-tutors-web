@@ -4,7 +4,7 @@ import {useState} from 'react'
 // Glass style, self-contained: the page behind is blurred and the fields have their own visible colours.
 const field = 'w-full min-h-12 rounded-xl border border-[var(--vz-border-strong)] bg-[var(--vz-surface)] px-4 py-3 text-base text-[var(--vz-text)] placeholder:text-[var(--vz-text-2)] focus:border-[var(--vz-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--vz-accent)]/25'
 
-export function ForcePasswordChange({ar, refresh}: {ar: boolean; refresh: () => void}) {
+export function ForcePasswordChange({ar, refresh, leave}: {ar: boolean; refresh: () => void; leave: () => void}) {
  const t = (en: string, a: string) => (ar ? a : en)
  const [current, setCurrent] = useState('')
  const [password, setPassword] = useState('')
@@ -17,13 +17,13 @@ export function ForcePasswordChange({ar, refresh}: {ar: boolean; refresh: () => 
   setError('')
   if (password.length < 10) return setError(t('Use at least 10 characters.', 'استخدم 10 أحرف على الأقل.'))
   if (password !== confirm) return setError(t('The two passwords do not match.', 'كلمتا المرور غير متطابقتين.'))
-  if (password === current) return setError(t('Choose a password different from the temporary one.', 'اختر كلمة مرور مختلفة عن المؤقتة.'))
+  if (password === current.trim()) return setError(t('Choose a password different from the temporary one.', 'اختر كلمة مرور مختلفة عن المؤقتة.'))
   setBusy(true)
   try {
    const res = await fetch('/api/settings', {
     method: 'POST',
     headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({action: 'password', current, password}),
+    body: JSON.stringify({action: 'password', current: current.trim(), password}),
    })
    if (!res.ok) throw Error(String(res.status))
    setCurrent('')
@@ -63,6 +63,7 @@ export function ForcePasswordChange({ar, refresh}: {ar: boolean; refresh: () => 
     <button type="submit" disabled={busy} className="min-h-12 rounded-xl bg-[var(--vz-accent)] px-5 font-bold text-[var(--vz-accent-text)] shadow-sm transition hover:bg-[var(--vz-accent-hover)] disabled:cursor-not-allowed disabled:opacity-50">
      {busy ? t('Saving…', 'جارٍ الحفظ…') : t('Save new password', 'حفظ كلمة المرور الجديدة')}
     </button>
+    <button type="button" onClick={leave} className="min-h-11 font-semibold text-[var(--vz-text-2)]">{t('Sign out', 'خروج')}</button>
    </form>
   </div>
  )

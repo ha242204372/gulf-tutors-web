@@ -28,6 +28,9 @@ export function TutorGrid({ onBook }: TutorGridProps) {
   }
   useEffect(()=>{void discover();window.addEventListener('session-change',discover);return()=>window.removeEventListener('session-change',discover)},[])
   const [sample,mark]=useState(true)
+  // Six tutors first, so the landing page stays short. A search always shows every match.
+  const [every,showEvery]=useState(false)
+  useEffect(()=>{const all=()=>showEvery(true);window.addEventListener('show-all-tutors',all);return()=>window.removeEventListener('show-all-tutors',all)},[])
   const [tutors, setTutors] = useState<Tutor[]>(fallbackTutors)
 
   useEffect(() => {
@@ -53,6 +56,9 @@ export function TutorGrid({ onBook }: TutorGridProps) {
     return !parent||!only||!!match(tutor.id)?.saved
   }).sort((a,b)=>score(b.id)-score(a.id))
 
+  const searching=!!(finder.curriculum||finder.subject||finder.grade||finder.femaleOnly||only)
+  const shown=every||searching?filtered:filtered.slice(0,6)
+
   return (
     <section id="tutors" className="mx-auto max-w-6xl px-4 py-16 pb-24 sm:px-6">
       <div className="max-w-2xl">
@@ -60,16 +66,17 @@ export function TutorGrid({ onBook }: TutorGridProps) {
         {sample&&<p className="mt-2 text-sm text-[var(--vz-text-2)]">{language==="ar"?"نماذج تجريبية فقط":"Illustrative profiles and results · Request a verified match"}</p>}
         {!sample&&<p className="mt-3 text-[var(--vz-text-2)]">{language==='ar'?'اختر معلماً واحجز تقييماً':'Choose a tutor to request an assessment.'}</p>}
       </div>
-      {parent&&!sample&&<div className="mt-4"><button className="rounded-full bg-[var(--vz-accent)] px-5 py-2 text-[var(--vz-accent-text)]" aria-pressed={only} onClick={()=>filter(!only)}>{only?(ar?'جميع المعلمين':'Show all tutors'):(ar?'المفضلة':'♥ Favourites')+' · '+matches.filter(m=>m.saved).length}</button><p role="status">{notice}</p></div>}
+      {parent&&!sample&&<div className="mt-4"><button className="min-h-11 rounded-xl bg-[var(--vz-accent)] px-5 py-2 text-[var(--vz-accent-text)]" aria-pressed={only} onClick={()=>filter(!only)}>{only?(ar?'جميع المعلمين':'Show all tutors'):(ar?'المفضلة':'♥ Favourites')+' · '+matches.filter(m=>m.saved).length}</button><p role="status">{notice}</p></div>}
       {filtered.length === 0 ? (
         <p className="mt-10 rounded-3xl border border-[var(--vz-border)] bg-[var(--vz-surface)] p-6 text-[var(--vz-text-2)]">{t.tutors.empty}</p>
       ) : (
         <div className="mt-10 grid gap-5 md:grid-cols-2">
-          {filtered.map((tutor) => (
-            <div key={tutor.id} id={`tutor-${tutor.id}`} className="flex flex-col scroll-mt-28 rounded-3xl transition-shadow">{parent&&!sample&&<div className="flex items-center justify-between gap-2 p-2 text-sm text-emerald"><span>{match(tutor.id)?.familiar?(ar?'نفس المنهج والصف':'Matches a previous grade and curriculum'):''} {match(tutor.id)?.soon?(ar?' · متاح هذا الأسبوع':' · Available within 7 days'):''}</span><button aria-pressed={!!match(tutor.id)?.saved} onClick={()=>save(tutor.id)} className="rounded-full border px-3 py-2 font-bold">{match(tutor.id)?.saved?(ar?'♥ محفوظ':'♥ Saved'):(ar?'♡ حفظ':'♡ Save')}</button></div>}<TutorCard sample={sample} tutor={tutor} onBook={onBook} /></div>
+          {shown.map((tutor) => (
+            <div key={tutor.id} id={`tutor-${tutor.id}`} className="flex flex-col scroll-mt-28 rounded-3xl transition-shadow">{parent&&!sample&&<div className="flex items-center justify-between gap-2 p-2 text-sm text-[var(--vz-accent-2)]"><span>{match(tutor.id)?.familiar?(ar?'نفس المنهج والصف':'Matches a previous grade and curriculum'):''} {match(tutor.id)?.soon?(ar?' · متاح هذا الأسبوع':' · Available within 7 days'):''}</span><button aria-pressed={!!match(tutor.id)?.saved} onClick={()=>save(tutor.id)} className="rounded-full border px-3 py-2 font-bold">{match(tutor.id)?.saved?(ar?'♥ محفوظ':'♥ Saved'):(ar?'♡ حفظ':'♡ Save')}</button></div>}<TutorCard sample={sample} tutor={tutor} onBook={onBook} /></div>
           ))}
         </div>
       )}
+      {shown.length<filtered.length&&<div className="mt-8 text-center"><button type="button" onClick={()=>showEvery(true)} className="min-h-11 rounded-xl border border-[var(--vz-border-strong)] px-6 font-semibold text-[var(--vz-text)]">{ar?'عرض جميع المعلمين':'Show all tutors'} ({filtered.length})</button></div>}
     </section>
   )
 }

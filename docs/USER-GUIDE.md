@@ -42,7 +42,7 @@ Open the dashboard and choose **Users**.
 ## 3. Parent: from request to booking
 
 1. **Sign up** with **Create account**, choose **Parent**, and sign in.
-2. Open **Marketplace Hub** and select **Post a request**. Enter the subject, curriculum, grade, budget (SAR or AED per hour), number of lessons, and the first lesson time.
+2. On the dashboard, select **Post a request**. Enter the subject, curriculum, grade, budget (SAR or AED per hour), number of lessons, and the first lesson time.
 3. The request shows **Awaiting review**. An admin publishes it. Tutors cannot see it until then.
 4. Once it is **Open**, tutors send offers. Each offer shows the price and a weekly learning plan.
 5. Open **View request** to see the offers. Select **Shortlist** on the tutors you want to talk to.
@@ -55,7 +55,7 @@ Open the dashboard and choose **Users**.
 1. **Sign up** with **Create account**, choose **Tutor**, and sign in.
 2. Open **Applications** (or **Check applications** from the dashboard) and complete the tutor application: name, country, gender, curricula, subjects, qualifications, experience, and demo availability. Every required field must be filled.
 3. Wait for an admin to accept the application. Until then, you cannot see requests.
-4. Once accepted, open **Marketplace Hub** and the **Open** tab. You see requests that match your curricula, subjects, and gender preference.
+4. Once accepted, open **Find jobs**. You see requests that match your curricula, subjects, and gender preference.
 5. Select a request, then **Send offer**. Enter your price and your weekly plan.
 6. You get **10 free proposals each month**. Each offer uses one.
 7. If a parent shortlists you, take the intro call. If you are booked, deliver the lessons and share progress every week. Payment is released after the parent approves each milestone.
@@ -65,7 +65,7 @@ Open the dashboard and choose **Users**.
 ## 5. Admin: publishing and approving
 
 - **Applications:** open a tutor application, check the details, and accept or reject it. An accepted tutor appears in the marketplace.
-- **Marketplace Hub, Awaiting review:** open each request and publish it once it is valid. Only published (**Open**) requests reach tutors.
+- **Requests, awaiting review:** open each request and publish it once it is valid. Only published (**Open**) requests reach tutors.
 - **Insights:** review bookings, payments and balances.
 
 ## 6. Quick reference
@@ -75,10 +75,10 @@ Open the dashboard and choose **Users**.
 | Create an account for someone | Admin | Users → Add user |
 | Give a forgotten password a new one | Admin | Users → Reset password |
 | Move a person to another role | Admin | Users → Role → Save role |
-| Post a tutoring need | Parent | Marketplace Hub → Post a request |
-| Send a proposal | Tutor | Marketplace Hub → Open → Send offer |
+| Post a tutoring need | Parent | Home → Post a request |
+| Send a proposal | Tutor | Find jobs → Place a bid |
 | Approve a tutor | Admin | Applications |
-| Publish a request | Admin | Marketplace Hub → Awaiting review |
+| Publish a request | Admin | Requests → Publish |
 
 ## 7. Not live yet
 

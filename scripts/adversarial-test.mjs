@@ -178,6 +178,7 @@ await check('1.4 parent cannot use admin review, publish, commission, business o
     ['review', {kind: 'booking', id: bookingA, status: 'closed', previous: 'pending'}, 'POST'],
     ['media', {action: 'publish', id: randomUUID(), publish: true}, 'POST'],
     ['commission', {rate: 1, version: 0}, 'POST'],
+    ['site', {palette: 'rose'}, 'POST'],
     ['business', undefined, 'GET'],
     ['earnings', {action: 'retry-report', id: bookingA}, 'POST'],
   ]

@@ -36,13 +36,18 @@ export function calendar(app,db){
   if(refund)app.locals.sendRefund?.(refund)
   res.json({ok:true})
  })
+ // slots: open times. booked: times on the same calendars that are already taken (time only, never who took them).
+ // ?slug= limits both to one tutor.
  app.get('/api/calendar',async(req,res)=>{
-  const u=req.user
+  const u=req.user,slug=typeof req.query.slug==='string'?req.query.slug:null
   const slots=(await db.query(`SELECT t.slug,s.starts_at FROM teaching_slots s JOIN tutors t ON t.teacher_account=s.teacher
    JOIN tutor_applications a ON a.id=t.application_id AND a.status='accepted'
-   WHERE t.is_active AND t.is_verified AND s.starts_at>now() AND ${free} ORDER BY s.starts_at`)).rows
+   WHERE t.is_active AND t.is_verified AND s.starts_at>now() AND ($1::text IS NULL OR t.slug=$1) AND ${free} ORDER BY s.starts_at`,[slug])).rows
+  const booked=slug?(await db.query(`SELECT t.slug,s.starts_at FROM teaching_slots s JOIN tutors t ON t.teacher_account=s.teacher
+   WHERE t.is_active AND t.is_verified AND s.starts_at>now() AND t.slug=$1 AND NOT ${free} ORDER BY s.starts_at`,[slug])).rows:[]
   const mine=u?.role==='tutor'?(await db.query(`SELECT starts_at FROM teaching_slots s WHERE teacher=$1 AND starts_at>now() AND ${free} ORDER BY starts_at`,[u.id])).rows:[]
-  res.json({slots,mine,role:u?.role})
+  const mineBooked=u?.role==='tutor'?(await db.query(`SELECT starts_at FROM teaching_slots s WHERE teacher=$1 AND starts_at>now() AND NOT ${free} ORDER BY starts_at`,[u.id])).rows:[]
+  res.json({slots,booked,mine,mineBooked,role:u?.role})
  })
  app.post('/api/calendar',async(req,res)=>{
   const u=req.user,b=req.body
@@ -179,7 +184,7 @@ export function calendar(app,db){
       }
     }else{
       valid(u.role==='tutor'&&await one("SELECT id FROM tutor_applications WHERE account_id=$1 AND status='accepted'",[u.id]))
-      if(b.action==='add'){for(let i=0;i<weeks;i++)await run('INSERT INTO teaching_slots VALUES($1,$2)',[u.id,new Date(+slot+i*604800000)])}
+      if(b.action==='add'){for(let i=0;i<weeks;i++)await run('INSERT INTO teaching_slots VALUES($1,$2) ON CONFLICT DO NOTHING',[u.id,new Date(+slot+i*604800000)])}
       else{valid(b.action==='remove',400);valid((await run('DELETE FROM teaching_slots s WHERE teacher=$1 AND starts_at=$2 AND '+free,[u.id,slot])).rowCount,409)}
     }
    }

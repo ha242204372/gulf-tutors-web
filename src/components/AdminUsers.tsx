@@ -1,4 +1,4 @@
-import {useEffect, useState} from 'react'
+import {useEffect, useRef, useState} from 'react'
 
 type Row = {id: string; email: string; role: 'parent' | 'tutor' | 'admin'; created_at: string; must_change_password: boolean; disabled_at: string | null; test_account: boolean; application_status: string | null}
 type Issued = {email: string; temporaryPassword: string}
@@ -8,7 +8,7 @@ const card = 'rounded-2xl border border-[var(--vz-border)] bg-[var(--vz-surface)
 const input = 'w-full min-h-11 rounded-xl border border-[var(--vz-border-strong)] bg-[var(--vz-surface)] px-3 py-2 text-[var(--vz-text)] placeholder:text-[var(--vz-text-2)] focus:border-[var(--vz-accent)] focus:outline-none focus:ring-2 focus:ring-[var(--vz-accent)]/25'
 const label = 'grid gap-1.5 text-sm font-semibold text-[var(--vz-text-2)]'
 const button = 'min-h-11 rounded-xl px-4 font-bold transition disabled:cursor-not-allowed disabled:opacity-40'
-const primary = `${button} bg-blue-700 text-[var(--vz-text)] hover:bg-blue-800`
+const primary = `${button} bg-[var(--vz-accent)] text-[var(--vz-accent-text)] hover:bg-[var(--vz-accent-hover)]`
 const ghost = `${button} border border-[var(--vz-border-strong)] text-[var(--vz-text)] hover:bg-[var(--vz-surface-2)]`
 const danger = `${button} border border-rose-300 text-rose-700 hover:bg-rose-50`
 const badge = 'inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold'
@@ -54,13 +54,22 @@ export function AdminUsers({ar, currentId}: {ar: boolean; currentId?: string}) {
   return () => clearTimeout(timer)
  }, [q])
 
+ const working = useRef(false)
+ const [busy, setBusy] = useState(false)
  async function run(action: () => Promise<void>, fallback: string) {
+  // One action at a time: a double click on Reset password would replace the password that is on screen.
+  if (working.current) return
+  working.current = true
+  setBusy(true)
   setMessage('')
   try {
    await action()
    await load(q.trim().toLowerCase())
   } catch (error) {
    setMessage(error instanceof Error ? error.message : fallback)
+  } finally {
+   working.current = false
+   setBusy(false)
   }
  }
 
@@ -137,7 +146,7 @@ export function AdminUsers({ar, currentId}: {ar: boolean; currentId?: string}) {
       {roles.map((r) => <option key={r} value={r}>{r}</option>)}
      </select>
     </label>
-    <button type="submit" disabled={!newEmail.trim()} className={primary}>{t('Create user', 'إنشاء المستخدم')}</button>
+    <button type="submit" disabled={busy || !newEmail.trim()} className={primary}>{t('Create user', 'إنشاء المستخدم')}</button>
    </form>
 
    {issued && (
@@ -146,7 +155,7 @@ export function AdminUsers({ar, currentId}: {ar: boolean; currentId?: string}) {
       {t(`Temporary password for ${issued.email}. Copy it now: it is shown only once. The user must choose a new password at sign-in.`,
         `كلمة المرور المؤقتة لـ ${issued.email}. انسخها الآن: تظهر مرة واحدة فقط. يجب على المستخدم اختيار كلمة مرور جديدة عند تسجيل الدخول.`)}
      </p>
-     <code className="break-all rounded-xl bg-[var(--vz-bg)] px-4 py-3 font-mono text-lg text-[var(--vz-accent)]">{issued.temporaryPassword}</code>
+     <code className="break-all rounded-xl bg-[var(--vz-bg)] px-4 py-3 font-mono text-lg text-[var(--vz-accent-2)]">{issued.temporaryPassword}</code>
      <div className="flex flex-wrap gap-3">
       <button type="button" className={primary} onClick={() => void navigator.clipboard?.writeText(issued.temporaryPassword)}>{t('Copy', 'نسخ')}</button>
       <button type="button" className={ghost} onClick={() => setIssued(null)}>{t('Done, hide it', 'تم، أخفِها')}</button>
@@ -179,7 +188,7 @@ export function AdminUsers({ar, currentId}: {ar: boolean; currentId?: string}) {
         className="flex w-full min-h-14 items-center justify-between gap-4 px-5 py-4 text-start transition hover:bg-[var(--vz-surface-2)] sm:px-6"
        >
         <span className="grid min-w-0 gap-2">
-         <span className="truncate text-base font-bold text-[var(--vz-text)]">{row.email}{own && <span className="ms-2 text-xs font-semibold text-[var(--vz-accent)]">({t('you', 'آپ')})</span>}</span>
+         <span className="truncate text-base font-bold text-[var(--vz-text)]">{row.email}{own && <span className="ms-2 text-xs font-semibold text-[var(--vz-accent-2)]">({t('you', 'أنت')})</span>}</span>
          <span className="flex flex-wrap gap-2">
           <span className={`${badge} bg-[var(--vz-surface-2)] text-[var(--vz-text-2)]`}>{row.role}</span>
           <span className={`${badge} ${row.disabled_at ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-700'}`}>{row.disabled_at ? t('Disabled', 'معطل') : t('Active', 'نشط')}</span>
@@ -201,14 +210,14 @@ export function AdminUsers({ar, currentId}: {ar: boolean; currentId?: string}) {
            </select>
           </label>
           <div className="flex flex-wrap gap-2 sm:justify-end">
-           <button type="button" className={primary} disabled={own || !changed} onClick={() => saveRole(row)}>{t('Save role', 'حفظ الدور')}</button>
+           <button type="button" className={primary} disabled={busy || own || !changed} onClick={() => saveRole(row)}>{t('Save role', 'حفظ الدور')}</button>
           </div>
          </div>
          <div className="flex flex-wrap gap-2 border-t border-[var(--vz-border)] pt-4">
           {row.test_account && <button type="button" className={primary} disabled={own} onClick={() => void enterAs(row)}>{t('Sign in as', 'الدخول كهذا الحساب')}</button>}
-          <button type="button" className={ghost} disabled={own || row.role === 'admin'} onClick={() => toggleTest(row)}>{row.test_account ? t('Remove test flag', 'إزالة علامة التجربة') : t('Mark as test account', 'تعيين كحساب تجريبي')}</button>
-          <button type="button" className={ghost} disabled={own} onClick={() => resetPassword(row)}>{t('Reset password', 'إعادة تعيين كلمة المرور')}</button>
-          <button type="button" className={row.disabled_at ? ghost : danger} disabled={own} onClick={() => toggleDisabled(row)}>
+          <button type="button" className={ghost} disabled={busy || own || row.role === 'admin'} onClick={() => toggleTest(row)}>{row.test_account ? t('Remove test flag', 'إزالة علامة التجربة') : t('Mark as test account', 'تعيين كحساب تجريبي')}</button>
+          <button type="button" className={ghost} disabled={busy || own} onClick={() => resetPassword(row)}>{t('Reset password', 'إعادة تعيين كلمة المرور')}</button>
+          <button type="button" className={row.disabled_at ? ghost : danger} disabled={busy || own} onClick={() => toggleDisabled(row)}>
            {row.disabled_at ? t('Enable account', 'تفعيل الحساب') : t('Disable account', 'تعطيل الحساب')}
           </button>
          </div>

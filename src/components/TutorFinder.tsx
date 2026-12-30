@@ -23,7 +23,7 @@ export function TutorFinder() {
       }}
     >
       <div className="mb-4 flex items-center justify-between gap-3 pe-14 sm:pe-0">
-        <h2 className="text-sm font-semibold uppercase tracking-[0.16em] text-emerald">{t.finder.title}</h2>
+        <h2 className="text-sm font-semibold uppercase tracking-[0.16em] text-[var(--vz-accent-2)]">{t.finder.title}</h2>
         <button type="button" onClick={resetFinder} className="text-sm text-[var(--vz-text-2)] hover:text-[var(--vz-text)]">
           {t.finder.reset}
         </button>

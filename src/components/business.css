@@ -2,7 +2,7 @@
 .biz{display:grid;gap:18px;color:var(--vz-text)}
 .biz section{padding:clamp(18px,3vw,28px);margin-top:0;overflow-wrap:anywhere;border-radius:20px;border:1px solid var(--vz-border);background:var(--vz-surface);box-shadow:var(--vz-shadow)}
 .biz h2{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:clamp(17px,2vw,21px);font-weight:800;letter-spacing:-.01em;color:var(--vz-text);margin:0}
-.biz h2 svg{color:var(--vz-accent);flex:none}
+.biz h2 svg{color:var(--vz-accent-2);flex:none}
 .biz-line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:14px 0;color:var(--vz-text-2)}
 .biz-line>span{color:var(--vz-text-2)}
 .biz-line>b{color:var(--vz-text);font-variant-numeric:tabular-nums}
@@ -27,7 +27,7 @@
 .biz-bar div{height:12px;background:var(--vz-border);border-radius:999px;overflow:hidden}
 .biz-bar i{display:block;height:100%;border-radius:999px;background:var(--vz-accent);transition:width .35s ease}
 .biz-bar b{font-variant-numeric:tabular-nums;font-size:14px;color:var(--vz-text);white-space:nowrap}
-.biz a{color:var(--vz-accent);font-weight:700;text-decoration:none}
+.biz a{color:var(--vz-accent-2);font-weight:700;text-decoration:none}
 .biz a:hover{text-decoration:underline}
 .biz blockquote{color:var(--vz-accent-hover)}
 @media (max-width:520px){

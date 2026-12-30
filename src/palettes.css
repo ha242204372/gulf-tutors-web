@@ -1,0 +1,100 @@
+/*
+ * The site's colour palettes. An admin chooses one under Settings, Site colours.
+ * Until that answer arrives, a new visitor sees the default named in index.html.
+ *
+ * Every palette shares the navy, the aqua and the text colours below.
+ * About 60% of a screen is navy and white, 25% aqua, and 15% the third colour (--p-pop).
+ */
+:root {
+  --p-primary: #233d78;
+  --p-on-primary: #ffffff;
+  --p-aqua: #00c2a8;
+  --p-on-aqua: #12223c;
+  --p-aqua-soft: #d9f5f0;
+  --p-on-accent: #ffffff;
+  --p-heading: #172c56;
+  --p-body: #455568;
+}
+
+:root[data-palette="coral"],
+.swatch-coral {
+  --p-pop: #ff7d6b;
+  --p-pop-hover: #ff6753;
+}
+
+:root[data-palette="lime"],
+.swatch-lime {
+  --p-pop: #c8f135;
+  --p-pop-hover: #b7e01f;
+}
+
+/* Coral and lime are bright, so they fill buttons and badges and carry dark text. Links are deep aqua. */
+:root:is([data-palette="coral"], [data-palette="lime"]),
+.swatch-coral,
+.swatch-lime {
+  --p-on-pop: #12223c;
+  --p-accent: #006e61;
+  --p-page: #f7f9fd;
+  --p-surface-2: #e4f7f4;
+  --p-border: #d6dfec;
+  --p-hover: #182c5a;
+  --p-star: #006e61;
+}
+
+/* The softer palettes use their own colour for the main button too. */
+:root:is([data-palette="orange"], [data-palette="gold"], [data-palette="lavender"], [data-palette="rose"], [data-palette="sky"]),
+.swatch:is(.swatch-orange, .swatch-gold, .swatch-lavender, .swatch-rose, .swatch-sky) {
+  --p-pop: var(--p-accent);
+  --p-pop-hover: color-mix(in srgb, var(--p-accent) 85%, black);
+  --p-on-pop: #ffffff;
+}
+
+:root[data-palette="orange"],
+.swatch-orange {
+  --p-accent: #a74f08;
+  --p-page: #fffbf5;
+  --p-surface-2: #fff2e0;
+  --p-border: #eadfcc;
+  --p-hover: #1b3268;
+  --p-star: #a74f08;
+}
+
+:root[data-palette="gold"],
+.swatch-gold {
+  --p-accent: #856000;
+  --p-page: #fffdf6;
+  --p-surface-2: #fbf4dd;
+  --p-border: #e8e0c8;
+  --p-hover: #1c3265;
+  --p-star: #856000;
+}
+
+:root[data-palette="lavender"],
+.swatch-lavender {
+  --p-accent: #7051a5;
+  --p-page: #fbf9ff;
+  --p-surface-2: #f0ebfc;
+  --p-border: #e1dbef;
+  --p-hover: #252f65;
+  --p-star: #7051a5;
+}
+
+:root[data-palette="rose"],
+.swatch-rose {
+  --p-accent: #a53f67;
+  --p-page: #fff8fb;
+  --p-surface-2: #fcecf2;
+  --p-border: #ebd9e0;
+  --p-hover: #263164;
+  --p-star: #a53f67;
+}
+
+:root[data-palette="sky"],
+.swatch-sky {
+  --p-accent: #25699c;
+  --p-page: #f7fbff;
+  --p-surface-2: #e8f5fc;
+  --p-border: #d8e5ef;
+  --p-hover: #18346a;
+  --p-star: #25699c;
+}
