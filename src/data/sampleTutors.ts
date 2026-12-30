@@ -1,10 +1,13 @@
 import type { Tutor } from './tutors'
 
 // Invented profiles that show how a tutor card looks while no real tutor is published. TutorGrid marks every one "Sample",
-// offers no booking on it, and stops showing them once the server lists a tutor. Keep results, ratings and checks out of here.
+// turns a picked time into a request to our team, and stops showing them once the server lists a tutor. Keep results, ratings and checks out of here.
 export const sampleTutors: Tutor[] = [
   {
     id: 'ayesha-rahman',
+    bio: 'IGCSE and IB mathematics and physics tutor focused on exam technique.',
+    bioAr: 'معلّمة رياضيات وفيزياء لمساري IGCSE و IB مع تركيز على أسلوب الامتحان.',
+    experience: 8,
     preview: true,
     sample: true,
     name: { en: 'Ayesha Rahman', ar: 'عائشة رحمن' },
@@ -22,6 +25,9 @@ export const sampleTutors: Tutor[] = [
   },
   {
     id: 'omar-elsayed',
+    bio: 'Qudurat quantitative and Tahsili maths coach for Saudi university entry.',
+    bioAr: 'مدرب القدرات الكمي ورياضيات التحصيلي للقبول الجامعي في السعودية.',
+    experience: 9,
     preview: true,
     sample: true,
     name: { en: 'Omar El-Sayed', ar: 'عمر السيد' },
@@ -39,6 +45,9 @@ export const sampleTutors: Tutor[] = [
   },
   {
     id: 'fatima-hassan',
+    bio: 'Quran, Tajweed, and Arabic tutor for non-Arabic speaking families.',
+    bioAr: 'معلّمة قرآن وتجويد وعربية للأسر غير الناطقة بالعربية.',
+    experience: 11,
     preview: true,
     sample: true,
     name: { en: 'Fatima Al-Hassan', ar: 'فاطمة الحسن' },
@@ -56,6 +65,9 @@ export const sampleTutors: Tutor[] = [
   },
   {
     id: 'james-whitaker',
+    bio: 'IB and IGCSE mathematics, physics, and chemistry specialist.',
+    bioAr: 'متخصص رياضيات وفيزياء وكيمياء لمساري IB و IGCSE.',
+    experience: 12,
     preview: true,
     sample: true,
     name: { en: 'James Whitaker', ar: 'جيمس ويتاكر' },
@@ -73,6 +85,9 @@ export const sampleTutors: Tutor[] = [
   },
   {
     id: 'mariam-nasser',
+    bio: 'IGCSE English and Arabic tutor for bilingual GCC students.',
+    bioAr: 'معلّمة لغة إنجليزية وعربية لمسار IGCSE للطلاب ثنائيي اللغة في الخليج.',
+    experience: 7,
     preview: true,
     sample: true,
     name: { en: 'Mariam Nasser', ar: 'مريم ناصر' },
@@ -90,6 +105,9 @@ export const sampleTutors: Tutor[] = [
   },
   {
     id: 'hassan-raza',
+    bio: 'IGCSE and IB chemistry and biology tutor with past-paper drills.',
+    bioAr: 'معلّم كيمياء وأحياء لمساري IGCSE و IB مع تدريبات الأوراق السابقة.',
+    experience: 10,
     preview: true,
     sample: true,
     name: { en: 'Hassan Raza', ar: 'حسن رضا' },
@@ -107,6 +125,9 @@ export const sampleTutors: Tutor[] = [
   },
   {
     id: 'layla-haddad',
+    bio: 'IB and IGCSE English and biology tutor for diploma students.',
+    bioAr: 'معلّمة لغة إنجليزية وأحياء لمساري IB و IGCSE لطلاب الدبلوم.',
+    experience: 8,
     preview: true,
     sample: true,
     name: { en: 'Layla Haddad', ar: 'ليلى حداد' },
@@ -124,6 +145,9 @@ export const sampleTutors: Tutor[] = [
   },
   {
     id: 'yusuf-karim',
+    bio: 'Qudurat quantitative, IGCSE maths, and physics tutor.',
+    bioAr: 'معلّم القدرات الكمي ورياضيات وفيزياء IGCSE.',
+    experience: 6,
     preview: true,
     sample: true,
     name: { en: 'Yusuf Karim', ar: 'يوسف كريم' },
@@ -141,6 +165,9 @@ export const sampleTutors: Tutor[] = [
   },
   {
     id: 'sarah-mitchell',
+    bio: 'A Level and IGCSE mathematics tutor for exam-season intensives.',
+    bioAr: 'معلّمة رياضيات A Level و IGCSE للمراجعات المكثفة في موسم الامتحانات.',
+    experience: 13,
     preview: true,
     sample: true,
     name: { en: 'Sarah Mitchell', ar: 'سارة ميتشل' },
@@ -158,6 +185,9 @@ export const sampleTutors: Tutor[] = [
   },
   {
     id: 'noura-farouk',
+    bio: 'Qudurat verbal, Arabic, and Quran tutor for Saudi exam pathways.',
+    bioAr: 'معلّمة القدرات اللفظي والعربية والقرآن لمسارات الامتحانات السعودية.',
+    experience: 7,
     preview: true,
     sample: true,
     name: { en: 'Noura Farouk', ar: 'نورة فاروق' },
