@@ -16,3 +16,13 @@
 .mq-account .weekly-bar button{display:grid;place-items:center;width:44px;padding:0;margin:0;background:var(--vz-surface);border:1px solid var(--vz-border-strong);color:var(--vz-text)}
 .mq-account .weekly{margin:0;padding:20px;border-radius:20px}
 @media(max-width:420px){.weekly,.mq-account .weekly{padding:14px}.weekly dl{gap:6px}.weekly dl>div{padding:10px 7px}.weekly dt{font-size:11.5px}}
+.weekly dd small{display:block;margin-top:2px;font-size:12.5px;line-height:1.35;font-weight:600;color:var(--vz-accent-2)}
+.weekly-actions,.weekly-switch{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.weekly-switch{margin:0 0 10px}
+.weekly-actions :is(a,button),.weekly-switch button,.mq-account .weekly-actions :is(a,button){display:inline-flex;align-items:center;gap:8px;width:auto;min-height:44px;margin:0;padding:0 16px;border:1px solid var(--vz-border-strong);border-radius:12px;background:var(--vz-surface);color:var(--vz-text);font-size:14.5px;font-weight:600;cursor:pointer}
+.weekly-actions :is(a,button):hover,.weekly-switch button:hover{background:var(--vz-surface-2)}
+.weekly-switch button[aria-pressed=true]{background:var(--vz-accent);border-color:var(--vz-accent);color:var(--vz-accent-text)}
+.weekly-clips{margin-top:10px}
+.weekly-clips summary{display:flex;align-items:center;min-height:44px;font-weight:600;cursor:pointer}
+/* Printing one weekly report leaves the longer progress report out. */
+@media print{body:has(.weekly-paper) .lp-paper:not(.weekly-paper){display:none}}

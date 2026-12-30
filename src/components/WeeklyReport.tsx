@@ -1,12 +1,21 @@
-import {useState} from 'react'
-import {ChevronLeft, ChevronRight} from 'lucide-react'
+import {useEffect, useState} from 'react'
+import {createPortal} from 'react-dom'
+import {ChevronLeft, ChevronRight, Printer} from 'lucide-react'
 import {useApp} from '../context/AppContext'
+import {brand, type Language} from '../config/brand'
+import {messages} from '../i18n/messages'
 import type {SubjectId} from '../data/tutors'
+import type {Student} from '../lib/student'
+import {shareUrl} from '../lib/whatsapp'
+import {api, type Clip} from './clipApi'
 import type {Work} from './Homework'
+import {Logo} from './Logo'
+import {Replays} from './ReplayList'
+import './progress.css'
 import './weekly.css'
 
 type Row = {id: string; learner_id?: string; homework?: Work | null; intro_time?: string; subject?: string; attendance?: string; strengths?: string; next_steps?: string; status: string; paired: boolean}
-type Card = {name?: string; dates: string; attended: string; homework: string; score: string; topics: string; strengths: string[]; next: string[]; upcoming?: string; example?: boolean; running?: boolean}
+type Card = {name?: string; dates: string; attended: string; homework: string; score: string; trend?: string; topics: string; strengths: string[]; next: string[]; upcoming?: string; exam?: string; example?: boolean; running?: boolean}
 
 const DAY = 86400000
 /** The Sunday that starts the week of a lesson, in Riyadh time (always three hours ahead of UTC). */
@@ -14,22 +23,65 @@ const weekOf = (time: number) => {
  const day = Math.floor((time + 3 * 3600000) / DAY) * DAY
  return day - new Date(day).getUTCDay() * DAY
 }
+const digits = (value: number | string, language: Language) => language === 'ar' ? String(value).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[+d]) : String(value)
+const locale = (language: Language) => language === 'ar' ? 'ar-EG' : 'en-GB'
 
-function ReportCard({card}: {card: Card}) {
- const {t} = useApp(), r = t.report
- const facts = [[r.attended, card.attended], [r.homework, card.homework], [r.score, card.score]]
- return <article className="weekly">
+function ReportCard({card, language}: {card: Card; language: Language}) {
+ const r = messages[language].report
+ const facts = [[r.attended, card.attended], [r.homework, card.homework], [r.score, card.score, card.trend]]
+ const lines = [[r.topics, card.topics], [r.strengths, card.strengths.join(' · ')], [r.next, card.next.join(' · ')], [r.upcoming, card.upcoming], [r.exam, card.exam]]
+ return <article className="weekly" lang={language} dir={language === 'ar' ? 'rtl' : 'ltr'}>
   <header><div><b>{card.name || r.title}</b><small>{card.dates}</small></div>{card.example ? <em>{r.example}</em> : card.running && <em>{r.running}</em>}</header>
-  <dl>{facts.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
-  {card.topics && <p><b>{r.topics}</b>{card.topics}</p>}
-  {card.strengths.length > 0 && <p dir="auto"><b>{r.strengths}</b>{card.strengths.join(' · ')}</p>}
-  {card.next.length > 0 && <p dir="auto"><b>{r.next}</b>{card.next.join(' · ')}</p>}
-  {card.upcoming && <p><b>{r.upcoming}</b>{card.upcoming}</p>}
+  <dl>{facts.map(([name, value, note]) => <div key={name}><dt>{name}</dt><dd>{value}{note && <small>{note}</small>}</dd></div>)}</dl>
+  {lines.map(([name, value]) => value && <p key={name}><b>{name}</b><span dir="auto">{value}</span></p>)}
  </article>
 }
 
+/** The report as a message, in one language. */
+function asText(card: Card, language: Language) {
+ const r = messages[language].report
+ return [
+  `*${[r.title, card.example ? r.example : card.name].filter(Boolean).join(' · ')}*`, card.dates,
+  `${r.attended}: ${card.attended}`, `${r.homework}: ${card.homework}`, `${r.score}: ${card.score}${card.trend ? ` (${card.trend})` : ''}`,
+  ...[[r.topics, card.topics], [r.strengths, card.strengths.join(' · ')], [r.next, card.next.join(' · ')], [r.upcoming, card.upcoming], [r.exam, card.exam]].flatMap(([name, value]) => value ? [`${name}: ${value}`] : []),
+ ].join('\n')
+}
+
+/** WhatsApp gets both languages, the one on screen first. Printing shows this report alone. */
+function Actions({make, language}: {make: (language: Language) => Card; language: Language}) {
+ const r = messages[language].report
+ const [printing, print] = useState(false)
+ useEffect(() => {
+  if (!printing) return
+  const done = () => print(false)
+  window.addEventListener('afterprint', done)
+  window.print()
+  return () => window.removeEventListener('afterprint', done)
+ }, [printing])
+ const both = [language, language === 'ar' ? 'en' : 'ar'] as Language[]
+ return <div className="weekly-actions">
+  <a href={shareUrl([...both.map((l) => asText(make(l), l)), brand.name[language]].join('\n\n'))} target="_blank" rel="noreferrer">{r.share}</a>
+  <button type="button" onClick={() => print(true)}><Printer size={16} aria-hidden="true"/>{r.print}</button>
+  {printing && createPortal(<div className="lp-paper weekly-paper"><Logo className="mb-4 h-10"/><ReportCard card={make(language)} language={language}/></div>, document.body)}
+ </div>
+}
+
+/** Recordings of the week. The server lists one only when both sides agreed to it. */
+function Recordings({lessons, ar}: {lessons: Row[]; ar: boolean}) {
+ const {t} = useApp()
+ const [found, set] = useState<string[]>([])
+ const ids = lessons.map((b) => b.id).join()
+ useEffect(() => {
+  let alive = true
+  void Promise.all(ids.split(',').map((id) => api(id, 'list').then((v) => v.agreed && v.items.some((c: Clip) => c.finished) ? [id] : []).catch(() => []))).then((v) => { if (alive) set(v.flat()) })
+  return () => { alive = false }
+ }, [ids])
+ if (!found.length) return null
+ return <details className="weekly-clips"><summary>{t.report.recording}</summary>{found.map((id) => <Replays key={id} id={id} ar={ar}/>)}</details>
+}
+
 /** One card per student for a chosen week, made from the lessons, attendance, homework and lesson reports already saved. */
-export function WeeklyReport({rows, students}: {rows: Row[]; students: {id: string; nickname: string}[]}) {
+export function WeeklyReport({rows, students}: {rows: Row[]; students: Student[]}) {
  const {t, language, currency} = useApp(), ar = language === 'ar', r = t.report
  const zone = currency === 'AED' ? 'Asia/Dubai' : 'Asia/Riyadh'
  const now = Date.now(), current = weekOf(now)
@@ -40,42 +92,65 @@ export function WeeklyReport({rows, students}: {rows: Row[]; students: {id: stri
  const [picked, pick] = useState<number>()
  const week = picked ?? weeks.find((w) => w < current) ?? weeks[0]
  if (week === undefined) return <section><h2>{r.title}</h2><p>{r.none}</p></section>
- const day = (v: number) => new Date(v).toLocaleDateString(ar ? 'ar-EG' : 'en-GB', {day: 'numeric', month: 'short', timeZone: 'UTC'})
- const number = (v: number | string) => ar ? String(v).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[+d]) : String(v)
- const dates = `${day(week)} – ${day(week + 6 * DAY)}`
+ const day = (v: number, l: Language) => new Date(v).toLocaleDateString(locale(l), {day: 'numeric', month: 'short', timeZone: 'UTC'})
+ const dates = (l: Language) => `${day(week, l)} – ${day(week + 6 * DAY, l)}`
  const at = weeks.indexOf(week)
- const inWeek = held.filter((b) => weekOf(Date.parse(b.intro_time!)) === week)
- const cards = [...students, {id: '', nickname: ''}].flatMap(({id, nickname}) => {
-  const mine = inWeek.filter((b) => (b.learner_id || '') === id)
+ const cards = [...students, {id: '', nickname: ''} as Student].flatMap(({id, nickname, exam}) => {
+  const own = held.filter((b) => (b.learner_id || '') === id)
+  const during = (w: number) => own.filter((b) => weekOf(Date.parse(b.intro_time!)) === w)
+  const mine = during(week)
   if (!mine.length) return []
-  const marked = mine.filter((b) => b.attendance), work = mine.filter((b) => b.homework), graded = work.filter((b) => b.homework!.score != null)
+  const average = (list: Row[]) => {
+   const graded = list.filter((b) => b.homework?.score != null)
+   return graded.length ? Math.round(graded.reduce((n, b) => n + b.homework!.score!, 0) / graded.length) : null
+  }
+  const marked = mine.filter((b) => b.attendance), work = mine.filter((b) => b.homework)
+  const score = average(mine), before = average(during(week - 7 * DAY))
   const coming = lessons.filter((b) => (b.learner_id || '') === id && b.status === 'scheduled' && Date.parse(b.intro_time!) > now).sort((a, b) => a.intro_time!.localeCompare(b.intro_time!))[0]
-  return [<ReportCard key={id} card={{
-   name: nickname, dates, running: week === current,
-   attended: marked.length ? number(`${marked.filter((b) => b.attendance !== 'absent').length} / ${mine.length}`) : '—',
-   homework: work.length ? number(`${work.filter((b) => b.homework!.answer).length} / ${work.length}`) : '—',
-   score: graded.length ? number(Math.round(graded.reduce((n, b) => n + b.homework!.score!, 0) / graded.length)) + '%' : '—',
-   topics: [...new Set(mine.map((b) => b.subject && (t.subjects[b.subject as SubjectId] || b.subject)))].filter(Boolean).join(' · '),
-   strengths: [...new Set(mine.flatMap((b) => b.strengths || []))], next: [...new Set(mine.flatMap((b) => b.next_steps || []))],
-   upcoming: coming && new Date(coming.intro_time!).toLocaleString(ar ? 'ar-EG' : 'en-GB', {timeZone: zone, weekday: 'long', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}),
-  }}/>]
+  const make = (l: Language): Card => {
+   const m = messages[l], subject = (s?: string | null) => s ? m.subjects[s as SubjectId] || s : ''
+   const change = score !== null && before !== null ? score - before : null
+   return {
+    name: nickname, dates: dates(l), running: week === current,
+    attended: marked.length ? digits(`${marked.filter((b) => b.attendance !== 'absent').length} / ${mine.length}`, l) : '—',
+    homework: work.length ? digits(`${work.filter((b) => b.homework!.answer).length} / ${work.length}`, l) : '—',
+    score: score !== null ? digits(score, l) + '%' : '—',
+    trend: change === null ? undefined : change ? (change > 0 ? '▲ ' : '▼ ') + m.report.trend.replace('{n}', digits(Math.abs(change), l)) : m.report.same,
+    topics: [...new Set(mine.map((b) => subject(b.subject)))].filter(Boolean).join(' · '),
+    strengths: [...new Set(mine.flatMap((b) => b.strengths || []))], next: [...new Set(mine.flatMap((b) => b.next_steps || []))],
+    upcoming: coming && new Date(coming.intro_time!).toLocaleString(locale(l), {timeZone: zone, weekday: 'long', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}),
+    exam: exam ? [subject(exam.subject), new Date(exam.date).toLocaleDateString(locale(l), {day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC'}), exam.target && `${m.report.target} ${exam.target}`].filter(Boolean).join(' · ') : undefined,
+   }
+  }
+  return [<div key={id}><ReportCard card={make(language)} language={language}/><Actions make={make} language={language}/><Recordings lessons={mine} ar={ar}/></div>]
  })
  return <section>
   <div className="weekly-bar"><h2>{r.title}</h2><div>
-   <button type="button" disabled={at >= weeks.length - 1} onClick={() => pick(weeks[at + 1])} aria-label={r.previous}><ChevronLeft className="rtl:rotate-180"/></button><span>{dates}</span>
+   <button type="button" disabled={at >= weeks.length - 1} onClick={() => pick(weeks[at + 1])} aria-label={r.previous}><ChevronLeft className="rtl:rotate-180"/></button><span>{dates(language)}</span>
    <button type="button" disabled={at <= 0} onClick={() => pick(weeks[at - 1])} aria-label={r.following}><ChevronRight className="rtl:rotate-180"/></button></div></div>
   <div className="weekly-list">{cards}</div>
  </section>
 }
 
-/** The same card with made-up content, labelled as an example. */
-export function WeeklyExample() {
- const {language} = useApp(), ar = language === 'ar'
- return <ReportCard card={ar ? {
-  example: true, dates: 'الأحد إلى السبت', attended: '٢ / ٢', homework: '٢ / ٢', score: '٨٤%', topics: 'الرياضيات',
-  strengths: ['يحل معادلات الخطوتين دون مساعدة'], next: ['الكسور في المسائل اللفظية'], upcoming: 'الاثنين ٥:٠٠ مساءً',
- } : {
-  example: true, dates: 'Sunday to Saturday', attended: '2 / 2', homework: '2 / 2', score: '84%', topics: 'Mathematics',
-  strengths: ['Solves two-step equations without help'], next: ['Fractions in word problems'], upcoming: 'Monday, 5:00 pm',
- }}/>
+const example = (language: Language): Card => language === 'ar' ? {
+ example: true, dates: 'الأحد إلى السبت', attended: '٢ / ٢', homework: '٢ / ٢', score: '٨٤%', trend: '▲ ' + messages.ar.report.trend.replace('{n}', '٦'), topics: 'الرياضيات',
+ strengths: ['يحل معادلات الخطوتين دون مساعدة'], next: ['الكسور في المسائل اللفظية'], upcoming: 'الاثنين ٥:٠٠ مساءً',
+} : {
+ example: true, dates: 'Sunday to Saturday', attended: '2 / 2', homework: '2 / 2', score: '84%', trend: '▲ ' + messages.en.report.trend.replace('{n}', '6'), topics: 'Mathematics',
+ strengths: ['Solves two-step equations without help'], next: ['Fractions in word problems'], upcoming: 'Monday, 5:00 pm',
+}
+
+/** The same card with made-up content, labelled as an example. `full` adds the language switch and the share and print buttons. */
+export function WeeklyExample({full = false}: {full?: boolean}) {
+ const {language} = useApp()
+ const [chosen, choose] = useState<Language>()
+ const shown = chosen ?? language
+ if (!full) return <ReportCard card={example(language)} language={language}/>
+ return <div>
+  <div className="weekly-switch" role="group" aria-label={messages[language].report.language}>
+   {(['en', 'ar'] as const).map((l) => <button key={l} type="button" lang={l} aria-pressed={shown === l} onClick={() => choose(l)}>{l === 'en' ? 'English' : 'العربية'}</button>)}
+  </div>
+  <ReportCard card={example(shown)} language={shown}/>
+  <Actions make={example} language={shown}/>
+ </div>
 }

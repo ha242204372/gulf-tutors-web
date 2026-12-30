@@ -41,7 +41,8 @@ await call('bookings',{parent_name:'Demo',parent_email:'parent@example.invalid',
  await call('family',{action:'update',id:amal.id,nickname:'Omar',profile},409)
  await call('family',{action:'update',id:amal.id,nickname:'Amal'},400)
  await update({})
- const kept=(await call('workspace')).learners[0]
+ const {exam,...kept}=(await call('workspace')).learners[0]
+ assert.equal(exam,null)
  assert.deepEqual([kept.curriculum,kept.grade,kept.subjects,kept.study_times,kept.other_subject],['igcse','g9-10',['maths','physics'],['evening','weekend'],null])
  assert.deepEqual((await call('market')).learners[0],kept)
  await call('family',{action:'rename',id:amal.id,nickname:'Amal'})
@@ -69,6 +70,7 @@ assert.equal(savedGoal.city,'Dammam');assert.equal(savedGoal.board,'Edexcel')
 assert.equal(savedGoal.target_grade,'A*')
 assert.deepEqual(savedGoal.study_times,['evening','weekend'])
 assert.equal(savedGoal.exam_date,examDay)
+assert.deepEqual((await call('workspace')).learners.find(l=>l.id===amal.id).exam,{date:examDay,target:'A*',subject:'maths'})
 console.log('PASS exam date and target grade')
 const id=(await call('market')).requests[0].id
 await call('market',{action:'publish',id},403)
