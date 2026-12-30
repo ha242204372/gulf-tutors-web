@@ -25,13 +25,14 @@ import {Archive} from './Board'
 import {Lesson} from './Lesson'
 import {Classes} from './Classes'
 import {AssignTutor} from './AssignTutor'
+import {ConnectAccount} from './ConnectAccount'
 import {Calendar} from './Profile'
 import {useEffect,useRef,useState} from 'react'
 import {useApp} from '../context/AppContext'
 import {authView,CALL_PAGE,openSignIn,takeNext} from '../lib/signin'
 import {go as open} from '../lib/route'
 import {useRoute} from '../lib/useRoute'
-type Item={no_show?:'tutor'|'student'|null,returnable?:boolean,started_at?:string|null,bid?:boolean,has_account?:boolean,attendance_auto?:boolean,learner_id?:string,attendance?:string,subject?:string,homework?:Work,teacher_slug?:string,stars?:number,order_id?:string,paired:boolean,account_id?:string,teacher_name?:string,intro_time?:string,strengths?:string,next_steps?:string,id:string,status:string,parent_name?:string,parent_email?:string,parent_whatsapp?:string,student_grade?:string,curriculum_slug?:string,notes?:string,full_name?:string,email?:string,whatsapp?:string,qualifications?:string,subjects?:string[],demo_availability?:string,years_experience?:number,curricula?:string[],checks?:string[],permit_number?:string,country?:string}
+type Item={login?:{role:string,confirmed:boolean,disabled:boolean}|null,no_show?:'tutor'|'student'|null,returnable?:boolean,started_at?:string|null,bid?:boolean,has_account?:boolean,attendance_auto?:boolean,learner_id?:string,attendance?:string,subject?:string,homework?:Work,teacher_slug?:string,stars?:number,order_id?:string,paired:boolean,account_id?:string,teacher_name?:string,intro_time?:string,strengths?:string,next_steps?:string,id:string,status:string,parent_name?:string,parent_email?:string,parent_whatsapp?:string,student_grade?:string,curriculum_slug?:string,notes?:string,full_name?:string,email?:string,whatsapp?:string,qualifications?:string,subjects?:string[],demo_availability?:string,years_experience?:number,curricula?:string[],checks?:string[],permit_number?:string,country?:string}
 export type Data={learners:Student[],feedback:{booking_id:string,comment_text:string,stars:number,moderation:string}[],agreements:{id:string,full_name:string,plan:string,grade:string,subject:string,curriculum:string,currency:string,sessions:number,amount:number,ready:boolean}[],mode:string,currencies:string[],user?:{id?:string,impersonator_id?:string|null,must_change_password?:boolean,email:string,role:string,display_name?:string,whatsapp?:string,avatar?:string,demoMode?:boolean,verified_at?:string,wa?:boolean},bookings:Item[],applications:Item[],enabled:boolean,packages:{sessions_per_month:number|null,id:string,name_en:string,name_ar:string,price_sar:string,price_aed:string}[],orders:{slug?:string,held?:boolean,closed?:boolean,refunded?:number,document_id?:string,refund_documents?:string[],offer_id?:string,lesson_count:number,used:number,name_en:string,name_ar:string,environment:string,created_at:string,package_id:string,issued_at?:string,id:string,amount_minor:number,currency:string,status:string,checkout_url?:string}[]}
 const labels:Record<string,string>={pending:'بانتظار المراجعة',contacted:'تم التواصل',scheduled:'تمت الجدولة',closed:'مغلق',accepted:'مقبول',reviewing:'قيد المراجعة',rejected:'مرفوض',admin:'مشرف',parent:'ولي الأمر',tutor:'معلم',open:'مفتوح',paid:'مدفوع'}
 export function Workspace({onSession}:{onSession?:(signedIn:boolean)=>void}){
@@ -163,6 +164,7 @@ export function Workspace({onSession}:{onSession?:(signedIn:boolean)=>void}){
    <p>{t('Tick a check only after you have done it. Families see the ticks on the tutor’s profile.','ضع العلامة بعد إجراء الفحص فقط. ترى الأسر العلامات في ملف المعلم.')}</p>
    {vettingSteps.map(k=><label key={k}><input type="checkbox" name="kinds" value={k} defaultChecked={x.checks?.includes(k)}/> {copy.vetting.steps[k].title}. {copy.vetting.steps[k].body}</label>)}
    <button disabled={busy}>{t('Save checks','حفظ الفحوصات')}</button></form></details>}
+   {admin&&!booking&&!x.account_id&&x.status!=='rejected'&&<ConnectAccount id={x.id} email={x.email||''} login={x.login} busy={busy} run={run}/>}
    {admin&&!booking&&x.status==='accepted'&&x.account_id&&<details><summary>{t('Publish verified profile','نشر ملف معتمد')}</summary>
    <form onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);void run('calendar',{action:'publish',id:x.id,video:f.get('video'),removeVideo:f.has('removeVideo'),checked:f.has('checked'),bio:f.get('bio'),languages:f.get('languages'),grades:f.getAll('grades'),sar:Number(f.get('sar')),aed:Number(f.get('aed'))})}}>
    <label>{t('Approved video in /intros/ (optional)','ملف الفيديو المعتمد (اختياري)')}<input name="video" placeholder="intro.mp4" maxLength={85}/></label>

@@ -352,7 +352,8 @@ app.post('/api/tutor-applications', async (req, res) => {
         permitNumber || null,
       ],
     )
-    res.status(201).json({ application: inserted.rows[0] })
+    // Not linked: the person has no tutor account yet, so an admin connects one before the profile can be published.
+    res.status(201).json({ application: { ...inserted.rows[0], linked: req.user?.role === 'tutor' } })
   } catch (error) {
     fail(req, res, error, 'The application could not be saved.')
   }

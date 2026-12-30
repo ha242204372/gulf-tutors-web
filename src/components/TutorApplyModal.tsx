@@ -44,6 +44,7 @@ export function TutorApplyModal({ open, onClose }: TutorApplyModalProps) {
   const [agreed, setAgreed] = useState(false)
   const [error, setError] = useState('')
   const [done, setDone] = useState(false)
+  const [unlinked, setUnlinked] = useState(false)
 
   function toggleSubject(id: SubjectId) {
     setSelectedSubjects((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]))
@@ -123,6 +124,7 @@ export function TutorApplyModal({ open, onClose }: TutorApplyModalProps) {
       setError(t.tutorForm.submitError)
       return
     }
+    setUnlinked(result === 'unlinked')
     setDone(true)
   }
 
@@ -133,6 +135,16 @@ export function TutorApplyModal({ open, onClose }: TutorApplyModalProps) {
       {done ? (
         <div className="space-y-4">
           <p className="text-sm leading-6 text-[var(--vz-text-2)]">{t.tutorForm.successBody}</p>
+          {unlinked && (
+            <div className="rounded-2xl bg-[var(--vz-surface-2)] p-4 text-sm leading-6 text-[var(--vz-text)]">
+              <p>
+                {t.tutorForm.accountNeeded} <bdi dir="ltr">{email.trim()}</bdi>
+              </p>
+              <a href="#signup/tutor" onClick={handleClose} className="mt-2 inline-flex min-h-11 items-center font-bold text-[var(--vz-accent-2)] underline">
+                {t.tutorForm.accountCreate}
+              </a>
+            </div>
+          )}
           <button
             type="button"
             onClick={handleClose}
