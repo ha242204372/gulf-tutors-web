@@ -723,6 +723,43 @@ const secondApp=(await call('tutor-applications',{full_name:'Backup',email:'alte
 cookie=admin
 await call('review',{kind:'application',id:secondApp,previous:'pending',status:'accepted'})
 await call('calendar',{action:'publish',checked:true,id:secondApp,bio:'Exam preparation and practice',languages:'English',grades:['g9-10'],sar:800,aed:790})
+{
+ // An application sent without signing in: an admin connects the tutor account with the same email, then can publish it.
+ const form={full_name:'Late',email:' Late@Example.invalid',whatsapp:'0000000000',country:'Egypt',gender:'male',curricula:['igcse'],subjects:['maths'],years_experience:3,qualifications:'Test',demo_availability:'weekdays'}
+ const profile={action:'publish',checked:true,bio:'Exam preparation and practice',languages:'English',grades:['g9-10'],sar:800,aed:790}
+ cookie='';const sent=(await call('tutor-applications',form,201)).application
+ assert.equal(sent.linked,false)
+ const seen=async()=>(await call('workspace')).applications.find(x=>x.id===sent.id)
+ cookie=admin
+ assert.equal((await seen()).login,null)
+ await call('tutor-link',{application:sent.id},409)
+ await call('review',{kind:'application',id:sent.id,previous:'pending',status:'accepted'})
+ await call('calendar',{...profile,id:sent.id},403)
+ const late=await register('parent','late')
+ cookie=admin;assert.equal((await seen()).login.role,'parent')
+ await call('tutor-link',{application:sent.id},409)
+ await c.query("UPDATE accounts SET role='tutor' WHERE email='late@example.invalid'")
+ cookie=late
+ // Signing up with an email gives no access to the application by itself.
+ assert.equal((await call('workspace')).applications.length,0)
+ await call('tutor-link',{application:sent.id},403)
+ cookie=admin
+ assert.deepEqual((await seen()).login,{role:'tutor',confirmed:false,disabled:false})
+ await c.query("UPDATE accounts SET disabled_at=now() WHERE email='late@example.invalid'")
+ await call('tutor-link',{application:sent.id},409)
+ await c.query("UPDATE accounts SET disabled_at=NULL WHERE email='late@example.invalid'")
+ await call('tutor-link',{application:'x'},400)
+ await call('tutor-link',{application:sent.id})
+ await call('tutor-link',{application:sent.id},409)
+ await call('calendar',{...profile,id:sent.id})
+ assert.equal((await seen()).login,null)
+ cookie=late
+ assert.deepEqual((await call('workspace')).applications.map(x=>[x.id,x.status]),[[sent.id,'accepted']])
+ assert((await call('tutors')).tutors.some(x=>x.full_name==='Late'))
+ // Out of the way of the checks below.
+ await c.query("UPDATE tutors SET is_active=false WHERE full_name='Late'")
+ console.log('PASS application sent without an account is connected and published')
+}
 cookie=second
 await call('calendar',{action:'add',slot:series})
 cookie=freshParent

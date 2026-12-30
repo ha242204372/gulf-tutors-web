@@ -158,7 +158,7 @@ export function attach(app,db,send){
     CASE WHEN $2 OR b.account_id=$1 THEN b.notes END AS notes,coalesce(t.full_name,a.full_name) AS teacher_name,r.strengths,r.next_steps
     FROM assessment_bookings b LEFT JOIN tutors t ON t.id=b.tutor_id LEFT JOIN teaching_offers o ON o.id=b.offer_id
     LEFT JOIN tutor_applications a ON o.application_id=a.id LEFT JOIN assessment_reports r ON r.booking_id=b.id
-    WHERE b.account_id=$1 OR b.teacher_account=$1 OR $2 ORDER BY b.created_at DESC LIMIT 200`,[user.id,admin]),applications:await query('SELECT a.*,ARRAY(SELECT kind FROM tutor_checks WHERE application_id=a.id) AS checks FROM tutor_applications a WHERE account_id=$1 OR $2 ORDER BY created_at DESC LIMIT 200',[user.id,admin]),enabled,mode,currencies,
+    WHERE b.account_id=$1 OR b.teacher_account=$1 OR $2 ORDER BY b.created_at DESC LIMIT 200`,[user.id,admin]),applications:await query(`SELECT a.*,ARRAY(SELECT kind FROM tutor_checks WHERE application_id=a.id) AS checks,CASE WHEN $2 AND a.account_id IS NULL THEN (SELECT json_build_object('role',c.role,'confirmed',c.verified_at IS NOT NULL,'disabled',c.disabled_at IS NOT NULL) FROM accounts c WHERE c.email=lower(trim(a.email))) END AS login FROM tutor_applications a WHERE account_id=$1 OR $2 ORDER BY created_at DESC LIMIT 200`,[user.id,admin]),enabled,mode,currencies,
    packages:await query('SELECT id,name_en,name_ar,price_sar,price_aed,sessions_per_month FROM packages ORDER BY sort_order'),
    feedback:admin?await query("SELECT booking_id,comment_text,stars,moderation FROM lesson_ratings WHERE moderation IN ('pending','published') ORDER BY moderation,created_at DESC"):[],
    agreements:await query('SELECT * FROM matched_plans WHERE owner_id=$1',[user.id]),

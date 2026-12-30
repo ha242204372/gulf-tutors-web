@@ -1,6 +1,6 @@
 # TutorsHubs test guide
 
-This guide helps a testing team check the whole site, process by process. For each test it says who does it, the steps, and what you should see. There are 95 tests.
+This guide helps a testing team check the whole site, process by process. For each test it says who does it, the steps, and what you should see. There are 96 tests.
 
 Work on the **test copy** of the site, never on the live site. Everything in the pictures is made-up data.
 
@@ -59,7 +59,7 @@ Report anything that is confusing, even if it works. Say how bad it is: **Blocks
 | PUB | [Public site](#pub-public-site) | 8 | Visitor |
 | LANG | [Arabic, currency and phone](#lang-arabic-currency-and-phone) | 6 | Visitor, Parent |
 | ACC | [Accounts and sign-in](#acc-accounts-and-sign-in) | 6 | Visitor, Parent |
-| TUT | [Tutor application and approval](#tut-tutor-application-and-approval) | 5 | Visitor, Admin, Tutor |
+| TUT | [Tutor application and approval](#tut-tutor-application-and-approval) | 6 | Visitor, Admin, Tutor |
 | ASM | [Free assessment](#asm-free-assessment) | 5 | Parent, Admin |
 | CLS | [Live class](#cls-live-class) | 8 | Parent, Tutor, Admin |
 | REP | [Report, homework and review](#rep-report-homework-and-review) | 7 | Tutor, Parent, Admin |
@@ -415,7 +415,6 @@ A new person applies, the admin checks and publishes them.
 
 - **Application received** is shown.
 - The tutor home page says **We are reviewing your application**.
-- Apply while signed in. See the known points at the end of this guide.
 
 Result: ☐ Working ☐ Not working ☐ Not tested
 
@@ -477,6 +476,24 @@ Result: ☐ Working ☐ Not working ☐ Not tested
 **You should see**
 
 - It disappears from the public profile too.
+
+Result: ☐ Working ☐ Not working ☐ Not tested
+
+### TUT-6 Tutor applies without an account
+
+**Who:** Visitor and Admin
+
+1. Signed out, open **Teach with us** and send an application with a new email.
+2. Follow **Create a tutor account** on the confirmation and sign up with the same email.
+3. Admin: open **Tutors**, find the application and press **Connect account**. Then accept and publish it.
+
+<img src="test-guide/images/a-connect.webp" alt="Connecting an account" width="800">
+
+**You should see**
+
+- The confirmation tells the person to create a tutor account.
+- Before the account is connected, the admin sees **No account connected** and cannot publish.
+- After connecting, the tutor sees the application on their home page and the admin can publish it.
 
 Result: ☐ Working ☐ Not working ☐ Not tested
 
@@ -1541,4 +1558,3 @@ Result: ☐ Working ☐ Not working ☐ Not tested
 | A class between two real devices has not been run before | Test CLS first and carefully |
 | A payment on Moyasar's own page has not been completed before. It was checked with a stand-in only | Test PKG-1 before the other money tests |
 | Safari, Firefox and real phones have not been checked | See SEC-7 |
-| A tutor who applies without being signed in can be accepted, but not published, because the application has no account | Always apply while signed in. Do not report it again |

@@ -48,6 +48,18 @@ export function business(app,db){
   await rows("INSERT INTO review_log(admin_id,entity,item,status) VALUES($1,'tutor_applications',$2,$3)",[req.user.id,application,'checks: '+(kinds.join(', ')||'none')])
   res.json({ok:true})
  })
+ // An application sent without signing in has no account. An admin connects the tutor account with the same email,
+ // after checking with the applicant: anyone can sign up with an email that is not theirs.
+ app.post('/api/tutor-link',async(req,res)=>{
+  requireOk(req.user?.role==='admin')
+  const {application}=req.body
+  requireOk(typeof application==='string'&&/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(application),400)
+  // Setting the status again tells an accepted tutor about the open requests that match, as an acceptance does.
+  requireOk((await rows(`WITH changed AS (UPDATE tutor_applications t SET account_id=a.id,status=t.status FROM accounts a
+    WHERE t.id=$1 AND t.account_id IS NULL AND t.status<>'rejected' AND a.email=lower(trim(t.email)) AND a.role='tutor' AND a.disabled_at IS NULL RETURNING t.id)
+   INSERT INTO review_log(admin_id,entity,item,status) SELECT $2,'tutor_applications',id,'account connected' FROM changed RETURNING id`,[application,req.user.id])).length,409)
+  res.json({ok:true})
+ })
  app.post('/api/commission',async(req,res)=>{
   requireOk(req.user?.role==='admin')
   const {rate,version,tier,tutor}=req.body
