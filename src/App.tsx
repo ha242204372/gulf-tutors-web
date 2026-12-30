@@ -32,7 +32,20 @@ export default function App() {
   const ar = language === 'ar'
   const route = useRoute()
   const { view, hash, page, slug, path } = route
-  useEffect(()=>{requestAnimationFrame(()=>{const id=location.hash.slice(1);if(id)document.getElementById(id)?.scrollIntoView()})},[route])
+  useEffect(() => {
+    const id = location.hash.slice(1)
+    if (!id) return
+    const show = () => document.getElementById(id)?.scrollIntoView()
+    // The tutor cards load after the page is drawn and push the sections below them down.
+    // Stay on the section until the page stops growing or the visitor moves.
+    const grown = new ResizeObserver(show)
+    grown.observe(document.body)
+    const moves = ['wheel', 'touchstart', 'pointerdown', 'keydown']
+    const stop = () => { grown.disconnect(); clearTimeout(timer); moves.forEach((m) => window.removeEventListener(m, stop)) }
+    const timer = setTimeout(stop, 6000)
+    moves.forEach((m) => window.addEventListener(m, stop, { passive: true }))
+    return stop
+  }, [route])
   // Unknown until the first answer from the server, so requests do not flash the signed-out page.
   const [signedIn,setSession]=useState<boolean>()
   const auth=!!authView(hash),jobs=view==='home'&&hash.startsWith('#jobs'),desk=view==='home'&&hash.startsWith('#dashboard')
