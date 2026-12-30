@@ -1,9 +1,7 @@
 import {Profile} from './Profile'
-import { brand } from '../config/brand'
 import type { Tutor } from '../data/tutors'
 import { useApp } from '../context/AppContext'
 import { formatMoney } from '../lib/format'
-import { whatsappUrl } from '../lib/whatsapp'
 
 type TutorCardProps = {
   sample: boolean
@@ -14,7 +12,6 @@ type TutorCardProps = {
 export function TutorCard({ sample, tutor, onBook }: TutorCardProps) {
   const { language, currency, t } = useApp()
   const price = currency === 'SAR' ? tutor.monthlyFromSar : tutor.monthlyFromAed
-  const inquiry = sample ? t.whatsapp.defaultMessage : t.whatsapp.tutorMessage.replace('{name}', tutor.name[language])
 
   const passed = tutor.checks?.length ?? 0
   // The badge says only what an admin has ticked for this tutor.
@@ -67,17 +64,10 @@ export function TutorCard({ sample, tutor, onBook }: TutorCardProps) {
       </div>
 
       <Profile tutor={tutor} sample={sample} onRequest={() => onBook(tutor)} />
-      <div className="mt-auto grid w-full gap-2 pt-5 sm:grid-cols-2">
+      <div className="mt-auto grid w-full gap-2 pt-5">
         {tutor.preview
           ? <a href="#jobs/new" className="rounded-2xl bg-[var(--vz-accent)] px-3 py-2.5 text-sm font-semibold text-[var(--vz-accent-text)] hover:bg-[var(--vz-accent-hover)]">{language === 'ar' ? 'أضف طلباً' : 'Post a request'}</a>
           : <Profile tutor={tutor} sample={sample} booking onRequest={() => onBook(tutor)}/>}
-        {brand.whatsappNumber && <a href={whatsappUrl(inquiry)}
-          target="_blank"
-          rel="noreferrer"
-          className="rounded-2xl border border-[var(--vz-border-strong)] px-3 py-2.5 text-center text-sm font-semibold text-[var(--vz-text)] hover:bg-[var(--vz-surface-2)]"
-        >
-          {t.tutors.whatsapp}
-        </a>}
       </div>
     </article>
   )
