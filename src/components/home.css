@@ -1,0 +1,120 @@
+/* The dashboard home. Colours come from the theme variables only.
+   .bf is repeated where a rule has to win over the older dashboard rules for buttons and text. */
+.bf.dh{display:grid;gap:22px;grid-template-columns:minmax(0,1fr)}
+.dh>*{margin:0;min-width:0}
+.bf.dh .bf-head{margin:14px 0 0}
+.cl-deck:has(>:nth-child(2):last-child)>:last-child{grid-column:1/-1}
+.dh .bf-group>.bf-card:last-child{margin-bottom:0}
+.glass .dh .pack-strip{padding:18px 22px;background:var(--vz-surface);border:1px solid var(--vz-border);border-radius:20px}
+.dh-panel{padding:20px 22px;border:1px solid var(--vz-border);border-radius:20px;background:var(--vz-surface)}
+.dh .dh-none{margin:0;padding:10px 0;color:var(--vz-text-2);font-size:14px}
+.dh-count{display:inline-grid;place-items:center;min-width:26px;height:26px;padding-inline:8px;border-radius:99px;background:var(--vz-surface);color:var(--vz-text);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.dh-count.act{background:var(--vz-pop);color:var(--vz-pop-text)}
+
+/* The next class beside the week */
+.dh-top{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(300px,1fr);gap:22px;align-items:stretch}
+.bf.classes.cl-home{display:grid;margin:0}
+.cl-home>section{display:grid;gap:14px;align-content:start;min-width:0}
+.cl-load{min-height:250px;border-radius:20px;background:var(--vz-surface-2)}
+.cl-deck{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px}
+.bf.cl-home .bf-card{display:flex;flex-direction:column;margin:0;padding:16px 18px;border-width:1px}
+.cl-home .bf-card .bf-line{display:grid;justify-content:stretch;gap:2px}
+.cl-home .bf-card h3{font-size:16px}
+.cl-home .bf-card .bf-when{min-width:0;font-size:14px}
+.cl-home .bf-card .bf-mute{font-size:14px}
+.cl-home .bf-next{margin-top:auto;padding-top:10px;font-size:14.5px}
+.bf.cl-home .cl-late{border-color:var(--vz-pop)}
+.bf.cl-home .bf-card.cl-hero{grid-column:1/-1;min-height:250px;padding:26px 28px;border-color:var(--vz-accent);background:var(--vz-accent);color:var(--vz-accent-text)}
+.bf.bf.cl-home .cl-hero :is(h3,p,.bf-when,.bf-next>span,p[role=alert]){color:var(--vz-accent-text)}
+.bf.cl-home .cl-hero h3{font-size:22px}
+.bf.cl-home .cl-hero :is(.bf-when,.bf-mute,.bf-next){font-size:15.5px}
+.bf.cl-home .cl-count{margin:16px 0 4px;font-size:clamp(26px,3vw,36px);font-weight:760;line-height:1.2;font-variant-numeric:tabular-nums}
+.bf.classes.classes.cl-home .cl-hero .cl-do .bf-btn.quiet{border-color:color-mix(in srgb,var(--vz-accent-text) 55%,transparent);color:var(--vz-accent-text)}
+.bf.classes.classes.cl-home .cl-hero .cl-do .bf-btn.quiet:hover{background:var(--vz-accent-hover)}
+.cl-hero :focus-visible{outline-color:var(--vz-accent-text)}
+.cl-quiet{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:6px;min-height:250px;padding:26px 28px;border-radius:20px;background:var(--vz-highlight-soft)}
+.bf.bf.cl-home .cl-quiet p{color:var(--vz-text)}
+.bf.cl-home .cl-quiet .cl-count{font-size:clamp(22px,2.4vw,28px);margin:4px 0}
+.cl-quiet .bf-btn{margin-top:12px!important}
+
+/* Admin: classes in three lanes */
+.cl-lanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.cl-lane{display:grid;gap:10px;padding:14px;border-radius:20px;background:var(--vz-surface-2)}
+.bf .cl-lane>h3,.bf .dh-column>h3{display:flex;align-items:center;gap:8px;margin:0;font-size:15.5px}
+:is(.cl-lane,.dh-column)>h3>.dh-count{margin-inline-start:auto}
+
+/* The week */
+.dh-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:12px 0 16px}
+.bf.bf .dh-days button{display:grid;justify-items:center;gap:3px;min-height:74px;padding:8px 0;border:0;border-radius:14px;background:transparent;color:var(--vz-text)}
+.bf.bf .dh-days button:hover{background:var(--vz-surface-2)}
+.bf.bf .dh-days button[aria-pressed=true]{background:var(--vz-accent);color:var(--vz-accent-text)}
+.bf.bf .dh-days small{font-size:12px;color:inherit;overflow-wrap:normal}
+.dh-days b{font-size:18px;line-height:1.2;font-variant-numeric:tabular-nums}
+.dh-days i{display:grid;place-items:center;min-width:20px;height:20px;border-radius:99px;font-style:normal;font-size:12px;font-weight:700}
+.dh-days i:not(:empty){background:var(--vz-highlight);color:var(--vz-highlight-text)}
+.bf.bf .dh-day{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 12px;margin:0;font-weight:700;color:var(--vz-text)}
+.dh-day span{font-size:13px;font-weight:500;color:var(--vz-text-2)}
+.dh-agenda{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+.dh-agenda li{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;padding:10px 14px;border-radius:12px;background:var(--vz-highlight-soft)}
+.dh-agenda time{font-weight:750;font-variant-numeric:tabular-nums}
+.dh-agenda :is(b,span){display:block;overflow-wrap:anywhere}
+.dh-agenda b{font-size:14.5px}.dh-agenda span{font-size:13.5px;color:var(--vz-text-2)}
+
+/* Counts that open the page where the work is */
+.bf.bf .dh-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.bf.bf .dh-tiles[data-count="6"]{grid-template-columns:repeat(6,minmax(0,1fr))}
+.bf.bf .dh-tiles a{display:grid;grid-template-columns:auto 1fr;align-content:start;align-items:center;gap:8px 12px;padding:16px;border:1px solid var(--vz-border);border-radius:18px;background:var(--vz-surface);color:var(--vz-text);font-weight:500;text-decoration:none}
+.bf.bf .dh-tiles a:hover{border-color:var(--vz-accent)}
+.desk .dh .dh-tiles a svg{width:40px;height:40px;padding:10px;border-radius:12px;background:var(--vz-surface-2);color:var(--vz-text-2)}
+.desk .dh .dh-tiles a.act svg{background:var(--vz-highlight);color:var(--vz-highlight-text)}
+.dh-tiles b{font-size:26px;font-weight:760;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dh-tiles span{grid-column:1/-1;font-size:14px;line-height:1.4;color:var(--vz-text-2)}
+
+/* Homework by where it stands */
+.dh-homework>.bf-line{margin-bottom:12px}
+.bf.bf .dh-saved{margin:0 0 12px;padding:10px 14px;border-radius:12px;background:var(--vz-highlight-soft);color:var(--vz-text);font-weight:650}
+.dh-board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;align-items:start}
+.dh-board[data-columns="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+.dh-column{padding:14px;border-radius:16px;background:var(--vz-surface-2)}
+.dh-column ul{list-style:none;display:grid;gap:10px;margin:12px 0 0;padding:0}
+.bf.bf .dh-task{display:flex;flex-direction:column;align-items:stretch;gap:6px;width:100%;padding:14px;border:1px solid var(--vz-border);border-radius:14px;background:var(--vz-surface);color:var(--vz-text);font-weight:400;font-size:14px;line-height:1.45;text-align:start}
+.bf.bf .dh-task:hover{border-color:var(--vz-accent)}
+.dh-task-top{display:flex;align-items:flex-start;justify-content:space-between;flex-wrap:wrap;gap:6px 10px}
+.dh-task-top b{font-size:15px;font-weight:720}
+.dh-task-who{font-size:13px;color:var(--vz-text-2)}
+.dh-task-text{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;text-align:start}
+.dh-task-do{font-weight:700;color:var(--vz-accent-2)}
+.dh-chip{padding:2px 10px;border-radius:99px;background:var(--vz-surface-2);font-size:12.5px;font-weight:650}
+.dh-chip.near{background:var(--vz-highlight-soft)}
+.dh-chip.late{background:var(--vz-pop);color:var(--vz-pop-text)}
+.dh-score{font-size:20px;font-weight:760;line-height:1.1;font-variant-numeric:tabular-nums;direction:ltr}
+.desk .dh-score small{font-size:12px;font-weight:500}
+.dh-switch{display:none}
+.dh-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:16px;align-items:start}
+.bf.bf .dh-pair .bf-card{margin:0}
+.bf.bf .dh-pair .bf-price{text-align:start}
+
+@media(max-width:1100px){
+ .bf.bf .dh-tiles[data-count="6"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .dh-board[data-columns="4"]{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:900px){.dh-top,.cl-lanes{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){
+ .bf.dh{gap:18px}
+ .dh-panel{padding:16px}
+ .bf.bf .dh-days small{font-size:11px}
+ .bf.dh .bf-head{gap:4px}
+ .bf.dh .bf-head .bf-btn{width:auto}
+ .bf.bf .dh-tiles,.bf.bf .dh-tiles[data-count="6"]{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .bf.bf .dh-tiles a{padding:14px}
+ .bf.cl-home .bf-card.cl-hero,.cl-quiet{min-height:0;padding:20px}
+ /* One column at a time, chosen with the buttons above it. */
+ .dh-switch{display:flex;gap:6px;margin-bottom:12px}
+ .bf.bf .dh-switch button{flex:1 1 0;flex-direction:column;justify-content:center;gap:0;min-width:0;min-height:58px;padding:6px 4px;border:1px solid var(--vz-border);border-radius:12px;background:var(--vz-surface);color:var(--vz-text);font-size:12.5px;font-weight:600;line-height:1.25;text-align:center}
+ .dh-switch b{font-size:18px;font-variant-numeric:tabular-nums}
+ .bf.bf .dh-switch button[aria-pressed=true]{border-color:var(--vz-accent);background:var(--vz-accent);color:var(--vz-accent-text)}
+ .dh-board,.dh-board[data-columns]{grid-template-columns:minmax(0,1fr)}
+ .dh-column:not(.shown){display:none}
+}
+/* Inside the homework dialog, which is outside the dashboard's own styles. */
+.mq-account .dh-refused{padding:12px 14px;border-radius:12px;background:#fef2f2;color:#991b1b;font-weight:600}
