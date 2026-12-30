@@ -1,8 +1,8 @@
-import {useEffect, useState, type ReactNode} from 'react'
+import {useEffect, useState, type CSSProperties, type ReactNode} from 'react'
 import {createPortal} from 'react-dom'
 import {Check, ExternalLink, FileText, GraduationCap, IdCard, Landmark, Presentation, Upload, Video} from 'lucide-react'
 import {useApp} from '../context/AppContext'
-import {accepts, documentHint, documentName, kinds, position, reasons, required, sendDocument, timeline, uploadProblem, useOnboarding, waitingHours, type Kind, type Onboarding, type TutorDocument} from '../lib/onboarding'
+import {accepts, documentHint, documentName, kinds, openApplication, ownRow, position, reasons, required, sendDocument, timeline, tutorPosition, tutorSteps, uploadProblem, useOnboarding, waitingHours, type Kind, type Onboarding, type Stage, type TutorDocument} from '../lib/onboarding'
 import {useTr} from './BidFlow'
 import {Modal} from './Modal'
 import './onboarding.css'
@@ -21,20 +21,52 @@ function StatePill({document: d, optional}: {document?: TutorDocument; optional:
  return <Pill tone="now">{tr('In review', 'قيد المراجعة')}</Pill>
 }
 
-function Timeline({row}: {row: Onboarding}) {
- const tr = useTr(), now = position(row.stage)
- return <ol className="ob-steps" aria-label={tr('Progress', 'التقدم')}>
-  {timeline(tr).map((name, i) => <li key={name} className={i < now ? 'past' : i === now ? 'now' : ''} aria-current={i === now ? 'step' : undefined}><i aria-hidden="true">{i < now ? <Check/> : i + 1}</i><span>{name}</span></li>)}
+function Timeline({names, now}: {names: string[]; now: number}) {
+ const tr = useTr()
+ return <ol className="ob-steps" style={{'--steps': names.length} as CSSProperties} aria-label={tr('Progress', 'التقدم')}>
+  {names.map((name, i) => <li key={name} className={i < now ? 'past' : i === now ? 'now' : ''} aria-current={i === now ? 'step' : undefined}><i aria-hidden="true">{i < now ? <Check/> : i + 1}</i><span>{name}</span></li>)}
  </ol>
 }
 
+const stageText = (tr: ReturnType<typeof useTr>, stage: Stage, back: boolean) => ({
+ documents: back ? tr('Look at the documents marked “Upload again” and send a new file.', 'راجع المستندات التي تحمل عبارة «أعد الرفع» وأرسل ملفاً جديداً.') : tr('Upload the four required documents. Families do not see you until you are approved.', 'ارفع المستندات الأربعة المطلوبة. لن تراك الأسر قبل الموافقة.'),
+ review: tr('We have your documents. A review usually takes 24 to 48 hours.', 'وصلتنا مستنداتك. تستغرق المراجعة عادة من ٢٤ إلى ٤٨ ساعة.'),
+ demo: tr('Your documents are verified. We will contact you on WhatsApp to set a time for the demo lesson.', 'تم التحقق من مستنداتك. سنتواصل معك عبر واتساب لتحديد موعد الحصة التجريبية.'),
+ approve: tr('You passed the demo lesson. Your approval is next.', 'اجتزت الحصة التجريبية. الخطوة التالية هي الموافقة.'),
+ publish: tr('You are approved. We are preparing your public profile.', 'تمت الموافقة. نجهّز ملفك العام.'),
+ published: tr('Your profile is live and families can book you.', 'ملفك منشور ويمكن للأسر الحجز معك.'),
+})[stage]
+
+/** A tutor with an account and no application yet. */
+function AccountReady() {
+ const tr = useTr()
+ return <section className="ob glass-panel"><h2>{tr('Your account is ready', 'حسابك جاهز')}</h2>
+  <Timeline names={tutorSteps(tr)} now={tutorPosition()}/>
+  <div className="ob-next"><span>{tr('Next: fill in a short form about your teaching, then upload your documents.', 'التالي: املأ نموذجاً قصيراً عن خبرتك، ثم ارفع مستنداتك.')}</span>
+   <button type="button" className="ob-btn is-main" onClick={openApplication}>{tr('Fill in the form', 'املأ النموذج')}</button></div></section>
+}
+
+/** The first thing on a tutor's home page, until the profile is published. */
+export function TutorNextStep({rows}: {rows: Onboarding[]}) {
+ const tr = useTr(), row = ownRow(rows)
+ if (!row) return <AccountReady/>
+ if (row.published) return null
+ const page = '#dashboard/applications'
+ if (row.status === 'rejected') return <section className="ob glass-panel"><h2>{tr('Your application was not accepted', 'لم يُقبل طلبك')}</h2><a className="ob-btn" href="#dashboard/support">{tr('Support', 'الدعم')}</a></section>
+ const upload = row.stage === 'documents'
+ return <section className="ob glass-panel"><h2>{tr('Your way to your first student', 'طريقك إلى أول طالب')}</h2>
+  <Timeline names={tutorSteps(tr)} now={tutorPosition(row.stage)}/>
+  <div className="ob-next"><span>{stageText(tr, row.stage, row.documents.some((d) => d.state === 'returned'))}</span>
+   <a className={'ob-btn' + (upload ? ' is-main' : '')} href={page}>{upload ? tr('Upload your documents', 'ارفع مستنداتك') : tr('See my documents', 'عرض مستنداتي')}</a></div></section>
+}
+
 /** The tutor's own page: where the application stands and one card for each document. */
-export function TutorOnboarding({countries, refresh}: {countries: Record<string, string>; refresh: () => Promise<void>}) {
+export function TutorOnboarding({countries, version, refresh}: {countries: Record<string, string>; version: number; refresh: () => Promise<void>}) {
  const tr = useTr(), {language} = useApp()
- const {rows, failed, reload} = useOnboarding(true)
+ const {rows, failed, reload} = useOnboarding(true, version)
  const [agreed, agree] = useState(false)
  const [sending, send] = useState<{kind: Kind; share: number}>(), [problem, tell] = useState<{kind: Kind; text: string}>()
- const row = rows?.find((r) => r.published) || rows?.find((r) => r.status !== 'rejected') || rows?.[0]
+ const row = ownRow(rows)
  // The team decides while the page is open.
  useEffect(() => {
   const timer = setInterval(() => { if (!document.hidden) void reload() }, 30000)
@@ -44,7 +76,7 @@ export function TutorOnboarding({countries, refresh}: {countries: Record<string,
  if (!rows) return failed
   ? <section className="ob glass-panel"><p role="alert">{tr('Your verification could not be loaded.', 'تعذر تحميل حالة التحقق.')}</p><button type="button" className="ob-btn" onClick={() => void reload()}>{tr('Try again', 'حاول مجدداً')}</button></section>
   : <section className="ob glass-panel ob-loading" role="status"><span className="sr-only">{tr('Loading…', 'جارٍ التحميل…')}</span><i/><i/><i/></section>
- if (!row) return <section className="ob glass-panel"><h2>{tr('Apply to teach first', 'قدّم طلب التدريس أولاً')}</h2><p>{tr('Tell us your subjects and experience. Then upload your documents here.', 'أخبرنا بموادك وخبرتك، ثم ارفع مستنداتك هنا.')}</p><a className="ob-btn is-main" href="#apply">{tr('Apply now', 'قدّم الآن')}</a></section>
+ if (!row) return <AccountReady/>
  // A profile published before documents existed has nothing to do here.
  if (row.published && !row.documents.length) return null
  if (row.status === 'rejected') return <section className="ob glass-panel"><h2>{tr('Your application was not accepted', 'لم يُقبل طلبك')}</h2><p>{tr('Contact support if you have a question about it.', 'تواصل مع الدعم إن كان لديك سؤال.')}</p><a className="ob-btn" href="#dashboard/support">{tr('Support', 'الدعم')}</a></section>
@@ -54,14 +86,7 @@ export function TutorOnboarding({countries, refresh}: {countries: Record<string,
  const back = row.documents.some((d) => d.state === 'returned')
  const consentNeeded = !row.documents.length && !agreed
  const number = (n: number) => n.toLocaleString(language === 'ar' ? 'ar-EG' : 'en-GB')
- const text = {
-  documents: back ? tr('Look at the documents marked “Upload again” and send a new file.', 'راجع المستندات التي تحمل عبارة «أعد الرفع» وأرسل ملفاً جديداً.') : tr('Upload the four required documents. Families do not see you until you are approved.', 'ارفع المستندات الأربعة المطلوبة. لن تراك الأسر قبل الموافقة.'),
-  review: tr('We have your documents. A review usually takes 24 to 48 hours.', 'وصلتنا مستنداتك. تستغرق المراجعة عادة من ٢٤ إلى ٤٨ ساعة.'),
-  demo: tr('Your documents are verified. We will contact you on WhatsApp to set a time for the demo lesson.', 'تم التحقق من مستنداتك. سنتواصل معك عبر واتساب لتحديد موعد الحصة التجريبية.'),
-  approve: tr('You passed the demo lesson. Your approval is next.', 'اجتزت الحصة التجريبية. الخطوة التالية هي الموافقة.'),
-  publish: tr('You are approved. We are preparing your public profile.', 'تمت الموافقة. نجهّز ملفك العام.'),
-  published: tr('Your profile is live and families can book you.', 'ملفك منشور ويمكن للأسر الحجز معك.'),
- }[row.stage]
+ const text = stageText(tr, row.stage, back)
 
  async function upload(kind: Kind, file: File) {
   tell(undefined); send({kind, share: 0})
@@ -76,8 +101,8 @@ export function TutorOnboarding({countries, refresh}: {countries: Record<string,
 
  return <section className="ob glass-panel">
   <div className="ob-line"><h2>{tr('Your verification', 'التحقق من حسابك')}</h2>
-   {row.stage === 'documents' ? <Pill tone={back ? 'act' : 'now'}>{back ? tr('Action needed', 'مطلوب إجراء') : tr(`${ready} of 4 uploaded`, `${number(ready)} من ٤`)}</Pill> : <Pill tone={row.stage === 'published' ? 'done' : 'now'}>{timeline(tr)[Math.min(5, position(row.stage))]}</Pill>}</div>
-  <Timeline row={row}/>
+   {row.stage === 'documents' ? <Pill tone={back ? 'act' : 'now'}>{back ? tr('Action needed', 'مطلوب إجراء') : tr(`${ready} of 4 uploaded`, `${number(ready)} من ٤`)}</Pill> : <Pill tone={row.stage === 'published' ? 'done' : 'now'}>{tutorSteps(tr)[Math.min(4, tutorPosition(row.stage))]}</Pill>}</div>
+  <Timeline names={tutorSteps(tr)} now={tutorPosition(row.stage)}/>
   <p role="status" className="ob-lead">{text}</p>
   {row.stage === 'documents' && !row.documents.length && <label className="ob-consent"><input type="checkbox" checked={agreed} onChange={(e) => agree(e.target.checked)}/><span>{tr('I agree that these documents are used only to verify me as a tutor. Only our admin team can open them, and families never see them.', 'أوافق على استخدام هذه المستندات للتحقق من حسابي كمعلم فقط. لا يفتحها إلا فريق الإدارة، ولا تراها الأسر أبداً.')}</span></label>}
   <div className="ob-cards">{kinds.map((kind) => {
@@ -132,7 +157,7 @@ export function AdminOnboarding({row, name, refresh}: {row: Onboarding; name: st
 
  return <div className="ob ob-admin glass-card">
   <div className="ob-line"><b>{tr('Verification', 'التحقق')}</b><Pill tone={hours >= 48 ? 'act' : row.stage === 'published' ? 'done' : 'now'}>{label}</Pill></div>
-  <Timeline row={row}/>
+  <Timeline names={timeline(tr)} now={position(row.stage)}/>
   {row.documents.length > 0 && <ul className="ob-list">{kinds.flatMap((k) => row.documents.filter((d) => d.kind === k)).map((d) => <li key={d.id}>
    <div className="ob-line"><b>{documentName(d.kind, tr)}</b><StatePill document={d} optional={false}/></div>
    <p className="ob-file"><FileText aria-hidden="true"/><bdi>{d.label}</bdi><span><bdi dir="ltr">{d.size < 1048576 ? Math.ceil(d.size / 1024) + ' KB' : (d.size / 1048576).toFixed(1) + ' MB'}</bdi> · {time(d.created_at)}</span></p>

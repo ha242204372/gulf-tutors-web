@@ -50,6 +50,13 @@ export const reasons = (tr: Tr): Record<string, string> => ({
 export const timeline = (tr: Tr) => [tr('Applied', 'تم التقديم'), tr('Documents submitted', 'إرسال المستندات'), tr('Under review', 'قيد المراجعة'), tr('Demo lesson', 'الحصة التجريبية'), tr('Approved', 'مقبول'), tr('Published', 'منشور')]
 /** The step that is happening now. Six means all are done. */
 export const position = (stage: Stage) => ({documents: 1, review: 2, demo: 3, approve: 4, publish: 5, published: 6})[stage]
+/** What the tutor reads. It starts with the account and leaves out the steps that only our team works with. */
+export const tutorSteps = (tr: Tr) => [tr('Account created', 'تم إنشاء الحساب'), tr('Documents', 'المستندات'), tr('Admin review', 'مراجعة الإدارة'), tr('Demo lesson', 'الحصة التجريبية'), tr('Published', 'منشور')]
+export const tutorPosition = (stage?: Stage) => ({documents: 1, review: 2, demo: 3, approve: 4, publish: 4, published: 5})[stage || 'documents']
+/** The application a tutor's pages are about. */
+export const ownRow = (rows?: Onboarding[]) => rows?.find((r) => r.published) || rows?.find((r) => r.status !== 'rejected') || rows?.[0]
+export const openApplication = () => window.dispatchEvent(new Event('apply-open'))
+
 /** Hours since the last required document arrived. */
 export const waitingHours = (row: Onboarding) => Math.floor((Date.now() - Math.max(...row.documents.filter((d) => d.kind !== 'video').map((d) => Date.parse(d.created_at)))) / 3600000)
 

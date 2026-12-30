@@ -54,6 +54,12 @@ export default function App() {
   const [assessmentOpen, setAssessmentOpen] = useState(false)
   const [applyOpen, setApplyOpen] = useState(false)
   const [selectedTutor, setSelectedTutor] = useState<Tutor | null>(null)
+  // A signed-in tutor opens the form from the dashboard.
+  useEffect(() => {
+    const start = () => setApplyOpen(true)
+    window.addEventListener('apply-open', start)
+    return () => window.removeEventListener('apply-open', start)
+  }, [])
 
   const name = brand.name[language]
   const screen = auth ? (ar ? 'الحساب' : 'Account') : desk ? (ar ? 'لوحة التحكم' : 'Dashboard') : jobs ? (ar ? 'الطلبات والعروض' : 'Requests and bids') : view === 'missing' ? (ar ? 'الصفحة غير موجودة' : 'Page not found') : ''
@@ -101,8 +107,8 @@ export default function App() {
           setSelectedTutor(null)
         }}
       />
-      <TutorApplyModal open={applyOpen} onClose={() => setApplyOpen(false)} />
       </>}
+      <TutorApplyModal open={applyOpen} onClose={() => setApplyOpen(false)} />
     </div>
   )
 }
