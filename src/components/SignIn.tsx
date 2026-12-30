@@ -68,7 +68,7 @@ export function SignIn({view, hash, expired, done}: Props) {
   event.preventDefault()
   const form = new FormData(event.currentTarget)
   const password = String(form.get('password') || '')
-  const contact = view === 'signup' && role === 'parent' ? {name: String(form.get('name') || '').trim(), whatsapp: joinPhone(String(form.get('code')), String(form.get('phone')))} : {}
+  const contact = view === 'signup' ? {name: String(form.get('name') || '').trim(), whatsapp: joinPhone(String(form.get('code')), String(form.get('phone')))} : {}
   if (contact.whatsapp === '') {
    refuse(t('Check the WhatsApp number. Example: 50 123 4567', 'تحقق من رقم واتساب. مثال: \u206650 123 4567\u2069'))
    document.getElementById('vz-phone')?.focus()
@@ -143,7 +143,7 @@ export function SignIn({view, hash, expired, done}: Props) {
        ))}
       </fieldset>
      )}
-     {view === 'signup' && role === 'parent' && (
+     {view === 'signup' && (
       <div className="si-field si-extra">
        <label htmlFor="si-name">{t('Your name', 'اسمك')}</label>
        <div className="si-box"><UserRound aria-hidden="true" /><input id="si-name" name="name" autoComplete="name" maxLength={48} required pattern=".*\S.*" placeholder=" " /><Check className="si-valid" aria-hidden="true" /></div>
@@ -155,7 +155,7 @@ export function SignIn({view, hash, expired, done}: Props) {
        <div className="si-box"><Mail aria-hidden="true" /><input id="si-email" type="email" name="email" dir="ltr" autoComplete="email" inputMode="email" maxLength={254} required pattern="\S+@\S+\.\S+" placeholder=" " value={email} onChange={(event) => setEmail(event.target.value)} /><Check className="si-valid" aria-hidden="true" /></div>
       </div>
      )}
-     {view === 'signup' && role === 'parent' && <PhoneField className="si-field si-extra" required label={t('WhatsApp number', 'رقم واتساب')} hint={t('Only our team sees it. Tutors do not.', 'يراه فريقنا فقط، ولا يراه المعلمون.')} />}
+     {view === 'signup' && <PhoneField className="si-field si-extra" required label={t('WhatsApp number', 'رقم واتساب')} hint={role === 'tutor' ? t('Only our team sees it. Families do not.', 'يراه فريقنا فقط، ولا تراه الأسر.') : t('Only our team sees it. Tutors do not.', 'يراه فريقنا فقط، ولا يراه المعلمون.')} />}
      {view !== 'forgot' && <PasswordField key={view} fresh={view !== 'signin'} label={view === 'reset' ? t('New password', 'كلمة مرور جديدة') : t('Password', 'كلمة المرور')} />}
      {view === 'signin' && <a className="si-forgot" href="#forgot">{t('Forgot password?', 'نسيت كلمة المرور؟')}</a>}
      {error && <p className="si-error" role="alert" key={refusals}>{error}</p>}

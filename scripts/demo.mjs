@@ -5,6 +5,7 @@ import {readFileSync,readdirSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import pg from 'pg'
 import {requireDatabaseUrl} from './load-env.mjs'
+import {vet} from './tutor-docs.mjs'
 const u=new URL(requireDatabaseUrl())
 assert(['localhost','127.0.0.1'].includes(u.hostname))
 const schema='demo_'+randomUUID().replaceAll('-','')
@@ -65,7 +66,7 @@ await call('market',{...choice,action:'book'},409)
 assert.equal((await call('workspace')).bookings.length,2)
 assert.equal((await call('market')).requests[0].state,'matched')
 
-cookie=admin
+await vet(call,who=>{cookie=who},{tutor,admin,application:app})
 await call('calendar',{action:'publish',checked:true,id:app,bio:'Exam preparation and practice',languages:roster[0].languages,grades:['g9-10'],sar:720,aed:705})
 
 let slug=(await call('tutors')).tutors[0].slug
@@ -262,6 +263,7 @@ for(const [i,t] of roster.entries()){
  if(i===7)continue
  cookie=admin
  await call('review',{kind:'application',id,previous:'pending',status:'accepted'})
+ await vet(call,who=>{cookie=who},{tutor:teachers[i],admin,application:id})
  await call('calendar',{action:'publish',id,checked:true,bio:'Demo profile. I use short diagnostic tasks and weekly practice to track progress.',languages:t.languages,grades:i===6?['adult','g9-10']:['g9-10','g11-12'],sar:t.sar,aed:t.sar-15})
 }
 const future=h=>new Date((Math.ceil(Date.now()/3600000)+h)*3600000)

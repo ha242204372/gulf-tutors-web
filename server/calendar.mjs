@@ -1,6 +1,7 @@
 import {settlement,change} from './settlement.mjs'
 import {subjects} from './market.mjs'
 import {demoFilter} from './demo.mjs'
+import {mayPublish} from './onboarding.mjs'
 import {WAIT_MINUTES} from './classes.mjs'
 const valid=(ok,code=403)=>{if(!ok)throw Object.assign(Error(),{status:code})}
 const paragraph=v=>typeof v==='string' && v.trim().length>=5 && v.length<=600 && !/@|https?:|wa\.me|(?:\p{N}[\s().+-]*){7}/iu.test(v)
@@ -165,6 +166,7 @@ export function calendar(app,db){
     valid(u.role==='admin')
     const a=await one("SELECT * FROM tutor_applications WHERE id=$1 AND status='accepted' AND account_id IS NOT NULL FOR UPDATE",[b.id])
     valid(a&&b.checked===true)
+    if(!await mayPublish(one,a))throw Object.assign(Error(),{status:409,reason:'documents'})
     valid(paragraph(b.bio)&&[b.sar,b.aed].every(v=>Number.isInteger(v)&&v>0&&v<=30000)&&typeof b.languages==='string'&&b.languages.trim()&&b.languages.length<100,400)
     valid(Array.isArray(b.grades)&&b.grades.length&&b.grades.every(g=>['g6-8','g9-10','g11-12','university','adult'].includes(g)),400)
     const profile=await one(`INSERT INTO tutors(slug,application_id,teacher_account,full_name,origin_country,gender,languages,bio_en,years_experience,monthly_price_sar,monthly_price_aed,grades,is_verified)

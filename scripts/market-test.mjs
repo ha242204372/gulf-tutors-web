@@ -4,6 +4,7 @@ import {readFileSync,readdirSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import pg from 'pg'
 import {requireDatabaseUrl} from './load-env.mjs'
+import {PNG,REQUIRED,sendFile,vet} from './tutor-docs.mjs'
 const u=new URL(requireDatabaseUrl())
 assert(['localhost','127.0.0.1'].includes(u.hostname))
 const schema='qa_'+randomUUID().replaceAll('-','')
@@ -24,6 +25,7 @@ if(r.headers.has('set-cookie'))cookie=r.headers.get('set-cookie').split(';')[0]
 assert.equal(r.status,status,route+' '+body?.action+' '+r.status)
 return r.headers.get('content-type')?.includes('application/json') ? r.json() : r.text()
 }
+const as=who=>{cookie=who}
 const password=randomUUID()
 const register=async(role,name)=>{cookie='';await call('account',{email:name+'@example.invalid',role,password,action:'register'});return cookie}
 const parent=await register('parent','parent')
@@ -291,7 +293,7 @@ console.log('PASS proposal credit and milestone approvals')
 assert.equal((await call('workspace')).bookings.length,2)
 assert.equal((await call('market')).requests[0].state,'matched')
 
-cookie=admin
+await vet(call,as,{tutor,admin,application:app})
 await call('calendar',{action:'publish',checked:true,id:app,video:'teacher.mp4',bio:'Exam preparation and practice',languages:'Arabic, English',grades:['g9-10'],sar:800,aed:790})
 assert.equal((await call('tutors')).tutors[0].intro_file,'teacher.mp4')
 let slug=(await call('tutors')).tutors[0].slug
@@ -721,8 +723,96 @@ await call('whatsapp',{optIn:false})
 const second=await register('tutor','alternate')
 const secondApp=(await call('tutor-applications',{full_name:'Backup',email:'alternate@example.invalid',whatsapp:'0000000000',country:'Egypt',gender:'female',curricula:['igcse'],subjects:['maths'],years_experience:6,qualifications:'Test',demo_availability:'weekdays'},201)).application.id
 cookie=admin
-await call('review',{kind:'application',id:secondApp,previous:'pending',status:'accepted'})
-await call('calendar',{action:'publish',checked:true,id:secondApp,bio:'Exam preparation and practice',languages:'English',grades:['g9-10'],sar:800,aed:790})
+{
+ // Documents, demo lesson and the publish gate, step by step.
+ const row=async()=>(await call('tutor-onboarding')).rows.find(r=>r.id===secondApp)
+ const profile={action:'publish',checked:true,id:secondApp,bio:'Exam preparation and practice',languages:'English',grades:['g9-10'],sar:800,aed:790}
+ const start=(more,status=200)=>call('tutor-documents',{action:'start',application:secondApp,kind:'identity',mime:'image/png',size:PNG.length,label:'id.png',consent:true,...more},status)
+ const review=(id,state,more={},status=200)=>call('tutor-onboarding',{action:'review',id,state,...more},status)
+ const told=async kind=>(await call('alerts')).items.filter(a=>a.kind===kind).length
+ const family=await register('parent','visitor')
+ cookie=second
+ assert.deepEqual([(await row()).stage,(await row()).documents],['documents',[]])
+ // Type, size and consent.
+ for(const wrong of [{mime:'text/html'},{mime:'image/svg+xml'},{mime:'video/mp4'},{kind:'video'},{mime:'constructor'}])await start(wrong,415)
+ for(const wrong of [{kind:'selfie'},{size:0},{size:1.5},{size:'9'},{consent:false},{consent:undefined},{application:'x'}])await start(wrong,400)
+ await start({size:8*1048576+1},413);await start({kind:'video',mime:'video/mp4',size:40*1048576+1},413)
+ // Accepted by its name, refused by its content.
+ for(const [mime,text] of [['image/png','<script>alert(1)</script>'],['application/pdf','MZ program'],['image/jpeg','GIF89a']]){
+  const bytes=Buffer.from(text),{id}=await start({mime,size:bytes.length})
+  await call('tutor-documents',{action:'chunk',id,index:0,data:bytes.toString('base64')},415)
+ }
+ {const {id}=await start({});await call('tutor-documents',{action:'chunk',id,index:1,data:PNG.toString('base64')},409)
+  await call('tutor-documents',{action:'chunk',id,index:0,data:Buffer.alloc(PNG.length+1).toString('base64')},413)}
+ assert.deepEqual((await row()).documents,[])
+ // Another tutor, a parent and a visitor can neither send nor see anything here.
+ cookie=tutor;await start({},403);assert(!await row())
+ cookie=family;await start({},403);await call('tutor-onboarding',undefined,403)
+ cookie='';await start({},401);await call('tutor-onboarding',undefined,401)
+ cookie=second
+ const big=Buffer.concat([Buffer.from('%PDF-1.7\n'),Buffer.alloc(2500000,7)])
+ const first=await sendFile(call,secondApp,'identity',{mime:'application/pdf',bytes:big,label:'<b>id</b>.pdf'})
+ assert.deepEqual((({label,size,state})=>[label,size,state])((await row()).documents[0]),['bidb.pdf',big.length,'submitted'])
+ // The file itself: only an admin opens it, and that is recorded before it is sent.
+ for(const [who,status] of [[second,403],[tutor,403],[family,403],['',401]]){cookie=who;await call('tutor-documents/'+first,undefined,status);await call('tutor-onboarding/'+secondApp+'/log',undefined,status);await review(first,'verified',{},status);await call('tutor-onboarding',{action:'demo',id:secondApp},status);await call('media/'+first,undefined,404)}
+ const events=async()=>(await c.query('SELECT kind,event FROM tutor_document_log WHERE application_id=$1 ORDER BY id',[secondApp])).rows.map(r=>r.kind+' '+r.event)
+ assert.deepEqual(await events(),['identity uploaded'])
+ const open=(headers={})=>fetch('http://127.0.0.1:4087/api/tutor-documents/'+first,{headers:{cookie:admin,...headers}})
+ const whole=await open()
+ assert.deepEqual([whole.status,whole.headers.get('content-type'),whole.headers.get('cache-control'),whole.headers.get('x-content-type-options')],[200,'application/pdf','private, no-store','nosniff'])
+ assert(Buffer.from(await whole.arrayBuffer()).equals(big))
+ const piece=await open({range:'bytes=5-7'})
+ assert.deepEqual([piece.status,piece.headers.get('content-range'),await piece.text()],[206,`bytes 5-7/${big.length}`,'1.7'])
+ assert.equal((await open({range:'bytes='+big.length+'-'})).status,416)
+ assert.deepEqual(await events(),['identity uploaded','identity viewed'])
+ cookie=admin;await call('tutor-documents/'+randomUUID(),undefined,404);await call('tutor-documents/x',undefined,404)
+ assert((await call('tutor-onboarding/'+secondApp+'/log')).rows.length===2)
+ // Status changes.
+ await call('tutor-onboarding',{action:'demo',id:secondApp},409)
+ await review(first,'returned',{},400);await review(first,'returned',{reason:'other'},400);await review(first,'returned',{reason:'ugly'},400)
+ await review(first,'returned',{reason:'blurry',note:'Bottom corner'})
+ cookie=second
+ assert.deepEqual((({status,stage,documents:[d]})=>[status,stage,d.state,d.reason,d.note])(await row()),['reviewing','documents','returned','blurry','Bottom corner'])
+ assert.equal(await told('documentReturned'),1)
+ const ids=[]
+ for(const kind of REQUIRED){assert.equal((await row()).stage,'documents');ids.push(await sendFile(call,secondApp,kind))}
+ assert.equal((await row()).stage,'review')
+ cookie=admin
+ assert.equal((await call('alerts')).items.filter(a=>a.kind==='documents'&&a.ref===ids[3]).length,1)
+ // The old file is gone, and a decision on it cannot land on the new one.
+ await review(first,'verified',{},409);await call('tutor-documents/'+first,undefined,404)
+ for(const id of ids.slice(0,3))await review(id,'verified')
+ await review(ids[0],'verified',{},409)
+ assert.equal((await row()).stage,'review')
+ await call('tutor-onboarding',{action:'demo',id:secondApp},409)
+ // Accepting by hand does not open the gate.
+ await call('review',{kind:'application',id:secondApp,previous:'reviewing',status:'accepted'})
+ await call('tutor-checks',{application:secondApp,kinds:['identity','degree','demo']})
+ await call('calendar',profile,409)
+ await call('tutor-checks',{application:secondApp,kinds:['identity','degree']})
+ await review(ids[3],'verified')
+ assert.equal((await row()).stage,'demo');await call('calendar',profile,409)
+ assert(!(await call('tutors')).tutors.some(t=>t.full_name==='Backup'))
+ cookie=second;assert.equal(await told('documentsVerified'),1);await start({},409)
+ cookie=admin;await call('tutor-onboarding',{action:'demo',id:secondApp})
+ assert.equal((await row()).stage,'publish');await call('tutor-onboarding',{action:'demo',id:secondApp},409)
+ await call('calendar',profile);assert.equal((await row()).stage,'published')
+ // A published profile keeps its flow: it can be published again without the documents.
+ await review(ids[1],'returned',{reason:'expired'})
+ assert.deepEqual((await c.query('SELECT kind FROM tutor_checks WHERE application_id=$1 ORDER BY kind',[secondApp])).rows.map(r=>r.kind),['demo','identity'])
+ await call('calendar',profile)
+ await review(ids[1],'verified')
+ cookie=second;assert.equal(await told('tutorApproved'),1)
+ const video=Buffer.concat([Buffer.from('00000018','hex'),Buffer.from('ftypmp42'),Buffer.alloc(3000000)])
+ await sendFile(call,secondApp,'video',{mime:'video/mp4',bytes:video,label:'hello.mp4'})
+ assert.equal((await row()).stage,'published')
+ // Nothing about the documents reaches the public list or the tutor's own workspace.
+ const seen=JSON.stringify([await call('tutors'),await call('workspace')])
+ for(const id of ids)assert(!seen.includes(id))
+ await c.query('DELETE FROM tutor_checks WHERE application_id=$1',[secondApp])
+ cookie=admin
+ console.log('PASS tutor documents: type, size, consent, private access, access log, status changes and publish gate')
+}
 {
  // An application sent without signing in: an admin connects the tutor account with the same email, then can publish it.
  const form={full_name:'Late',email:' Late@Example.invalid',whatsapp:'0000000000',country:'Egypt',gender:'male',curricula:['igcse'],subjects:['maths'],years_experience:3,qualifications:'Test',demo_availability:'weekdays'}
@@ -751,6 +841,8 @@ await call('calendar',{action:'publish',checked:true,id:secondApp,bio:'Exam prep
  await call('tutor-link',{application:'x'},400)
  await call('tutor-link',{application:sent.id})
  await call('tutor-link',{application:sent.id},409)
+ await call('calendar',{...profile,id:sent.id},409)
+ await vet(call,as,{tutor:late,admin,application:sent.id})
  await call('calendar',{...profile,id:sent.id})
  assert.equal((await seen()).login,null)
  cookie=late
