@@ -64,11 +64,9 @@ export function TutorCard({ sample, tutor, onBook }: TutorCardProps) {
         ) : null}
       </div>
 
-      <Profile tutor={tutor} sample={sample} onRequest={() => onBook(tutor)} />
+      <Profile tutor={tutor} sample={sample} onRequest={(wanted) => onBook({ ...tutor, wanted })} />
       <div className="mt-auto grid w-full gap-2 pt-5 sm:grid-cols-2">
-        {tutor.preview
-          ? <a href="#jobs/new" className="rounded-2xl bg-[var(--vz-accent)] px-3 py-2.5 text-sm font-semibold text-[var(--vz-accent-text)] hover:bg-[var(--vz-accent-hover)]">{language === 'ar' ? 'أضف طلباً' : 'Post a request'}</a>
-          : <Profile tutor={tutor} sample={sample} booking onRequest={() => onBook(tutor)}/>}
+        <Profile tutor={tutor} sample={sample} booking onRequest={(wanted) => onBook({ ...tutor, wanted })}/>
         {brand.whatsappNumber && <a href={whatsappUrl(inquiry)}
           target="_blank"
           rel="noreferrer"

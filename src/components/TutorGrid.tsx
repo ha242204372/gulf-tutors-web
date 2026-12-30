@@ -76,7 +76,7 @@ export function TutorGrid({ onBook }: TutorGridProps) {
           <a href="#jobs/new" className="mt-5 inline-flex min-h-11 items-center rounded-xl bg-[var(--vz-pop)] px-5 font-semibold text-[var(--vz-pop-text)] hover:bg-[var(--vz-pop-hover)]">{ar ? 'أضف طلباً' : 'Post a request'}</a>
         </div>
       )}
-      {samples&&<p className="mt-8 leading-7 text-[var(--vz-text-2)]">{ar?'الملفات أدناه أمثلة ولا يمكن حجزها.':'The profiles below are samples and cannot be booked.'}</p>}
+      {samples&&<p className="mt-8 leading-7 text-[var(--vz-text-2)]">{ar?'الملفات أدناه أمثلة. اختر موعداً في أي منها وسنبحث لك عن معلم حقيقي.':'The profiles below are samples. Pick a time on any of them and we will look for a real tutor for you.'}</p>}
       {parent&&published.length>0&&<div className="mt-4"><button className="min-h-11 rounded-xl bg-[var(--vz-accent)] px-5 py-2 text-[var(--vz-accent-text)]" aria-pressed={only} onClick={()=>filter(!only)}>{only?(ar?'جميع المعلمين':'Show all tutors'):(ar?'المفضلة':'♥ Favourites')+' · '+matches.filter(m=>m.saved).length}</button><p role="status">{notice}</p></div>}
       {state === 'loading' ? (
         <p role="status" className="mt-10 text-[var(--vz-text-2)]">{ar ? 'جارٍ تحميل المعلمين…' : 'Loading tutors…'}</p>

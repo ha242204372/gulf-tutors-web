@@ -29,6 +29,8 @@ export type Tutor = {
   sample?:boolean
   /** Shown only while no tutor is published. It is not on the server, so it has no page, calendar or booking. */
   preview?:boolean
+  /** The time a visitor picked on a sample calendar. It goes into the assessment request. */
+  wanted?:string
   experience?:number
   id: string
   name: { en: string; ar: string }
