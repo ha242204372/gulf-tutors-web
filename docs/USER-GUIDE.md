@@ -1,6 +1,6 @@
 # TutorsHubs user guide
 
-> The pictures below show an earlier colour theme. The steps and button names are the same. For the current screens, see the [test guide](TEST-GUIDE.md).
+> Most pictures below show an earlier colour theme. The steps and button names are the same. For the current screens, see the [test guide](TEST-GUIDE.md).
 
 This guide follows one family through the whole system, from the first visit to the day the tutor is paid. Every step has a screenshot and says who does it.
 
@@ -18,7 +18,7 @@ Tasks that are not part of this story, such as live courses, refunds, user accou
 
 ```mermaid
 flowchart TD
-  A["Stages 1-2: tutor is approved and opens times"] --> C["Stages 3-4: parent signs up, adds a student, posts a request"]
+  A["Stages 1-2: tutor sends documents, is published and opens times"] --> C["Stages 3-4: parent signs up, adds a student, posts a request"]
   C --> D["Stage 5: admin publishes the request"]
   D --> E["Stage 6: tutors send bids"]
   E --> F["Stages 7-8: parent compares, interviews and chooses"]
@@ -33,7 +33,7 @@ flowchart TD
 
 | Stage | Who | Where |
 |---|---|---|
-| [1. The tutor joins](#1-the-tutor-joins) | Tutor, admin | Tutor application, **Tutors** |
+| [1. The tutor joins](#1-the-tutor-joins) | Tutor, admin | Tutor application, **My application**, **Tutors** |
 | [2. The tutor opens times](#2-the-tutor-opens-times) | Tutor | **My times** |
 | [3. The parent joins](#3-the-parent-joins) | Parent | Sign up, **Students** |
 | [4. The parent posts a request](#4-the-parent-posts-a-request) | Parent | **My requests** |
@@ -81,25 +81,72 @@ Fill in contact, country, experience, curricula, subjects, qualifications and th
 
 <img src="user-guide/images/tutor-apply.webp" alt="Tutor application form" width="480">
 
-Until the team decides, the home page says so. Bidding is closed until then.
+**Tutor: send the documents**
 
-<img src="user-guide/images/tutor-waiting.webp" alt="Tutor home page while the application is reviewed" width="800">
+After the form, select **Upload your documents**. The same page is on the home page under **Continue**, and in the menu under **More**, **My application**.
 
-**Admin: approve the tutor**
+<img src="test-guide/images/doc-upload.webp" alt="Upload page with the timeline and five document cards" width="800">
 
-The home page lists what is waiting.
+1. Tick the consent box. The documents are used only to verify the tutor. Only admins can open them, and families never see them.
+2. Upload the four required documents, and the video if you like:
+
+| Document | Needed | File |
+|---|---|---|
+| ID or passport | Yes | PDF, JPEG or PNG, up to 8 MB |
+| Degree, with the same name as the ID | Yes | PDF, JPEG or PNG, up to 8 MB |
+| Proof of teaching: experience letter, contract or certificate | Yes | PDF, JPEG or PNG, up to 8 MB |
+| Bank letter with IBAN | Yes | PDF, JPEG or PNG, up to 8 MB |
+| Intro video, up to 2 minutes | Optional | MP4 or WebM, up to 40 MB |
+
+The bank letter is only for this check. To be paid, the tutor adds bank details under **Earnings** later (stage 15).
+
+The timeline at the top always shows where the application stands:
+
+| Step | What it means for the tutor |
+|---|---|
+| Applied | The form has arrived. |
+| Documents submitted | The four documents are needed now. |
+| Under review | We have them. A review usually takes 24 to 48 hours. |
+| Demo lesson | The documents are verified. The team agrees a time on WhatsApp. |
+| Approved | The demo lesson was passed. The tutor can bid on requests. |
+| Published | Families can see and book the tutor. |
+
+**Admin: check the documents**
+
+The admin gets a notification when all four documents have arrived. The home page also lists what is waiting.
 
 <img src="user-guide/images/admin-home.webp" alt="Admin home page" width="800">
 
-1. Open **Tutors**, check the application and change its status to **accepted**.
+1. Open **Tutors** and select **Open** on each document. Every opening is written to the **Access log** with the admin's name.
+2. Select **Mark as verified** if the document is right.
+3. If not, select **Send back**, choose the reason and add a note. For the reason **Other**, the note is required.
 
-   <img src="user-guide/images/admin-applications.webp" alt="Tutor applications with the status list" width="800">
+<img src="test-guide/images/doc-review.webp" alt="Admin sends a degree back with a reason" width="800">
 
-2. Open **Publish verified profile** under the accepted application. Fill in the public text, languages, monthly fee and grades. Tick the last box only after identity, qualifications, the demo lesson and the tutor's consent have been checked. Then publish.
+**Tutor: replace a document that was sent back**
+
+The tutor gets a notification. The card shows the reason and the note. Select **Replace file**. Documents that are already verified stay as they are.
+
+<img src="test-guide/images/doc-sent-back.webp" alt="Tutor sees the reason on the degree card" width="800">
+
+**Admin: record the demo lesson**
+
+When all four documents are verified, hold the demo lesson with the tutor. Then select **Demo lesson passed**. This also changes the application to **accepted**.
+
+<img src="test-guide/images/doc-demo.webp" alt="Demo lesson passed button" width="800">
+
+**Admin: publish the profile**
+
+1. Open **Tutor checks**. Identity, qualifications and demo lesson are already ticked. Tick **Live teaching check** once it is done, then select **Save checks**. Families see these ticks.
+2. Open **Publish verified profile**. Fill in the public text, languages, monthly fee and grades. Tick the last box only if everything it names is true. Then publish.
 
    <img src="user-guide/images/admin-publish-profile.webp" alt="Publish verified profile form" width="800">
 
-Parents can see the tutor only after **both** steps.
+**Publish verified profile** appears only when the four documents are verified **and** the demo lesson is recorded. Changing the status to **accepted** by hand does not open it. Families see only published tutors.
+
+<img src="test-guide/images/doc-published.webp" alt="Timeline with all six steps done" width="800">
+
+The rules in detail are in [Tutor onboarding](TUTOR-ONBOARDING.md).
 
 ## 2. The tutor opens times
 
