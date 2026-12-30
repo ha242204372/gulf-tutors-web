@@ -22,7 +22,7 @@ export function TutorFinder() {
       className="card-shadow rounded-3xl border border-[var(--vz-border)] bg-[var(--vz-surface)] p-4 pb-6 sm:p-6"
       onSubmit={(event) => {
         event.preventDefault()
-        document.getElementById('tutors')?.scrollIntoView({ behavior: 'smooth' })
+        document.getElementById('tutors')?.scrollIntoView()
       }}
     >
       <div className="mb-4 flex items-center justify-between gap-3 pe-14 sm:pe-0">

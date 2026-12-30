@@ -5,7 +5,7 @@ import {WeeklyExample} from './WeeklyReport'
 /** The weekly report as the main proof: what is in it, next to an example of the real screen. */
 export function ReportProof({onBook}: {onBook: () => void}) {
  const {t} = useApp()
- return <section id="report" className="scroll-mt-20 bg-[var(--vz-highlight-soft)] py-16">
+ return <section data-reveal id="report" className="scroll-mt-20 bg-[var(--vz-highlight-soft)] py-16">
   <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 sm:px-6 lg:grid-cols-2">
    <div>
     <h2 className="text-3xl font-bold leading-tight tracking-tight text-[var(--vz-text)] sm:text-4xl sm:leading-tight">{t.trust.reportTitle}</h2>

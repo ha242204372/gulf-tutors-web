@@ -14,7 +14,7 @@ export function Pricing({ onBook, local }: PricingProps) {
   const { pay } = useSiteFacts()
 
   return (
-    <section id="packages" className="bg-[var(--vz-surface-2)] py-16 text-[var(--vz-text)]">
+    <section data-reveal id="packages" className="bg-[var(--vz-surface-2)] py-16 text-[var(--vz-text)]">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
@@ -48,6 +48,7 @@ export function Pricing({ onBook, local }: PricingProps) {
             const featured = 'featured' in plan && plan.featured
             return (
               <article
+                data-tilt
                 key={plan.id}
                 className={`flex flex-col rounded-[20px] p-6 ${
                   featured ? 'bg-[var(--vz-accent)] text-[var(--vz-accent-text)]' : 'border border-[var(--vz-border)] bg-[var(--vz-surface)]'

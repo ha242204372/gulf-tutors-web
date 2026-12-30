@@ -13,6 +13,7 @@ import { LandingPage, type LandingPageData } from './components/LandingPage'
 import { NotFound } from './components/NotFound'
 import { TutorFinder } from './components/TutorFinder'
 import { TutorPage } from './components/TutorPage'
+import { BackToTop, Motion } from './components/Motion'
 import { Navbar } from './components/Navbar'
 import { Pricing } from './components/Pricing'
 import { TrustSafety } from './components/TrustSafety'
@@ -52,7 +53,7 @@ export default function App() {
   const landing = landingPages.find((p) => p.path === path)
 
   return (
-    <div className="min-h-screen bg-[var(--vz-bg)]">
+    <div className={'min-h-screen bg-[var(--vz-bg)]' + (covered || jobs ? '' : ' site-live')}>
       {!covered&&<Navbar signedIn={!!signedIn} />}
       <Workspace onSession={setSession} />
       {!covered&&<>
@@ -61,7 +62,7 @@ export default function App() {
       <TrustBar />
       <HowItWorks />
       <ReportProof onBook={() => openAssessment()} />
-      <div className="mx-auto max-w-6xl px-4 pt-16 sm:px-6" id="finder"><TutorFinder /></div>
+      <div data-reveal className="mx-auto max-w-6xl px-4 pt-16 sm:px-6" id="finder"><TutorFinder /></div>
       <TutorGrid onBook={(tutor) => openAssessment(tutor)} />
 
       <Pricing onBook={() => openAssessment()} />
@@ -78,6 +79,7 @@ export default function App() {
       :view==='missing'?<NotFound />:null}
       {!jobs&&<Footer />}
       {!jobs&&<WhatsAppFloat key={path} />}
+      {!jobs&&<><BackToTop /><Motion page={path} /></>}
       <AssessmentModal
         open={assessmentOpen}
         tutor={selectedTutor}

@@ -68,7 +68,7 @@ export function TutorGrid({ onBook }: TutorGridProps) {
   const shown=every||searching?filtered:filtered.slice(0,6)
 
   return (
-    <section id="tutors" className="mx-auto max-w-6xl px-4 py-16 pb-24 sm:px-6">
+    <section data-reveal id="tutors" className="mx-auto max-w-6xl px-4 py-16 pb-24 sm:px-6">
       <div className="max-w-2xl">
         <h2 className="text-3xl font-bold tracking-tight text-[var(--vz-text)]">{t.tutors.heading}</h2>
         {published.length>0&&<p className="mt-3 text-[var(--vz-text-2)]">{language==='ar'?'اختر معلماً واحجز تقييماً':'Choose a tutor to request an assessment.'}</p>}

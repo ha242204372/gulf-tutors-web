@@ -163,7 +163,7 @@ export function Profile({tutor,sample,booking=false,onRequest}:{tutor:Tutor,samp
     <b className="text-2xl font-extrabold text-[var(--vz-text)]">{currency} {price}</b>
     <small className="block text-xs text-[var(--vz-text-2)]">{ar?'شهرياً':'per month'}</small>
    </div>
-   <button type="button" onClick={()=>document.getElementById('profile-calendar')?.scrollIntoView({behavior:'smooth'})} className="rounded-2xl bg-[var(--vz-accent)] px-4 py-3 text-center text-sm font-semibold text-[var(--vz-accent-text)] hover:bg-[var(--vz-accent-hover)]">{ar?'اختر موعداً':'Choose a time'}</button>
+   <button type="button" onClick={()=>document.getElementById('profile-calendar')?.scrollIntoView()} className="rounded-2xl bg-[var(--vz-accent)] px-4 py-3 text-center text-sm font-semibold text-[var(--vz-accent-text)] hover:bg-[var(--vz-accent-hover)]">{ar?'اختر موعداً':'Choose a time'}</button>
   </aside>
 
   <div id="profile-calendar" className="md:col-span-2">{tutor.preview?<SampleCalendar onRequest={time=>request?.(time)}/>:<Calendar tutor={tutor} onRequest={()=>request?.()}/>}</div>
