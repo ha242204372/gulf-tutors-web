@@ -1,8 +1,9 @@
 import { brand } from '../config/brand'
-import { useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { curricula, type CurriculumId, type SubjectId } from '../data/tutors'
 import { useApp } from '../context/AppContext'
 import { postTutorApplication } from '../lib/api'
+import { homeOf } from '../lib/country'
 import { isValidEmail, isValidPhone } from '../lib/whatsapp'
 import { Modal } from './Modal'
 
@@ -45,6 +46,20 @@ export function TutorApplyModal({ open, onClose }: TutorApplyModalProps) {
   const [error, setError] = useState('')
   const [done, setDone] = useState(false)
   const [unlinked, setUnlinked] = useState(false)
+
+  // A tutor who just signed up has already typed these.
+  useEffect(() => {
+    if (!open) return
+    let current = true
+    fetch('/api/workspace').then((r) => (r.ok ? r.json() : null)).then((data) => {
+      const user = data?.user
+      if (!current || user?.role !== 'tutor') return
+      setName((v) => v || user.display_name || '')
+      setEmail((v) => v || user.email)
+      setWhatsapp((v) => v || user.whatsapp || '')
+    }).catch(() => {})
+    return () => { current = false }
+  }, [open])
 
   function toggleSubject(id: SubjectId) {
     setSelectedSubjects((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]))
@@ -128,7 +143,8 @@ export function TutorApplyModal({ open, onClose }: TutorApplyModalProps) {
     setDone(true)
   }
 
-  const place = /emirates|uae|u\.a\.e|dubai|abu dhabi|sharjah|الإمارات|الامارات|دبي/i.test(country) ? 'uae' : /saudi|ksa|k\.s\.a|السعودية/i.test(country) ? 'saudi' : country.trim() ? 'other' : ''
+  const home = homeOf(country)
+  const place = home === 'pakistan' ? 'other' : home
 
   return (
     <Modal open={open} title={done ? t.tutorForm.successTitle : t.tutorForm.title} onClose={handleClose}>
@@ -144,6 +160,11 @@ export function TutorApplyModal({ open, onClose }: TutorApplyModalProps) {
                 {t.tutorForm.accountCreate}
               </a>
             </div>
+          )}
+          {!unlinked && (
+            <a href="#dashboard/applications" onClick={handleClose} className="me-3 inline-flex min-h-12 items-center rounded-2xl bg-[var(--vz-pop)] px-5 py-3 text-sm font-semibold text-[var(--vz-pop-text)]">
+              {language === 'ar' ? 'ارفع مستنداتك' : 'Upload your documents'}
+            </a>
           )}
           <button
             type="button"

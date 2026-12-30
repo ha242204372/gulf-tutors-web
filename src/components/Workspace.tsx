@@ -26,6 +26,8 @@ import {Lesson} from './Lesson'
 import {Classes} from './Classes'
 import {AssignTutor} from './AssignTutor'
 import {ConnectAccount} from './ConnectAccount'
+import {AdminOnboarding,TutorOnboarding} from './Onboarding'
+import {useOnboarding,type Onboarding} from '../lib/onboarding'
 import {Calendar} from './Profile'
 import {useEffect,useRef,useState} from 'react'
 import {useApp} from '../context/AppContext'
@@ -51,6 +53,8 @@ export function Workspace({onSession}:{onSession?:(signedIn:boolean)=>void}){
  const [notice,note]=useState('')
  const {t:copy}=useApp()
  const user=data?.user,admin=user?.role==='admin'
+ const checks=useOnboarding(!!admin&&tab==='applications',data)
+ const checkOf=(id:string)=>checks.rows?.find(r=>r.id===id)
  const [filterStudent,chooseStudent]=useState('')
  const learners=data?.learners||[]
  const active=learners.find(s=>s.id===filterStudent)
@@ -124,6 +128,10 @@ export function Workspace({onSession}:{onSession?:(signedIn:boolean)=>void}){
  // Coming lessons first, the nearest on top. Then everything that is over or still waits for a time.
  const upcoming=(b:Item)=>b.status==='scheduled'&&!!b.intro_time&&Date.parse(b.intro_time)+3600000>Date.now()
  const ordered=(rows:Item[])=>[...rows.filter(b=>admin&&b.status==='pending'),...rows.filter(upcoming).sort((a,b)=>Date.parse(a.intro_time!)-Date.parse(b.intro_time!)),...rows.filter(b=>!upcoming(b)&&!(admin&&b.status==='pending'))]
+ // What an admin can act on comes first, and the documents that wait longest are at the top.
+ const urgency=(r?:Onboarding)=>!r||r.status==='rejected'?9:['review','demo','approve','publish','documents','published'].indexOf(r.stage)
+ const sent=(r?:Onboarding)=>r?.stage==='review'?Math.max(...r.documents.map(d=>Date.parse(d.created_at))):0
+ const byStage=(rows:Item[])=>[...rows].sort((a,b)=>urgency(checkOf(a.id))-urgency(checkOf(b.id))||sent(checkOf(a.id))-sent(checkOf(b.id)))
  function queue(rows:Item[],kind:string){
   const booking=kind==='booking'
   return <section><h3>{booking?t('Lessons and assessments','الحصص والتقييمات'):t('Tutor applications','طلبات المعلمين')} · {rows.length}</h3>
@@ -158,6 +166,7 @@ export function Workspace({onSession}:{onSession?:(signedIn:boolean)=>void}){
    <label>{t('Strengths','نقاط القوة')}<input name="strengths" required minLength={5} maxLength={600}/></label>
    <label>{t('Next steps','الخطوات التالية')}<input name="next" required minLength={5} maxLength={600}/></label>
    <button disabled={busy}>{t('Complete and share report','إنهاء ومشاركة التقرير')}</button></form>}
+   {admin&&!booking&&(checkOf(x.id)?<AdminOnboarding row={checkOf(x.id)!} name={x.full_name||''} refresh={()=>run()}/>:checks.failed&&<p role="alert">{t('The documents could not be loaded. Refresh the page.','تعذر تحميل المستندات. حدّث الصفحة.')}</p>)}
    {!booking&&x.status==='accepted'&&<details><summary>{t('Introduction video','فيديو تعريفي')}</summary><Materials application={x.id} ar={ar} admin={admin}/></details>}
    {admin&&!booking&&x.status==='accepted'&&<details><summary>{copy.vetting.heading} · {x.checks?.filter(k=>k in copy.vetting.steps).length||0}/4</summary>
    <form key={x.checks?.join()} onSubmit={e=>{e.preventDefault();void run('tutor-checks',{application:x.id,kinds:new FormData(e.currentTarget).getAll('kinds')})}}>
@@ -165,7 +174,8 @@ export function Workspace({onSession}:{onSession?:(signedIn:boolean)=>void}){
    {vettingSteps.map(k=><label key={k}><input type="checkbox" name="kinds" value={k} defaultChecked={x.checks?.includes(k)}/> {copy.vetting.steps[k].title}. {copy.vetting.steps[k].body}</label>)}
    <button disabled={busy}>{t('Save checks','حفظ الفحوصات')}</button></form></details>}
    {admin&&!booking&&!x.account_id&&x.status!=='rejected'&&<ConnectAccount id={x.id} email={x.email||''} login={x.login} busy={busy} run={run}/>}
-   {admin&&!booking&&x.status==='accepted'&&x.account_id&&<details><summary>{t('Publish verified profile','نشر ملف معتمد')}</summary>
+   {admin&&!booking&&x.status==='accepted'&&x.account_id&&checkOf(x.id)&&!['publish','published'].includes(checkOf(x.id)!.stage)&&<p>{t('Publishing opens once the four documents are verified and the demo lesson is recorded.','يُتاح النشر بعد التحقق من المستندات الأربعة وتسجيل الحصة التجريبية.')}</p>}
+   {admin&&!booking&&x.status==='accepted'&&x.account_id&&['publish','published'].includes(checkOf(x.id)?.stage||'')&&<details><summary>{t('Publish verified profile','نشر ملف معتمد')}</summary>
    <form onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);void run('calendar',{action:'publish',id:x.id,video:f.get('video'),removeVideo:f.has('removeVideo'),checked:f.has('checked'),bio:f.get('bio'),languages:f.get('languages'),grades:f.getAll('grades'),sar:Number(f.get('sar')),aed:Number(f.get('aed'))})}}>
    <label>{t('Approved video in /intros/ (optional)','ملف الفيديو المعتمد (اختياري)')}<input name="video" placeholder="intro.mp4" maxLength={85}/></label>
    <label><input type="checkbox" name="removeVideo"/>{t('Remove existing introduction','حذف المقدمة الحالية')}</label>
@@ -192,6 +202,7 @@ export function Workspace({onSession}:{onSession?:(signedIn:boolean)=>void}){
  {tab==='call'&&user.role==='parent'&&<CallMe phone={user.whatsapp} students={learners.length}/>}
  {tab==='call'&&user.role!=='parent'&&<p>{t('Calls are for parent accounts.','المكالمات لحسابات أولياء الأمور.')}</p>}
  {tab==='calls'&&admin&&<Calls id={hash.split('/')[2]}/>}
+ {tab==='applications'&&user.role==='tutor'&&<TutorOnboarding key={user.email} countries={Object.fromEntries((data?.applications||[]).map(a=>[a.id,a.country||'']))} refresh={()=>run()}/>}
  {user&&data&&!jobs&&<div className="mq-account">
  {notice&&<p role="status">{notice}</p>}
  {user.role==='parent'&&tab==='package'&&<Package key={hash} data={data} id={hash.split('/')[2]?.split('?')[0]||''} busy={busy} run={run}/>}
@@ -206,7 +217,7 @@ export function Workspace({onSession}:{onSession?:(signedIn:boolean)=>void}){
  {tab==='reports'&&user.role==='parent'&&<WeeklyReport key={active?.id||'all'} rows={visible} students={active?[active]:learners}/>}
  {tab==='reports'&&user.role==='parent'&&<Progress ar={ar} rows={visible} student={active?.nickname}/>}
  {tab==='reports'&&queue(visible.filter(v=>v.strengths),'booking')}
- {tab==='applications'&&user.role!=='parent'&&queue(data.applications,'application')}
+ {tab==='applications'&&user.role!=='parent'&&(admin||data.applications.length>0)&&queue(admin?byStage(data.applications):data.applications,'application')}
  </div>}
  </Desk>}
  </>
