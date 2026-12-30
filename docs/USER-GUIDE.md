@@ -1,5 +1,7 @@
 # TutorsHubs user guide
 
+> The pictures below show an earlier colour theme. The steps and button names are the same. For the current screens, see the [test guide](TEST-GUIDE.md).
+
 This guide follows one family through the whole system, from the first visit to the day the tutor is paid. Every step has a screenshot and says who does it.
 
 | Person in the story | Role |
