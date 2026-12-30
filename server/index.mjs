@@ -1,4 +1,5 @@
-import {assertNoDemoInProduction} from './demo.mjs'
+import {assertNoDemoInProduction,demoFilter} from './demo.mjs'
+import {secure,web} from './web.mjs'
 import {media} from './media.mjs'
 import {business} from './business.mjs'
 import {startReminders} from './reminders.mjs'
@@ -38,6 +39,7 @@ const app = express()
 // spoof their IP to bypass per-IP rate limits.
 app.set('trust proxy', Number(process.env.TRUST_PROXY || 0))
 
+secure(app)
 
 app.use(express.json({ limit: '100kb' }))
 
@@ -97,6 +99,14 @@ function isPhone(value) {
   return digits.length >= 8 && digits.length <= 15
 }
 
+/** Logs the real error on the server. The visitor gets a plain sentence, never the text from PostgreSQL. */
+function fail(req, res, error, message) {
+  // 22P02: a value is not in the format of its column, such as a tutor id that is not a UUID.
+  const status = error?.code === '22P02' ? 400 : 500
+  if (status === 500) console.error(`${req.method} ${req.path}:`, error instanceof Error ? error.stack : error)
+  res.status(status).json({ error: message })
+}
+
 app.get('/api/health', async (_req, res) => {
   try {
     const result = await pool.query('SELECT NOW() AS now')
@@ -141,6 +151,7 @@ app.get('/api/tutors', async (req, res) => {
         t.initials,
         t.accent,
         t.is_verified,
+        t.is_demo,
         COALESCE(
           json_agg(
             json_build_object('curriculum', c.slug, 'subjects', tc.subjects)
@@ -151,7 +162,7 @@ app.get('/api/tutors', async (req, res) => {
       FROM tutors t
       LEFT JOIN tutor_curricula tc ON tc.tutor_id = t.id
       LEFT JOIN curricula c ON c.id = tc.curriculum_id
-      WHERE t.is_active = TRUE AND t.is_verified = TRUE AND (t.application_id IS NULL OR EXISTS (SELECT 1 FROM tutor_applications a WHERE a.id=t.application_id AND a.status='accepted'))
+      WHERE t.is_active = TRUE AND t.is_verified = TRUE ${demoFilter('t')} AND (t.application_id IS NULL OR EXISTS (SELECT 1 FROM tutor_applications a WHERE a.id=t.application_id AND a.status='accepted'))
         AND ($1 = '' OR t.gender = 'female')
         AND (
           $2 = ''
@@ -178,11 +189,11 @@ app.get('/api/tutors', async (req, res) => {
 
     res.json({ tutors: result.rows })
   } catch (error) {
-    res.status(500).json({ error: error instanceof Error ? error.message : 'Failed to load tutors' })
+    fail(req, res, error, 'Tutors could not be loaded.')
   }
 })
 
-app.get('/api/packages', async (_req, res) => {
+app.get('/api/packages', async (req, res) => {
   try {
     const result = await pool.query(
       `
@@ -195,7 +206,7 @@ app.get('/api/packages', async (_req, res) => {
     )
     res.json({ packages: result.rows })
   } catch (error) {
-    res.status(500).json({ error: error instanceof Error ? error.message : 'Failed to load packages' })
+    fail(req, res, error, 'Packages could not be loaded.')
   }
 })
 
@@ -265,7 +276,7 @@ app.post('/api/bookings', async (req, res) => {
 
     res.status(201).json({ booking: inserted.rows[0] })
   } catch (error) {
-    res.status(500).json({ error: error instanceof Error ? error.message : 'Failed to save booking' })
+    fail(req, res, error, 'The booking could not be saved.')
   }
 })
 
@@ -331,17 +342,27 @@ app.post('/api/tutor-applications', async (req, res) => {
     )
     res.status(201).json({ application: inserted.rows[0] })
   } catch (error) {
-    res.status(500).json({ error: error instanceof Error ? error.message : 'Failed to save application' })
+    fail(req, res, error, 'The application could not be saved.')
   }
 })
 
+// npm start passes --web: this process then also serves the built site, on its own port.
+if (process.argv.includes('--web')) web(app, pool)
+
 app.use((err,req,res,next)=>{
-  const status=Number(err.status)||500
+  if(res.headersSent)return next(err)
+  const status=Number(err.status)||(err.code==='22P02'?400:500)
+  if(status===500)console.error(`${req.method} ${req.path}:`,err.stack||err)
   // A test account opened by an admin, and an admin, see why Moyasar refused. Everyone else sees only that it did.
   const payment=err.payment?{code:'payment',...(req.user?.role==='admin'||req.user?.impersonator_id?{detail:err.reason}:{})}:{}
   const sign=!err.payment&&['address','taken','tries','disabled'].includes(err.reason)?{code:err.reason}:{}
   res.status(status).json({...payment,...sign,error:status===401?'Invalid credentials':status===409?'Conflict':status===403?'Forbidden':status===428?'Bank details needed':'Request failed'})
 })
-app.listen(port, process.env.BIND_HOST||'127.0.0.1', () => {
+const host = process.env.BIND_HOST||'127.0.0.1'
+app.listen(port, host, () => {
   console.log(`Vizprolms API listening on http://localhost:${port}`)
 })
+if (process.argv.includes('--web')) {
+  const webPort = Number(process.env.WEB_PORT || 5173)
+  app.listen(webPort, host, () => console.log(`Vizprolms site listening on http://localhost:${webPort}`))
+}
