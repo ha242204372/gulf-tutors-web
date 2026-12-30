@@ -18,3 +18,20 @@ Rules, all checked in `server/onboarding.mjs`:
 - PDF, JPEG or PNG up to 8 MB; MP4 or WebM up to 40 MB. The type is read from the file's content. The length of a video is checked in the browser only.
 - Files are in the database (`tutor_documents`), so a database backup contains them. Treat backups as private.
 - The IBAN is only looked at. Payouts use the bank details a tutor enters under Earnings.
+
+## Badges and the trust dialog
+
+Families see badges on a tutor's card and page, and "How we verified this tutor" opens the checks with their dates. The rules are in `server/trust.mjs`:
+
+| Badge | Shown when |
+| --- | --- |
+| Verified Tutor | Identity, qualifications and demo lesson are ticked. The date is the latest of the three. |
+| Top-Rated | Verified, at least 5 ratings from 3 families with an average of 4.5, 10 lessons with a report, and in the last 90 days no missed lesson and no report more than two days late. |
+| UAE Private Tutor Permit on file | The tutor's country is the UAE only, and an admin recorded the permit. |
+| Freelance document on file | The tutor's country is Saudi Arabia only, and an admin recorded the document. |
+| Background Check on file | An admin recorded a police certificate. |
+| Female Tutor | From the profile. |
+
+- An admin records the last three papers under Tutors, "Permit and police certificate badges", each with its last day. After that day the badge is hidden.
+- `GET /api/tutors/:slug/trust` is public. It returns checks, dates and badges, never ids, numbers, files or last days.
+- Demo tutors have no badges.

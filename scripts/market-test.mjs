@@ -809,6 +809,78 @@ cookie=admin
  // Nothing about the documents reaches the public list or the tutor's own workspace.
  const seen=JSON.stringify([await call('tutors'),await call('workspace')])
  for(const id of ids)assert(!seen.includes(id))
+ {
+  // The public trust page: checks, days and badges only.
+  const {slug,id:tutorId}=(await c.query('SELECT slug,id FROM tutors WHERE application_id=$1',[secondApp])).rows[0]
+  const trust=async()=>{const before=cookie;cookie='';const v=await call('tutors/'+slug+'/trust');cookie=before;return v}
+  const badges=async()=>(await trust()).badges.map(b=>b.kind)
+  const paper=(kind,until,status)=>call('tutor-papers',{application:secondApp,kind,until},status)
+  const country=v=>c.query('UPDATE tutor_applications SET country=$2,permit_number=$3 WHERE id=$1',[secondApp,v,'PERMIT-778899'])
+  const later=new Date(Date.now()+400*86400000).toISOString().slice(0,10)
+  const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Riyadh'}).format(new Date())
+  cookie=admin
+  // A demo tutor never has a badge. With an ordinary address the same tutor counts as a real one.
+  assert.deepEqual(await trust(),{verified_on:null,checks:[],badges:[]})
+  const address=v=>c.query('UPDATE accounts SET email=$2 WHERE id=(SELECT account_id FROM tutor_applications WHERE id=$1) RETURNING (SELECT email FROM accounts o WHERE o.id=accounts.id) AS email',[secondApp,v])
+  const usual=(await address('second@site.test')).rows[0].email
+  assert.deepEqual(await badges(),['verified','female'])
+  assert.equal((await trust()).verified_on,today)
+  // No UAE permit badge outside the UAE, whether it is asked for or already in the table.
+  for(const place of ['Pakistan','Egypt','Saudi Arabia','Pakistan, before that Dubai']){
+   await country(place)
+   await paper('permit',later,409)
+   await c.query("INSERT INTO tutor_papers(application_id,kind,expires_on,checked_by) SELECT $1,'permit',$2,id FROM accounts WHERE role='admin' LIMIT 1",[secondApp,later])
+   assert(!(await badges()).includes('permit'),place)
+   assert(!(await call('tutors')).tutors.find(t=>t.slug===slug).badges.includes('permit'),place)
+   await c.query('DELETE FROM tutor_papers WHERE application_id=$1',[secondApp])
+  }
+  await country('Dubai, UAE')
+  assert(!(await badges()).includes('permit'))
+  await paper('freelance',later,409);await paper('permit','2020-01-01',400);await paper('permit','2027-02-31',400);await paper('visa',later,400)
+  cookie=second;await paper('permit',later,403);await call('tutor-papers/'+secondApp,undefined,403)
+  cookie='';await paper('permit',later,401)
+  cookie=admin;await paper('permit',later);await paper('police',later)
+  assert.deepEqual(await badges(),['verified','permit','background','female'])
+  assert.deepEqual((await call('tutors')).tutors.find(t=>t.slug===slug).badges,['verified','permit','background','female'])
+  // After its last day a paper shows no badge.
+  await c.query("UPDATE tutor_papers SET expires_on=current_date-2 WHERE application_id=$1 AND kind='permit'",[secondApp])
+  assert(!(await badges()).includes('permit'));await paper('permit',later)
+  // Nothing about the documents themselves, and only the known fields.
+  const v=await trust(),text=JSON.stringify([v,(await call('tutors')).tutors])
+  assert.deepEqual(Object.keys(v).sort(),['badges','checks','verified_on'])
+  for(const x of [...v.badges,...v.checks])for(const k of Object.keys(x))assert(['kind','checked_on'].includes(k))
+  const kept=(await c.query('SELECT id FROM tutor_documents WHERE application_id=$1',[secondApp])).rows.map(r=>r.id)
+  assert(kept.length>=4)
+  for(const secret of [...kept,secondApp,'PERMIT-778899','Dubai, UAE','expires',later,'checked_by','alternate@example.invalid'])assert(!text.replaceAll('"origin_country":"Dubai, UAE"','').includes(secret),secret)
+  await paper('permit',null);await paper('permit',null,409)
+  await country('Saudi Arabia');await paper('freelance',later);assert((await badges()).includes('freelance'))
+  // A document that goes back takes the Verified badge with it.
+  await call('tutor-checks',{application:secondApp,kinds:['identity','demo']})
+  assert(!(await badges()).includes('verified'));assert.equal((await trust()).verified_on,null)
+  await call('tutor-checks',{application:secondApp,kinds:['identity','degree','demo']})
+  // Top-Rated: ratings from enough families, enough reported lessons, none missed.
+  const {rows:[{teacher_account:me}]}=await c.query('SELECT teacher_account FROM tutors WHERE id=$1',[tutorId])
+  const people=(await c.query("INSERT INTO accounts(email,password_hash,role) SELECT 'rated'||n||'@example.invalid','x:00','parent' FROM generate_series(1,3) n RETURNING id")).rows.map(r=>r.id)
+  const lessons=[]
+  for(let i=0;i<10;i++){
+   const b=(await c.query("INSERT INTO assessment_bookings(parent_name,parent_email,student_grade,curriculum_slug,account_id,teacher_account,intro_time,status) VALUES('P','p@example.invalid','10','igcse',$1,$2,date_trunc('hour',now())-$3*interval '1 day','closed') RETURNING id",[people[i%3],me,i+400])).rows[0].id
+   lessons.push(b)
+   await c.query("INSERT INTO assessment_reports(booking_id,strengths,next_steps) VALUES($1,'Works well','Fractions')",[b])
+   if(i<4)await c.query('INSERT INTO lesson_ratings(booking_id,stars) VALUES($1,5)',[b])
+  }
+  assert(!(await badges()).includes('top'))
+  await c.query('INSERT INTO lesson_ratings(booking_id,stars) VALUES($1,5)',[lessons[4]])
+  assert((await badges()).includes('top'))
+  await c.query("UPDATE assessment_bookings SET no_show='tutor',intro_time=now()-interval '5 days' WHERE id=$1",[lessons[9]])
+  assert(!(await badges()).includes('top'))
+  await c.query('DELETE FROM lesson_ratings WHERE booking_id=ANY($1)',[lessons]);await c.query('DELETE FROM assessment_reports WHERE booking_id=ANY($1)',[lessons])
+  await c.query('DELETE FROM assessment_bookings WHERE id=ANY($1)',[lessons]);await c.query('DELETE FROM accounts WHERE id=ANY($1)',[people])
+  // Hidden tutors have no trust page.
+  await c.query('UPDATE tutors SET is_active=false WHERE id=$1',[tutorId]);await call('tutors/'+slug+'/trust',undefined,404)
+  await c.query('UPDATE tutors SET is_active=true WHERE id=$1',[tutorId]);await call('tutors/nobody/trust',undefined,404)
+  await address(usual);await country('Egypt');await c.query('DELETE FROM tutor_papers WHERE application_id=$1',[secondApp])
+  console.log('PASS trust page: badges, UAE permit rule, last day, and no document data in public answers')
+ }
  await c.query('DELETE FROM tutor_checks WHERE application_id=$1',[secondApp])
  cookie=admin
  console.log('PASS tutor documents: type, size, consent, private access, access log, status changes and publish gate')

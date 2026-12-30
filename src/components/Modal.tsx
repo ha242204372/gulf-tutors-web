@@ -1,8 +1,12 @@
-import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useApp } from '../context/AppContext'
 import { useDialogFocus } from '../lib/useDialogFocus'
 
+const EXIT_MS = 200
+
 type ModalProps = {
+  /** Frosted glass instead of plain white. */
+  glass?: boolean
   wide?: boolean
   open: boolean
   title: string
@@ -10,7 +14,7 @@ type ModalProps = {
   children: ReactNode
 }
 
-export function Modal({ open, title, onClose, children,wide }: ModalProps) {
+export function Modal({ open, title, onClose, children,wide,glass }: ModalProps) {
   const ar = useApp().language === 'ar'
   const titleId = useId()
   const box = useRef<HTMLDivElement>(null)
@@ -32,13 +36,24 @@ export function Modal({ open, title, onClose, children,wide }: ModalProps) {
     }
   }, [open])
 
-  if (!open) return null
+  // A closed dialog stays for a moment to fade out, with the content it had. It takes no clicks, no focus and no keys by then.
+  const [gone, setGone] = useState(!open)
+  const last = useRef({ title, children })
+  if (open) last.current = { title, children }
+  useLayoutEffect(() => {
+    if (open) return setGone(false)
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return setGone(true)
+    const id = setTimeout(() => setGone(true), EXIT_MS)
+    return () => clearTimeout(id)
+  }, [open])
+
+  if (!open && gone) return null
 
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-6">
+    <div inert={!open} data-leaving={open ? undefined : true} className="modal fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-6">
       <button
         type="button"
-        className="absolute inset-0 bg-navy-deep/70 backdrop-blur-sm"
+        className="modal-shade absolute inset-0 bg-navy-deep/70 backdrop-blur-sm"
         aria-hidden="true"
         tabIndex={-1}
         onClick={onClose}
@@ -47,13 +62,13 @@ export function Modal({ open, title, onClose, children,wide }: ModalProps) {
         ref={box}
         tabIndex={-1}
         role="dialog"
-        aria-modal="true"
+        aria-modal={open}
         aria-labelledby={titleId}
-        className={"relative z-10 outline-none max-h-[92vh] w-full overflow-y-auto rounded-t-3xl bg-[var(--vz-surface)] p-6 shadow-2xl sm:rounded-3xl sm:p-8 "+(wide?"sm:max-w-5xl":"sm:max-w-lg")}
+        className={"modal-box relative z-10 outline-none max-h-[92vh] w-full overflow-y-auto rounded-t-3xl p-6 shadow-2xl sm:rounded-3xl sm:p-8 "+(glass?"glass-modal ":"bg-[var(--vz-surface)] ")+(wide?"sm:max-w-5xl":"sm:max-w-lg")}
       >
         <div className="mb-5 flex items-start justify-between gap-4">
           <h2 id={titleId} className="text-xl font-semibold text-[var(--vz-text)]">
-            {title}
+            {last.current.title}
           </h2>
           <button
             type="button"
@@ -64,7 +79,7 @@ export function Modal({ open, title, onClose, children,wide }: ModalProps) {
             ×
           </button>
         </div>
-        {children}
+        {last.current.children}
       </div>
     </div>
   )

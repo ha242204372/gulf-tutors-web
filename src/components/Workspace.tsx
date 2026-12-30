@@ -26,6 +26,7 @@ import {Lesson} from './Lesson'
 import {Classes} from './Classes'
 import {AssignTutor} from './AssignTutor'
 import {ConnectAccount} from './ConnectAccount'
+import {TutorPapers} from './TutorPapers'
 import {AdminOnboarding,TutorOnboarding} from './Onboarding'
 import {useOnboarding,type Onboarding} from '../lib/onboarding'
 import {Calendar} from './Profile'
@@ -173,6 +174,7 @@ export function Workspace({onSession}:{onSession?:(signedIn:boolean)=>void}){
    <p>{t('Tick a check only after you have done it. Families see the ticks on the tutor’s profile.','ضع العلامة بعد إجراء الفحص فقط. ترى الأسر العلامات في ملف المعلم.')}</p>
    {vettingSteps.map(k=><label key={k}><input type="checkbox" name="kinds" value={k} defaultChecked={x.checks?.includes(k)}/> {copy.vetting.steps[k].title}. {copy.vetting.steps[k].body}</label>)}
    <button disabled={busy}>{t('Save checks','حفظ الفحوصات')}</button></form></details>}
+   {admin&&!booking&&x.status==='accepted'&&<TutorPapers id={x.id}/>}
    {admin&&!booking&&!x.account_id&&x.status!=='rejected'&&<ConnectAccount id={x.id} email={x.email||''} login={x.login} busy={busy} run={run}/>}
    {admin&&!booking&&x.status==='accepted'&&x.account_id&&checkOf(x.id)&&!['publish','published'].includes(checkOf(x.id)!.stage)&&<p>{t('Publishing opens once the four documents are verified and the demo lesson is recorded.','يُتاح النشر بعد التحقق من المستندات الأربعة وتسجيل الحصة التجريبية.')}</p>}
    {admin&&!booking&&x.status==='accepted'&&x.account_id&&['publish','published'].includes(checkOf(x.id)?.stage||'')&&<details><summary>{t('Publish verified profile','نشر ملف معتمد')}</summary>
