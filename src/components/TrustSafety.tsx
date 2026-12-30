@@ -1,9 +1,8 @@
-import {Check} from 'lucide-react'
+import {Check, ShieldCheck} from 'lucide-react'
 import {useApp} from '../context/AppContext'
 import {vettingSteps} from '../data/tutors'
-import {WeeklyExample} from './WeeklyReport'
 
-/** Promises a parent can check in the product: the ticks on a profile, the replace and refund rules, the female filter and the report. */
+/** Promises a parent can check in the product: the ticks on a profile, the replace and refund rules, and the female filter. */
 export function TrustSafety() {
  const {t, setFinder} = useApp()
  const card = 'rounded-[20px] border border-[var(--vz-border)] bg-[var(--vz-surface)] p-6'
@@ -18,15 +17,11 @@ export function TrustSafety() {
      <h3 className={title}>{t.trust.checksTitle}</h3><p className={text}>{t.trust.checksBody}</p>
      <ul className="mt-5 grid gap-4 sm:grid-cols-2">{vettingSteps.map((k) => <li key={k} className="flex gap-3">{tick}<div><b className="text-[var(--vz-text)]">{t.vetting.steps[k].title}</b><p className="text-sm leading-6 text-[var(--vz-text-2)]">{t.vetting.steps[k].body}</p></div></li>)}</ul>
     </article>
-    <article className={card}>
-     <h3 className={title}>{t.trust.guaranteeTitle}</h3>
-     <ul className="mt-4 grid gap-3">{t.trust.guarantee.map((line) => <li key={line} className="flex gap-3 text-[15px] leading-7 text-[var(--vz-text)]">{tick}<span>{line}</span></li>)}</ul>
-    </article>
    </div>
    <div className="grid gap-5">
     <article className="rounded-[20px] bg-[var(--vz-highlight-soft)] p-6">
-     <h3 className={title}>{t.trust.reportTitle}</h3><p className="mb-5 mt-2 text-[15px] leading-7 text-[var(--vz-text)]">{t.trust.reportBody}</p>
-     <WeeklyExample />
+     <h3 className={title + ' flex items-center gap-3'}><ShieldCheck aria-hidden="true" className="h-7 w-7 shrink-0 text-[var(--vz-accent-2)]" />{t.trust.guaranteeTitle}</h3>
+     <ul className="mt-4 grid gap-3">{t.trust.guarantee.map((line) => <li key={line} className="flex gap-3 text-[15px] leading-7 text-[var(--vz-text)]">{tick}<span>{line}</span></li>)}</ul>
     </article>
     <article className={card}>
      <h3 className={title}>{t.trust.femaleTitle}</h3><p className={text}>{t.trust.femaleBody}</p>

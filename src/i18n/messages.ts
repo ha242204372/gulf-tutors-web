@@ -30,6 +30,7 @@ export const messages = {
       grade: 'Grade / level',
       femaleOnly: 'Female tutors only',
       femaleNote: 'For daughters, or for families who prefer it.',
+      from: 'Tutor’s country',
       when: 'Open times',
       times: {
         week: 'In the next 7 days',
@@ -74,12 +75,11 @@ export const messages = {
     tutors: {
       heading: 'Vetted exam tutors',
       sub: 'Every profile below is a sample of the matching experience. Filter by curriculum, subject, grade, or female-only preference.',
-      empty: 'No tutors match these filters. Reset the finder or WhatsApp us for a personal shortlist.',
+      empty: 'No tutor on the list matches this search. Reset it, or post a request and approved tutors send you their offers.',
       verified: 'Verified ID & Audit',
       female: 'Female tutor',
       from: 'Monthly packages from',
       book: 'Book Free Assessment',
-      whatsapp: 'WhatsApp Inquiry',
       languages: 'Languages',
     },
     pricing: {
@@ -171,7 +171,14 @@ export const messages = {
       femaleBody: 'One filter shows female tutors only. Your request and your assessment keep the same choice.',
       femaleCta: 'See female tutors',
       reportTitle: 'The report you get every week',
-      reportBody: 'It is in your account every Sunday, for the week before, with a notification.',
+      reportBody: 'Every Sunday you see how the week went, without asking the tutor.',
+      reportPoints: ['Lessons attended and topics covered', 'Homework handed in, with the average score', 'What went well, and what comes next'],
+      bar: [
+        { title: 'Replace or refund', body: 'on monthly packages' },
+        { title: 'Four tutor checks', body: 'shown on every profile' },
+        { title: 'Weekly parent report', body: 'every Sunday' },
+        { title: 'Free assessment', body: 'before you pay' },
+      ],
     },
     report: {
       title: 'Weekly report',
@@ -260,8 +267,7 @@ export const messages = {
     whatsapp: {
       float: 'WhatsApp inquiry',
       defaultMessage:
-        'Hello, I would like to inquire about 1-on-1 tutoring packages for a student in KSA / UAE.',
-      tutorMessage: 'Hello, I would like to inquire about tutor {name} for a free assessment.',
+        'Hello, I would like to inquire about 1-on-1 tutoring packages for a student in the Gulf.',
     },
     lang: { en: 'EN', ar: 'AR' },
   },
@@ -293,6 +299,7 @@ export const messages = {
       grade: 'الصف / المستوى',
       femaleOnly: 'معلّمات فقط',
       femaleNote: 'للبنات، أو للأسر التي تفضّل ذلك.',
+      from: 'بلد المعلّم',
       when: 'المواعيد المتاحة',
       times: {
         week: 'خلال 7 أيام',
@@ -337,12 +344,11 @@ export const messages = {
     tutors: {
       heading: 'معلّمون معتمدون للاختبارات',
       sub: 'كل ملف أدناه نموذج لتجربة المطابقة. صفِّ حسب المنهج أو المادة أو الصف أو تفضيل المعلّمة فقط.',
-      empty: 'لا يوجد معلّمون مطابقون لهذه التصفية. أعد ضبط البحث أو راسلنا عبر واتساب لقائمة مختصرة.',
+      empty: 'لا يوجد في القائمة معلّم يطابق هذا البحث. أعد ضبطه، أو أضف طلباً ليرسل لك المعلّمون المعتمدون عروضهم.',
       verified: 'هوية موثّقة وتدقيق',
       female: 'معلّمة',
       from: 'الباقات الشهرية تبدأ من',
       book: 'احجز تقييماً مجانياً',
-      whatsapp: 'استفسار واتساب',
       languages: 'اللغات',
     },
     pricing: {
@@ -434,7 +440,14 @@ export const messages = {
       femaleBody: 'خيار واحد يعرض المعلّمات فقط، ويبقى اختيارك نفسه في الطلب والتقييم.',
       femaleCta: 'عرض المعلّمات',
       reportTitle: 'التقرير الذي يصلك كل أسبوع',
-      reportBody: 'تجده في حسابك كل يوم أحد عن الأسبوع السابق، مع إشعار.',
+      reportBody: 'كل يوم أحد ترى كيف سار الأسبوع، دون أن تسأل المعلّم.',
+      reportPoints: ['الحصص التي حضرها طفلك والمواضيع التي درسها', 'الواجبات المسلّمة مع متوسط الدرجات', 'ما أتقنه، وما الخطوة التالية'],
+      bar: [
+        { title: 'استبدال أو استرداد', body: 'في الباقات الشهرية' },
+        { title: 'أربعة فحوصات للمعلّم', body: 'تظهر في كل ملف' },
+        { title: 'تقرير أسبوعي للوالدين', body: 'كل يوم أحد' },
+        { title: 'تقييم مجاني', body: 'قبل أن تدفع' },
+      ],
     },
     report: {
       title: 'التقرير الأسبوعي',
@@ -522,8 +535,7 @@ export const messages = {
     },
     whatsapp: {
       float: 'استفسار واتساب',
-      defaultMessage: 'مرحباً، أرغب في الاستفسار عن باقات الحصص الفردية لطالب في السعودية / الإمارات.',
-      tutorMessage: 'مرحباً، أرغب في الاستفسار عن المعلّم {name} لتقييم مجاني.',
+      defaultMessage: 'مرحباً، أرغب في الاستفسار عن باقات الحصص الفردية لطالب في الخليج.',
     },
     lang: { en: 'EN', ar: 'AR' },
   },

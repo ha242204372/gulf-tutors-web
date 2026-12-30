@@ -13,7 +13,7 @@ export type Route = {path: string; hash: string; view: View; page?: PageInfo; sl
 
 const APP = /^#(dashboard|jobs|signin|signup|forgot|reset|account|verify-email)(\/|\?|$)/
 // Everything a link on the home page can point to.
-const SECTION = /^#(top|how|finder|tutors|packages|safety|apply|history|profile-calendar|tutor-.+)?$/
+const SECTION = /^#(top|how|report|finder|tutors|packages|safety|apply|history|profile-calendar|tutor-.+)?$/
 
 /** Splits "/ar/uae/" into the language prefix and the page address. */
 export function splitPath(pathname: string): {lang: Language | null; path: string} {

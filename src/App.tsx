@@ -6,6 +6,8 @@ import { AssessmentModal } from './components/AssessmentModal'
 import { Footer } from './components/Footer'
 import { Hero } from './components/Hero'
 import { Bootcamp } from './components/Bootcamp'
+import { ReportProof } from './components/ReportProof'
+import { TrustBar } from './components/TrustBar'
 import { HowItWorks } from './components/HowItWorks'
 import { LandingPage, type LandingPageData } from './components/LandingPage'
 import { NotFound } from './components/NotFound'
@@ -56,8 +58,10 @@ export default function App() {
       {!covered&&<>
       {jobs?<Market/>:view==='home'?<>
       <Hero />
+      <TrustBar />
       <HowItWorks />
-      <div className="mx-auto max-w-6xl px-4 sm:px-6" id="finder"><TutorFinder /></div>
+      <ReportProof onBook={() => openAssessment()} />
+      <div className="mx-auto max-w-6xl px-4 pt-16 sm:px-6" id="finder"><TutorFinder /></div>
       <TutorGrid onBook={(tutor) => openAssessment(tutor)} />
 
       <Pricing onBook={() => openAssessment()} />

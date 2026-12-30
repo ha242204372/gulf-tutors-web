@@ -10,7 +10,7 @@ import {go as openPage} from '../lib/route'
 import {buildIndex, highlight, search, type Entry} from '../lib/search'
 
 const PAGES = [
- {href: '#how', en: 'How bidding works', ar: 'كيف تعمل العروض'},
+ {href: '#how', en: 'How it works', ar: 'كيف يعمل'},
  {href: '#tutors', en: 'Tutors', ar: 'المعلمون'},
  {href: '/academy', en: 'Live courses', ar: 'دورات مباشرة'},
  {href: '#jobs', en: 'Requests and bids', ar: 'الطلبات والعروض'},
