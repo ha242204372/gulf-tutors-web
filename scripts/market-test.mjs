@@ -87,6 +87,58 @@ cookie=tutor;assert.equal((await call('market')).requests.length,1)
  assert.equal(seen.requests[0].learner_id,null);assert.equal(seen.learners.length,0);assert(!JSON.stringify(seen).includes('Amal'))
 }
 assert((await call('alerts')).items.some(a=>a.kind==='match'&&a.ref===id))
+{
+ // "Call me": the parent asks, an advisor writes the request, and the parent owns it and chooses.
+ const ask={action:'ask',phone:'+966501112233',time:'evening',note:'Maths before the exam'}
+ await call('calls',undefined,403);await call('calls',ask,403)
+ cookie='';await call('calls',undefined,401);await call('calls',ask,401)
+ const caller=await register('parent','caller')
+ await call('family',{action:'create',nickname:'Sara',profile:{curriculum:'igcse',grade:'g9-10',subjects:['maths'],times:['evening']}})
+ const [sara]=(await call('workspace')).learners
+ for(const wrong of [{phone:'0501112233'},{time:'midnight'},{note:'x'.repeat(301)},{action:'other'}])await call('calls',{...ask,...wrong},400)
+ await call('calls',ask);await call('calls',{...ask,time:'morning'})
+ const mine=(await call('calls')).calls
+ assert.equal(mine.length,1);assert.equal(mine[0].best_time,'morning')
+ const wanted={...goalRequest,learner:sara.id,female:false,call:mine[0].id}
+ await call('calls',{action:'missed',id:mine[0].id},403);await call('calls',{action:'close',id:mine[0].id},403)
+ cookie=parent;assert.equal((await call('calls')).calls.length,0)
+ cookie=admin
+ const waiting=(await call('calls')).calls
+ assert.deepEqual([waiting.length,waiting[0].phone,waiting[0].learners[0].nickname],[1,'+966501112233','Sara'])
+ assert.equal((await call('alerts')).items.filter(a=>a.kind==='callAsked').length,1)
+ await call('calls',{action:'missed',id:mine[0].id})
+ await call('market',{...wanted,call:undefined},400)
+ await call('market',{...wanted,call:randomUUID()},409)
+ await call('market',{...wanted,learner:amal.id},403)
+ await call('market',{...wanted,budget:1},400)
+ assert.equal((await call('calls')).calls[0].tries,1)
+ // Two advisors press the button together: one request.
+ const pair=await Promise.all([1,2].map(()=>fetch('http://127.0.0.1:4087/api/market',{method:'POST',headers:{cookie,'content-type':'application/json'},body:JSON.stringify(wanted)}).then(r=>r.status)))
+ assert.deepEqual(pair.sort(),[200,409])
+ assert.equal((await call('calls')).past[0].state,'done')
+ cookie=caller
+ const {requests:[written]}=await call('market')
+ assert.deepEqual([written.state,written.advised,written.learner_id,written.study_times],['open',true,sara.id,['evening']])
+ assert.equal((await call('calls')).calls.length,0)
+ const told=(await call('alerts')).items.map(a=>a.kind)
+ assert(told.includes('advisorRequest')&&told.includes('callMissed'))
+ // The tutor is notified and can bid, and sees neither the number nor who wrote it.
+ cookie=tutor
+ const seen=await call('market'),job=seen.requests.find(r=>r.id===written.id)
+ assert.equal(job.advised,null);assert(!JSON.stringify(seen).includes('501112233'))
+ assert((await call('alerts')).items.some(a=>a.kind==='match'&&a.ref===written.id))
+ // The parent keeps control, and can ask again and change their mind.
+ cookie=caller
+ await call('market',{action:'close',id:written.id})
+ await call('calls',ask);await call('calls',{action:'cancel'});await call('calls',{action:'cancel'},409)
+ await call('calls',ask);const again=(await call('calls')).calls[0].id
+ cookie=admin
+ await call('calls',{action:'close',id:again,note:'Wrong number'});await call('calls',{action:'close',id:again},409)
+ await call('market',{...wanted,call:again},409)
+ cookie=caller;assert(!JSON.stringify(await call('calls')).includes('Wrong number'))
+ cookie=tutor
+ console.log('PASS advisor calls: privacy, one request per call, parent keeps the choice')
+}
 await call('hub/status',undefined,403)
 cookie=admin
 const statusCheck=await call('hub/status')

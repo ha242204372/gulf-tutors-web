@@ -2,6 +2,7 @@ import {Academy} from './Academy'
 import {Students} from './Students'
 import type {Student} from '../lib/student'
 import {Market} from './Market'
+import {CallMe,Calls} from './Calls'
 import {modules} from '../config/modules'
 import {Replays} from './ReplayList'
 import {NoteDigest} from './NoteDigest'
@@ -22,7 +23,7 @@ import {Lesson} from './Lesson'
 import {Calendar} from './Profile'
 import {useEffect,useRef,useState} from 'react'
 import {useApp} from '../context/AppContext'
-import {authView,openSignIn,takeNext} from '../lib/signin'
+import {authView,CALL_PAGE,openSignIn,takeNext} from '../lib/signin'
 type Item={attendance_auto?:boolean,learner_id?:string,attendance?:string,subject?:string,homework?:Work,teacher_slug?:string,stars?:number,order_id?:string,paired:boolean,account_id?:string,teacher_name?:string,intro_time?:string,strengths?:string,next_steps?:string,id:string,status:string,parent_name?:string,parent_email?:string,parent_whatsapp?:string,student_grade?:string,curriculum_slug?:string,notes?:string,full_name?:string,email?:string,whatsapp?:string,qualifications?:string,subjects?:string[],demo_availability?:string,years_experience?:number,curricula?:string[]}
 export type Data={learners:Student[],feedback:{booking_id:string,comment_text:string,stars:number,moderation:string}[],agreements:{id:string,full_name:string,plan:string,grade:string,subject:string,curriculum:string,currency:string,sessions:number,amount:number,ready:boolean}[],mode:string,currencies:string[],user?:{id?:string,impersonator_id?:string|null,must_change_password?:boolean,email:string,role:string,display_name?:string,whatsapp?:string,avatar?:string,demoMode?:boolean,verified_at?:string,wa?:boolean},bookings:Item[],applications:Item[],enabled:boolean,packages:{sessions_per_month:number|null,id:string,name_en:string,name_ar:string,price_sar:string,price_aed:string}[],orders:{slug?:string,held?:boolean,closed?:boolean,refunded?:number,document_id?:string,refund_documents?:string[],offer_id?:string,lesson_count:number,used:number,name_en:string,name_ar:string,environment:string,created_at:string,package_id:string,issued_at?:string,id:string,amount_minor:number,currency:string,status:string,checkout_url?:string}[]}
 const labels:Record<string,string>={pending:'بانتظار المراجعة',contacted:'تم التواصل',scheduled:'تمت الجدولة',closed:'مغلق',accepted:'مقبول',reviewing:'قيد المراجعة',rejected:'مرفوض',admin:'مشرف',parent:'ولي الأمر',tutor:'معلم',open:'مفتوح',paid:'مدفوع'}
@@ -88,7 +89,8 @@ export function Workspace({onSession}:{onSession?:(signedIn:boolean)=>void}){
  // The dashboard needs an account, and the sign-in page is not for someone who is already in.
  useEffect(()=>{
   if(!ready)return
-  if(dashboard&&!user)openSignIn(true)
+  // Someone who asks for a call from the home page usually has no account yet.
+  if(dashboard&&!user)openSignIn(true,hash===CALL_PAGE&&!known.current&&!expired?'signup':'signin')
   // Read from the address bar: `auth` can be one step behind it here.
   const page=authView(location.hash)
   if((page==='signin'||page==='signup')&&user&&!entering.current)location.replace(takeNext()||'#dashboard/home')
@@ -99,7 +101,7 @@ export function Workspace({onSession}:{onSession?:(signedIn:boolean)=>void}){
   // Other pages listen for session-change and may move on from here, so the page is set first.
   await run()
   const next=takeNext()
-  location.replace(created==='tutor'?'#apply':next&&!next.startsWith('#dashboard')?next:created==='parent'?'#dashboard/family':next||'#dashboard/home')
+  location.replace(created==='tutor'?'#apply':next&&(!next.startsWith('#dashboard')||next===CALL_PAGE)?next:created==='parent'?'#dashboard/family':next||'#dashboard/home')
   window.dispatchEvent(new Event('session-change'))
   entering.current=false
  }
@@ -157,6 +159,9 @@ export function Workspace({onSession}:{onSession?:(signedIn:boolean)=>void}){
  user.must_change_password?null:<Desk data={data} busy={busy} run={run} tab={tab} go={go} login={()=>openSignIn()}>
  {error&&<p role="alert">{error}</p>}
  {jobs&&<div><Market inside/></div>}
+ {tab==='call'&&user.role==='parent'&&<CallMe phone={user.whatsapp} students={learners.length}/>}
+ {tab==='call'&&user.role!=='parent'&&<p>{t('Calls are for parent accounts.','المكالمات لحسابات أولياء الأمور.')}</p>}
+ {tab==='calls'&&admin&&<Calls id={hash.split('/')[2]}/>}
  {user&&data&&!jobs&&<div className="mq-account">
  {notice&&<p role="status">{notice}</p>}
  {user.role==='parent'&&tab==='package'&&<Package key={hash} data={data} id={hash.split('/')[2]?.split('?')[0]||''} busy={busy} run={run}/>}

@@ -78,6 +78,8 @@ advanced(app,pool)
 classrooms(app,pool)
 import {users} from './users.mjs'
 users(app,pool)
+import {calls} from './calls.mjs'
+calls(app,pool)
 import {finance} from './finance.mjs'
 finance(app,pool)
 

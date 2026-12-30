@@ -17,7 +17,7 @@ export function market(app,db){
   const u=req.user
   if(!u)return res.json({role:null,requests:[]})
   const admin=u.role==='admin'
-  const {rows}=await db.query(`SELECT CASE WHEN r.owner_id=$1 THEN r.learner_id END learner_id,r.id,r.created_at,EXISTS(SELECT FROM saved_jobs sj WHERE sj.request_id=r.id AND sj.tutor_id=$1) saved,EXISTS(SELECT FROM teaching_offers f JOIN assessment_bookings ab ON ab.offer_id=f.id WHERE f.request_id=r.id AND ab.cancelled_at IS NOT NULL) AS cancelled,r.screening,r.baseline,r.min_budget,r.city,r.board,r.target_grade,r.exam_date::text,r.subject,r.grade,r.curriculum,r.other_curriculum,r.other_subject,r.study_times,r.currency,r.budget,r.first_slot,r.sessions,r.goal,r.female_only,r.state,
+  const {rows}=await db.query(`SELECT CASE WHEN r.owner_id=$1 THEN r.learner_id END learner_id,r.id,r.created_at,EXISTS(SELECT FROM saved_jobs sj WHERE sj.request_id=r.id AND sj.tutor_id=$1) saved,EXISTS(SELECT FROM teaching_offers f JOIN assessment_bookings ab ON ab.offer_id=f.id WHERE f.request_id=r.id AND ab.cancelled_at IS NOT NULL) AS cancelled,r.screening,r.baseline,r.min_budget,r.city,r.board,r.target_grade,r.exam_date::text,r.subject,r.grade,r.curriculum,r.other_curriculum,r.other_subject,r.study_times,r.currency,r.budget,r.first_slot,r.sessions,r.goal,r.female_only,r.state,CASE WHEN r.owner_id=$1 OR $2 THEN r.written_by IS NOT NULL END AS advised,
    (SELECT coalesce(json_agg(json_build_object('id',o.id,'mine',o.tutor_id=$1,'name',a.full_name,'country',a.country,'experience',a.years_experience,'verified',a.status='accepted','diagnostic',o.diagnostic,
    'checks',ARRAY(SELECT kind FROM tutor_checks WHERE application_id=a.id),
    'invited',o.invited_at,'started',o.intro_started,'promoted',CASE WHEN $3 THEN o.demo_highlight ELSE EXISTS(SELECT FROM offer_promotions p WHERE p.offer_id=o.id AND p.environment=$4 AND p.status='paid') END,
@@ -40,8 +40,14 @@ export function market(app,db){
   try{
    await sql('BEGIN')
    if(b.action==='create'){
-    guard(u.role==='parent')
-    const [child]=b.learner?(await sql('SELECT study_times FROM learners WHERE id=$1 AND owner_id=$2',[b.learner,u.id])).rows:[]
+    // An advisor writes the request during a call the parent asked for. It belongs to the parent, who chooses the tutor.
+    const advisor=u.role==='admin'
+    guard(u.role==='parent'||advisor)
+    guard(!advisor||/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(b.call),400)
+    const [call]=advisor?(await sql("SELECT id,owner_id FROM call_requests WHERE id=$1 AND state='waiting' FOR UPDATE",[b.call])).rows:[]
+    guard(!advisor||call,409)
+    const owner=advisor?call.owner_id:u.id
+    const [child]=b.learner?(await sql('SELECT study_times FROM learners WHERE id=$1 AND owner_id=$2',[b.learner,owner])).rows:[]
     guard(!b.learner||child)
     const time=new Date(b.slot)
     const otherText=(v)=>typeof v==='string'&&v.trim().length>0&&v.trim().length<=120
@@ -61,7 +67,14 @@ export function market(app,db){
      const local=new Date(+time+(b.zone==='Dubai'?4:3)*3600000)
      guard(typeof exam==='string'&&Number.isFinite(+day)&&day.toISOString().slice(0,10)===exam&&exam>local.toISOString().slice(0,10),400)
     }
-    await sql('INSERT INTO learning_requests(owner_id,curriculum,subject,grade,female_only,sessions,budget,currency,first_slot,goal,target_grade,exam_date,learner_id,city,board,screening,baseline,min_budget,other_curriculum,other_subject,study_times) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21)',[u.id,b.curriculum,b.subject,b.grade,!!b.female,b.sessions,b.budget,b.currency,time,b.goal,target,exam,b.learner||null,b.city||null,b.board||null,b.screening||null,b.baseline||null,b.minimum||null,isOther&&b.curriculum==='other'?b.other_curriculum.trim():null,isOther&&b.subject==='other'?b.other_subject.trim():null,child?.study_times||[]])
+    const [made]=(await sql('INSERT INTO learning_requests(owner_id,curriculum,subject,grade,female_only,sessions,budget,currency,first_slot,goal,target_grade,exam_date,learner_id,city,board,screening,baseline,min_budget,other_curriculum,other_subject,study_times,written_by) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22) RETURNING id',[owner,b.curriculum,b.subject,b.grade,!!b.female,b.sessions,b.budget,b.currency,time,b.goal,target,exam,b.learner||null,b.city||null,b.board||null,b.screening||null,b.baseline||null,b.minimum||null,isOther&&b.curriculum==='other'?b.other_curriculum.trim():null,isOther&&b.subject==='other'?b.other_subject.trim():null,child?.study_times||[],advisor?u.id:null])).rows
+    if(advisor){
+     // The team already spoke to the parent, so there is nothing left to check. Only an "other" subject waits, until it is matched to the list.
+     if(!isOther)await sql("UPDATE learning_requests SET state='open' WHERE id=$1",[made.id])
+     await sql("UPDATE call_requests SET state='done',ended_at=now(),request_id=$2,handled_by=$3 WHERE id=$1",[call.id,made.id,u.id])
+     await sql("INSERT INTO alerts(owner_id,kind,ref) VALUES($1,'advisorRequest',$2)",[owner,made.id])
+     await sql("INSERT INTO review_log(admin_id,entity,item,status) VALUES($1,'learning_requests',$2,'written for the parent')",[u.id,made.id])
+    }
    }else{
     const [r]=(await sql('SELECT * FROM learning_requests WHERE id=$1 FOR UPDATE',[b.id])).rows
     guard(r,404)

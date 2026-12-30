@@ -1,5 +1,6 @@
 // The sign-in page and where to go after it. The page is a hash route like the rest of the app.
 const KEY = 'vz-next'
+export const CALL_PAGE = '#dashboard/call'
 
 export type AuthView = 'signin' | 'signup' | 'forgot' | 'reset'
 
@@ -10,11 +11,14 @@ export function authView(hash: string): AuthView | null {
 }
 
 /** Opens the sign-in page and remembers the page to return to. */
-export function openSignIn(replace = false) {
+export function openSignIn(replace = false, page: 'signin' | 'signup' = 'signin') {
  if (!authView(location.hash)) sessionStorage.setItem(KEY, location.hash)
- if (replace) location.replace('#signin')
- else location.hash = 'signin'
+ if (replace) location.replace('#' + page)
+ else location.hash = page
 }
+
+/** The visitor came to ask for a call. */
+export const wantsCall = () => sessionStorage.getItem(KEY) === CALL_PAGE
 
 /** The remembered page, once. Only pages that need an account are worth returning to. */
 export function takeNext(): string {

@@ -17,7 +17,8 @@ export function Hero() {
     <a href="#jobs/new">{tr('Post a request', 'أضف طلباً')}</a>
     <a href="#tutors">{tr('Browse tutors', 'تصفح المعلمين')}</a>
    </div>
-   <p className="hero-tutor">{tr('Are you a tutor?', 'هل أنت معلم؟')} <a href="#apply">{tr('Bid on family requests', 'قدّم عروضك على طلبات الأسر')}</a></p>
+   <p className="hero-tutor">{tr('Prefer to talk?', 'تفضل التحدث معنا؟')} <a href="#dashboard/call">{tr('Ask our advisor to call you', 'اطلب اتصالاً من مستشارنا')}</a></p>
+   <p className="hero-tutor hero-next">{tr('Are you a tutor?', 'هل أنت معلم؟')} <a href="#apply">{tr('Bid on family requests', 'قدّم عروضك على طلبات الأسر')}</a></p>
   </div>
   <div className="hero-bids">
    <p>{tr('Maths, Grade 10', 'رياضيات، الصف العاشر')}</p>

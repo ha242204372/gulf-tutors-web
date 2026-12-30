@@ -9,7 +9,7 @@ import {Finance} from './Finance'
 import {Receipt} from './Receipt'
 import {LessonsToBook} from './Package'
 import {useEffect,useState} from 'react'
-import {ChartColumn,LifeBuoy,Settings,ShieldCheck,ReceiptText,BookOpen,CalendarCheck,Wallet,LayoutDashboard,CalendarDays,Users,GraduationCap,Globe2,LogOut,RefreshCw,ChevronDown,ClipboardList,Check,LockKeyhole} from 'lucide-react'
+import {ChartColumn,Phone,LifeBuoy,Settings,ShieldCheck,ReceiptText,BookOpen,CalendarCheck,Wallet,LayoutDashboard,CalendarDays,Users,GraduationCap,Globe2,LogOut,RefreshCw,ChevronDown,ClipboardList,Check,LockKeyhole} from 'lucide-react'
 import {useApp} from '../context/AppContext'
 import type {Data} from './Workspace'
 import './desk.css'
@@ -27,7 +27,7 @@ export function Desk({data,tab,go,children,run,busy,login}:Props){
  const courses:Item=['academy',t('Live courses','دورات مباشرة'),GraduationCap],reports:Item=['reports',admin?t('Reviews','التقييمات'):t('Reports','التقارير'),ClipboardList]
  const nav:Item[]=[['home',t('Home','الرئيسية'),LayoutDashboard],['jobs',parent?t('My requests','طلباتي'):teacher?t('Find jobs','الطلبات'):t('Requests','الطلبات'),BookOpen],...(admin?[['applications',t('Tutors','المعلمون'),ShieldCheck]] as Item[]:[]),['bookings',t('Lessons','الحصص'),CalendarCheck],
   ...(parent?[courses,reports,['orders',t('Payments','المدفوعات'),Wallet]]:teacher?[['slots',t('My times','مواعيدي'),CalendarDays],['orders',t('Earnings','الأرباح'),Wallet]]:[['finance',t('Finance','المالية'),ReceiptText],['users',t('Users','المستخدمون'),Users]]) as Item[]]
- const more=[...(parent?[['family',t('Students','الطلاب'),Users]]:teacher?[reports,courses,['applications',t('My application','طلب التدريس'),ShieldCheck]]:[courses,['orders',t('Orders','المدفوعات'),Wallet],reports,['business',t('Insights','التحليلات'),ChartColumn]]),['support',t('Support','الدعم'),LifeBuoy],['settings',t('Settings','الإعدادات'),Settings]] as Item[]
+ const more=[...(parent?[['family',t('Students','الطلاب'),Users],['call',t('Call me','اتصلوا بي'),Phone]]:teacher?[reports,courses,['applications',t('My application','طلب التدريس'),ShieldCheck]]:[['calls',t('Calls','المكالمات'),Phone],courses,['orders',t('Orders','المدفوعات'),Wallet],reports,['business',t('Insights','التحليلات'),ChartColumn]]),['support',t('Support','الدعم'),LifeBuoy],['settings',t('Settings','الإعدادات'),Settings]] as Item[]
  const link=([key,label,Icon]:Item)=><button key={key} aria-current={tab===key||tab==='package'&&key==='orders'?'page':undefined} onClick={e=>{e.currentTarget.closest('details')?.removeAttribute('open');pick('');go(key)}}><Icon/>{label}</button>
  const packs=data?.packages||demoPackages,pack=packs.find(v=>v.id===selected),money=(p:typeof packs[number])=>currency+' '+Number(currency==='SAR'?p.price_sar:p.price_aed).toLocaleString('en-US')
  const date=(v:Date,opts:Intl.DateTimeFormatOptions)=>v.toLocaleString(ar?'ar-EG':'en-GB',{...opts,timeZone:currency==='SAR'?'Asia/Riyadh':'Asia/Dubai'})

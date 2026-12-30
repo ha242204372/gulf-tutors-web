@@ -10,7 +10,7 @@ const digest=x=>createHash('sha256').update(x).digest('hex')
 const random=()=>randomBytes(32).toString('hex')
 import {allow} from './ratelimit.mjs'
 const nameOk=name=>typeof name==='string'&&name.trim().length<=48&&!/[\p{Cc}<>]/u.test(name)
-const phoneOk=phone=>typeof phone==='string'&&/^\+[1-9]\d{8,14}$/.test(phone)
+export const phoneOk=phone=>typeof phone==='string'&&/^\+[1-9]\d{8,14}$/.test(phone)
 const shortText=v=>typeof v==='string'&&v.trim().length>0&&v.trim().length<=120
 // The columns of a student profile, checked against the same lists a request uses. A profile is saved whole or not at all.
 function profileValues(p){

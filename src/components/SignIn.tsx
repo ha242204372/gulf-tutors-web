@@ -5,7 +5,7 @@ import {brand} from '../config/brand'
 import {useApp} from '../context/AppContext'
 import {joinPhone, whatsappUrl} from '../lib/whatsapp'
 import {PhoneField} from './PhoneField'
-import type {AuthView} from '../lib/signin'
+import {wantsCall, type AuthView} from '../lib/signin'
 import './signin.css'
 
 type Props = {
@@ -108,7 +108,7 @@ export function SignIn({view, hash, expired, done}: Props) {
  }[view]
  const lead = {
   signin: t('Your requests, bids and lessons are waiting.', 'طلباتك وعروضك وحصصك بانتظارك.'),
-  signup: t('It is free. Each email is used for one type of account.', 'التسجيل مجاني. لكل بريد نوع حساب واحد.'),
+  signup: wantsCall() ? t('Your request and the bids are kept here. Then tell us when to call.', 'هنا يُحفظ طلبك والعروض. بعدها أخبرنا متى نتصل.') : t('It is free. Each email is used for one type of account.', 'التسجيل مجاني. لكل بريد نوع حساب واحد.'),
   forgot: t('We will email you a link that works for 20 minutes.', 'سنرسل إلى بريدك رابطاً صالحاً لمدة ٢٠ دقيقة.'),
   reset: t('You will then sign in with the new password.', 'بعدها سجل الدخول بكلمة المرور الجديدة.'),
  }[view]

@@ -9,13 +9,14 @@ import './bids.css'
 import {Chips} from './Chips'
 import {studentLine,subjectName} from './Students'
 import {isComplete,timeName,type Student} from '../lib/student'
+import {CallOffer,useCalls} from './Calls'
 import {Intro} from './Materials'
 import {RequestDates} from './Planner'
 import {useEffect,useState,type ReactNode} from 'react'
 import {useApp} from '../context/AppContext'
 import {curricula,gradesByCurriculum,subjectsByCurriculum,type CurriculumId,type SubjectId,type GradeId} from '../data/tutors'
 type Offer={mine?:boolean,assessed?:boolean,paid?:string,awarded?:string,acceptBy?:string,accepted?:string,declined?:string,notSelected?:string,checks:string[],invited?:string,started?:string,promoted:boolean,diagnostic?:string,verified:boolean,rating?:number,milestones?:{week:number,objective:string,demo?:boolean,hold?:{amount:number,state:'funded'|'review'|'disputed'|'released'|'refunded',reason?:string,until?:string},evidence?:string,approved?:string}[],weekly?:string[],intro?:string,profile?:string,id:string,name:string,country:string,experience:number,plan:string,amount:number,shortlisted:boolean,booked:boolean}
-export type RequestRow={saved:boolean,study_times?:string[],other_curriculum?:string,other_subject?:string,screening?:string,baseline?:string,min_budget?:number,city?:string,board?:string,learner_id?:string,cancelled?:boolean,target_grade?:string,exam_date?:string,id:string,curriculum:CurriculumId,subject:SubjectId,grade:GradeId,goal:string,state:string,first_slot:string,sessions:number,budget:number,currency:string,female_only:boolean,offers:Offer[]}
+export type RequestRow={saved:boolean,advised?:boolean,study_times?:string[],other_curriculum?:string,other_subject?:string,screening?:string,baseline?:string,min_budget?:number,city?:string,board?:string,learner_id?:string,cancelled?:boolean,target_grade?:string,exam_date?:string,id:string,curriculum:CurriculumId,subject:SubjectId,grade:GradeId,goal:string,state:string,first_slot:string,sessions:number,budget:number,currency:string,female_only:boolean,offers:Offer[]}
 type Act=(body:object)=>void
 const pages=['new','bids']
 export function Market({inside=false}:{inside?:boolean}){
@@ -29,6 +30,8 @@ export function Market({inside=false}:{inside?:boolean}){
  const [setup,configure]=useState<Setup>({demo:false,video:false,payments:'off',fee:0})
  const parent=role==='parent',teacher=role==='tutor'
  const posting=page==='new'&&parent
+ const {lists:calls}=useCalls(parent)
+ const offer=parent&&calls&&<CallOffer call={calls.calls[0]}/>
  // A link may carry the request, or one of its bids (notifications do).
  const row=page&&!pages.includes(page)?rows.find(r=>r.id===page||r.offers.some(b=>b.id===page)):undefined
  const at=(iso:string)=>when(iso,language,zone)
@@ -77,14 +80,14 @@ export function Market({inside=false}:{inside?:boolean}){
  const student=(id?:string)=>students.find(s=>s.id===id)?.nickname
  return <section id="jobs" className={'marketplace job-page bf'+(inside?'':' public')}><div className={inside?'':'job-width'}>
  {posting?<>
-  <div className="bf-head"><h1>{tr('Post a request','أضف طلباً')}</h1><a className="bf-link" href="#jobs">{tr('Cancel','إلغاء')}</a></div>{status}
+  <div className="bf-head"><h1>{tr('Post a request','أضف طلباً')}</h1><a className="bf-link" href="#jobs">{tr('Cancel','إلغاء')}</a></div>{status}{offer}
   <PostRequest key={location.hash} {...{students,zone,setZone,busy,act,msg}}/>
  </>:page&&!pages.includes(page)?<>
   <a className="bf-link" href="#jobs">{tr('←','→')}&nbsp;{parent?tr('My requests','طلباتي'):teacher?tr('All jobs','كل الطلبات'):tr('All requests','كل الطلبات')}</a>
   {status}{row?<Detail key={row.id} row={row} {...{role,setup,busy,act,msg,zone,setZone,sort,sortBy,student,tr,at}} refresh={()=>void load()}/>:!busy&&<p>{tr('This request is no longer available.','هذا الطلب لم يعد متاحاً.')}</p>}
  </>:parent?<>
   <div className="bf-head"><h1>{tr('My requests','طلباتي')}</h1><a className="bf-btn" href="#jobs/new">{tr('Post a request','أضف طلباً')}</a></div>{status}
-  {!rows.length&&<><h2>{tr('Tutors bid. You choose.','المعلمون يقدمون العروض وأنت تختار.')}</h2><HowBidding heading={false}/></>}
+  {!rows.length&&<><h2>{tr('Tutors bid. You choose.','المعلمون يقدمون العروض وأنت تختار.')}</h2><HowBidding heading={false}/><div style={{height:18}}/>{offer}</>}
   {over.length>0&&<div className="bf-tabs">{[['active',tr('Active','الحالية'),active.length],['over',tr('Closed','المغلقة'),over.length]].map(([k,label,n])=><button key={k} aria-pressed={tab===k} onClick={()=>pick(String(k))}>{label} {n}</button>)}</div>}
   {(tab==='over'&&over.length?over:active).map(r=><RequestCard key={r.id} row={r} role="parent" zone={zone} student={student(r.learner_id)}/>)}
  </>:teacher?<>
@@ -117,6 +120,7 @@ function Detail({row:v,msg,zone,setZone,sort,sortBy,student,...tools}:Tools&{row
    <div className="bf-next"><span>{next.text}</span>{next.href&&!here&&<a className="bf-btn" href={next.href}>{next.label}</a>}</div>
    {parent&&!v.cancelled&&isStale(v)&&!award&&<form className="bf-group" onSubmit={e=>{e.preventDefault();const slot=String(new FormData(e.currentTarget).get('slot')||'');if(!slot){msg(tr('Choose a day and time.','اختر اليوم والوقت.'));return}act({action:'retime',id:v.id,slot:slot+(zone==='Dubai'?'+04:00':'+03:00')})}}><RequestDates zone={zone} z={setZone} ar={language==='ar'}/><button className="bf-btn" disabled={busy}>{tr('Save new time','حفظ الوقت الجديد')}</button></form>}
    <dl className="bf-facts">{facts.map(([k,x])=><div key={k}><dt>{k}</dt><dd>{x}</dd></div>)}</dl>
+   {v.advised&&!v.cancelled&&['pending','open'].includes(v.state)&&!booked&&<p className="bf-mute" style={{marginTop:14}}>{parent?<>{tr('Our advisor wrote this after your call. If something is wrong, close it and ','كتب مستشارنا هذا الطلب بعد مكالمتك. إن كان فيه خطأ فأغلقه و')}<a className="bf-inline" href="#dashboard/call">{tr('ask for another call','اطلب مكالمة أخرى')}</a>.</>:tr('Written by the team after a call with the parent. The parent chooses the tutor.','كتبه الفريق بعد مكالمة مع ولي الأمر، وولي الأمر يختار المعلم.')}</p>}
    {admin&&v.screening&&<p className="bf-mute" style={{marginTop:14}}>{tr('Question for tutors','سؤال للمعلمين')}: {v.screening}</p>}
    {(canClose||admin&&v.state==='pending'||v.cancelled&&parent)&&<div className="bf-actions">
     {v.cancelled&&parent&&<a className="bf-btn" href="#jobs/new">{tr('Post a new request','أضف طلباً جديداً')}</a>}
@@ -180,9 +184,13 @@ function BidCard({v,b,award,...tools}:Tools&{v:RequestRow,b:Offer,award?:Offer})
     <button className={b.shortlisted?'bf-link':'bf-btn quiet'} disabled={busy} onClick={()=>act({action:'shortlist',id:v.id,offer:b.id})}>{b.shortlisted?tr('Remove from shortlist','إزالة من القائمة'):tr('Shortlist','أضف للقائمة المختصرة')}</button></>}
   </div></article>
 }
-function PostRequest({students,zone,setZone,busy,act,msg}:{students:Student[],zone:string,setZone:(s:string)=>void,busy:boolean,act:Act,msg:(s:string)=>void}){
- const {t,language,finder,currency}=useApp()
+/** The two-step request form. `advisor` is a team member filling it in for a parent during a call. */
+export function PostRequest({students,zone,setZone,busy,act,msg,advisor}:{advisor?:boolean,students:Student[],zone:string,setZone:(s:string)=>void,busy:boolean,act:Act,msg:(s:string)=>void}){
+ const {t,language,finder:search,currency:shown}=useApp()
  const tr=(en:string,ar:string)=>language==='ar'?ar:en
+ // What the team member searched for, and the currency they browse in, say nothing about the parent.
+ const finder:Partial<typeof search>=advisor?{}:search
+ const [paid,pay]=useState(zone==='Dubai'?'AED':'SAR'),currency=advisor?paid:shown
  const [cur,choose]=useState<string>(finder.curriculum||''),[subject,study]=useState<string>(finder.subject||''),[grade,level]=useState<string>(finder.grade||''),[goal,aim]=useState('exam'),[learner,who]=useState('')
  const [course,nameCourse]=useState(''),[topic,nameTopic]=useState(''),[full,showAll]=useState(false)
  const child=students.find(s=>s.id===learner)
@@ -215,7 +223,7 @@ function PostRequest({students,zone,setZone,busy,act,msg}:{students:Student[],zo
   <p className="bf-mute">{tr('Step','الخطوة')} {step} / 2</p>
   <div className="bf-form" hidden={step!==1} style={step!==1?{display:'none'}:undefined}>
    {students.length>1&&<Chips name="learner" legend={tr('Who is it for?','لمن الطلب؟')} value={learner} change={selectStudent} options={students.map(s=>[s.id,s.nickname])}/>}
-   {!isComplete(child)&&<p className="bf-mute">{students.length?child&&tr('Tip: save the class and subjects once, and this step is filled in for you. ','نصيحة: احفظ الصف والمواد مرة واحدة لتُملأ هذه الخطوة تلقائياً. '):tr('Tip: add the student once, and this step is filled in for you. ','نصيحة: أضف الطالب مرة واحدة لتُملأ هذه الخطوة تلقائياً. ')}{(!students.length||child)&&<a className="bf-link" href={'#dashboard/family'+(child?'/'+child.id:'')}>{child?tr('Add class and subjects','أضف الصف والمواد'):tr('Add a student','أضف طالباً')}</a>}</p>}
+   {!advisor&&!isComplete(child)&&<p className="bf-mute">{students.length?child&&tr('Tip: save the class and subjects once, and this step is filled in for you. ','نصيحة: احفظ الصف والمواد مرة واحدة لتُملأ هذه الخطوة تلقائياً. '):tr('Tip: add the student once, and this step is filled in for you. ','نصيحة: أضف الطالب مرة واحدة لتُملأ هذه الخطوة تلقائياً. ')}{(!students.length||child)&&<a className="bf-link" href={'#dashboard/family'+(child?'/'+child.id:'')}>{child?tr('Add class and subjects','أضف الصف والمواد'):tr('Add a student','أضف طالباً')}</a>}</p>}
    {short&&<><div className="bf-line bf-from"><div><b>{child!.nickname}</b><p className="bf-mute">{studentLine(child!,t)}</p></div><button type="button" className="bf-link" onClick={()=>showAll(true)}>{tr('Change','تغيير')}</button></div>
     <Chips name="subject" legend={t.finder.subject} value={subject} change={study} options={child!.subjects!.map(v=>[v,subjectName(v,child!,t)])}/></>}
    {!short&&<><Chips name="curriculum" legend={t.finder.curriculum} value={cur} change={swap} options={[...curricula.map(v=>[v,t.curricula[v]] as [string,string]),['other',tr('Other','أخرى')]]}/>
@@ -226,8 +234,9 @@ function PostRequest({students,zone,setZone,busy,act,msg}:{students:Student[],zo
    <Chips name="goal" legend={tr('Goal','الهدف')} value={goal} change={aim} options={[['exam',tr('Exam preparation','الاستعداد للاختبار')],['revision',tr('Mock exam review','مراجعة الاختبار التجريبي')],['foundation',tr('Build foundations','تأسيس المهارات')]]}/>
   </div>
   <div className="bf-form" hidden={step!==2} style={step!==2?{display:'none'}:undefined}>
+   {advisor&&<Chips name="currency" legend={tr('Currency','العملة')} value={currency} change={pay} options={[['SAR',tr('Saudi riyal (SAR)','ريال سعودي')],['AED',tr('UAE dirham (AED)','درهم إماراتي')]]}/>}
    <Chips name="sessions" legend={tr('Lessons in four weeks','الحصص في أربعة أسابيع')} value={volume} change={lessons} options={['4','8','12','16'].map(n=>[n,n])}/>
-   <label><span>{tr('Your highest budget for these lessons','أعلى ميزانية لهذه الحصص')} · {currency}</span><input name="budget" type="number" min="50" max="30000" required={step===2} value={budget||''} onChange={e=>quote(Number(e.target.value))}/><small className="bf-mute">{currency} {(budget/Number(volume)).toFixed(2)} / {tr('lesson','حصة')}</small></label>
+   <label><span>{advisor?tr('The parent’s highest budget for these lessons','أعلى ميزانية لولي الأمر لهذه الحصص'):tr('Your highest budget for these lessons','أعلى ميزانية لهذه الحصص')} · {currency}</span><input name="budget" type="number" min="50" max="30000" required={step===2} value={budget||''} onChange={e=>quote(Number(e.target.value))}/><small className="bf-mute">{currency} {(budget/Number(volume)).toFixed(2)} / {tr('lesson','حصة')}</small></label>
    <div><span style={{fontWeight:700}}>{tr('First lesson (free assessment)','أول حصة (تقييم مجاني)')}</span>{!!child?.study_times?.length&&<p className="bf-mute">{child.nickname}: {child.study_times.map(v=>timeName(v,tr)).join(tr(', ','، '))}</p>}<RequestDates zone={zone} z={setZone} ar={language==='ar'}/></div>
    <label><input type="checkbox" name="female" defaultChecked={finder.femaleOnly}/> {tr('Female tutor only','معلمة فقط')}</label>
    <details><summary>{tr('More details (optional)','تفاصيل أكثر (اختياري)')}</summary><div className="bf-two">
@@ -237,6 +246,6 @@ function PostRequest({students,zone,setZone,busy,act,msg}:{students:Student[],zo
     <label><span>{tr('City','المدينة')}</span><select name="city" defaultValue=""><option value="">—</option>{['Riyadh','Dammam','Jeddah','Dubai','Abu Dhabi','Sharjah','Doha','Kuwait City'].map(x=><option key={x}>{x}</option>)}</select></label>
     <label style={{gridColumn:'1/-1'}}><span>{tr('One question for every tutor','سؤال واحد لكل معلم')}</span><input name="screening" minLength={8} maxLength={350} defaultValue={question}/></label></div></details>
   </div>
-  <div className="bf-actions">{step===2&&<button type="button" className="bf-btn quiet" onClick={()=>move(1)}>{tr('Back','رجوع')}</button>}<button className="bf-btn" disabled={busy}>{step===1?tr('Next: time and budget','التالي: الوقت والميزانية'):tr('Post request','أضف الطلب')}</button></div>
+  <div className="bf-actions">{step===2&&<button type="button" className="bf-btn quiet" onClick={()=>move(1)}>{tr('Back','رجوع')}</button>}<button className="bf-btn" disabled={busy}>{step===1?tr('Next: time and budget','التالي: الوقت والميزانية'):advisor?tr('Send to tutors','أرسل إلى المعلمين'):tr('Post request','أضف الطلب')}</button></div>
  </form>
 }

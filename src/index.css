@@ -133,6 +133,7 @@ html[dir="rtl"] .ltr-isolate {
 .hero-cta a:first-child:hover{background:var(--vz-accent-hover)}
 .hero-cta a:last-child:hover{background:var(--vz-surface-2)}
 .hero-tutor{margin:22px 0 0;font-size:15px;color:var(--vz-text-2)}
+.hero-next{margin-top:4px}
 .hero-tutor a{display:inline-block;padding:8px 0;font-weight:600;color:var(--vz-accent-2);text-decoration:underline;text-underline-offset:4px}
 .hero-bids{padding:clamp(18px,2.4vw,28px);border-radius:20px;background:var(--vz-accent);color:var(--vz-accent-text)}
 .hero-bids>p{margin:0 0 4px;font-size:20px;font-weight:600}

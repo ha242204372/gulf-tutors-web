@@ -107,3 +107,19 @@
 .vz-phone{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px}
 .si-field .vz-phone select{min-height:50px;padding:0 10px;font-size:16px;font-weight:400;color:var(--vz-text);background:var(--vz-surface);border:1px solid color-mix(in srgb,var(--vz-text-2) 65%,var(--vz-surface));border-radius:12px}
 [dir=rtl] .si-field .vz-phone input{text-align:left}
+/* Advisor calls */
+.bf .bf-call{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px 20px}
+.bf .bf-call:has(+.bf-form){max-width:760px}
+.bf-call>div{flex:1 1 280px}
+.bf .bf-link svg{flex:none;margin-inline-end:6px}
+.bf .bf-inline{color:var(--vz-accent-2);font-weight:650;text-decoration:underline;text-underline-offset:3px}
+.bf-phone>label{display:block;margin-bottom:9px;font-weight:700}
+.bf-phone small{display:block;margin-top:7px;color:var(--vz-text-2);font-size:14px}
+[dir=rtl] .bf-phone .vz-phone input{text-align:left}
+.bf-how.bf-how3{grid-template-columns:repeat(3,minmax(0,1fr));margin:18px 0}
+.bf-kids{margin:12px 0 0;padding:12px 16px;border-radius:12px;background:var(--vz-surface-2);display:grid;gap:4px}
+.bf-past>*{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;min-height:58px;padding:12px 20px}
+.bf-past>*+*{border-top:1px solid var(--vz-border)}
+.bf-past small{display:block;color:var(--vz-text-2);font-weight:400}
+.bf-past .bf-tag{margin-inline-start:auto}
+@media(max-width:900px){.bf-how.bf-how3{grid-template-columns:1fr}}

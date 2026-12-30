@@ -4,6 +4,7 @@ import {useApp} from '../context/AppContext'
 import type {Data} from './Workspace'
 import type {RequestRow} from './Market'
 import {bookedBid, isOver, liveAward, stage, when} from '../lib/bidFlow'
+import {CallOffer, useCalls} from './Calls'
 import {HowBidding, RequestCard, useTr} from './BidFlow'
 
 type Market = {role: string | null; remaining: number | null; requests: RequestRow[]; learners: {id: string; nickname: string}[]}
@@ -29,6 +30,8 @@ export function DeskHome({data}: {data: Data}) {
   return () => { controller.abort(); clearInterval(timer) }
  }, [role])
 
+ const {lists: calls} = useCalls(role !== 'tutor')
+
  const rows = market?.requests || []
  const lessons = data.bookings.filter((b) => b.status === 'scheduled' && b.intro_time && Date.parse(b.intro_time) + 3600000 > Date.now()).sort((a, b) => Date.parse(a.intro_time!) - Date.parse(b.intro_time!)).slice(0, 3)
  const name = data.user!.display_name
@@ -41,6 +44,7 @@ export function DeskHome({data}: {data: Data}) {
 
  if (role === 'admin') {
   const queue = [
+   [calls?.calls.length || 0, tr('parents waiting for a call', 'أولياء أمور بانتظار مكالمة'), '#dashboard/calls'],
    [rows.filter((r) => r.state === 'pending').length, tr('requests to check and publish', 'طلبات للمراجعة والنشر'), '#jobs'],
    [data.applications.filter((a) => ['pending', 'reviewing'].includes(a.status)).length, tr('tutor applications to review', 'طلبات معلمين للمراجعة'), '#dashboard/applications'],
    [data.bookings.filter((b) => b.status === 'pending').length, tr('assessment bookings without a time', 'حجوزات تقييم دون موعد'), '#dashboard/bookings'],
@@ -70,5 +74,6 @@ export function DeskHome({data}: {data: Data}) {
  return <div className="bf"><div className="bf-head"><h1>{hello}</h1><div className="bf-line"><a className="bf-link" href="#tutors">{tr('Browse tutors', 'تصفح المعلمين')}</a><a className="bf-btn" href="#jobs/new">{tr('Post a request', 'أضف طلباً')}</a></div></div>
   {!data.learners.length && <div className="bf-card act"><h3>{tr('Who will be learning?', 'من سيتعلم؟')}</h3><div className="bf-next"><span>{tr('Add the student once, and your requests are filled in for you.', 'أضف الطالب مرة واحدة لتُملأ طلباتك تلقائياً.')}</span><a className="bf-btn" href="#dashboard/family">{tr('Add a student', 'أضف طالباً')}</a></div></div>}
   {!market ? waiting : <div className="bf-group">{active.length > 0 ? <><div className="bf-line"><h2>{tr('My requests', 'طلباتي')}</h2>{rows.length > 3 && <a className="bf-link" href="#jobs">{tr('All', 'الكل')} {rows.length}</a>}</div>{active.slice(0, 3).map(card)}</> : <><h2>{tr('Tutors bid. You choose.', 'المعلمون يقدمون العروض وأنت تختار.')}</h2><HowBidding heading={false}/></>}</div>}
+  {calls && (calls.calls.length > 0 || market && !active.length) && <CallOffer call={calls.calls[0]}/>}
   {nextLessons}</div>
 }
