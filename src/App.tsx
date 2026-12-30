@@ -6,6 +6,7 @@ import { AssessmentModal } from './components/AssessmentModal'
 import { Footer } from './components/Footer'
 import { Hero } from './components/Hero'
 import { Bootcamp } from './components/Bootcamp'
+import { CheckTeaser, Diagnostic } from './components/Diagnostic'
 import { ReportProof } from './components/ReportProof'
 import { TrustBar } from './components/TrustBar'
 import { HowItWorks } from './components/HowItWorks'
@@ -73,6 +74,7 @@ export default function App() {
       {jobs?<Market/>:view==='home'?<>
       <Hero />
       <TrustBar />
+      <CheckTeaser />
       <HowItWorks />
       <ReportProof onBook={() => openAssessment()} />
       <div data-reveal className="mx-auto max-w-6xl px-4 pt-16 sm:px-6" id="finder"><TutorFinder /></div>
@@ -89,6 +91,7 @@ export default function App() {
         <div className="-mx-4 sm:-mx-6"><TutorGrid onBook={openAssessment} /></div>
       </div>:view==='tutor'?<TutorPage key={slug} slug={slug!} onBook={openAssessment}/>
       :view==='landing'&&landing?<LandingPage page={landing as unknown as LandingPageData} />
+      :view==='check'?<Diagnostic />
       :view==='missing'?<NotFound />:null}
       {!jobs&&<Footer />}
       {!jobs&&<WhatsAppFloat key={path} />}

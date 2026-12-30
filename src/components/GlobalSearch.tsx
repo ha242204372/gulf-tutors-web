@@ -13,6 +13,7 @@ const PAGES = [
  {href: '#how', en: 'How it works', ar: 'كيف يعمل'},
  {href: '#tutors', en: 'Tutors', ar: 'المعلمون'},
  {href: '/academy', en: 'Live courses', ar: 'دورات مباشرة'},
+ {href: '/level-check', en: 'Level check', ar: 'فحص المستوى'},
  {href: '#jobs', en: 'Requests and bids', ar: 'الطلبات والعروض'},
  {href: '#packages', en: 'Packages', ar: 'الباقات'},
  {href: '#safety', en: 'Trust & safety', ar: 'الثقة والأمان'},

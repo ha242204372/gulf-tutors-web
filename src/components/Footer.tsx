@@ -20,7 +20,7 @@ export function Footer() {
           {(Object.keys(numberNames) as (keyof typeof numberNames)[]).filter((k) => numbers[k]).map((k) => <p key={k} className="mt-2 text-sm">{numberNames[k][ar ? 1 : 0]}: <bdi>{numbers[k]}</bdi></p>)}
         </div>
         <nav className="grid gap-x-8 text-sm grid-cols-2 sm:grid-cols-3" aria-label={ar ? 'صفحات الموقع' : 'Site pages'}>
-          {[{ path: '/tutors', label: ar ? 'المعلمون' : 'Tutors' }, { path: '/academy', label: ar ? 'دورات مباشرة' : 'Live courses' }, ...landingPages.map((p) => ({ path: p.path, label: pageName(p.path, ar) }))].map((p) => (
+          {[{ path: '/tutors', label: ar ? 'المعلمون' : 'Tutors' }, { path: '/academy', label: ar ? 'دورات مباشرة' : 'Live courses' }, { path: '/level-check', label: ar ? 'فحص المستوى' : 'Level check' }, ...landingPages.map((p) => ({ path: p.path, label: pageName(p.path, ar) }))].map((p) => (
             <a key={p.path} href={localPath(p.path, language)} className="flex min-h-11 items-center opacity-85 hover:underline hover:opacity-100">{p.label}</a>
           ))}
         </nav>

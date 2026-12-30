@@ -29,6 +29,7 @@ export function Bootcamp({onBook, exams = ['qudurat', 'igcse', 'cbse', 'ib']}: {
     <ul className="mt-5 grid gap-2 text-[15px]">{plan.points.map((p) => <li key={p} className="flex gap-2"><span aria-hidden="true" className="text-[var(--vz-highlight)]">✓</span>{p}</li>)}</ul>
     <p className="mt-6 text-3xl font-extrabold">{formatMoney(currency === 'SAR' ? plan.sar : plan.aed, currency, language)}<small className="ms-3 text-sm font-normal">{t.bootcamp.sessions}</small></p>
     <button type="button" onClick={onBook} className="mt-5 min-h-12 rounded-xl bg-[var(--vz-pop)] px-6 font-semibold text-[var(--vz-pop-text)] hover:bg-[var(--vz-pop-hover)]">{t.bootcamp.cta}</button>
+    <a href="/level-check" className="mt-3 inline-flex min-h-11 items-center font-semibold underline underline-offset-4 sm:ms-4">{t.check.cta}</a>
    </div>
    <div className="rounded-[20px] bg-[var(--vz-surface)] p-6 text-[var(--vz-text)]">
     <h3 className="text-lg font-semibold">{t.bootcamp.season}</h3>

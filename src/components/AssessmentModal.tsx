@@ -10,12 +10,14 @@ import { spokenTime } from './SampleCalendar'
 type AssessmentModalProps = {
   open: boolean
   tutor: Tutor | null
+  /** The result of the level check. It fills in the form and goes into the notes. */
+  check?: { curriculum: CurriculumId; grade: GradeId; femaleOnly: boolean; text: string }
   onClose: () => void
 }
 
 const allGrades: GradeId[] = ['g6-8', 'g9-10', 'g11-12', 'university', 'adult']
 
-export function AssessmentModal({ open, tutor, onClose }: AssessmentModalProps) {
+export function AssessmentModal({ open, tutor, check, onClose }: AssessmentModalProps) {
   const { t, language, finder, currency } = useApp()
   // From a sample profile only the time counts. The sample itself is never sent as the wanted tutor.
   const wanted = tutor?.wanted ? spokenTime(tutor.wanted, currency === 'AED' ? 'Dubai' : 'Riyadh', language === 'ar') : ''
@@ -32,16 +34,16 @@ export function AssessmentModal({ open, tutor, onClose }: AssessmentModalProps) 
 
   useEffect(() => {
     if (!open) return
-    setGrade(finder.grade)
-    setCurriculum(finder.curriculum || tutor?.curricula[0] || '')
-    setGender(finder.femaleOnly ? 'female' : 'any')
+    setGrade(check?.grade || finder.grade)
+    setCurriculum(check?.curriculum || finder.curriculum || tutor?.curricula[0] || '')
+    setGender((check ? check.femaleOnly : finder.femaleOnly) ? 'female' : 'any')
     setParentName('')
     setWhatsapp('')
     setEmail('')
     setNotes('')
     setError('')
     setDone(false)
-  }, [open, finder.grade, finder.curriculum, finder.femaleOnly, tutor])
+  }, [open, finder.grade, finder.curriculum, finder.femaleOnly, tutor, check])
 
   const summary = useMemo(() => {
     const tutorLine = tutor && !tutor.preview ? `${tutor.name[language]} · ` : wanted ? `${wanted} · ` : ''
@@ -78,7 +80,7 @@ export function AssessmentModal({ open, tutor, onClose }: AssessmentModalProps) 
       curriculum_slug: curriculum,
       other_curriculum: curriculum === 'other' ? otherCurriculum.trim() : null,
       preferred_gender: gender,
-      notes: [wanted && (language === 'ar' ? 'الموعد المفضل: ' : 'Preferred time: ') + wanted, notes.trim()].filter(Boolean).join('\n') || null,
+      notes: [wanted && (language === 'ar' ? 'الموعد المفضل: ' : 'Preferred time: ') + wanted, check?.text, notes.trim()].filter(Boolean).join('\n') || null,
     })
     if(result==='unavailable'){
       setError(language==='ar'?'لم يتم الحفظ. الخدمة غير متاحة.':'Service offline. Nothing was saved.')
@@ -122,6 +124,7 @@ export function AssessmentModal({ open, tutor, onClose }: AssessmentModalProps) 
             <p className="rounded-2xl bg-[var(--vz-surface-2)] px-3 py-2 text-sm font-medium text-[var(--vz-text)]">{tutor.preview ? wanted : tutor.name[language]}</p>
           ) : null}
           {tutor?.preview && <p className="text-sm text-[var(--vz-text-2)]">{language === 'ar' ? 'سيبحث فريقنا عن معلم حقيقي في هذا الموعد ثم يتواصل معك.' : 'Our team will look for a real tutor at this time and contact you.'}</p>}
+          {check && <p className="rounded-2xl bg-[var(--vz-highlight-soft)] px-3 py-2 text-sm text-[var(--vz-text)]"><b>{t.check.attached}</b><span className="mt-1 block whitespace-pre-line">{check.text}</span></p>}
           <label className="block text-sm">
             <span className="mb-1 block font-medium text-[var(--vz-text)]">{t.assessment.curriculum}</span>
             <select

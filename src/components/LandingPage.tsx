@@ -34,6 +34,7 @@ export function LandingPage({page}: {page: LandingPageData}) {
     <div className="mt-8 flex flex-wrap gap-3">
      <button type="button" data-magnetic onClick={() => book()} className="min-h-12 rounded-xl bg-[var(--vz-pop)] px-6 font-semibold text-[var(--vz-pop-text)] hover:bg-[var(--vz-pop-hover)]">{t.tutors.book}</button>
      <button type="button" onClick={() => document.getElementById('packages')?.scrollIntoView()} className="min-h-12 rounded-xl border border-current px-6 font-semibold">{ar ? 'عرض الأسعار' : 'See prices'}</button>
+     {(page.curriculum === 'igcse' || page.curriculum === 'qudurat') && page.subject !== 'tahsili' && <a href={'/level-check?track=' + page.curriculum} className="inline-flex min-h-12 items-center px-2 font-semibold underline underline-offset-4">{t.check.cta}</a>}
      {page.from && <a href="/#apply" className="inline-flex min-h-12 items-center px-2 font-semibold underline underline-offset-4">{ar ? 'هل أنت معلّم في باكستان؟ قدّم معنا' : 'A tutor in Pakistan? Apply to teach'}</a>}
     </div>
    </div>
