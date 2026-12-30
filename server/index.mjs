@@ -1,3 +1,4 @@
+import {NAME} from './name.mjs'
 import {assertNoDemoInProduction,demoFilter} from './demo.mjs'
 import {secure,web} from './web.mjs'
 import {media} from './media.mjs'
@@ -371,9 +372,9 @@ app.use((err,req,res,next)=>{
 })
 const host = process.env.BIND_HOST||'127.0.0.1'
 app.listen(port, host, () => {
-  console.log(`Vizprolms API listening on http://localhost:${port}`)
+  console.log(`${NAME.en} API listening on http://localhost:${port}`)
 })
 if (process.argv.includes('--web')) {
   const webPort = Number(process.env.WEB_PORT || 5173)
-  app.listen(webPort, host, () => console.log(`Vizprolms site listening on http://localhost:${webPort}`))
+  app.listen(webPort, host, () => console.log(`${NAME.en} site listening on http://localhost:${webPort}`))
 }

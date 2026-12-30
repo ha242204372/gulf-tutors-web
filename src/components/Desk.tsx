@@ -11,6 +11,7 @@ import {LessonsToBook} from './Package'
 import {TutorMarket} from './TutorMarket'
 import {useEffect,useState} from 'react'
 import {UserSearch,ChartColumn,Phone,LifeBuoy,Settings,ShieldCheck,ReceiptText,BookOpen,CalendarCheck,Wallet,LayoutDashboard,CalendarDays,Users,GraduationCap,Globe2,LogOut,RefreshCw,ChevronDown,ClipboardList,Check,LockKeyhole} from 'lucide-react'
+import {brand} from '../config/brand'
 import {Logo} from './Logo'
 import {useApp} from '../context/AppContext'
 import type {Data} from './Workspace'
@@ -92,5 +93,5 @@ export function Desk({data,tab,go,children,run,busy,login}:Props){
  {!demo&&tab==='support'&&<Support admin={admin} ar={ar} parent={parent}/>}
  {children}
  {admin&&!demo&&tab==='settings'&&<PaletteSetting ar={ar}/>}
- {admin&&!demo&&tab==='settings'&&<section><h2>{t('System check','فحص النظام')}</h2><HealthCheck tr={t}/></section>}<footer><a href="#top">Vizprolms ↗</a><span>{demo?t('Interactive preview · Sample data','عرض تفاعلي · بيانات تجريبية'):name}</span></footer></main></div>
+ {admin&&!demo&&tab==='settings'&&<section><h2>{t('System check','فحص النظام')}</h2><HealthCheck tr={t}/></section>}<footer><a href="#top">{t(brand.name.en,brand.name.ar)} ↗</a><span>{demo?t('Interactive preview · Sample data','عرض تفاعلي · بيانات تجريبية'):name}</span></footer></main></div>
 }

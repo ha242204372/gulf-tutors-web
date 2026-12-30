@@ -14,7 +14,7 @@ if(api.enabled){
  if(api.mode==='test'){
   const url=api.origin+'/#dashboard/orders'
   try{
-   const v=await api.invoice(null,{amount:100,currency:api.currencies[0],description:'Vizprolms connection check',metadata:{order:'check'},success_url:url,back_url:url,
+   const v=await api.invoice(null,{amount:100,currency:api.currencies[0],description:'TutorsHubs connection check',metadata:{order:'check'},success_url:url,back_url:url,
     callback_url:api.origin+'/api/moyasar/callback/check',expired_at:new Date(Date.now()+3600000).toISOString()})
    console.log('Checkout page: OK',new URL(v.url).hostname)
    await api.cancelInvoice(v.id).catch(e=>console.log('Cancel test invoice:',failed(e)))

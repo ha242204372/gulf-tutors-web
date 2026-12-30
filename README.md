@@ -1,4 +1,4 @@
-# Vizprolms
+# TutorsHubs
 
 Online tutoring for families in Saudi Arabia and the UAE: vetted exam tutors, a free assessment first, live lessons, live group courses, and requests that tutors bid on. English and Arabic. The repository keeps its old name, `gulf-tutors-web`.
 
@@ -9,13 +9,14 @@ Online tutoring for families in Saudi Arabia and the UAE: vetted exam tutors, a 
 ## Documentation
 
 - [User guide with screenshots](docs/USER-GUIDE.md): how parents, tutors and admins use the platform
+- [Logo](docs/brand/README.md): files, colours and rules
 - [Payments](docs/PAYMENTS.md): how payments work and how to set them up
 
 ## Customize branding in 30 seconds
 
 Edit **`src/config/brand.ts`** only:
 
-- `name.en` / `name.ar` — brand name
+- the name is in `src/config/name.json`, and page titles are in `pages.json` and `landingPages.json` beside it
 - `tagline.en` / `tagline.ar` — short positioning line
 - `whatsappNumber` — digits only, with country code (example: `9665XXXXXXXX`)
 - `whatsappDisplay` — human-readable number shown in the footer

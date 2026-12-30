@@ -1,3 +1,4 @@
+import {NAME} from './name.mjs'
 import {earlyDemo} from './demo.mjs'
 import {interaction} from './interactions.mjs'
 import {settledPayment,seller} from './moyasar.mjs'
@@ -146,7 +147,7 @@ export function groups(app,db){
   }
   if(existing){check(existing.checkout_url,409);return res.json({url:existing.checkout_url})}
   const back=pay.origin+'/academy'
-  const v=await pay.invoice(null,{currency:'SAR',amount:order.amount_halalas,description:'Vizprolms Academy '+order.id,metadata:{order:order.id},success_url:back,back_url:back,callback_url:pay.origin+'/api/course-callback/'+order.id,expired_at:new Date(Date.now()+900000).toISOString()}).catch(async e=>{
+  const v=await pay.invoice(null,{currency:'SAR',amount:order.amount_halalas,description:NAME.en+' Academy '+order.id,metadata:{order:order.id},success_url:back,back_url:back,callback_url:pay.origin+'/api/course-callback/'+order.id,expired_at:new Date(Date.now()+900000).toISOString()}).catch(async e=>{
    if(e.definite)await db.query("UPDATE course_orders SET status='failed' WHERE id=$1 AND status='pending'",[order.id])
    throw e
   })

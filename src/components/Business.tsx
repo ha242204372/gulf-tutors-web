@@ -1,5 +1,6 @@
 import {useEffect,useState} from 'react'
 import {Download,ChartColumn} from 'lucide-react'
+import {brand} from '../config/brand'
 import {Earnings} from './Earnings'
 import './business.css'
 type Month={month:string,gross:string,refunded:string,projected:string,orders:number,families:number,students:number}
@@ -33,7 +34,7 @@ export function Business({ar,currency,initial}:{ar:boolean,currency:string,initi
  return <div className="biz">
  <section><div className="biz-line"><h2><ChartColumn/>{t('Six months · UTC','ستة أشهر · UTC')}</h2>
  <select aria-label={t('Payment environment','بيئة الدفع')} value={mode} onChange={e=>choose(e.target.value)}><option value="test">{t('Test orders','طلبات تجريبية')}</option><option value="live">{t('Live orders','طلبات فعلية')}</option></select>
- <button onClick={()=>csv('Vizprolms-'+key,[['Month UTC','Mode','Currency','Gross collections','Refunds','Projected fees','Paid orders','New families','New students'],...months.map(m=>[m.month,mode,currency,(+m.gross/100).toFixed(2),(+m.refunded/100).toFixed(2),(+m.projected/100).toFixed(2),m.orders,m.families,m.students])])}><Download size={16}/> CSV</button></div>
+ <button onClick={()=>csv(brand.name.en+'-'+key,[['Month UTC','Mode','Currency','Gross collections','Refunds','Projected fees','Paid orders','New families','New students'],...months.map(m=>[m.month,mode,currency,(+m.gross/100).toFixed(2),(+m.refunded/100).toFixed(2),(+m.projected/100).toFixed(2),m.orders,m.families,m.students])])}><Download size={16}/> CSV</button></div>
  <div className="biz-grid">{summary.map(([label,value])=><div key={label}><small>{label}</small><strong>{value}</strong></div>)}</div>
  <p>{t('Package payments only. Collections are before refunds, taxes and payment costs. Fees use the rate saved on each order, after refunds.','مدفوعات الباقات فقط. التحصيل قبل الاسترداد والضرائب ورسوم الدفع. العمولة حسب نسبة كل طلب بعد الاسترداد.')}</p>
  <div className="biz-line">{(['gross','families','students'] as const).map((k,i)=><button key={k} aria-pressed={metric===k} onClick={()=>select(k)}>{[t('Collections','التحصيل'),t('New families','الأسر الجديدة'),t('New students','الطلاب الجدد')][i]}</button>)}</div>

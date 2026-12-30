@@ -3,11 +3,11 @@ import express from 'express'
 import {existsSync, readFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {demoFilter} from './demo.mjs'
+import {NAME} from './name.mjs'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const list = (name) => JSON.parse(readFileSync(root + 'src/config/' + name, 'utf8'))
 const pages = [...list('pages.json'), ...list('landingPages.json')]
-const NAME = {en: 'Vizprolms', ar: 'فيزبرولمز'}
 const other = {en: 'ar', ar: 'en'}
 
 const siteOrigin = () => process.env.PUBLIC_ORIGIN || ''
@@ -94,7 +94,7 @@ export function web(app, db) {
  }
 
  async function facts(page, lang, origin, url) {
-  const organisation = {'@type': 'EducationalOrganization', '@id': origin + '/#organization', name: NAME.en, alternateName: NAME.ar, url: origin + '/', logo: origin + '/og.png'}
+  const organisation = {'@type': 'EducationalOrganization', '@id': origin + '/#organization', name: NAME.en, alternateName: NAME.ar, url: origin + '/', logo: origin + '/apple-touch-icon.png'}
   const items = [organisation, {'@type': 'WebPage', '@id': url, url, name: page.title[lang], description: page.description[lang], inLanguage: lang, publisher: {'@id': organisation['@id']}}]
   if (page.person) items.push({'@type': 'Person', name: page.person.full_name, jobTitle: 'Online tutor', knowsLanguage: page.person.languages, url, worksFor: {'@id': organisation['@id']}})
   if (page.path === '/academy') {

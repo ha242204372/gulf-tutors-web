@@ -1,3 +1,4 @@
+import {NAME} from './name.mjs'
 import {timingSafeEqual,createHash} from 'node:crypto'
 import {moyasar,settledPayment,returnedMinor,seller} from './moyasar.mjs'
 const requireValue=(ok,status=403)=>{if(!ok)throw Object.assign(Error(),{status})}
@@ -30,7 +31,7 @@ export function gateway(app,db,transport=fetch){
   requireValue(row,409)
   try{
    const url=origin+'/#dashboard/package/'+row.id
-   const v=await invoice(null,{amount:row.amount_minor,currency,description:'Vizprolms learning package '+row.id,metadata:{order:row.id},success_url:url,back_url:origin+'/#dashboard/orders',callback_url:origin+'/api/moyasar/callback/'+row.id,
+   const v=await invoice(null,{amount:row.amount_minor,currency,description:NAME.en+' learning package '+row.id,metadata:{order:row.id},success_url:url,back_url:origin+'/#dashboard/orders',callback_url:origin+'/api/moyasar/callback/'+row.id,
     expired_at:new Date(Date.now()+86400000).toISOString()})
    await db.query("UPDATE package_orders SET invoice_id=$1,checkout_url=$2,status='open' WHERE id=$3",[v.id,v.url,row.id])
    res.json({url:v.url})

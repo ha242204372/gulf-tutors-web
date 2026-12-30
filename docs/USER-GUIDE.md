@@ -1,4 +1,4 @@
-# Vizprolms user guide
+# TutorsHubs user guide
 
 This guide follows one family through the whole system, from the first visit to the day the tutor is paid. Every step has a screenshot and says who does it.
 
@@ -123,7 +123,7 @@ Without open times, families cannot book or move lessons with this tutor.
 1. Keep **Parent or student**.
 2. Your name.
 3. Your email address.
-4. Your WhatsApp number. Only the Vizprolms team sees it.
+4. Your WhatsApp number. Only the TutorsHubs team sees it.
 5. A password with at least 10 characters.
 6. Select **Create account**.
 
@@ -294,7 +294,7 @@ Check the plan and the price, then select **Pay for this plan**.
 
 <img src="user-guide/images/pay-plan.webp" alt="Agreed plan with the payment button marked" width="800">
 
-Moyasar's secure payment page opens. Vizprolms never sees your card details. Moyasar's page is not shown in this guide.
+Moyasar's secure payment page opens. TutorsHubs never sees your card details. Moyasar's page is not shown in this guide.
 
 After payment you come back to this page:
 
