@@ -1,0 +1,23 @@
+# A separate copy of the site for testing, with its own database. The live site and its data are not touched.
+#   docker compose -p vizprolms-staging -f docker-compose.yml -f docker-compose.staging.yml up -d --build
+# Then open http://localhost:5174. The logins are in docs/STAGING.md.
+services:
+  db:
+    ports: !override
+      - "127.0.0.1:55419:5432"
+  api:
+    environment:
+      APP_ENV: staging
+      PUBLIC_ORIGIN: ${STAGING_ORIGIN:-}
+      STAGING_PASSWORD: ${STAGING_PASSWORD:?Set STAGING_PASSWORD in .env, at least 12 characters}
+      # Test key only. The staging script stops when it sees a live key.
+      MOYASAR_SECRET_KEY: ${STAGING_MOYASAR_SECRET_KEY:-}
+      ENABLE_LIVE_PAYMENTS: "false"
+      MOYASAR_PAYOUT_ACCOUNT_ID: ""
+      SEED_DEMO: "0"
+      # No email leaves the test copy.
+      SMTP_HOST: ""
+    ports: !override
+      - "127.0.0.1:4001:4000"
+      - "127.0.0.1:5174:5173"
+    command: ["sh", "-c", "npm run db:migrate && npm run staging:accounts && npm start"]
