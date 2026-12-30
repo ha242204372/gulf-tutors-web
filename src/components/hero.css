@@ -47,6 +47,20 @@ html[lang="ar"] .hero-title span{padding-block:.02em .16em}
 .hero-bids.hero-card{bottom:-28px}
 .hero-bids ul{gap:6px;margin-top:10px;font-size:14px}
 
+/* A second card at the top of the first photo. It is an example, and says so. */
+.hero-verified{position:absolute;left:-28px;top:24px;display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:16px;color:var(--vz-text)}
+.hero-verified i{position:relative;flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--vz-accent-2);color:var(--vz-accent-2-text)}
+.hero-verified i svg{width:19px;height:19px}
+.hero-verified i::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid var(--vz-accent-2);opacity:0}
+.hero-verified>span,.hero-verified>span>span{display:block}
+.hero-verified b{display:flex;align-items:center;gap:8px;font-weight:600}
+.hero-verified b small{padding:1px 8px;border-radius:99px;background:var(--vz-highlight-soft);font-size:12px;font-weight:500}
+.hero-verified>span>span{font-size:13px;color:var(--vz-text-2)}
+/* A slow, soft light behind the first slide. The other slides have strong colours of their own. */
+.hero-mesh{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .45s}
+.hero-band[data-slide="1"] .hero-mesh{opacity:1}
+.hero-mesh::before{content:"";position:absolute;inset:-12%;background:var(--glass-mesh)}
+
 /* Slide names and controls */
 .hero-bar{max-width:72rem;margin:auto;padding:0 24px 24px;display:flex;align-items:center;gap:20px}
 .hero-tabs{flex:1;display:flex;gap:12px}
@@ -64,7 +78,21 @@ html[lang="ar"] .hero-title span{padding-block:.02em .16em}
  .hero:not([inert]) .hero-card li:nth-child(1){animation-delay:.25s}
  .hero:not([inert]) .hero-card li:nth-child(2){animation-delay:.45s}
  .hero:not([inert]) .hero-card li:nth-child(3){animation-delay:.65s}
+ /* Then the words, one after another, and the two cards of the first slide keep floating. */
+ .hero:not([inert])>:first-child>*{animation:hero-in .42s var(--ease-glass) backwards}
+ .hero:not([inert])>:first-child>:nth-child(2){animation-delay:.07s}
+ .hero:not([inert])>:first-child>:nth-child(3){animation-delay:.14s}
+ .hero:not([inert])>:first-child>:nth-child(n+4){animation-delay:.21s}
+ .hero:not([inert]) .hero-verified{animation:hero-in .48s var(--ease-glass) .5s backwards,hero-float 6s ease-in-out 1s infinite}
+ .hero:nth-child(1):not([inert]) .hero-card{animation:hero-float 6s ease-in-out -2s infinite}
+ .hero:not([inert]) .hero-verified i::after{animation:hero-pulse 2.4s ease-out infinite}
+ .hero-band[data-slide="1"] .hero-mesh::before{animation:hero-drift 28s ease-in-out infinite alternate}
+ .hero-band[data-rest] :is(.hero-mesh,.hero-verified i)::before,.hero-band[data-rest] .hero-verified i::after,.hero-band[data-rest] :is(.hero-verified,.hero-card){animation-play-state:paused!important}
 }
+@keyframes hero-in{from{opacity:0;transform:translateY(16px)}}
+@keyframes hero-float{0%,100%{transform:none}25%{transform:translateY(-6px)}75%{transform:translateY(6px)}}
+@keyframes hero-pulse{from{opacity:.6;transform:scale(1)}to{opacity:0;transform:scale(1.08)}}
+@keyframes hero-drift{to{transform:translate3d(5%,4%,0) scale(1.05)}}
 @keyframes hero-rise{from{opacity:0;transform:translateY(18px)}}
 /* On a phone the marks sit above the slide, in view, and a swipe does the rest. */
 @media(max-width:860px){
@@ -76,6 +104,9 @@ html[lang="ar"] .hero-title span{padding-block:.02em .16em}
  .hero-tabs button{display:grid;align-items:center;padding:0;border:0}
  .hero-tabs button::before{content:"";height:4px;border-radius:2px;background:color-mix(in srgb,var(--ink) 28%,transparent)}
  .hero-tabs button[aria-current]::before{background:var(--ink)}
+ .hero-verified{left:12px;top:12px;padding:7px 12px 7px 8px;gap:8px;font-size:14px}
+ .hero-verified i{width:26px;height:26px}
+ .hero-verified>span>span{display:none}
  .hero-photo .hero-card{position:relative;left:0;bottom:0;width:fit-content;max-width:calc(100% - 32px);margin:-56px 16px 0;box-sizing:border-box}
 }
 /* On a wide screen the photo grows past the text column instead of leaving an empty side. */

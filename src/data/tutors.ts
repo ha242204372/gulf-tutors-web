@@ -21,12 +21,15 @@ export type GradeId =
 /** The four checks our team makes on a tutor, in the order families see them. */
 export const vettingSteps = ['identity', 'degree', 'audit', 'demo'] as const
 export type VettingStep = (typeof vettingSteps)[number]
+/** Trust badges. The server decides who has which (server/trust.mjs). */
+export type Badge = 'verified' | 'top' | 'permit' | 'freelance' | 'background' | 'female'
 /** When a tutor has open times in the next 30 days, in Riyadh time. */
 export const openTimes = ['week', 'daytime', 'evening', 'weekend'] as const
 export type OpenTime = (typeof openTimes)[number]
 
 export type Tutor = {
   checks?: VettingStep[]
+  badges?: Badge[]
   open?: OpenTime[]
   comments?:string[]
   video_id?:string

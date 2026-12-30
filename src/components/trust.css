@@ -1,0 +1,31 @@
+/* Trust badges, and the top of a tutor's page with its dialog. Colours come from the theme variables only. */
+.trust{position:relative;isolation:isolate;overflow:hidden;margin-bottom:24px;padding:clamp(20px,4vw,32px);color:var(--vz-text)}
+.trust::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--glass-mesh)}
+.trust h1{font-size:clamp(26px,5vw,32px);line-height:1.25;font-weight:700;overflow-wrap:anywhere}
+.trust>p{margin-top:12px;color:var(--vz-text-2)}
+.trust-badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.trust-badges li{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;font-size:13px;line-height:1.4;font-weight:600;color:var(--vz-text);text-align:start}
+.trust-badges svg{flex:none;width:15px;height:15px}
+.trust-badges .is-verified{background:var(--vz-highlight-soft)}
+.trust-badges .is-verified svg{color:var(--vz-accent-2)}
+.trust-badges .is-top{background:var(--vz-highlight);color:var(--vz-highlight-text)}
+.trust-ticks{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px;font-size:15px}
+.trust-ticks li{display:flex;align-items:center;gap:8px}
+:is(.trust-ticks,.trust-list) i{flex:none;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;font-style:normal;background:var(--vz-highlight);color:var(--vz-highlight-text)}
+:is(.trust-ticks,.trust-list) i svg{width:14px;height:14px}
+/* The date arrives a moment later, so its line is kept free for it. */
+.trust .trust-date{min-height:24px;font-size:14px}
+.trust-open{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:16px;padding:0 18px;border:1px solid var(--vz-border-strong);border-radius:12px;background:var(--vz-surface);color:var(--vz-accent);font-weight:600;cursor:pointer}
+.trust-open:hover{background:var(--vz-surface-2)}
+.trust-open:focus-visible{outline:2px solid var(--vz-accent);outline-offset:2px}
+.trust-open svg{width:18px;height:18px}
+.trust-list li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;padding:14px 0;border-top:1px solid var(--glass-border)}
+.trust-list li:first-child{border-top:0;padding-top:0}
+.trust-list li:not(.is-done) i{border:1px solid var(--vz-border-strong);background:none;color:var(--vz-text-2)}
+.trust-list p,.trust-list small{font-size:14px;line-height:1.6;color:var(--vz-text-2)}
+.trust-list small{padding-top:2px;white-space:nowrap}
+.trust-private{display:flex;gap:10px;padding:14px 16px;border-radius:14px;background:var(--vz-highlight-soft);font-size:14px;line-height:1.6;color:var(--vz-text)}
+.trust-private svg{flex:none;width:18px;height:18px;margin-top:3px;color:var(--vz-accent-2)}
+.trust-wait{height:62px;margin-bottom:12px;border-radius:12px;background:var(--vz-surface-2)}
+@media(max-width:480px){.trust-list small{grid-column:2;padding:0}}
+article>.trust-badges{justify-content:center}

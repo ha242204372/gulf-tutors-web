@@ -2,14 +2,17 @@ import {Profile} from './Profile'
 import type { Tutor } from '../data/tutors'
 import { useApp } from '../context/AppContext'
 import { formatMoney } from '../lib/format'
+import { TrustBadges } from './TutorTrust'
 
 type TutorCardProps = {
+  /** The page above the card already shows the badges. */
+  plain?: boolean
   sample: boolean
   tutor: Tutor
   onBook: (tutor: Tutor) => void
 }
 
-export function TutorCard({ sample, tutor, onBook }: TutorCardProps) {
+export function TutorCard({ sample, tutor, onBook, plain }: TutorCardProps) {
   const { language, currency, t } = useApp()
   const price = currency === 'SAR' ? tutor.monthlyFromSar : tutor.monthlyFromAed
 
@@ -33,6 +36,8 @@ export function TutorCard({ sample, tutor, onBook }: TutorCardProps) {
       {!sample && !!tutor.rating?.count && (
         <b className="mt-2 text-sm text-[var(--vz-accent-2)]">★ {tutor.rating.average} · {tutor.rating.count} {language === 'ar' ? 'تقييمات' : 'ratings'}</b>
       )}
+
+      {!sample && !plain && <TrustBadges badges={tutor.badges} skip="female" />}
 
       <p className="mt-3 text-sm font-medium leading-6 text-[var(--vz-text)]">{tutor.result[language]}</p>
 

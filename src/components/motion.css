@@ -29,6 +29,15 @@
 /* Magnetic button: only the main button of an opening */
 [data-magnetic]{transition:translate .3s cubic-bezier(.2,.8,.2,1),transform .15s,background-color .15s}
 
+/* A light that crosses the main button once when the pointer arrives */
+[data-magnetic]{position:relative;overflow:hidden}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ [data-magnetic]::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 25%,color-mix(in srgb,var(--vz-surface) 45%,transparent) 50%,transparent 75%);transform:translateX(-101%)}
+ [dir=rtl] [data-magnetic]::after{transform:translateX(101%)}
+ [data-magnetic]:is(:hover,:focus-visible)::after{transform:translateX(101%);transition:transform .5s var(--ease-glass)}
+ [dir=rtl] [data-magnetic]:is(:hover,:focus-visible)::after{transform:translateX(-101%)}
+}
+
 /* Cursor spotlight: a soft light on the coloured bands, under the text */
 [data-spotlight]{position:relative;isolation:isolate}
 [data-spotlight]::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(circle 340px at var(--mx,50%) var(--my,50%),var(--glow,color-mix(in srgb,var(--vz-highlight) 34%,transparent)),transparent)}
