@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { brand } from '../config/brand'
 import { useApp } from '../context/AppContext'
 import { GlobalSearch } from './GlobalSearch'
+import { Logo } from './Logo'
 
 type NavbarProps = {
   signedIn: boolean
@@ -31,7 +31,6 @@ function Toggle<T extends string>({ label, value, options, onChange }: { label: 
 export function Navbar({ signedIn }: NavbarProps) {
   const { language, setLanguage, currency, setCurrency, t } = useApp()
   const [open, setOpen] = useState(false)
-  const name = brand.name[language]
 
   const ar = language === 'ar'
   const links = [
@@ -63,14 +62,8 @@ export function Navbar({ signedIn }: NavbarProps) {
   return (
     <header className="sticky top-0 z-40 border-b border-[var(--vz-border)] bg-[var(--vz-surface)] text-[var(--vz-text)]">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        <a href="/" className="flex min-h-11 items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[var(--vz-accent)] text-[var(--vz-accent-text)]" aria-hidden="true">
-            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8">
-              <path d="M4 19V7.5A2.5 2.5 0 0 1 6.5 5H20v14H6.5A2.5 2.5 0 0 1 4 16.5" />
-              <path d="M8 9h8M8 13h6" />
-            </svg>
-          </span>
-          <span className="text-base font-semibold tracking-tight">{name}</span>
+        <a href="/" className="flex min-h-11 shrink-0 items-center">
+          <Logo className="h-[clamp(20px,6.2vw,34px)]" />
         </a>
 
         <nav className="hidden items-center gap-4 whitespace-nowrap text-sm text-[var(--vz-text-2)] xl:flex">

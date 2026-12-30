@@ -1,6 +1,7 @@
 import {useEffect,useState,lazy,Suspense,useRef} from 'react'
 import {createPortal} from 'react-dom'
-import {Video,MessagesSquare,Eye,Maximize2,LogOut,GraduationCap} from 'lucide-react'
+import {Logo} from './Logo'
+import {Video,MessagesSquare,Eye,Maximize2,LogOut} from 'lucide-react'
 import {Replays} from './ReplayList'
 import {Board} from './Board'
 import {Materials} from './Materials'
@@ -43,8 +44,8 @@ export function Lesson({id,ar,parent,name}:{id:string,ar:boolean,parent:boolean,
  <button onClick={()=>request('join')}><Video size={16}/> {t('Join classroom','الفصل المباشر')}</button>
  {parent&&<button onClick={()=>request('join',undefined,true)}><Eye size={16}/> {t('Observe class','مشاهدة الحصة')}</button>}
  {!room&&error&&<p role="alert">{error}</p>}{active&&!room&&chat}
- {room&&createPortal(<div ref={shell} className="mq-room" role="dialog" aria-modal="true" aria-label="Vizprolms classroom" dir={ar?'rtl':'ltr'}>
- <header><strong><GraduationCap/> Vizprolms</strong><span>{name}</span><small>{room.observe&&online?t('Observer · Connected','مشاهد · متصل'):online?t('Connected','متصل'):t('Connecting…','اتصال…')}</small>
+ {room&&createPortal(<div ref={shell} className="mq-room" role="dialog" aria-modal="true" aria-label={t('Classroom','الفصل المباشر')} dir={ar?'rtl':'ltr'}>
+ <header><strong><Logo onDark className="h-7"/></strong><span>{name}</span><small>{room.observe&&online?t('Observer · Connected','مشاهد · متصل'):online?t('Connected','متصل'):t('Connecting…','اتصال…')}</small>
  <button aria-label="Full screen" onClick={()=>{if(document.fullscreenElement)void document.exitFullscreen();else void shell.current?.requestFullscreen?.().catch(()=>fail(t('Full screen unavailable','تعذر ملء الشاشة')))}}><Maximize2 size={17}/></button>
  <button className="exit-room" onClick={()=>join(undefined)}><LogOut size={16}/>{t('Leave','خروج')}</button></header>
  <div className="room-layout"><div className="room-stage"><Suspense fallback="…"><Conference id={id} tutor={!parent} allowed={!!consent?.both} ar={ar} online={online} room={room} connected={()=>connect(true)} leave={()=>join(undefined)}/></Suspense></div>

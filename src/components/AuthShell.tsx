@@ -1,7 +1,7 @@
 import {useEffect, useRef, type PointerEvent, type ReactNode} from 'react'
 import {createPortal} from 'react-dom'
-import {ArrowRight, Check, Globe2, GraduationCap} from 'lucide-react'
-import {brand} from '../config/brand'
+import {ArrowRight, Check, Globe2} from 'lucide-react'
+import {Logo} from './Logo'
 import {useApp} from '../context/AppContext'
 import './signin.css'
 
@@ -67,7 +67,7 @@ export function AuthShell({pitch, step, children}: Props) {
   <div className="si" ref={page} onPointerMove={follow}>
    <div className="si-scene" aria-hidden="true"><i className="si-navy" /><i className="si-orb si-orb-a" /><i className="si-orb si-orb-b" /><i className="si-orb si-orb-c" /></div>
    <header className="si-top">
-    <a className="si-brand" href="#top"><GraduationCap aria-hidden="true" />{brand.name[language]}</a>
+    <a className="si-brand" href="#top"><Logo onDark /></a>
     <button type="button" onClick={() => setLanguage(ar ? 'en' : 'ar')}><Globe2 aria-hidden="true" />{ar ? 'English' : 'العربية'}</button>
    </header>
    <div className="si-stage">

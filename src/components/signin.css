@@ -17,9 +17,8 @@
 
 /* Header */
 .si-top{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px clamp(20px,4vw,56px) 0}
-.si-brand{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-size:19px;font-weight:700;color:var(--vz-accent-text)}
-.si-brand svg{width:26px;height:26px;color:var(--vz-highlight);transition:rotate .5s var(--ease)}
-.si-brand:hover svg{rotate:-12deg}
+.si-brand{display:inline-flex;align-items:center;min-height:44px}
+.si-brand svg{height:clamp(26px,3vw,36px)}
 .si-top button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:99px;border:1px solid color-mix(in srgb,var(--vz-surface) 80%,transparent);background:color-mix(in srgb,var(--vz-surface) 78%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);font-weight:600;font-size:14px;cursor:pointer;transition:background-color .2s,scale .2s var(--ease)}
 .si-top button:hover{background:var(--vz-surface)}
 .si-top button:active{scale:.96}

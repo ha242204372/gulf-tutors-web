@@ -1,6 +1,7 @@
 import {Study,Verify} from './Study'
+import {Logo} from './Logo'
 import {lazy,Suspense,useEffect,useState} from 'react'
-import {CalendarDays,Users,GraduationCap} from 'lucide-react'
+import {CalendarDays,Users} from 'lucide-react'
 import './academy.css'
 import {courseText,Enrol,groupNames,paying,wanted,type Batch,type Learner} from './Enrol'
 import {Receipt} from './Receipt'
@@ -70,7 +71,7 @@ export function Academy({ar,role,learners:saved}:{ar:boolean,role?:string,learne
  return <main className="academy"  dir={ar?'rtl':'ltr'}>
  <div className="ac-wrap">
  <div className="ac-links"><a href="/tutors">{t('Private tutors','معلم خاص')}</a><a href="#jobs">{t('Post a request','اطلب معلماً')}</a></div>
- <div className="ac-brand"><GraduationCap/> {t('VIZPROLMS ACADEMY','أكاديمية فيزبرولمز')}</div>
+ <div className="ac-brand"><Logo mark className="h-7"/> {t('VIZPROLMS ACADEMY','أكاديمية فيزبرولمز')}</div>
  <h1>{t('Live group courses','دورات جماعية مباشرة')}</h1>
  <p>{t('Learn with a tutor in a small online class. The price covers the full course for one student. All times are Riyadh time.','تعلّم مع معلم في مجموعة صغيرة عبر الإنترنت. السعر يشمل الدورة كاملة لطالب واحد. جميع الأوقات بتوقيت الرياض.')}</p>
  {role!=='admin'&&role!=='tutor'&&<ol className="ac-steps"><li>{t('Press Enrol now and choose the student','اضغط «سجّل الآن» واختر الطالب')}</li><li>{t('Pay the course fee to confirm the seat','ادفع رسوم الدورة لتأكيد المقعد')}</li><li>{t('Join each class from this page','انضم لكل حصة من هذه الصفحة')}</li></ol>}

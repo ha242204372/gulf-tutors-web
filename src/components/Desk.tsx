@@ -11,6 +11,7 @@ import {LessonsToBook} from './Package'
 import {TutorMarket} from './TutorMarket'
 import {useEffect,useState} from 'react'
 import {UserSearch,ChartColumn,Phone,LifeBuoy,Settings,ShieldCheck,ReceiptText,BookOpen,CalendarCheck,Wallet,LayoutDashboard,CalendarDays,Users,GraduationCap,Globe2,LogOut,RefreshCw,ChevronDown,ClipboardList,Check,LockKeyhole} from 'lucide-react'
+import {Logo} from './Logo'
 import {useApp} from '../context/AppContext'
 import type {Data} from './Workspace'
 import './desk.css'
@@ -56,7 +57,7 @@ export function Desk({data,tab,go,children,run,busy,login}:Props){
  },[waiting,data?.enabled])
  return <div className="desk glass still">
  <header className="sitebar"><div>
- <a className="wordmark" href="#top"><GraduationCap/>{t('Vizprolms','فيزبرولمز')}</a>
+ <a className="wordmark" href="#top"><Logo onDark/></a>
  <div className="toolbar">{!demo&&<Alerts key={data.user?.email} ar={ar}/>}<button onClick={()=>setCurrency(currency==='SAR'?'AED':'SAR')}>{currency}</button><button onClick={()=>setLanguage(ar?'en':'ar')}><Globe2/>{ar?'EN':'العربية'}</button>
  <button onClick={()=>demo?login():run('logout',{})}>{!demo&&<LogOut/>}{demo?t('Sign in','دخول'):t('Sign out','خروج')}</button></div></div></header>
  <main>

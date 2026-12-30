@@ -1,5 +1,6 @@
 import { brand } from '../config/brand'
 import { useApp } from '../context/AppContext'
+import { Logo } from './Logo'
 import { pageName } from './LandingPage'
 import { landingPages, localPath } from '../lib/route'
 import { whatsappUrl } from '../lib/whatsapp'
@@ -12,8 +13,8 @@ export function Footer() {
     <footer className="bg-[var(--vz-accent)] text-[var(--vz-accent-text)]">
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 sm:flex-row sm:items-start sm:justify-between sm:px-6">
         <div>
-          <p className="text-lg font-semibold">{brand.name[language]}</p>
-          <p className="mt-2 max-w-md text-sm opacity-85">{t.footer.blurb}</p>
+          <Logo onDark className="h-10" />
+          <p className="mt-4 max-w-md text-sm opacity-85">{t.footer.blurb}</p>
         </div>
         <nav className="grid gap-x-8 text-sm grid-cols-2 sm:grid-cols-3" aria-label={ar ? 'صفحات الموقع' : 'Site pages'}>
           {[{ path: '/tutors', label: ar ? 'المعلمون' : 'Tutors' }, { path: '/academy', label: ar ? 'دورات مباشرة' : 'Live courses' }, ...landingPages.map((p) => ({ path: p.path, label: pageName(p.path, ar) }))].map((p) => (
