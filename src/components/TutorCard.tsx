@@ -26,7 +26,7 @@ export function TutorCard({ sample, tutor, onBook }: TutorCardProps) {
         {tutor.initials}
       </div>
 
-      <h3 className="mt-4 text-lg font-semibold text-[var(--vz-text)]">{tutor.name[language]}</h3>
+      <h3 className="mt-2 text-lg font-semibold text-[var(--vz-text)]"><a className="inline-flex min-h-11 items-center hover:underline" href={'/tutors/' + tutor.id}>{tutor.name[language]}</a></h3>
       <p className="mt-1 text-sm text-[var(--vz-text-2)]">
         {tutor.origin[language]} · {t.tutors.languages}: {tutor.languages[language]}
       </p>
@@ -65,13 +65,7 @@ export function TutorCard({ sample, tutor, onBook }: TutorCardProps) {
 
       <Profile tutor={tutor} sample={sample} onRequest={() => onBook(tutor)} />
       <div className="mt-auto grid w-full gap-2 pt-5 sm:grid-cols-2">
-        {!sample?<Profile tutor={tutor} sample={false} booking onRequest={() => onBook(tutor)}/>:<button
-          type="button"
-          onClick={() => onBook(tutor)}
-          className="rounded-2xl bg-[var(--vz-accent)] px-3 py-2.5 text-sm font-semibold text-[var(--vz-accent-text)] hover:bg-[var(--vz-accent-hover)]"
-        >
-          {t.tutors.book}
-        </button>}
+        <Profile tutor={tutor} sample={sample} booking onRequest={() => onBook(tutor)}/>
         {brand.whatsappNumber && <a href={whatsappUrl(inquiry)}
           target="_blank"
           rel="noreferrer"
