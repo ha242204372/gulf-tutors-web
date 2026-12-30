@@ -2,8 +2,10 @@ import {Study,Verify} from './Study'
 import {lazy,Suspense,useEffect,useState} from 'react'
 import {CalendarDays,Users,GraduationCap} from 'lucide-react'
 import './academy.css'
-import {Enrol,paying,wanted,type Batch,type Learner} from './Enrol'
+import {courseText,Enrol,groupNames,paying,wanted,type Batch,type Learner} from './Enrol'
 import {Receipt} from './Receipt'
+import {formatMoney} from '../lib/format'
+import {useRoute} from '../lib/useRoute'
 import type {Session} from './Group'
 const Group=lazy(()=>import('./Group'))
 type Info={reviews?:{id:string,title:string,amount_halalas:number,environment:string}[],sessions:Session[],orders:{batch_id:string,learner_id:string,needs_review:boolean}[],receipts?:{batch_id:string,learner_id:string,id:string}[],mode:string,early?:number}
@@ -14,7 +16,8 @@ export function Academy({ar,role,learners:saved}:{ar:boolean,role?:string,learne
  // Students added while enrolling, until the account data is loaded again.
  const [added,add]=useState<Learner[]>([]),learners=[...saved,...added.filter(a=>!saved.some(l=>l.id===a.id))]
  const [picked,enrol]=useState<{id:string,learner:string}>(),[outcome,result]=useState(()=>paying.read()),[receipt,openReceipt]=useState('')
- const invite=location.hash.split('/')[1]||''
+ // /academy#<invite> opens a private group, /academy#verify/<id> checks a certificate.
+ const [invite='',certificate]=useRoute().hash.slice(1).split('/')
  const [data,set]=useState<List>(),[student,pick]=useState(''),[busy,lock]=useState(false),[error,fail]=useState(false)
  const learner=learners.find(l=>l.id===student)?.id||learners[0]?.id
  async function load(){
@@ -63,26 +66,28 @@ export function Academy({ar,role,learners:saved}:{ar:boolean,role?:string,learne
  const day=(iso:string)=>new Date(iso).toLocaleDateString(ar?'ar-SA-u-ca-gregory':'en-GB',{timeZone:'Asia/Riyadh',day:'numeric',month:'short'})
  const time=(iso:string)=>new Date(iso).toLocaleTimeString(ar?'ar-SA':'en-GB',{timeZone:'Asia/Riyadh',hour:'2-digit',minute:'2-digit'})
  const early=t(`The Join button opens here ${info?.early??10} minutes before class.`,`يظهر زر الانضمام هنا قبل الحصة بـ ${info?.early??10} دقائق.`)
- if(invite==='verify')return <main className="academy"><Verify key={location.hash} id={location.hash.split('/')[2]} ar={ar}/></main>
+ if(invite==='verify')return <main className="academy"><Verify key={certificate} id={certificate} ar={ar}/></main>
  return <main className="academy"  dir={ar?'rtl':'ltr'}>
  <div className="ac-wrap">
- <div className="ac-links"><a href="#top">← Vizprolms</a><a href="#tutors">{t('Private tutors','معلم خاص')}</a><a href="#jobs">{t('Post a request','اطلب معلماً')}</a></div>
- <div className="ac-brand"><GraduationCap/> VIZPROLMS ACADEMY</div>
+ <div className="ac-links"><a href="/tutors">{t('Private tutors','معلم خاص')}</a><a href="#jobs">{t('Post a request','اطلب معلماً')}</a></div>
+ <div className="ac-brand"><GraduationCap/> {t('VIZPROLMS ACADEMY','أكاديمية فيزبرولمز')}</div>
  <h1>{t('Live group courses','دورات جماعية مباشرة')}</h1>
  <p>{t('Learn with a tutor in a small online class. The price covers the full course for one student. All times are Riyadh time.','تعلّم مع معلم في مجموعة صغيرة عبر الإنترنت. السعر يشمل الدورة كاملة لطالب واحد. جميع الأوقات بتوقيت الرياض.')}</p>
  {role!=='admin'&&role!=='tutor'&&<ol className="ac-steps"><li>{t('Press Enrol now and choose the student','اضغط «سجّل الآن» واختر الطالب')}</li><li>{t('Pay the course fee to confirm the seat','ادفع رسوم الدورة لتأكيد المقعد')}</li><li>{t('Join each class from this page','انضم لكل حصة من هذه الصفحة')}</li></ol>}
  {role==='parent'&&outcome&&paid&&info&&<section className="ac-result" role="status">
- {joined?<><h2>✓ {who} {t('is enrolled in','مسجل في')} {paid.title}</h2><p>{paid.private_group?t('Proposed time: ','الموعد المقترح: ')+date(paid.starts_at):t('First class: ','أول حصة: ')+date(paid.starts_at)+'. '+early}</p></>
- :paid.waiting.includes(outcome.learner)?<h2>{who} {t('is on the waitlist for','في قائمة الانتظار لدورة')} {paid.title}</h2>
+ {joined?<><h2>✓ {who} {t('is enrolled in','مسجل في')} {courseText(paid,ar).title}</h2><p>{paid.private_group?t('Proposed time: ','الموعد المقترح: ')+date(paid.starts_at):t('First class: ','أول حصة: ')+date(paid.starts_at)+'. '+early}</p></>
+ :paid.waiting.includes(outcome.learner)?<h2>{who} {t('is on the waitlist for','في قائمة الانتظار لدورة')} {courseText(paid,ar).title}</h2>
  :pending?.needs_review?<h2>{t('Payment received. We are checking the seat.','تم استلام الدفع. نتحقق من المقعد.')}</h2>
  :pending?<><h2>{t('Checking your payment…','نتحقق من الدفع…')}</h2><p>{t('This can take a minute. If you left without paying, press Continue to payment below.','قد يستغرق ذلك دقيقة. إذا خرجت دون دفع فاضغط «متابعة الدفع» أدناه.')}</p></>
  :<><h2>{t('The payment was not completed','لم يكتمل الدفع')}</h2><p>{t('The student is not enrolled yet. Press Enrol now to try again.','لم يتم تسجيل الطالب بعد. اضغط «سجّل الآن» للمحاولة مجدداً.')}</p></>}
  {!pending&&<button className="ac-quiet" onClick={()=>{paying.clear();result(undefined)}}>{t('Close','إغلاق')}</button>}</section>}
  {role==='admin'&&<details><summary>{t('+ Create a course & batch','إنشاء دورة ومجموعة +')}</summary>
  <form onSubmit={e=>{e.preventDefault();const f=e.currentTarget,d=Object.fromEntries(new FormData(f));void send({...d,action:'publish',price:Number(d.price),weeks:Number(d.weeks),seats:Number(d.seats),start:String(d.start)+':00+03:00'},f)}}>
- <button type="button" onClick={e=>{const form=e.currentTarget.form!;for(const [k,v] of Object.entries({title:'Qudurat Maths Sprint',overview:'Four weekly sessions with timed quantitative practice and a final mock exam.',price:'349',weeks:'4',seats:'25'}))(form.elements.namedItem(k) as HTMLInputElement).value=v}}>{t('Use Qudurat sprint preset · 25 × SAR 349','استخدم قالب القدرات · ٢٥ × ٣٤٩ ريال')}</button>
+ <button type="button" onClick={e=>{const form=e.currentTarget.form!;for(const [k,v] of Object.entries({title:'Qudurat Maths Sprint',overview:'Four weekly sessions with timed quantitative practice and a final mock exam.',title_ar:'دورة القدرات الكمي المكثفة',overview_ar:'أربع حصص أسبوعية مع تدريب كمي موقوت واختبار تجريبي نهائي.',price:'349',weeks:'4',seats:'25'}))(form.elements.namedItem(k) as HTMLInputElement).value=v}}>{t('Use Qudurat sprint preset · 25 × SAR 349','استخدم قالب القدرات · ٢٥ × ٣٤٩ ريال')}</button>
  <label>{t('Course title','اسم الدورة')}<input name="title" required minLength={3} maxLength={100}/></label>
  <label>{t('Learning goals','الأهداف')}<input name="overview" required minLength={5} maxLength={600}/></label>
+ <label>{t('Course title in Arabic','اسم الدورة بالعربية')}<input name="title_ar" dir="rtl" maxLength={100}/></label>
+ <label>{t('Learning goals in Arabic','الأهداف بالعربية')}<input name="overview_ar" dir="rtl" maxLength={600}/></label>
  <label>{t('Verified tutor','معلم موثّق')}<select required name="tutor"><option value="">—</option>{data?.tutors.map(x=><option key={x.id} value={x.id}>{x.full_name}</option>)}</select></label>
  <label>{t('First class · Riyadh','أول حصة · الرياض')}<input type="datetime-local" required name="start"/></label>
  <label>{t('Weeks','أسابيع')}<input type="number" name="weeks" required min={1} max={24} defaultValue={4}/></label>
@@ -94,7 +99,7 @@ export function Academy({ar,role,learners:saved}:{ar:boolean,role?:string,learne
  {role==='parent'&&learner&&<details className="mt-4"><summary>{t('+ Create a private study group','إنشاء مجموعة دراسة خاصة +')}</summary>
  <p>{t('3–8 students including your child. No tutor or lesson is booked. Share the link privately.','من ٣ إلى ٨ طلاب بمن فيهم طفلك. لم يتم حجز معلم أو حصة. شارك الرابط بشكل خاص.')}</p>
  <form onSubmit={e=>{e.preventDefault();const f=e.currentTarget,d=Object.fromEntries(new FormData(f));const title=d.title==='other'?String(d.title_other||'').trim():String(d.title);if(!title)return;void send({action:'group',title,learner,seats:Number(d.seats),start:String(d.start)+':00+03:00'},f)}}>
- <label>{t('Subject','المادة')}<select name="title">{['IGCSE Maths','Qudurat','STEP English','IB Physics','Arabic'].map(x=><option key={x}>{x}</option>)}<option value="other">{t('Other (please specify)','أخرى (حدد)')}</option></select><input name="title_other" maxLength={120} placeholder={t('Type the course','اكتب المادة')} aria-label={t('Other course','مادة أخرى')}/></label>
+ <label>{t('Subject','المادة')}<select name="title">{['IGCSE Maths','Qudurat','STEP English','IB Physics','Arabic'].map(x=><option key={x} value={x}>{ar?groupNames[x]:x}</option>)}<option value="other">{t('Other (please specify)','أخرى (حدد)')}</option></select><input name="title_other" maxLength={120} placeholder={t('Type the course','اكتب المادة')} aria-label={t('Other course','مادة أخرى')}/></label>
  <label>{t('Group size','حجم المجموعة')}<input type="number" name="seats" min={3} max={8} required defaultValue={5}/></label>
  <label>{t('Proposed time · Riyadh','التوقيت المقترح · الرياض')}<input type="datetime-local" required name="start"/></label>
  <button disabled={busy}>{t('Create invite link','إنشاء رابط الدعوة')}</button></form></details>}
@@ -108,13 +113,13 @@ export function Academy({ar,role,learners:saved}:{ar:boolean,role?:string,learne
  {!data&&!error&&<p>…</p>}
  {data&&!data.rows.length&&<p>{t('No upcoming groups yet.','لا توجد مجموعات قادمة حالياً.')}</p>}
  <div className="ac-grid">{data?.rows.map(b=>{
- const full=Number(b.remaining)<=0,open=!b.closed&&Date.parse(b.starts_at)>Date.now(),price=b.price_sar?'SAR '+b.price_sar.toLocaleString('en-US'):t('Free','مجاني')
+ const full=Number(b.remaining)<=0,open=!b.closed&&Date.parse(b.starts_at)>Date.now(),price=b.price_sar?formatMoney(b.price_sar,'SAR',ar?'ar':'en'):t('Free','مجاني'),text=courseText(b,ar)
  const order=(id:string)=>info?.orders.find(o=>o.batch_id===b.id&&o.learner_id===id)
  const mine=learners.filter(l=>b.mine.includes(l.id)||b.holds?.[l.id]||b.waiting.includes(l.id)||order(l.id))
  return <article key={b.id}>
  <div className="ac-meta"><span>{b.private_group?t('Private group','مجموعة خاصة'):b.lessons+' '+t('weekly live classes','حصص مباشرة أسبوعية')}</span><Users size={18}/> {full?t('Full','مكتمل'):t(Number(b.remaining)===1?'1 seat left':b.remaining+' seats left','المقاعد المتبقية: '+b.remaining)}</div>
- <h2>{b.title}</h2><strong>{b.full_name}</strong><p>{b.private_group?t('Proposed time · No tutor booked','موعد مقترح · لم يتم حجز معلم'):b.overview}</p>
- {b.share&&<label>{t('Private invite link','رابط الدعوة الخاص')}<input className="w-full" readOnly onFocus={e=>e.target.select()} value={location.origin+location.pathname+'#academy/'+b.share}/></label>}
+ <h2 dir="auto">{text.title}</h2><strong>{text.tutor}</strong><p>{b.private_group?t('Proposed time · No tutor booked','موعد مقترح · لم يتم حجز معلم'):text.overview}</p>
+ {b.share&&<label>{t('Private invite link','رابط الدعوة الخاص')}<input className="w-full" readOnly onFocus={e=>e.target.select()} value={location.origin+'/academy#'+b.share}/></label>}
  {b.share&&<a href="#jobs">{t('Request a tutor separately →','اطلب معلماً بشكل منفصل')}</a>}
  <div className="ac-meta"><CalendarDays size={18}/>{b.private_group?date(b.starts_at):t('Starts ','تبدأ ')+date(b.starts_at)+(b.ends_at&&b.lessons>1?t(' · Last class ',' · آخر حصة ')+day(b.ends_at):'')}</div>
  <footer><b>{b.private_group?t('Planning only','للتخطيط فقط'):price}</b>
@@ -142,6 +147,10 @@ export function Academy({ar,role,learners:saved}:{ar:boolean,role?:string,learne
  {open&&!(b.private_group&&full)&&<button className={mine.length?'ac-quiet':''} disabled={!info} onClick={()=>start(b.id)}>{mine.length?t('Enrol another student','تسجيل طالب آخر'):b.private_group?t('Join group','انضم للمجموعة'):full?t('Join the waitlist','الانضمام لقائمة الانتظار'):t('Enrol now','سجّل الآن')}</button>}
  {b.private_group&&full&&!mine.length&&<p>{t('This group is full.','المجموعة مكتملة.')}</p>}
  {!open&&!mine.length&&<p>{t('Enrolment is closed.','التسجيل مغلق.')}</p>}
+ {role==='admin'&&!b.private_group&&<details><summary>{b.title_ar?t('Edit the Arabic text','تعديل النص العربي'):t('Add the Arabic text','إضافة النص العربي')}</summary><form onSubmit={e=>{e.preventDefault();void send({...Object.fromEntries(new FormData(e.currentTarget)),action:'arabic',id:b.id})}}>
+  <label>{t('Course title in Arabic','اسم الدورة بالعربية')}<input name="title_ar" dir="rtl" maxLength={100} defaultValue={b.title_ar||''}/></label>
+  <label>{t('Learning goals in Arabic','الأهداف بالعربية')}<input name="overview_ar" dir="rtl" maxLength={600} defaultValue={b.overview_ar||''}/></label>
+  <button disabled={busy}>{t('Save','حفظ')}</button></form></details>}
  {role==='admin'&&<div className="ac-mine"><p>{b.enrolled} {t('enrolled','مسجل')}</p><button className="ac-quiet" disabled={busy} onClick={()=>send({action:b.closed?'open':'close',id:b.id})}>{b.closed?t('Reopen enrolment','فتح التسجيل'):t('Close enrolment','إغلاق التسجيل')}</button></div>}
  </footer></article>})}</div>
  {receipt&&<Receipt id={receipt} ar={ar} close={()=>openReceipt('')}/>}

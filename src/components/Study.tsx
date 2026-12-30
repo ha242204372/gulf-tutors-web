@@ -8,7 +8,7 @@ type Data={staff:boolean,live:boolean,title:string,lessons:(Row&{chapter:string,
 export function Verify({id,ar}:{id:string,ar:boolean}){
  const [value,set]=useState<{title:string,issued_at:string}|null>()
  useEffect(()=>{fetch('/api/certificate/'+encodeURIComponent(id)).then(r=>r.ok?r.json():null).then(set).catch(()=>set(null))},[id])
- return <div className="study"><b>Vizprolms Academy</b><h2>{value===undefined?'…':value?ar?'شهادة موثقة':'Verified certificate':ar?'تعذر التحقق':'Could not verify'}</h2>{value&&<p>{value.title} · {value.issued_at.slice(0,10)} · {id}</p>}<a href="#academy">← Academy</a></div>
+ return <div className="study"><b>Vizprolms Academy</b><h2>{value===undefined?'…':value?ar?'شهادة موثقة':'Verified certificate':ar?'تعذر التحقق':'Could not verify'}</h2>{value&&<p>{value.title} · {value.issued_at.slice(0,10)} · {id}</p>}<a href="/academy">← Academy</a></div>
 }
 export function Study({learner,ar}:{learner?:string,ar:boolean}){
  const [rows,set]=useState<Row[]>([]),[batch,select]=useState('')
@@ -45,7 +45,7 @@ function Course({batch,learner,ar}:{batch:string,learner?:string,ar:boolean}){
  if(!d)return warning||<p>…</p>
  const count=d.lessons.filter(x=>x.done).length+d.exams.filter(e=>(e.best??0)>=70).length,total=d.lessons.length+d.exams.length
  const cert=d.certificate
- const url=location.origin+location.pathname+'#academy/verify/'+cert?.id
+ const url=location.origin+'/academy#verify/'+cert?.id
  return <div>{warning}
  <Coach key={d.topics.map(x=>x.total).join(',')+d.lessons.length} ar={ar} staff={d.staff} context={[d.title,...d.lessons.map(l=>l.title+' '+l.notes),...d.topics.map(t=>t.topic+': '+t.hits+'/'+t.total)].join('\n')}/>
  {!d.live&&d.staff&&<fieldset disabled={busy}>
