@@ -73,9 +73,9 @@ Select **Sign in**, then create an account and choose **Tutor**. One email addre
 
 <img src="user-guide/images/signup-tutor.webp" alt="Sign-up page for a tutor" width="800">
 
-After sign-up, select **Start tutor application**.
+The home page opens. It shows the five steps, with **Account created** already done, and the next thing to do. Select **Fill in the form**.
 
-<img src="user-guide/images/tutor-apply-start.webp" alt="Start of the tutor application" width="800">
+<img src="test-guide/images/doc-account.webp" alt="Tutor home page after sign-up, with the first step done" width="800">
 
 Fill in contact, country, experience, curricula, subjects, qualifications and the times for a demo lesson. Then send it.
 
@@ -83,7 +83,7 @@ Fill in contact, country, experience, curricula, subjects, qualifications and th
 
 **Tutor: send the documents**
 
-After the form, select **Upload your documents**. The same page is on the home page under **Continue**, and in the menu under **More**, **My application**.
+After the form, select **Upload your documents**. The same button is on the home page. In the menu the page is under **More**, **My application**.
 
 <img src="test-guide/images/doc-upload.webp" alt="Upload page with the timeline and five document cards" width="800">
 
@@ -104,11 +104,10 @@ The timeline at the top always shows where the application stands:
 
 | Step | What it means for the tutor |
 |---|---|
-| Applied | The form has arrived. |
-| Documents submitted | The four documents are needed now. |
-| Under review | We have them. A review usually takes 24 to 48 hours. |
-| Demo lesson | The documents are verified. The team agrees a time on WhatsApp. |
-| Approved | The demo lesson was passed. The tutor can bid on requests. |
+| Account created | Done at sign-up. |
+| Documents | The form comes first, then the four documents. |
+| Admin review | We have the documents. A review usually takes 24 to 48 hours. |
+| Demo lesson | The documents are verified. The team agrees a time on WhatsApp. After the lesson is passed, the tutor can bid on requests. |
 | Published | Families can see and book the tutor. |
 
 **Admin: check the documents**
@@ -144,7 +143,7 @@ When all four documents are verified, hold the demo lesson with the tutor. Then 
 
 **Publish verified profile** appears only when the four documents are verified **and** the demo lesson is recorded. Changing the status to **accepted** by hand does not open it. Families see only published tutors.
 
-<img src="test-guide/images/doc-published.webp" alt="Timeline with all six steps done" width="800">
+<img src="test-guide/images/doc-published.webp" alt="Timeline with all five steps done" width="800">
 
 The rules in detail are in [Tutor onboarding](TUTOR-ONBOARDING.md).
 

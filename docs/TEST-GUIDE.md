@@ -407,8 +407,10 @@ A new person applies, sends documents, gives a demo lesson and is published.
 **Who:** Visitor
 
 1. Press **Sign in**, then **Tutor**, and create a tutor account.
-2. Press **Start tutor application** while signed in.
+2. The home page opens. Look at the five steps, then press **Fill in the form**.
 3. Fill in the form and tick the last box about private lesson rules. Send it.
+
+<img src="test-guide/images/doc-account.webp" alt="Tutor home page right after sign-up" width="800">
 
 <img src="test-guide/images/newt-form.webp" alt="Tutor application form" width="480">
 
@@ -416,8 +418,9 @@ A new person applies, sends documents, gives a demo lesson and is published.
 
 **You should see**
 
+- Right after sign-up the home page says **Your account is ready**. **Account created** has a tick, and the next steps are **Documents**, **Admin review**, **Demo lesson** and **Published**.
 - **Application received** is shown, with the button **Upload your documents**.
-- The tutor home page says **Upload your documents**, with the button **Continue**.
+- The tutor home page then has the button **Upload your documents**. The word "pending" is not on the tutor's home page or on **My application**.
 - The tutor is not in the public tutor list.
 
 Result: ☐ Working ☐ Not working ☐ Not tested
@@ -510,7 +513,17 @@ Use the new tutor from TUT-1. **Use made-up files only, never a real ID or bank 
 
 Do each test in English. Then press **العربية** at the top and compare the screen with the line "In Arabic".
 
-The tutor and the admin see the same six steps:
+The tutor sees five steps:
+
+| Step | English | Arabic | What moves it on |
+|---|---|---|---|
+| 1 | Account created | تم إنشاء الحساب | Done at sign-up |
+| 2 | Documents | المستندات | All four required documents are uploaded |
+| 3 | Admin review | مراجعة الإدارة | The admin verifies all four |
+| 4 | Demo lesson | الحصة التجريبية | The admin records that the tutor passed |
+| 5 | Published | منشور | The admin publishes the profile |
+
+The admin sees six:
 
 | Step | English | Arabic | What moves it on |
 |---|---|---|---|
@@ -525,7 +538,7 @@ The tutor and the admin see the same six steps:
 
 **Who:** Tutor
 
-1. Press **Continue** on the home page, or open **More**, **My application**.
+1. Press **Upload your documents** on the home page, or open **More**, **My application**.
 2. Before ticking anything, try to press **Upload** on a card.
 3. Tick the consent box.
 
@@ -534,7 +547,7 @@ The tutor and the admin see the same six steps:
 **You should see**
 
 - Five cards: **ID or passport**, **Degree**, **Proof of teaching**, **Bank letter with IBAN** and **Intro video**. The video says **Optional**, the others **Not uploaded**.
-- The timeline is on step 2, **Documents submitted**, and the label says **0 of 4 uploaded**.
+- **Account created** has a tick, the timeline is on step 2, **Documents**, and the label says **0 of 4 uploaded**.
 - **Upload** works only after the consent box is ticked.
 - The hint on the ID card fits the country in the application, for example Iqama for Saudi Arabia.
 
@@ -573,7 +586,7 @@ Result: ☐ Working ☐ Not working ☐ Not tested
 **You should see**
 
 - Each card shows the file name and **In review**. After three files the label says **3 of 4 uploaded**.
-- After the fourth the timeline moves to **Under review**: "We have your documents. A review usually takes 24 to 48 hours."
+- After the fourth the timeline moves to **Admin review**: "We have your documents. A review usually takes 24 to 48 hours."
 - The admin gets one notification: **A tutor sent all documents for review**.
 
 **In Arabic:** the card says **قيد المراجعة**, the button **استبدال الملف**, and the admin notification **أرسل معلم كل مستنداته للمراجعة**.
@@ -589,7 +602,7 @@ Result: ☐ Working ☐ Not working ☐ Not tested
 **You should see**
 
 - The video card says **In review**.
-- The four documents alone are enough: the timeline moved to **Under review** without the video.
+- The four documents alone are enough: the timeline moved to **Admin review** without the video.
 - Families never see this video, also after publishing. Only the admin can play it.
 
 **In Arabic:** the card is **فيديو تعريفي** and says **اختياري** before the upload.
@@ -662,9 +675,9 @@ Result: ☐ Working ☐ Not working ☐ Not tested
 
 **You should see**
 
-- The label says **Action needed** and the timeline is back on **Documents submitted**.
+- The label says **Action needed** and the timeline is back on **Documents**.
 - The card shows the reason and the note. Only this card asks for a new file.
-- After the upload the card says **In review** and the timeline is on **Under review** again.
+- After the upload the card says **In review** and the timeline is on **Admin review** again.
 
 **In Arabic:** **مطلوب إجراء**, **أعد الرفع** and **الاسم لا يطابق الهوية**. The note stays in the language the admin typed.
 
@@ -736,7 +749,7 @@ Result: ☐ Working ☐ Not working ☐ Not tested
 
 **You should see**
 
-- The page reads from right to left. The six steps stand one below the other.
+- The page reads from right to left. The tutor's five steps stand one below the other.
 - Nothing goes outside the screen sideways. Buttons are easy to press.
 - All text is Arabic, except file names and notes that people typed.
 
