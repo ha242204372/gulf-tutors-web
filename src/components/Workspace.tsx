@@ -167,7 +167,7 @@ export function Workspace({onSession}:{onSession?:(signedIn:boolean)=>void}){
    <label>{t('Next steps','الخطوات التالية')}<input name="next" required minLength={5} maxLength={600}/></label>
    <button disabled={busy}>{t('Complete and share report','إنهاء ومشاركة التقرير')}</button></form>}
    {admin&&!booking&&(checkOf(x.id)?<AdminOnboarding row={checkOf(x.id)!} name={x.full_name||''} refresh={()=>run()}/>:checks.failed&&<p role="alert">{t('The documents could not be loaded. Refresh the page.','تعذر تحميل المستندات. حدّث الصفحة.')}</p>)}
-   {!booking&&x.status==='accepted'&&<details><summary>{t('Introduction video','فيديو تعريفي')}</summary><Materials application={x.id} ar={ar} admin={admin}/></details>}
+   {admin&&!booking&&x.status==='accepted'&&<details><summary>{t('Introduction video','فيديو تعريفي')}</summary><Materials application={x.id} ar={ar} admin={admin}/></details>}
    {admin&&!booking&&x.status==='accepted'&&<details><summary>{copy.vetting.heading} · {x.checks?.filter(k=>k in copy.vetting.steps).length||0}/4</summary>
    <form key={x.checks?.join()} onSubmit={e=>{e.preventDefault();void run('tutor-checks',{application:x.id,kinds:new FormData(e.currentTarget).getAll('kinds')})}}>
    <p>{t('Tick a check only after you have done it. Families see the ticks on the tutor’s profile.','ضع العلامة بعد إجراء الفحص فقط. ترى الأسر العلامات في ملف المعلم.')}</p>
@@ -217,7 +217,8 @@ export function Workspace({onSession}:{onSession?:(signedIn:boolean)=>void}){
  {tab==='reports'&&user.role==='parent'&&<WeeklyReport key={active?.id||'all'} rows={visible} students={active?[active]:learners}/>}
  {tab==='reports'&&user.role==='parent'&&<Progress ar={ar} rows={visible} student={active?.nickname}/>}
  {tab==='reports'&&queue(visible.filter(v=>v.strengths),'booking')}
- {tab==='applications'&&user.role!=='parent'&&(admin||data.applications.length>0)&&queue(admin?byStage(data.applications):data.applications,'application')}
+ {tab==='applications'&&admin&&queue(byStage(data.applications),'application')}
+ {tab==='applications'&&user.role==='tutor'&&data.applications.filter(a=>a.status==='accepted').map(a=><section key={a.id}><details><summary>{t('Introduction video','فيديو تعريفي')}</summary><Materials application={a.id} ar={ar} admin={false}/></details></section>)}
  </div>}
  </Desk>}
  </>
