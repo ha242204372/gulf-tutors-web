@@ -13,6 +13,8 @@ The admin works with six: Applied, Documents submitted, Under review, Demo lesso
 | Approved | Admin | Ticks the live teaching check under "Tutor checks" and fills in the public profile under "Publish verified profile". |
 | Published | | Families see the profile. |
 
+The step is not stored. `stageOf` works it out from `tutor_applications.status`, `tutor_documents.state`, the `demo` row in `tutor_checks` and `tutors.is_verified`. The admin's **Users** list shows it as a label for each tutor with an application, for example **Waiting for documents**.
+
 Rules, all checked in `server/onboarding.mjs`:
 
 - A profile cannot be published before the four documents are verified and the demo pass is recorded. A tutor who was already published keeps the earlier flow.

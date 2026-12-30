@@ -729,10 +729,13 @@ cookie=admin
  const profile={action:'publish',checked:true,id:secondApp,bio:'Exam preparation and practice',languages:'English',grades:['g9-10'],sar:800,aed:790}
  const start=(more,status=200)=>call('tutor-documents',{action:'start',application:secondApp,kind:'identity',mime:'image/png',size:PNG.length,label:'id.png',consent:true,...more},status)
  const review=(id,state,more={},status=200)=>call('tutor-onboarding',{action:'review',id,state,...more},status)
+ // The label in the admin's list of users.
+ const step=async()=>{const was=cookie;cookie=admin;const u=(await call('admin/users?q=alternate')).find(u=>u.role==='tutor');cookie=was;assert(!('application_status' in u));return u.tutor_step}
  const told=async kind=>(await call('alerts')).items.filter(a=>a.kind===kind).length
  const family=await register('parent','visitor')
  cookie=second
  assert.deepEqual([(await row()).stage,(await row()).documents],['documents',[]])
+ assert.equal(await step(),'documents')
  // Type, size and consent.
  for(const wrong of [{mime:'text/html'},{mime:'image/svg+xml'},{mime:'video/mp4'},{kind:'video'},{mime:'constructor'}])await start(wrong,415)
  for(const wrong of [{kind:'selfie'},{size:0},{size:1.5},{size:'9'},{consent:false},{consent:undefined},{application:'x'}])await start(wrong,400)
@@ -776,7 +779,7 @@ cookie=admin
  assert.equal(await told('documentReturned'),1)
  const ids=[]
  for(const kind of REQUIRED){assert.equal((await row()).stage,'documents');ids.push(await sendFile(call,secondApp,kind))}
- assert.equal((await row()).stage,'review')
+ assert.equal((await row()).stage,'review');assert.equal(await step(),'review')
  cookie=admin
  assert.equal((await call('alerts')).items.filter(a=>a.kind==='documents'&&a.ref===ids[3]).length,1)
  // The old file is gone, and a decision on it cannot land on the new one.
@@ -791,12 +794,12 @@ cookie=admin
  await call('calendar',profile,409)
  await call('tutor-checks',{application:secondApp,kinds:['identity','degree']})
  await review(ids[3],'verified')
- assert.equal((await row()).stage,'demo');await call('calendar',profile,409)
+ assert.equal((await row()).stage,'demo');assert.equal(await step(),'demo');await call('calendar',profile,409)
  assert(!(await call('tutors')).tutors.some(t=>t.full_name==='Backup'))
  cookie=second;assert.equal(await told('documentsVerified'),1);await start({},409)
  cookie=admin;await call('tutor-onboarding',{action:'demo',id:secondApp})
  assert.equal((await row()).stage,'publish');await call('tutor-onboarding',{action:'demo',id:secondApp},409)
- await call('calendar',profile);assert.equal((await row()).stage,'published')
+ assert.equal(await step(),'publish');await call('calendar',profile);assert.equal((await row()).stage,'published');assert.equal(await step(),'published')
  // A published profile keeps its flow: it can be published again without the documents.
  await review(ids[1],'returned',{reason:'expired'})
  assert.deepEqual((await c.query('SELECT kind FROM tutor_checks WHERE application_id=$1 ORDER BY kind',[secondApp])).rows.map(r=>r.kind),['demo','identity'])

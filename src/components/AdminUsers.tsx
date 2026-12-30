@@ -1,6 +1,7 @@
 import {useEffect, useRef, useState} from 'react'
+import {adminStep, type Stage} from '../lib/onboarding'
 
-type Row = {id: string; email: string; display_name: string | null; whatsapp: string | null; role: 'parent' | 'tutor' | 'admin'; created_at: string; must_change_password: boolean; disabled_at: string | null; test_account: boolean; application_status: string | null}
+type Row = {id: string; email: string; display_name: string | null; whatsapp: string | null; role: 'parent' | 'tutor' | 'admin'; created_at: string; must_change_password: boolean; disabled_at: string | null; test_account: boolean; tutor_step: Stage | 'rejected' | null}
 type Issued = {email: string; temporaryPassword: string}
 const roles: Row['role'][] = ['parent', 'tutor', 'admin']
 
@@ -195,7 +196,7 @@ export function AdminUsers({ar, currentId}: {ar: boolean; currentId?: string}) {
           <span className={`${badge} ${row.disabled_at ? 'bg-rose-50 text-rose-700' : 'bg-emerald-50 text-emerald-700'}`}>{row.disabled_at ? t('Disabled', 'معطل') : t('Active', 'نشط')}</span>
           {row.must_change_password && <span className={`${badge} bg-amber-50 text-amber-800`}>{t('Temporary password', 'كلمة مرور مؤقتة')}</span>}
           {row.test_account && <span className={`${badge} bg-violet-50 text-violet-800`}>{t('Test account', 'حساب تجريبي')}</span>}
-          {row.application_status && <span className={`${badge} bg-sky-50 text-sky-800`}>{t('Tutor', 'مدرس')}: {row.application_status}</span>}
+          {row.tutor_step && <span className={`${badge} bg-sky-50 text-sky-800`}>{adminStep(row.tutor_step, t)}</span>}
          </span>
         </span>
         <span aria-hidden="true" className={`shrink-0 text-xl text-[var(--vz-text-2)] transition-transform ${expanded ? 'rotate-180' : ''}`}>⌄</span>

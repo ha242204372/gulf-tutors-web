@@ -23,6 +23,23 @@ export function stageOf({status, published, demo, documents}) {
  return status === 'accepted' ? 'publish' : 'approve'
 }
 
+const LIST = `SELECT a.id,a.status,a.account_id IS NOT NULL AS linked,
+   EXISTS(SELECT FROM tutors t WHERE t.teacher_account=a.account_id AND t.is_verified) AS published,
+   (SELECT checked_at FROM tutor_checks WHERE application_id=a.id AND kind='demo') AS demo,
+   coalesce((SELECT json_agg(json_build_object('id',d.id,'kind',d.kind,'mime',d.mime,'label',d.label,'size',d.size,'state',d.state,'reason',d.reason,'note',d.note,'created_at',d.created_at,'reviewed_at',d.reviewed_at))
+    FROM tutor_documents d WHERE d.application_id=a.id),'[]') AS documents FROM tutor_applications a`
+const shape = (row) => ({...row, stage: stageOf(row)})
+
+/** The step of each tutor account, by account id. An account without an application is left out. */
+export async function stagesOf(db, accounts) {
+ const {rows} = await db.query(LIST.replace('SELECT ', 'SELECT a.account_id,') + ' WHERE a.account_id=ANY($1) ORDER BY a.created_at DESC', [accounts])
+ // The same choice as the tutor's own page: the newest application that was not rejected.
+ return Object.fromEntries(rows.map((r) => r.account_id).map((id) => {
+  const own = rows.filter((r) => r.account_id === id), row = own.find((r) => r.status !== 'rejected') || own[0]
+  return [id, row.status === 'rejected' && !row.published ? 'rejected' : stageOf(row)]
+ }))
+}
+
 /**
  * The publish gate. A profile that was already published keeps its flow: its tutor passed the checks we had then.
  * Call it inside the transaction that publishes, with the application locked.
@@ -55,12 +72,6 @@ export function onboarding(app, db) {
  }
  const log = (get, application, document, kind, account, event) =>
   get('INSERT INTO tutor_document_log(application_id,document_id,kind,account_id,event) VALUES($1,$2,$3,$4,$5)', [application, document, kind, account, event])
- const LIST = `SELECT a.id,a.status,a.account_id IS NOT NULL AS linked,
-   EXISTS(SELECT FROM tutors t WHERE t.teacher_account=a.account_id AND t.is_verified) AS published,
-   (SELECT checked_at FROM tutor_checks WHERE application_id=a.id AND kind='demo') AS demo,
-   coalesce((SELECT json_agg(json_build_object('id',d.id,'kind',d.kind,'mime',d.mime,'label',d.label,'size',d.size,'state',d.state,'reason',d.reason,'note',d.note,'created_at',d.created_at,'reviewed_at',d.reviewed_at))
-    FROM tutor_documents d WHERE d.application_id=a.id),'[]') AS documents FROM tutor_applications a`
- const shape = (row) => ({...row, stage: stageOf(row)})
  const load = async (get, id) => shape(await get(LIST + ' WHERE a.id=$1', [id]))
 
  app.get('/api/tutor-onboarding', async (req, res) => {
