@@ -17,7 +17,7 @@ export function TutorCard({ sample, tutor, onBook }: TutorCardProps) {
   // The badge says only what an admin has ticked for this tutor.
   const badge = sample ? (language === 'ar' ? 'ملف تجريبي' : 'Sample profile') : passed ? t.vetting.passed.replace('{n}', String(passed)) : t.vetting.reviewed
   return (
-    <article className="card-shadow flex h-full flex-col items-center rounded-3xl border border-[var(--vz-border)] bg-[var(--vz-surface)] p-6 text-center">
+    <article data-tilt className="card-shadow flex h-full flex-col items-center rounded-3xl border border-[var(--vz-border)] bg-[var(--vz-surface)] p-6 text-center">
       <div
         className="tutor-avatar flex h-20 w-20 items-center justify-center rounded-full text-xl font-bold ring-4 ring-[var(--vz-surface-2)]"
         aria-hidden="true"

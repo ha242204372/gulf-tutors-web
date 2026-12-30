@@ -46,8 +46,10 @@
   --vz-shadow: none;
 }
 
-html {
-  scroll-behavior: smooth;
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 /* The sticky header is 69px tall. Without this it covers the top of a section opened from a link. */

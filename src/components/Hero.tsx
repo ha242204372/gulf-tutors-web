@@ -126,7 +126,7 @@ export function Hero() {
   return () => { cancelAnimationFrame(id); clearTimeout(settle.current) }
  }, [ar])
 
- return <section id="top" className="hero-band" data-slide={index + 1} aria-roledescription="carousel" aria-label={tr('What you can do here', 'ما يمكنك فعله هنا')}
+ return <section id="top" data-spotlight className="hero-band" data-slide={index + 1} aria-roledescription="carousel" aria-label={tr('What you can do here', 'ما يمكنك فعله هنا')}
   onMouseEnter={() => hold(true)} onMouseLeave={() => hold(false)}
   onFocus={(e) => { if (e.target.matches(':focus-visible')) hold(true) }} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) hold(false) }}>
   <div className="hero-track" ref={track} onScroll={scrolled} onTouchStart={() => setPlaying(false)} onWheel={(e) => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) setPlaying(false) }} aria-live={playing ? 'off' : 'polite'}>
@@ -136,10 +136,10 @@ export function Hero() {
      <div>
       <Title className="hero-title">{s.title[0]} <span>{s.title[1]}</span></Title>
       <p className="hero-text">{s.text}</p>
-      <div className="hero-cta">{s.links.map(([label, href]) => <a key={href} href={href}>{label}</a>)}</div>
+      <div className="hero-cta">{s.links.map(([label, href], n) => <a key={href} href={href} data-magnetic={n ? undefined : true}>{label}</a>)}</div>
       {s.more}
      </div>
-     <div className="hero-photo"><img src={s.photo} alt={s.alt} width={1280} height={1024} loading={i ? 'lazy' : 'eager'} fetchPriority={i ? 'auto' : 'high'} decoding="async" />{s.card}</div>
+     <div className="hero-photo" data-tilt><img src={s.photo} alt={s.alt} width={1280} height={1024} loading={i ? 'lazy' : 'eager'} fetchPriority={i ? 'auto' : 'high'} decoding="async" />{s.card}</div>
     </div>
    })}
   </div>

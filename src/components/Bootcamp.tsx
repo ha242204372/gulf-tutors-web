@@ -21,8 +21,8 @@ export function Bootcamp({onBook, exams = ['qudurat', 'igcse', 'cbse', 'ib']}: {
   const month = months.find((m) => m > today.getMonth() + 1), year = today.getFullYear() + (month ? 0 : 1)
   return new Date(Date.UTC(year, (month ?? months[0]) - 1, 15)).toLocaleDateString(ar ? 'ar-EG' : 'en-GB', {month: 'long', year: 'numeric', timeZone: 'UTC'})
  }
- return <section id="bootcamp" className="scroll-mt-20 px-4 pb-16 sm:px-6">
-  <div className="mx-auto grid max-w-6xl gap-8 rounded-[2rem] bg-[var(--vz-accent)] p-6 text-[var(--vz-accent-text)] sm:p-10 lg:grid-cols-2">
+ return <section data-reveal id="bootcamp" className="scroll-mt-20 px-4 pb-16 sm:px-6">
+  <div data-spotlight className="mx-auto grid max-w-6xl gap-8 rounded-[2rem] bg-[var(--vz-accent)] p-6 text-[var(--vz-accent-text)] sm:p-10 lg:grid-cols-2">
    <div>
     <h2 className="text-3xl font-bold tracking-tight">{t.bootcamp.heading}</h2>
     <p className="mt-3 max-w-md leading-7">{t.bootcamp.body}</p>

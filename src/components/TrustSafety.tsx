@@ -8,7 +8,7 @@ export function TrustSafety() {
  const card = 'rounded-[20px] border border-[var(--vz-border)] bg-[var(--vz-surface)] p-6'
  const title = 'text-xl font-semibold text-[var(--vz-text)]', text = 'mt-2 text-[15px] leading-7 text-[var(--vz-text-2)]'
  const tick = <span aria-hidden="true" className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[var(--vz-highlight)] text-[var(--vz-highlight-text)]"><Check className="h-4 w-4" /></span>
- return <section id="safety" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-16 sm:px-6">
+ return <section data-reveal id="safety" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-16 sm:px-6">
   <h2 className="text-3xl font-bold tracking-tight text-[var(--vz-text)]">{t.trust.heading}</h2>
   <p className="mt-3 text-[var(--vz-text-2)]">{t.trust.sub}</p>
   <div className="mt-10 grid items-start gap-5 lg:grid-cols-2">
@@ -25,7 +25,7 @@ export function TrustSafety() {
     </article>
     <article className={card}>
      <h3 className={title}>{t.trust.femaleTitle}</h3><p className={text}>{t.trust.femaleBody}</p>
-     <button type="button" className="mt-4 min-h-11 rounded-xl bg-[var(--vz-accent)] px-5 font-semibold text-[var(--vz-accent-text)] hover:bg-[var(--vz-accent-hover)]" onClick={() => { setFinder({femaleOnly: true}); document.getElementById('tutors')?.scrollIntoView({behavior: 'smooth'}) }}>{t.trust.femaleCta}</button>
+     <button type="button" className="mt-4 min-h-11 rounded-xl bg-[var(--vz-accent)] px-5 font-semibold text-[var(--vz-accent-text)] hover:bg-[var(--vz-accent-hover)]" onClick={() => { setFinder({femaleOnly: true}); document.getElementById('tutors')?.scrollIntoView() }}>{t.trust.femaleCta}</button>
     </article>
    </div>
   </div>

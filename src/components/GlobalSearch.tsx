@@ -116,7 +116,7 @@ export function GlobalSearch() {
   setTimeout(() => {
    const el = target ? document.getElementById(target) : null
    if (!el) return
-   el.scrollIntoView({behavior: 'smooth', block: 'center'})
+   el.scrollIntoView({block: 'center'})
    el.classList.add('ring-4', 'ring-[var(--vz-highlight)]')
    setTimeout(() => el.classList.remove('ring-4', 'ring-[var(--vz-highlight)]'), 1800)
   }, 350)
