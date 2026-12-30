@@ -65,6 +65,37 @@ The page also explains the idea in four steps:
 
 <img src="user-guide/images/how-it-works.webp" alt="How it works section with four steps" width="800">
 
+## Your home page after sign-in
+
+**Home** opens first after sign-in and shows what comes next.
+
+**Parent**
+
+<img src="user-guide/images/parent-home.webp" alt="Parent home page with the next class, the week, counts and homework" width="800">
+
+- **Next class:** the large card at the top. **Join class** appears here once the tutor has started.
+- **Next 7 days:** select a day to see its classes.
+- **Counts:** classes, homework to do, lessons left to book and the average homework mark. Each one opens its page.
+- **Homework:** **To do**, **With the tutor** and **Marked**. Select a card to write the answer or read the feedback. With more than one student, choose a name above the columns.
+
+**Tutor**
+
+<img src="user-guide/images/tutor-home.webp" alt="Tutor home page with the next class, the week, counts and homework" width="800">
+
+- The next class has **Start class**.
+- **Homework** has four columns: **To give**, **With the student**, **To mark** and **Marked**. Select a card to give homework or to mark it.
+- Below are your bids and new jobs.
+
+**Admin**
+
+<img src="user-guide/images/admin-watch.webp" alt="Admin home page with classes in three groups and earlier misses" width="800">
+
+- **Counts:** the work that waits for you. Each one opens its page.
+- **Needs you:** today's classes with a problem, marked **Late**, **Missed** or **Student absent**.
+- **On now** and **Next 24 hours:** the classes that run or come next.
+- **Earlier misses:** missed classes of the last 7 days. Select it to open the list.
+- **Open class** on a card opens that class under **Lessons**.
+
 ## 1. The tutor joins
 
 **Tutor: create an account**
@@ -112,7 +143,7 @@ The timeline at the top always shows where the application stands:
 
 **Admin: check the documents**
 
-The admin gets a notification when all four documents have arrived. The home page also lists what is waiting.
+The admin gets a notification when all four documents have arrived. The home page also counts what is waiting.
 
 <img src="user-guide/images/admin-home.webp" alt="Admin home page" width="800">
 
@@ -314,11 +345,11 @@ A parent can also select **Watch as parent** on the class card to watch without 
 3. Write the next steps.
 4. Select **Complete and share report**. The parent sees it at once.
 
-Then set homework with a due date:
+Then set homework with a due date, here or under **Homework** on the home page:
 
 <img src="user-guide/images/homework-assign.webp" alt="Homework form" width="800">
 
-**Parent:** open **Reports**.
+**Parent:** open **Reports**. The homework is also on the home page.
 
 <img src="user-guide/images/parent-report.webp" alt="Report with rating and homework steps numbered" width="800">
 

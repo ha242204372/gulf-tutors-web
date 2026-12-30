@@ -23,7 +23,7 @@ export function phase(c: ClassRow, now: number, early: number): Phase {
  return now < start - early * MINUTE ? 'soon' : 'open'
 }
 
-export type ClassStep = {text: string; tone: 'act' | 'wait' | 'late'; enter?: 'start' | 'join'; absent?: 'tutorAbsent' | 'studentAbsent'; report?: boolean}
+export type ClassStep = {text: string; tone: 'act' | 'wait' | 'late'; enter?: 'start' | 'join'; absent?: 'tutorAbsent' | 'studentAbsent'; report?: boolean; tag?: string}
 export function classStep(c: ClassRow, role: Role, now: number, list: Pick<ClassList, 'early' | 'wait'>, tr: Tr, clock: (iso: string | number) => string): ClassStep {
  const start = Date.parse(c.starts_at), p = phase(c, now, list.early), one = c.kind === 'one'
  const opens = clock(start - list.early * MINUTE), late = now >= start + list.wait * MINUTE
@@ -48,10 +48,12 @@ export function classStep(c: ClassRow, role: Role, now: number, list: Pick<Class
   return {tone: 'wait', text: tr('Class finished. The tutor is writing the report.', 'انتهت الحصة. المعلم يكتب التقرير.')}
  }
 
- if (p === 'soon') return {tone: 'wait', text: tr('Not started yet.', 'لم تبدأ بعد.')}
- if (p === 'open') return now < start ? {tone: 'wait', text: tr('Room open. Waiting for the tutor.', 'الفصل مفتوح. بانتظار المعلم.')} : {tone: 'late', text: tr('The tutor is late. Call the tutor.', 'المعلم متأخر. اتصل به.')}
- if (p === 'live') return missing && late ? {tone: 'late', text: tr('The tutor is in class. The student has not come.', 'المعلم في الفصل. لم يحضر الطالب.')} : {tone: 'act', text: tr('Class is on.', 'الحصة جارية.')}
- return {tone: 'late', text: !c.started_at ? tr('The tutor did not start this class.', 'لم يبدأ المعلم هذه الحصة.') : missing ? tr('The student did not join.', 'لم ينضم الطالب.') : tr('Waiting for the tutor’s report.', 'بانتظار تقرير المعلم.')}
+ // The admin sees many classes at once, so each one also has a short label.
+ const missed = tr('Missed', 'فائتة'), away = tr('Student absent', 'الطالب غائب'), live = tr('Live', 'مباشرة الآن')
+ if (p === 'soon') return {tone: 'wait', tag: tr('Upcoming', 'قادمة'), text: tr('Not started yet.', 'لم تبدأ بعد.')}
+ if (p === 'open') return now < start ? {tone: 'wait', tag: tr('Waiting', 'بانتظار المعلم'), text: tr('Room open. Waiting for the tutor.', 'الفصل مفتوح. بانتظار المعلم.')} : {tone: 'late', tag: tr('Late', 'متأخرة'), text: tr('The tutor is late. Call the tutor.', 'المعلم متأخر. اتصل به.')}
+ if (p === 'live') return missing && late ? {tone: 'late', tag: away, text: tr('The tutor is in class. The student has not come.', 'المعلم في الفصل. لم يحضر الطالب.')} : {tone: 'act', tag: live, text: tr('Class is on.', 'الحصة جارية.')}
+ return {tone: 'late', tag: !c.started_at ? missed : missing ? away : tr('Report due', 'بانتظار التقرير'), text: !c.started_at ? tr('The tutor did not start this class.', 'لم يبدأ المعلم هذه الحصة.') : missing ? tr('The student did not join.', 'لم ينضم الطالب.') : tr('Waiting for the tutor’s report.', 'بانتظار تقرير المعلم.')}
 }
 
 /** The whole path, one line per step, with the side that acts. Shown on the Lessons page. */

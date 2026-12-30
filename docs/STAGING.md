@@ -18,6 +18,14 @@ Staging is a second copy of the site on the same PC, with its own empty database
    | Second tutor, for bids and replacements | `tutor2@staging.invalid` |
    | Admin | `admin@staging.invalid` |
 
+   **After every change to the code, update the test copy the same way,** in PowerShell, from the project folder:
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File scripts\staging.ps1
+   ```
+
+   It gets the newest code, rebuilds only the test copy and says which version is running. The live site keeps running the version it has. The test accounts and what testers made stay.
+
 4. For a testing team on other computers, give the copy its own `https://` address. The ports above answer only on this PC, and browsers allow the camera and microphone only on `https://` or `localhost`. With Cloudflare Tunnel, in the Cloudflare dashboard: **Networking**, **Tunnels**, your tunnel, **Routes**, **Add route**, **Published application**, with the hostname `staging.your-domain.com` and the service URL `http://localhost:5174`. Then add `STAGING_ORIGIN=https://staging.your-domain.com` to `.env` and run the command in step 2 again. Anyone with the address can open the page, so choose a strong `STAGING_PASSWORD` and send it privately.
 
 5. Stop it and delete its data. Keep `-p vizprolms-staging`: without it, this command deletes the live database.

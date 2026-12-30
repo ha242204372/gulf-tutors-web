@@ -1,6 +1,6 @@
 # TutorsHubs test guide
 
-This guide helps a testing team check the whole site, process by process. For each test it says who does it, the steps, and what you should see. There are 108 tests.
+This guide helps a testing team check the whole site, process by process. For each test it says who does it, the steps, and what you should see. There are 111 tests.
 
 Work on the **test copy** of the site, never on the live site. Everything in the pictures is made-up data.
 
@@ -63,14 +63,14 @@ Report anything that is confusing, even if it works. Say how bad it is: **Blocks
 | DOC | [Tutor documents and verification](#doc-tutor-documents-and-verification) | 12 | Tutor, Admin |
 | ASM | [Free assessment](#asm-free-assessment) | 5 | Parent, Admin |
 | CLS | [Live class](#cls-live-class) | 8 | Parent, Tutor, Admin |
-| REP | [Report, homework and review](#rep-report-homework-and-review) | 7 | Tutor, Parent, Admin |
+| REP | [Report, homework and review](#rep-report-homework-and-review) | 9 | Tutor, Parent, Admin |
 | PKG | [Package and paid lessons](#pkg-package-and-paid-lessons) | 9 | Parent, Tutor |
 | NOS | [Someone does not come](#nos-someone-does-not-come) | 3 | Parent, Tutor, Admin |
 | BID | [Request, bids and choosing a tutor](#bid-request-bids-and-choosing-a-tutor) | 9 | Parent, Admin, Tutor |
 | CALL | [Call me](#call-call-me) | 3 | Parent, Admin |
 | CRS | [Live group courses](#crs-live-group-courses) | 4 | Admin, Parent, Tutor |
 | MON | [Money: disputes, refunds and tutor pay](#mon-money-disputes-refunds-and-tutor-pay) | 7 | Parent, Admin, Tutor |
-| ADM | [Admin area](#adm-admin-area) | 8 | Admin |
+| ADM | [Admin area](#adm-admin-area) | 9 | Admin |
 | SEC | [Messages, support and access](#sec-messages-support-and-access) | 7 | Parent, Tutor, Admin, Visitor |
 
 ```mermaid
@@ -296,6 +296,7 @@ Result: ☐ Working ☐ Not working ☐ Not tested
 
 **You should see**
 
+- Home shows the next class first, then the week and the homework. Nothing goes past the side of the screen.
 - All menu items can be reached. Buttons are large enough to press with a finger.
 
 Result: ☐ Working ☐ Not working ☐ Not tested
@@ -938,7 +939,7 @@ Result: ☐ Working ☐ Not working ☐ Not tested
 **You should see**
 
 - The parent watches without a camera or microphone.
-- The admin sees that the class is on.
+- The admin sees the class under **On now**, with the label **Live**.
 
 Result: ☐ Working ☐ Not working ☐ Not tested
 
@@ -1052,6 +1053,42 @@ Result: ☐ Working ☐ Not working ☐ Not tested
 **You should see**
 
 - Lessons, homework and scores match what really happened this week, Sunday to Saturday.
+
+Result: ☐ Working ☐ Not working ☐ Not tested
+
+### REP-8 Homework on the tutor's home page
+
+**Who:** Tutor · Needs a lesson with a report
+
+1. Open **Home** and find **Homework**.
+2. Under **To give**, press **Give homework** on a lesson, write the task and a due date, and save.
+3. After the parent has answered (REP-9), press **Mark it** under **To mark**, then give a score and feedback.
+
+<img src="test-guide/images/t-home-homework.webp" alt="Tutor's homework in four columns" width="800">
+
+**You should see**
+
+- The columns are **To give**, **With the student**, **To mark** and **Marked**, each with a count.
+- After each step the window closes, a short message appears and the card moves to the next column.
+- A link, email address or phone number in the text is refused, with the reason, and your text stays in the box.
+
+Result: ☐ Working ☐ Not working ☐ Not tested
+
+### REP-9 Homework on the parent's home page
+
+**Who:** Parent
+
+1. Open **Home** and press **Write the answer** under **To do**. Send an answer.
+2. After the tutor has marked it, open **Home** again.
+3. If you have two students, press each name above the homework.
+
+<img src="test-guide/images/p-home-homework.webp" alt="Parent's homework in three columns" width="800">
+
+**You should see**
+
+- The card moves from **To do** to **With the tutor**, and then to **Marked** with the score.
+- Homework that is due today or tomorrow says so. Homework past its date says **Overdue since**.
+- Each name shows only that student's homework.
 
 Result: ☐ Working ☐ Not working ☐ Not tested
 
@@ -1606,7 +1643,7 @@ Result: ☐ Working ☐ Not working ☐ Not tested
 
 **You should see**
 
-- The numbers match and each line opens the right page.
+- The numbers match and each box opens the right page.
 
 Result: ☐ Working ☐ Not working ☐ Not tested
 
@@ -1711,6 +1748,23 @@ Result: ☐ Working ☐ Not working ☐ Not tested
 **You should see**
 
 - The database and alerts are **Ready**, LiveKit is **Connected** and Moyasar is in test mode.
+
+Result: ☐ Working ☐ Not working ☐ Not tested
+
+### ADM-9 Classes to watch
+
+**Who:** Admin · Needs a class that was missed today, and one missed on an earlier day
+
+1. Open **Home** and look at **Classes to watch**.
+2. Press **Open class** on one card.
+3. Go back and open **Earlier misses**.
+
+**You should see**
+
+- **Needs you** has only the problems of today, with the label **Late**, **Missed** or **Student absent**.
+- **On now** and **Next 24 hours** have the other classes, with **Live**, **Waiting** or **Upcoming**.
+- **Open class** opens **Lessons** at that class.
+- **Earlier misses** is closed at first and shows a count. It has the missed classes of earlier days, up to 7 days back.
 
 Result: ☐ Working ☐ Not working ☐ Not tested
 

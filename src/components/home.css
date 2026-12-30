@@ -43,6 +43,19 @@
 .bf .cl-lane>h3,.bf .dh-column>h3{display:flex;align-items:center;gap:8px;margin:0;font-size:15.5px}
 :is(.cl-lane,.dh-column)>h3>.dh-count{margin-inline-start:auto}
 
+.bf .cl-tag{justify-self:start;align-self:flex-start;margin:8px 0 0}
+.bf .cl-tag.late{background:var(--vz-pop);color:var(--vz-pop-text)}
+.bf .cl-tag.act{background:var(--vz-highlight);color:var(--vz-highlight-text)}
+.bf .cl-tag+.bf-mute{margin-top:8px}
+.cl-earlier{padding:4px 18px;border:1px solid var(--vz-border);border-radius:20px;background:var(--vz-surface)}
+.bf .cl-earlier>summary{display:flex;align-items:center;gap:10px;min-height:48px;font-weight:700;color:var(--vz-text);cursor:pointer}
+.bf .cl-earlier>summary::before{content:'';width:8px;height:8px;margin-inline:3px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg)}
+[dir=rtl] .cl-earlier>summary::before{transform:rotate(135deg)}
+.cl-earlier[open]>summary::before{transform:rotate(45deg)}
+.bf .cl-earlier>summary::-webkit-details-marker{display:none}
+.cl-earlier .dh-count{background:var(--vz-surface-2)}
+.cl-earlier .cl-deck{margin:12px 0 16px}
+
 /* The week */
 .dh-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:12px 0 16px}
 .bf.bf .dh-days button{display:grid;justify-items:center;gap:3px;min-height:74px;padding:8px 0;border:0;border-radius:14px;background:transparent;color:var(--vz-text)}
