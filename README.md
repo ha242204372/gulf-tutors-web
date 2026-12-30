@@ -85,12 +85,11 @@ npm run typecheck
 npm run build
 npm run market-test
 npm run payments-test
-npm run users-test
 npm run web-test         # needs the build: pages, search tags, security headers, demo data
 npm run qa:adversarial
 ```
 
-The tests need a local PostgreSQL in `DATABASE_URL`. They create their own schemas and drop them afterwards.
+The tests need a local PostgreSQL in `DATABASE_URL`. They create their own schemas and drop them afterwards. `npm run users-test` is separate: it checks a running test server, see the top of `scripts/users-test.mjs`.
 
 ## Pages and addresses
 

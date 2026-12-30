@@ -23,7 +23,6 @@ npm run typecheck
 npm run build
 npm run market-test      # needs a local PostgreSQL in DATABASE_URL (localhost only)
 npm run payments-test
-npm run users-test
 npm run web-test         # needs the build from the step above
 npm run qa:adversarial   # the PostgreSQL restart check runs only when QA_PG_CTL and QA_PG_DATA are set
 ```
