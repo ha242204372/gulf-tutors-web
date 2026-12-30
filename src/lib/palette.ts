@@ -1,6 +1,7 @@
 /** The site's colour palette. An admin chooses it in Settings; the colours are in src/palettes.css. */
 export const palettes = [
  {id: 'coral', en: 'Coral', ar: 'مرجاني'},
+ {id: 'lime', en: 'Electric Lime', ar: 'ليموني ساطع'},
  {id: 'orange', en: 'Orange', ar: 'برتقالي'},
  {id: 'gold', en: 'Soft Gold', ar: 'ذهبي هادئ'},
  {id: 'lavender', en: 'Lavender', ar: 'خزامى'},

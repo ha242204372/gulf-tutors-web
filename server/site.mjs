@@ -1,10 +1,10 @@
-const PALETTES=['coral','orange','gold','lavender','rose','sky']
+const PALETTES=['coral','lime','orange','gold','lavender','rose','sky']
 function requireOk(ok,status){if(!ok)throw Object.assign(Error('Request refused'),{status})}
 /** Site-wide choices. Everyone reads them; only an admin changes them. */
 export function site(app,db){
  app.get('/api/site',async(_req,res)=>{
   res.set('Cache-Control','no-store')
-  res.json({palette:(await db.query('SELECT palette FROM site_settings')).rows[0]?.palette||'sky'})
+  res.json({palette:(await db.query('SELECT palette FROM site_settings')).rows[0]?.palette||'coral'})
  })
  app.post('/api/site',async(req,res)=>{
   requireOk(req.user?.role==='admin',403)

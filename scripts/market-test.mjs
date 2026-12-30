@@ -635,7 +635,7 @@ await call('support',{id:ticket.id,state:'resolved',body:'Please check your less
 const insights=await call('business?currency=SAR&mode=test')
 assert.equal(insights.months.reduce((n,m)=>n+m.orders,0),2)
 assert.equal((await call('business?currency=SAR&mode=live')).months.reduce((n,m)=>n+m.orders,0),0)
-await call('site',{palette:'neon'},400);await call('site',{palette:'rose'});assert.equal((await call('site')).palette,'rose')
+await call('site',{palette:'neon'},400);await call('site',{palette:'lime'});await call('site',{palette:'rose'});assert.equal((await call('site')).palette,'rose')
 await call('commission',{version:insights.rate.id,rate:35})
 await call('commission',{version:insights.rate.id,rate:20},409)
 assert.equal(Number((await c.query('SELECT fee_pct FROM package_orders LIMIT 1')).rows[0].fee_pct),40)
