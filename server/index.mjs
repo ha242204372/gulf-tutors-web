@@ -3,6 +3,7 @@ import {assertNoDemoInProduction,demoFilter} from './demo.mjs'
 import {secure,web} from './web.mjs'
 import {media} from './media.mjs'
 import {onboarding,uploadParser} from './onboarding.mjs'
+import {TRUST,trust,trustOf} from './trust.mjs'
 import {business} from './business.mjs'
 import {startReminders} from './reminders.mjs'
 import {classrooms} from './classroom.mjs'
@@ -67,6 +68,7 @@ app.get('/api/outcomes',async(req,res)=>{
 attach(app,pool)
 media(app,pool)
 onboarding(app,pool)
+trust(app,pool)
 business(app,pool)
 site(app,pool)
 startReminders(pool)
@@ -156,6 +158,7 @@ app.get('/api/tutors', async (req, res) => {
         t.accent,
         t.is_verified,
         ARRAY(SELECT kind FROM tutor_checks WHERE application_id=t.application_id AND kind IN ('identity','degree','audit','demo')) AS checks,
+        ${TRUST} AS trust,
         -- When the tutor has open times in the next 30 days, in Riyadh time. The weekend is Friday and Saturday.
         ARRAY(SELECT DISTINCT w.kind FROM teaching_slots s
           CROSS JOIN LATERAL (SELECT s.starts_at AT TIME ZONE 'Asia/Riyadh' AS at) l
@@ -200,7 +203,8 @@ app.get('/api/tutors', async (req, res) => {
       [femaleOnly ? '1' : '', curriculum, subject],
     )
 
-    res.json({ tutors: result.rows })
+    // The raw facts stay here. Families get the names of the badges.
+    res.json({ tutors: result.rows.map(({ trust, ...tutor }) => ({ ...tutor, badges: trustOf(trust).badges.map((b) => b.kind) })) })
   } catch (error) {
     fail(req, res, error, 'Tutors could not be loaded.')
   }

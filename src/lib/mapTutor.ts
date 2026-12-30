@@ -45,6 +45,7 @@ export function mapApiTutor(row: ApiTutorRow): Tutor {
     subjects,
     grades: row.grades.filter(isGrade),
     checks: row.checks,
+    badges: row.badges,
     open: row.open_times,
     result: {
       en: row.exam_highlight_en || '',

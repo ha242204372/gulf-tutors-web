@@ -1,4 +1,4 @@
-import type { OpenTime, VettingStep } from '../data/tutors'
+import type { Badge, OpenTime, VettingStep } from '../data/tutors'
 
 export type ApiTutorRow = {
   id: string
@@ -26,6 +26,7 @@ export type ApiTutorRow = {
   accent: string | null
   curricula: { curriculum: string; subjects: string[] }[]
   checks?: VettingStep[]
+  badges?: Badge[]
   open_times?: OpenTime[]
 }
 

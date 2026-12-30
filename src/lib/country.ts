@@ -1,9 +1,9 @@
+import places from '../config/homes.json'
+
 export type Home = '' | 'uae' | 'saudi' | 'pakistan' | 'other'
 
-/** The country a tutor typed, in English or Arabic, as one of the places we have guidance for. */
+/** The country a tutor typed, in English or Arabic, as one of the places we have guidance for. The server reads the same list. */
 export function homeOf(country: string): Home {
- if (/emirates|uae|u\.a\.e|dubai|abu dhabi|sharjah|الإمارات|الامارات|دبي/i.test(country)) return 'uae'
- if (/saudi|ksa|k\.s\.a|السعودية/i.test(country)) return 'saudi'
- if (/pakistan|باكستان/i.test(country)) return 'pakistan'
+ for (const place of ['uae', 'saudi', 'pakistan'] as const) if (new RegExp(places[place], 'i').test(country)) return place
  return country.trim() ? 'other' : ''
 }

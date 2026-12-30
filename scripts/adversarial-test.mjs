@@ -181,6 +181,8 @@ await check('1.4 parent cannot use admin review, publish, commission, business o
     ['tutor-onboarding', undefined, 'GET'],
     ['tutor-onboarding', {action: 'demo', id: randomUUID()}, 'POST'],
     ['tutor-documents/' + randomUUID(), undefined, 'GET'],
+    ['tutor-papers', {application: randomUUID(), kind: 'permit', until: '2099-01-01'}, 'POST'],
+    ['tutor-papers/' + randomUUID(), undefined, 'GET'],
     ['site', {palette: 'rose'}, 'POST'],
     ['business', undefined, 'GET'],
     ['earnings', {action: 'retry-report', id: bookingA}, 'POST'],

@@ -7,6 +7,7 @@ import { mapApiTutor } from '../lib/mapTutor'
 import { useHead } from '../lib/useRoute'
 import { NotFound } from './NotFound'
 import { TutorCard } from './TutorCard'
+import { TutorTrust } from './TutorTrust'
 
 /** One tutor at their own address, /tutors/<name>, so the profile can be shared and found in search. */
 export function TutorPage({ slug, onBook }: { slug: string; onBook: (tutor: Tutor) => void }) {
@@ -29,7 +30,7 @@ export function TutorPage({ slug, onBook }: { slug: string; onBook: (tutor: Tuto
   useHead(`${tutor ? tutor.name[language] : ar ? 'معلم' : 'Tutor'} | ${brand.name[language]}`, undefined, tutor === null)
   if (tutor === null) return <NotFound tutor />
   return (
-    <main className="mx-auto max-w-2xl px-4 py-12 sm:px-6">
+    <main className="mx-auto min-h-screen max-w-2xl px-4 py-12 sm:px-6">
       <a href="/tutors" className="inline-flex min-h-11 items-center font-semibold text-[var(--vz-accent-2)]">{ar ? 'جميع المعلمين' : 'All tutors'}</a>
       {failed ? (
         <p role="alert">{ar ? 'تعذر تحميل الملف. حدّث الصفحة.' : 'The profile could not be loaded. Refresh the page.'}</p>
@@ -37,8 +38,8 @@ export function TutorPage({ slug, onBook }: { slug: string; onBook: (tutor: Tuto
         <p role="status">{ar ? 'جارٍ التحميل…' : 'Loading…'}</p>
       ) : (
         <>
-          <h1 className="mb-6 text-3xl font-bold text-[var(--vz-text)]">{tutor.name[language]}</h1>
-          <TutorCard sample={!!tutor.sample} tutor={tutor} onBook={onBook} />
+          <TutorTrust tutor={tutor} />
+          <TutorCard plain sample={!!tutor.sample} tutor={tutor} onBook={onBook} />
           {tutor.bio && <p className="mt-6 leading-7 text-[var(--vz-text-2)]" dir="auto">{(ar && tutor.bioAr) || tutor.bio}</p>}
         </>
       )}
