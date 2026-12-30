@@ -26,8 +26,8 @@
 .si-password svg{width:20px;height:20px}
 .si :is(a,button,input):focus-visible,.si-roles label:has(:focus-visible){outline:2px solid var(--vz-accent);outline-offset:2px}
 .si-forgot{justify-self:start;margin-top:-6px;padding:4px 0;font-size:14px;font-weight:600;color:var(--vz-accent-2)}
-.si-submit{display:grid;place-items:center;width:100%;min-height:50px;border-radius:12px;font-size:16px;font-weight:700;background:var(--vz-accent);color:var(--vz-accent-text);cursor:pointer}
-.si-submit:hover{background:var(--vz-accent-hover)}
+.si-submit{display:grid;place-items:center;width:100%;min-height:50px;border-radius:12px;font-size:16px;font-weight:700;background:var(--vz-pop);color:var(--vz-pop-text);cursor:pointer}
+.si-submit:hover{background:var(--vz-pop-hover)}
 .si-submit:disabled{opacity:.6;cursor:wait}
 .si-error,.si-note{padding:12px 14px;border-radius:12px;font-size:14px;line-height:1.6}
 .si-error{background:#fef2f2;color:#991b1b}

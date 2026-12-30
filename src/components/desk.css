@@ -99,24 +99,24 @@
 
 /* Dashboard on the theme variables. These rules come last, so they win over the older ones above. */
 .glass{color:var(--vz-text);background:var(--vz-bg);--line:var(--vz-border)}
-.glass .sitebar{background:color-mix(in srgb,var(--vz-surface) 88%,transparent);border-bottom:1px solid var(--vz-border)}
-.sitelinks{color:var(--vz-text-2)}
-.glass .toolbar>*{color:var(--vz-text)}
-.glass .toolbar button:last-child{border:1px solid var(--vz-border-strong)}
+.glass .sitebar{background:var(--vz-accent);color:var(--vz-accent-text)}
+.glass .sitebar .wordmark svg{color:var(--vz-highlight)}
+.glass .sitebar .sitelinks,.glass .toolbar>*{color:inherit}
+.glass .sitebar :focus-visible{outline-color:var(--vz-highlight)}
+.glass .toolbar button:last-child{border:1px solid color-mix(in srgb,var(--vz-accent-text) 45%,transparent)}
 .glass .switch{color:var(--vz-text-2)}
 .glass .switch button[aria-pressed=true]{color:var(--vz-text);background:var(--vz-surface);border:1px solid var(--vz-border-strong)}
 .glass nav button{color:var(--vz-text-2)}
-.glass nav button[aria-current]{background:var(--vz-accent);color:var(--vz-accent-text);box-shadow:none}
+.glass nav button[aria-current]{background:var(--vz-highlight);color:var(--vz-highlight-text);box-shadow:none}
 .glass .switch,.glass main>section:not(.banner),.glass .metrics button,.glass .deskgrid>section,.glass .mq-account>section,.glass .schedule{background:var(--vz-surface);backdrop-filter:none;border:1px solid var(--vz-border);box-shadow:var(--vz-shadow);border-radius:20px}
 .glass .banner small{color:var(--vz-accent-2)}
 .glass .banner em{color:var(--vz-accent-2)}
 .glass .banner p{color:var(--vz-text-2)}
-.glass .banner a,.glass .primary{background:var(--vz-accent);color:var(--vz-accent-text);box-shadow:none}
+.glass .banner a,.glass .primary{background:var(--vz-pop);color:var(--vz-pop-text);box-shadow:none}
 .glass .motion{color:var(--vz-text);background:var(--vz-surface);border:1px solid var(--vz-border)}
 .glass .metrics button{color:var(--vz-text)}
 .glass .metrics button:hover{background:var(--vz-surface-2);border-color:var(--vz-accent)}
-.glass .metrics svg:first-child{color:var(--vz-accent-2);background:color-mix(in srgb,var(--vz-accent) 14%,transparent)}
-.glass .metrics button:nth-child(2) svg:first-child,.glass .metrics button:last-child svg:first-child{color:var(--vz-accent-2);background:color-mix(in srgb,var(--vz-accent) 14%,transparent)}
+.glass .metrics svg:first-child,.glass .metrics button:nth-child(2) svg:first-child,.glass .metrics button:last-child svg:first-child{color:var(--vz-accent);background:var(--vz-highlight-soft)}
 .glass .metrics b,.glass .plans b,.glass .mq-account,.glass .shortcut svg:first-child{color:var(--vz-text)}
 .glass small,.glass main p,.glass .week button,.glass .metrics svg:last-child,.glass .shortcut svg:last-child,.glass .appointment svg{color:var(--vz-text-2)}
 .glass .week button[aria-pressed=true],.glass .plans button[aria-pressed=true]{color:var(--vz-accent-text);background:var(--vz-accent);box-shadow:none}
@@ -130,7 +130,8 @@
 .glass .mq-account article{border-color:var(--vz-border)}
 .glass main [role=alert]{color:#b42318}
 .glass footer{color:var(--vz-text-2);border-top:1px solid var(--vz-border)}
-.glass .shortcut:hover,.glass nav button:hover,.glass .sitelinks a:hover{color:var(--vz-accent-2)}
+.glass .shortcut:hover,.glass nav button:not([aria-current]):hover{color:var(--vz-accent-2)}
+.glass .sitelinks a:hover{color:inherit;text-decoration:underline}
 .glass .banner h2,.glass .pageheading{color:var(--vz-text)}
 .glass .pageheading{font-size:30px;line-height:1.3;letter-spacing:-.02em;margin:18px 0}
 .glass nav button,.glass .toolbar button:last-child,.glass .primary,.glass .desk-more summary{border-radius:12px}
@@ -145,4 +146,4 @@
 .desk .palettes button:hover{border-color:var(--vz-accent)}
 .desk .palettes button[aria-pressed=true]{border-color:var(--vz-accent);box-shadow:inset 0 0 0 1px var(--vz-accent)}
 .swatch{display:grid;grid-template-columns:repeat(4,1fr);height:44px;border-radius:8px;overflow:hidden}
-.swatch i:nth-child(1){background:var(--p-primary)}.swatch i:nth-child(2){background:var(--p-aqua)}.swatch i:nth-child(3){background:var(--p-accent)}.swatch i:nth-child(4){background:var(--p-surface-2)}
+.swatch i:nth-child(1){background:var(--p-primary)}.swatch i:nth-child(2){background:var(--p-aqua)}.swatch i:nth-child(3){background:var(--p-pop)}.swatch i:nth-child(4){background:var(--p-surface-2)}

@@ -20,8 +20,7 @@ export function TutorCard({ sample, tutor, onBook }: TutorCardProps) {
   return (
     <article className="card-shadow flex h-full flex-col items-center rounded-3xl border border-[var(--vz-border)] bg-[var(--vz-surface)] p-6 text-center">
       <div
-        className="flex h-20 w-20 items-center justify-center rounded-full text-xl font-bold text-white ring-4 ring-[var(--vz-surface-2)]"
-        style={{ background: tutor.accent }}
+        className="tutor-avatar flex h-20 w-20 items-center justify-center rounded-full text-xl font-bold ring-4 ring-[var(--vz-surface-2)]"
         aria-hidden="true"
       >
         {tutor.initials}

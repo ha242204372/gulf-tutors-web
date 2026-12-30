@@ -32,7 +32,7 @@ export function Alerts({ar}:{ar:boolean}){
    if(route){show(false);location.hash=route;window.dispatchEvent(new Event('session-change'))}
   }catch{fail(true)}
  }
- return <><button aria-label={title} onClick={()=>show(true)}><Bell/>{unread>0&&<b className="rounded-full bg-[var(--vz-highlight)] px-2 text-[var(--vz-highlight-text)]">{unread}</b>}</button>
+ return <><button aria-label={title} onClick={()=>show(true)}><Bell/>{unread>0&&<b className="rounded-full bg-[var(--vz-pop)] px-2 text-[var(--vz-pop-text)]">{unread}</b>}</button>
  {createPortal(<Modal open={open} title={title} onClose={()=>show(false)}><div className="text-[var(--vz-text)]">
  {error?<p role="alert">{ar?'تعذر التحديث':'Cannot refresh alerts'}</p>:!items.length?<p>{ar?'لا إشعارات':'No notifications yet'}</p>:null}
  {unread>0&&<button className="mb-3 text-[var(--vz-accent-2)] font-bold" onClick={()=>mark('all')}>{ar?'تحديد الكل كمقروء':'Mark all as read'}</button>}

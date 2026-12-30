@@ -27,16 +27,21 @@
   --vz-border: var(--p-border);
   /* Input borders need to be easier to see than card borders. */
   --vz-border-strong: color-mix(in srgb, var(--p-border) 55%, var(--p-body));
-  /* Buttons and selected items: navy. */
+  /* Ordinary buttons and selected items: navy. */
   --vz-accent: var(--p-primary);
   --vz-accent-hover: var(--p-hover);
   --vz-accent-text: var(--p-on-primary);
-  /* Links, icons and small labels: the palette's own colour. */
+  /* Links, icons and small labels. */
   --vz-accent-2: var(--p-accent);
   --vz-accent-2-text: var(--p-on-accent);
   /* What is chosen or happening now: aqua, always with dark text on it. */
   --vz-highlight: var(--p-aqua);
   --vz-highlight-text: var(--p-on-aqua);
+  --vz-highlight-soft: var(--p-aqua-soft);
+  /* The one main action on a screen, small badges and the current step: the bright third colour. */
+  --vz-pop: var(--p-pop);
+  --vz-pop-hover: var(--p-pop-hover);
+  --vz-pop-text: var(--p-on-pop);
   --vz-rating: var(--p-star);
   --vz-shadow: none;
 }
@@ -146,3 +151,8 @@ html[dir="rtl"] .ltr-isolate {
 .hero-bids li small{display:block;font-size:14px;color:var(--vz-text-2)}
 @media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
 html[lang="ar"] :is(h1,h2,h3){letter-spacing:0}
+
+/* Tutor initials take turns in the three site colours. */
+.tutor-avatar{background:var(--vz-accent);color:var(--vz-accent-text)}
+#tutors .grid>:nth-child(4n+2) .tutor-avatar,#tutors .grid>:nth-child(4n+3) .tutor-avatar{background:var(--vz-highlight);color:var(--vz-highlight-text)}
+#tutors .grid>:nth-child(4n+4) .tutor-avatar{background:var(--vz-pop);color:var(--vz-pop-text)}

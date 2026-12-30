@@ -44,24 +44,24 @@ export function Pricing({ onBook }: PricingProps) {
             return (
               <article
                 key={plan.id}
-                className={`flex flex-col rounded-[20px] bg-[var(--vz-surface)] p-6 ${
-                  featured ? 'border-2 border-[var(--vz-accent)]' : 'border border-[var(--vz-border)]'
+                className={`flex flex-col rounded-[20px] p-6 ${
+                  featured ? 'bg-[var(--vz-accent)] text-[var(--vz-accent-text)]' : 'border border-[var(--vz-border)] bg-[var(--vz-surface)]'
                 }`}
               >
                 {featured ? (
-                  <span className="mb-3 w-fit rounded-full bg-[var(--vz-highlight)] px-3 py-1 text-xs font-semibold text-[var(--vz-highlight-text)]">
+                  <span className="mb-3 w-fit rounded-full bg-[var(--vz-pop)] px-3 py-1 text-xs font-semibold text-[var(--vz-pop-text)]">
                     {t.pricing.popular}
                   </span>
                 ) : (
                   <span className="mb-3 h-6" />
                 )}
                 <h3 className="min-h-14 text-xl font-semibold">{plan.name}</h3>
-                <p className={"mt-1 text-sm text-[var(--vz-text-2)]"}>{plan.sessions}</p>
+                <p className={`mt-1 text-sm ${featured ? 'opacity-85' : 'text-[var(--vz-text-2)]'}`}>{plan.sessions}</p>
                 <p className="mt-5 text-3xl font-extrabold">{formatMoney(amount, currency, language)}</p>
                 <ul className={"mt-5 mb-6 space-y-2 text-sm"}>
                   {plan.points.map((point) => (
                     <li key={point} className="flex gap-2">
-                      <span aria-hidden="true" className="text-[var(--vz-accent-2)]">✓</span>
+                      <span aria-hidden="true" className={featured ? 'text-[var(--vz-highlight)]' : 'text-[var(--vz-accent-2)]'}>✓</span>
                       <span>{point}</span>
                     </li>
                   ))}
@@ -70,7 +70,7 @@ export function Pricing({ onBook }: PricingProps) {
                   type="button"
                   onClick={onBook}
                   className={`mt-auto min-h-12 rounded-xl px-4 py-3 text-sm font-semibold ${
-                    featured ? 'bg-[var(--vz-accent)] text-[var(--vz-accent-text)] hover:bg-[var(--vz-accent-hover)]' : 'border border-[var(--vz-accent)] text-[var(--vz-accent)] hover:bg-[var(--vz-surface-2)]'
+                    featured ? 'bg-[var(--vz-pop)] text-[var(--vz-pop-text)] hover:bg-[var(--vz-pop-hover)]' : 'border border-[var(--vz-accent)] text-[var(--vz-accent)] hover:bg-[var(--vz-surface-2)]'
                   }`}
                 >
                   {t.pricing.cta}
