@@ -56,7 +56,7 @@ export function WeeklyReport({rows, students}: {rows: Row[]; students: {id: stri
    homework: work.length ? number(`${work.filter((b) => b.homework!.answer).length} / ${work.length}`) : '—',
    score: graded.length ? number(Math.round(graded.reduce((n, b) => n + b.homework!.score!, 0) / graded.length)) + '%' : '—',
    topics: [...new Set(mine.map((b) => b.subject && (t.subjects[b.subject as SubjectId] || b.subject)))].filter(Boolean).join(' · '),
-   strengths: mine.flatMap((b) => b.strengths || []), next: mine.flatMap((b) => b.next_steps || []),
+   strengths: [...new Set(mine.flatMap((b) => b.strengths || []))], next: [...new Set(mine.flatMap((b) => b.next_steps || []))],
    upcoming: coming && new Date(coming.intro_time!).toLocaleString(ar ? 'ar-EG' : 'en-GB', {timeZone: zone, weekday: 'long', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit'}),
   }}/>]
  })
