@@ -72,22 +72,22 @@ export function TutorGrid({ onBook }: TutorGridProps) {
         <h2 className="text-3xl font-bold tracking-tight text-[var(--vz-text)]">{t.tutors.heading}</h2>
         {published.length>0&&<p className="mt-3 text-[var(--vz-text-2)]">{language==='ar'?'اختر معلماً واحجز تقييماً':'Choose a tutor to request an assessment.'}</p>}
       </div>
-      {samples&&<div className="mt-4 rounded-[20px] border border-[var(--vz-border)] bg-[var(--vz-highlight-soft)] p-5 sm:flex sm:items-center sm:justify-between sm:gap-6">
-        <p className="max-w-2xl leading-7 text-[var(--vz-text)]">{ar?'هذه ملفات للمثال فقط ولا يمكن حجزها. نراجع حالياً ملفات المعلمين قبل نشرها. أضف طلبك وسيرسل لك المعلمون المعتمدون عروضهم.':'These profiles are samples and cannot be booked. We are checking tutor profiles before we publish them. Post your request and approved tutors will send you their bids.'}</p>
-        <a href="#jobs/new" className="mt-4 inline-flex min-h-11 shrink-0 items-center rounded-xl bg-[var(--vz-pop)] px-5 font-semibold text-[var(--vz-pop-text)] hover:bg-[var(--vz-pop-hover)] sm:mt-0">{ar?'أضف طلباً':'Post a request'}</a>
-      </div>}
+      {(samples||state==='error')&&(
+        <div className="mt-6 rounded-[20px] border border-[var(--vz-border)] bg-[var(--vz-surface)] p-6 sm:p-8">
+          <p className="max-w-2xl leading-7 text-[var(--vz-text-2)]">{state === 'error'
+            ? (ar ? 'تعذر تحميل قائمة المعلمين الآن. يمكنك إضافة طلبك وسيصلك الرد.' : 'The tutor list could not be loaded right now. You can still post your request.')
+            : (ar ? 'نراجع حالياً ملفات المعلمين قبل نشرها. أضف طلبك وسيرسل لك المعلمون المعتمدون عروضهم.' : 'We are checking tutor profiles before we publish them. Post your request and approved tutors will send you their bids.')}</p>
+          <a href="#jobs/new" className="mt-5 inline-flex min-h-11 items-center rounded-xl bg-[var(--vz-pop)] px-5 font-semibold text-[var(--vz-pop-text)] hover:bg-[var(--vz-pop-hover)]">{ar ? 'أضف طلباً' : 'Post a request'}</a>
+        </div>
+      )}
+      {samples&&<p className="mt-8 leading-7 text-[var(--vz-text-2)]">{ar?'الملفات أدناه أمثلة ولا يمكن حجزها.':'The profiles below are samples and cannot be booked.'}</p>}
       {parent&&published.length>0&&<div className="mt-4"><button className="min-h-11 rounded-xl bg-[var(--vz-accent)] px-5 py-2 text-[var(--vz-accent-text)]" aria-pressed={only} onClick={()=>filter(!only)}>{only?(ar?'جميع المعلمين':'Show all tutors'):(ar?'المفضلة':'♥ Favourites')+' · '+matches.filter(m=>m.saved).length}</button><p role="status">{notice}</p></div>}
       {state === 'loading' ? (
         <p role="status" className="mt-10 text-[var(--vz-text-2)]">{ar ? 'جارٍ تحميل المعلمين…' : 'Loading tutors…'}</p>
-      ) : tutors.length === 0 ? (
-        <div className="mt-6 rounded-[20px] border border-[var(--vz-border)] bg-[var(--vz-surface)] p-6 sm:p-8">
-          <p className="max-w-2xl leading-7 text-[var(--vz-text-2)]">{ar ? 'تعذر تحميل قائمة المعلمين الآن. يمكنك إضافة طلبك وسيصلك الرد.' : 'The tutor list could not be loaded right now. You can still post your request.'}</p>
-          <a href="#jobs/new" className="mt-5 inline-flex min-h-11 items-center rounded-xl bg-[var(--vz-pop)] px-5 font-semibold text-[var(--vz-pop-text)] hover:bg-[var(--vz-pop-hover)]">{ar ? 'أضف طلباً' : 'Post a request'}</a>
-        </div>
-      ) : filtered.length === 0 ? (
+      ) : tutors.length === 0 ? null : filtered.length === 0 ? (
         <p className="mt-10 rounded-3xl border border-[var(--vz-border)] bg-[var(--vz-surface)] p-6 text-[var(--vz-text-2)]">{t.tutors.empty}</p>
       ) : (
-        <div className="mt-10 grid gap-5 md:grid-cols-2">
+        <div className={(samples ? 'mt-4' : 'mt-10') + ' grid gap-5 md:grid-cols-2'}>
           {shown.map((tutor) => (
             <div key={tutor.id} id={`tutor-${tutor.id}`} className="flex flex-col scroll-mt-28 rounded-3xl transition-shadow">{parent&&!tutor.preview&&<div className="flex items-center justify-between gap-2 p-2 text-sm text-[var(--vz-accent-2)]"><span>{match(tutor.id)?.familiar?(ar?'نفس المنهج والصف':'Matches a previous grade and curriculum'):''} {match(tutor.id)?.soon?(ar?' · متاح هذا الأسبوع':' · Available within 7 days'):''}</span><button aria-pressed={!!match(tutor.id)?.saved} onClick={()=>save(tutor.id)} className="rounded-full border px-3 py-2 font-bold">{match(tutor.id)?.saved?(ar?'♥ محفوظ':'♥ Saved'):(ar?'♡ حفظ':'♡ Save')}</button></div>}<TutorCard sample={!!tutor.sample} tutor={tutor} onBook={onBook} /></div>
           ))}
