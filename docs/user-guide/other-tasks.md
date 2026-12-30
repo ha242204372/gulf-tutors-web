@@ -1,5 +1,7 @@
 # Other tasks
 
+> The pictures below show an earlier colour theme. The steps and button names are the same. For the current screens, see the [test guide](../TEST-GUIDE.md).
+
 [Back to the full cycle](../USER-GUIDE.md)
 
 **Everyone:** [Sign in and passwords](#sign-in-and-passwords) · [Menus and notifications](#menus-and-notifications) · [Settings](#settings) · [Arabic and search](#arabic-and-search)
