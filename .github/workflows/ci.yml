@@ -33,6 +33,8 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm run build
+      - name: Search test
+        run: npm run search-test
       - name: Market test
         run: npm run market-test
       - name: Payments test

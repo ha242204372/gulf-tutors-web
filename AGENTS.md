@@ -21,6 +21,7 @@ These rules apply to people and to AI assistants (ChatGPT, Claude, Cursor, and o
 npm ci
 npm run typecheck
 npm run build
+npm run search-test
 npm run market-test      # needs a local PostgreSQL in DATABASE_URL (localhost only)
 npm run payments-test
 npm run web-test         # needs the build from the step above
