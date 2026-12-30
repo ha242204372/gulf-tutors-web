@@ -10,7 +10,8 @@ const allowedHosts = ['localhost', ...(publicHost ? [publicHost] : [])]
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  base: './',
+  // Absolute, so a page such as /tutors/some-name loads the same files as the home page.
+  base: '/',
   // Hosts allowed to reach dev and preview: localhost plus the public origin's host (PUBLIC_ORIGIN).
   server: {
     host: process.env.BIND_HOST || '127.0.0.1',

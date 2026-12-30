@@ -6,37 +6,54 @@ import { AssessmentModal } from './components/AssessmentModal'
 import { Footer } from './components/Footer'
 import { Hero } from './components/Hero'
 import { HowBidding } from './components/BidFlow'
+import { LandingPage } from './components/LandingPage'
+import { NotFound } from './components/NotFound'
 import { TutorFinder } from './components/TutorFinder'
+import { TutorPage } from './components/TutorPage'
 import { Navbar } from './components/Navbar'
 import { Pricing } from './components/Pricing'
 import { TrustSafety } from './components/TrustSafety'
 import { TutorApplyModal } from './components/TutorApplyModal'
 import { TutorGrid } from './components/TutorGrid'
 import { WhatsAppFloat } from './components/WhatsAppFloat'
+import { brand } from './config/brand'
+import { useApp } from './context/AppContext'
 import type { Tutor } from './data/tutors'
+import { landingPages } from './lib/route'
+import { useHead, useRoute } from './lib/useRoute'
+import { authView } from './lib/signin'
 
 export default function App() {
-  const [jobs,showJobs]=useState(location.hash.startsWith('#jobs'))
-  const [desk,setDesk]=useState((location.hash.startsWith('#dashboard')||location.hash.startsWith('#academy')))
-  useEffect(()=>{function changed(){showJobs(location.hash.startsWith('#jobs'));setDesk((location.hash.startsWith('#dashboard')||location.hash.startsWith('#academy')));requestAnimationFrame(()=>document.getElementById(location.hash.slice(1))?.scrollIntoView())}window.addEventListener('hashchange',changed);return()=>window.removeEventListener('hashchange',changed)},[])
+  const { language } = useApp()
+  const ar = language === 'ar'
+  const route = useRoute()
+  const { view, hash, page, slug, path } = route
+  useEffect(()=>{requestAnimationFrame(()=>{const id=location.hash.slice(1);if(id)document.getElementById(id)?.scrollIntoView()})},[route])
   // Unknown until the first answer from the server, so requests do not flash the signed-out page.
   const [signedIn,setSession]=useState<boolean>()
-  const shell=desk||jobs&&signedIn!==false
+  const auth=!!authView(hash),jobs=view==='home'&&hash.startsWith('#jobs'),desk=view==='home'&&hash.startsWith('#dashboard')
+  // The dashboard and the sign-in page fill the screen. Nothing of the public page stays behind them.
+  const covered=auth||desk||jobs&&signedIn!==false
   const [assessmentOpen, setAssessmentOpen] = useState(false)
   const [applyOpen, setApplyOpen] = useState(false)
   const [selectedTutor, setSelectedTutor] = useState<Tutor | null>(null)
+
+  const name = brand.name[language]
+  const screen = auth ? (ar ? 'الحساب' : 'Account') : desk ? (ar ? 'لوحة التحكم' : 'Dashboard') : jobs ? (ar ? 'الطلبات والعروض' : 'Requests and bids') : view === 'missing' ? (ar ? 'الصفحة غير موجودة' : 'Page not found') : ''
+  useHead(view === 'tutor' ? null : screen ? `${screen} | ${name}` : page?.title[language] ?? name, page?.description[language], view === 'missing')
 
   function openAssessment(tutor?: Tutor) {
     setSelectedTutor(tutor ?? null)
     setAssessmentOpen(true)
   }
+  const landing = landingPages.find((p) => p.path === path)
 
   return (
     <div className="min-h-screen bg-[var(--vz-bg)]">
+      {!covered&&<Navbar signedIn={!!signedIn} />}
       <Workspace onSession={setSession} />
-      {!shell&&<>
-      <Navbar signedIn={!!signedIn} />
-      {jobs?<Market/>:<>
+      {!covered&&<>
+      {jobs?<Market/>:view==='home'?<>
       <Hero />
       <HowBidding />
       <div className="mx-auto max-w-6xl px-4 sm:px-6" id="finder"><TutorFinder /></div>
@@ -45,9 +62,15 @@ export default function App() {
       <Pricing onBook={() => openAssessment()} />
       <TrustSafety />
       <ApplySection onApply={() => setApplyOpen(true)} />
-      <Footer />
-      <WhatsAppFloat />
-      </>}
+      </>:view==='tutors'?<div className="mx-auto max-w-6xl px-4 pt-12 sm:px-6">
+        <h1 className="mb-6 text-3xl font-bold text-[var(--vz-text)]">{ar ? 'ابحث عن معلم' : 'Find a tutor'}</h1>
+        <TutorFinder />
+        <div className="-mx-4 sm:-mx-6"><TutorGrid onBook={openAssessment} /></div>
+      </div>:view==='tutor'?<TutorPage key={slug} slug={slug!} onBook={openAssessment}/>
+      :view==='landing'&&landing?<LandingPage page={landing} />
+      :view==='missing'?<NotFound />:null}
+      {!jobs&&<Footer />}
+      {!jobs&&<WhatsAppFloat key={path} />}
       <AssessmentModal
         open={assessmentOpen}
         tutor={selectedTutor}
