@@ -1,6 +1,6 @@
 # Other tasks
 
-> The pictures below show an earlier colour theme. The steps and button names are the same. For the current screens, see the [test guide](../TEST-GUIDE.md).
+> The pictures show the current site, December 2026. Some use the test accounts, such as **Staging Parent**.
 
 [Back to the full cycle](../USER-GUIDE.md)
 
@@ -20,19 +20,19 @@
 
 **Temporary password:** if an admin created your account or reset your password, you must choose your own password after you sign in.
 
-<img src="images/force-password.webp" alt="Choose a new password window" width="480">
+<img src="../test-guide/images/force-password.webp" alt="Choose a new password window" width="480">
 
 ## Menus and notifications
 
 | Role | Menu |
 |---|---|
-| Parent | Home, My requests, Lessons, Live courses, Reports, Payments. Under **More**: Students, Support, Settings |
+| Parent | Home, My requests, Tutors, Lessons, Live courses, Reports, Payments. Under **More**: Students, Call me, Support, Settings |
 | Tutor | Home, Find jobs, Lessons, My times, Earnings. Under **More**: Reports, Live courses, My application, Support, Settings |
-| Admin | Home, Requests, Tutors, Lessons, Finance, Users. Under **More**: Live courses, Orders, Reviews, Insights, Support, Settings |
+| Admin | Home, Requests, Tutors, Lessons, Finance, Users. Under **More**: Calls, Live courses, Orders, Reviews, Insights, Support, Settings |
 
 The **bell** shows notifications. Select one to go to the right page.
 
-<img src="images/notifications.webp" alt="Notifications window" width="800">
+<img src="../test-guide/images/notifications.webp" alt="Notifications window" width="800">
 
 On a phone the same menu is at the top of the page:
 
@@ -42,7 +42,7 @@ On a phone the same menu is at the top of the page:
 
 Open **More > Settings**.
 
-<img src="images/settings.webp" alt="Settings page" width="800">
+<img src="../test-guide/images/p-settings.webp" alt="Settings page" width="800">
 
 - **Private profile:** name, WhatsApp number and picture.
 - **Change password:** this signs you out on your other devices.
@@ -53,9 +53,9 @@ Open **More > Settings**.
 
 Select **AR** on the home page, or **العربية** when you are signed in. The whole page then runs from right to left.
 
-<img src="images/home-arabic.webp" alt="Home page in Arabic" width="800">
+<img src="../test-guide/images/home-riyadh.webp" alt="Home page in Arabic" width="800">
 
-**Search:** type a subject or a name and press Enter to open a result.
+**Search:** select the magnifier at the top, or press **/**. Type a subject or a name and press **Enter** to open a result. More is in [the home page](../USER-GUIDE.md#the-home-page).
 
 <img src="images/search.webp" alt="Search results for maths" width="800">
 
@@ -70,7 +70,7 @@ A parent can skip the request and pick a tutor from the list on the home page.
 
 Pick a green time, choose the student and confirm. If the tutor has no open times, use **Request a time**. An admin then opens **Lessons** and selects **Set tutor and time**. Each student gets one free assessment with each tutor.
 
-<img src="images/tutor-profile.webp" alt="Tutor profile with the booking calendar" width="480">
+<img src="../test-guide/images/profile.webp" alt="Tutor profile with the booking calendar" width="480">
 
 ## Buy a package
 
@@ -84,27 +84,27 @@ After payment you see the same page as in [stage 11](../USER-GUIDE.md#11-the-par
 
 Open **Live courses** and select **Enrol now**.
 
-<img src="images/courses.webp" alt="Live group courses with Enrol now marked" width="800">
-
 Choose the student, check the details and pay. The price covers the full course. Your seat is held for 15 minutes while you pay.
 
-<img src="images/course-enrol.webp" alt="Enrolment window with student, details and price" width="480">
+<img src="../test-guide/images/course-enrol.webp" alt="Enrolment window with student, details and price" width="480">
 
-After payment the course is listed on the same page, with **Join class** when it is time. If a course is full, you can join the waitlist. Only parent accounts can enrol.
+After payment the course is listed on the same page, with **Join class** when it is time.
+
+<img src="../test-guide/images/course-enrolled.webp" alt="Live courses page with the paid course and its classes" width="800">
+
+If a course is full, you can join the waitlist. Only parent accounts can enrol.
 
 ## Refund for lessons not booked
 
 A refund covers lessons you have **not booked**. To include upcoming lessons, cancel them first. Then open **More > Support**.
 
-<img src="images/refund-request.webp" alt="Support form with three numbered steps" width="800">
+<img src="../test-guide/images/p-refund.webp" alt="Support form with three numbered steps" width="800">
 
 1. Choose the refund for the order. The amount is shown.
 2. Write the reason.
 3. Select **Submit ticket**.
 
 The answer appears in the same place. The money goes back to the way you paid.
-
-<img src="images/refund-status.webp" alt="Ticket with the status Refunded" width="800">
 
 For any other question choose **General support**.
 
@@ -147,7 +147,7 @@ If a family asks by phone, open the request under **Requests** and choose a tuto
 
 **Change a user:** select the user to open the row.
 
-<img src="images/admin-user-row.webp" alt="Open user row with four numbered controls" width="800">
+<img src="../test-guide/images/a-user-row.webp" alt="Open user row with four numbered controls" width="800">
 
 1. **Change role**, then save. The user is signed out.
 2. **Sign in as** opens the site as this user. It works only after **Mark as test account**.
@@ -156,13 +156,13 @@ If a family asks by phone, open the request under **Requests** and choose a tuto
 
 While you are signed in as a test account, a bar at the top says so. Select **Back to admin** to return.
 
-<img src="images/signed-in-as.webp" alt="Bar shown while signed in as a test account" width="800">
+<img src="../test-guide/images/signed-in-as.webp" alt="Bar shown while signed in as a test account" width="800">
 
 ## Reviews
 
 A public comment is shown only after you approve it under **More > Reviews**.
 
-<img src="images/admin-reviews.webp" alt="Review moderation with two numbered buttons" width="800">
+<img src="../test-guide/images/a-review.webp" alt="Review moderation with two numbered buttons" width="800">
 
 1. **Publish review**
 2. **Hide review**
@@ -171,7 +171,7 @@ A public comment is shown only after you approve it under **More > Reviews**.
 
 Open **More > Support**.
 
-<img src="images/admin-refund.webp" alt="Refund request with three numbered steps" width="800">
+<img src="../test-guide/images/a-refund.webp" alt="Refund request with three numbered steps" width="800">
 
 1. Choose to approve and send the refund, or to decline it.
 2. Write a reply.
@@ -185,7 +185,7 @@ If a refund fails, it shows **Needs you** under **Finance > Refunds**.
 
 Open **Live courses**, then **+ Create a course & batch**. Only published tutors can be chosen. Times are Riyadh time.
 
-<img src="images/admin-course.webp" alt="Course form with five numbered fields" width="800">
+<img src="../test-guide/images/a-course.webp" alt="Course form with five numbered fields" width="800">
 
 1. The course title.
 2. The tutor.
@@ -205,15 +205,15 @@ You can close enrolment on the course card and open it again later.
 
 ## Site colours
 
-Under **More > Settings** the admin chooses one of six colour sets. The change is for the whole site and every visitor.
+Under **More > Settings** the admin chooses one of seven colour sets. The change is for the whole site and every visitor.
 
-<img src="images/site-colours.webp" alt="Six colour sets" width="800">
+<img src="../test-guide/images/a-colours.webp" alt="Seven colour sets" width="800">
 
 ## System check
 
 Under **More > Settings**, select **Run system checks**. It tests the database, notifications and video, and shows the payment mode.
 
-<img src="images/system-check.webp" alt="Results of the system check" width="800">
+<img src="../test-guide/images/a-check.webp" alt="Results of the system check" width="800">
 
 ## Common problems
 
