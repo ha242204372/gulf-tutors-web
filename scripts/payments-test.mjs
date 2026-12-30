@@ -194,7 +194,7 @@ try{
  await c.query('SELECT settle_lessons()')
  const details={action:'bank',name:'Sara Ahmed',iban:'SA03 8000 0000 6080 1016 7519',city:'Riyadh',mobile:'+966500000000',password}
  const request={action:'request',environment:'test',currency:'SAR'}
- assert.equal((await call(tutor.cookie,'payouts')).available[0].amount_minor,45000)
+ assert.equal((await call(tutor.cookie,'payouts')).available[0].amount_minor,52500)
  await call(tutor.cookie,'payouts',request,428)
  await call(tutor.cookie,'payouts',{...details,iban:'SA0380000000608010167518'},400)
  await call(tutor.cookie,'payouts',{...details,password:'wrong-password'},401)
@@ -207,7 +207,7 @@ try{
  const act=(action,extra={},code=200)=>payout().then(x=>call(admin.cookie,'finance',{action,id:x.id,...extra},code))
  await call(parent.cookie,'finance',undefined,403);await call(tutor.cookie,'finance',undefined,403)
  await act('rejectPayout',{reason:'Please correct the account name'})
- assert.equal((await call(tutor.cookie,'payouts')).available[0].amount_minor,45000)
+ assert.equal((await call(tutor.cookie,'payouts')).available[0].amount_minor,52500)
  await call(tutor.cookie,'payouts',request)
  bank.state.next='refuse';await act('sendPayout')
  assert.equal((await payout()).state,'failed')
@@ -216,7 +216,7 @@ try{
  await act('sendPayout',{},409);await act('bankPayout',{reference:'TRX 1'},409)
  await c.query("UPDATE payouts SET checked_at=now()-interval '3 minutes'")
  await until('payout sent again with the same id',async()=>(await payout()).state==='paid')
- assert.equal(bank.payouts.size,1);assert.equal([...bank.payouts.values()][0].amount,45000)
+ assert.equal(bank.payouts.size,1);assert.equal([...bank.payouts.values()][0].amount,52500)
  assert.equal((await one('SELECT count(*)::int n FROM tutor_earnings WHERE state=\'paid\' AND payout_id=$1',[(await payout()).id])).n,3)
  ;[...bank.payouts.values()][0].status='returned'
  await c.query("UPDATE payouts SET checked_at=now()-interval '4 hours'")
@@ -254,7 +254,7 @@ try{
  const view=await call(admin.cookie,'finance?mode=test'),sar=view.totals.find(t=>t.currency==='SAR')
  const real=[...bank.payments.values()].reduce((n,x)=>[n[0]+x.amount,n[1]+x.refunded],[0,0])
  assert.equal(sar.collected,real[0]+200000);assert.equal(sar.refunded,real[1]+100001)
- assert.equal(sar.paid_out,45000);assert.equal(sar.owed,15000)
+ assert.equal(sar.paid_out,52500);assert.equal(sar.owed,15000)
  assert(view.setup.webhook&&view.setup.payouts&&view.setup.payments==='test')
  const numbers=(await q("SELECT number FROM payment_documents WHERE environment='test' ORDER BY number")).map(x=>x.number)
  assert.deepEqual(numbers,numbers.map((_,i)=>i+1))
