@@ -1,6 +1,6 @@
 # TutorsHubs test guide
 
-This guide helps a testing team check the whole site, process by process. For each test it says who does it, the steps, and what you should see. There are 111 tests.
+This guide helps a testing team check the whole site, process by process. For each test it says who does it, the steps, and what you should see. There are 118 tests.
 
 Work on the **test copy** of the site, never on the live site. Everything in the pictures is made-up data.
 
@@ -56,11 +56,12 @@ Report anything that is confusing, even if it works. Say how bad it is: **Blocks
 
 | Code | Process | Tests | Who |
 |---|---|---|---|
-| PUB | [Public site](#pub-public-site) | 8 | Visitor |
-| LANG | [Arabic, currency and phone](#lang-arabic-currency-and-phone) | 6 | Visitor, Parent |
+| PUB | [Public site](#pub-public-site) | 11 | Visitor |
+| LANG | [Arabic, currency and phone](#lang-arabic-currency-and-phone) | 7 | Visitor, Parent |
 | ACC | [Accounts and sign-in](#acc-accounts-and-sign-in) | 6 | Visitor, Parent |
 | TUT | [Tutor application and approval](#tut-tutor-application-and-approval) | 6 | Visitor, Admin, Tutor |
 | DOC | [Tutor documents and verification](#doc-tutor-documents-and-verification) | 12 | Tutor, Admin |
+| HOM | [Home page after sign-in](#hom-home-page-after-sign-in) | 3 | Parent, Tutor |
 | ASM | [Free assessment](#asm-free-assessment) | 5 | Parent, Admin |
 | CLS | [Live class](#cls-live-class) | 8 | Parent, Tutor, Admin |
 | REP | [Report, homework and review](#rep-report-homework-and-review) | 9 | Tutor, Parent, Admin |
@@ -135,20 +136,15 @@ Result: ☐ Working ☐ Not working ☐ Not tested
 
 Result: ☐ Working ☐ Not working ☐ Not tested
 
-### PUB-4 Menus and search
+### PUB-4 Menus
 
 **Who:** Visitor
 
-1. Open **Tutors** and **Packages** in the top menu.
-2. Press the search icon and type `maths`.
-3. Press a result.
-
-<img src="test-guide/images/search.webp" alt="Search results" width="800">
+1. Open **Tutors** and **Packages** in the top menu, and press each link.
 
 **You should see**
 
-- Both menus open and every link in them works.
-- Search shows matching tutors and opens the one you press.
+- Both menus open and every link in them works. Search has its own tests, PUB-9 to PUB-11.
 
 Result: ☐ Working ☐ Not working ☐ Not tested
 
@@ -208,6 +204,54 @@ Result: ☐ Working ☐ Not working ☐ Not tested
 **You should see**
 
 - A "Page not found" page with a way back to the home page.
+
+Result: ☐ Working ☐ Not working ☐ Not tested
+
+### PUB-9 Search by subject
+
+**Who:** Visitor · On a computer
+
+1. Press the magnifier at the top and type `maths`.
+2. Clear it and type `physics`, then `chemistry`.
+
+<img src="test-guide/images/search.webp" alt="Search for maths with two tutors" width="800">
+
+**You should see**
+
+- `maths` and `physics` show Staging Tutor One and Staging Tutor Two, with the number of results at the bottom.
+- `chemistry` says **No results**, unless your team has published a chemistry tutor.
+
+Result: ☐ Working ☐ Not working ☐ Not tested
+
+### PUB-10 Search opens the tutor
+
+**Who:** Visitor · On a computer
+
+1. Search for `staging tutor two` and press the result.
+2. Open the address `/ksa`, search for `staging tutor one` and press the result.
+
+<img src="test-guide/images/search-open.webp" alt="The chosen tutor's card has a coloured frame" width="800">
+
+**You should see**
+
+- The page moves to the card of that tutor. The card has a coloured frame for about two seconds.
+- It works the same from `/ksa`, which opens in Arabic.
+
+Result: ☐ Working ☐ Not working ☐ Not tested
+
+### PUB-11 Search with the keyboard
+
+**Who:** Visitor · On a computer
+
+1. Press **/** on the keyboard. Type `packages` and press **Enter**.
+2. Press **Ctrl** and **K** together. Look at the list before you type.
+3. Type `maths`, press the down arrow, then **Esc**.
+
+**You should see**
+
+- **/** and **Ctrl K** both open the search. **Enter** opens the **Packages** part of the home page.
+- The earlier search `packages` is shown under **Recent**.
+- The arrow moves the coloured line to the next result. **Esc** closes the search.
 
 Result: ☐ Working ☐ Not working ☐ Not tested
 
@@ -298,6 +342,24 @@ Result: ☐ Working ☐ Not working ☐ Not tested
 
 - Home shows the next class first, then the week and the homework. Nothing goes past the side of the screen.
 - All menu items can be reached. Buttons are large enough to press with a finger.
+
+Result: ☐ Working ☐ Not working ☐ Not tested
+
+### LANG-7 Search in Arabic
+
+**Who:** Visitor · On a computer
+
+1. Press **AR**, open the search and type `رياضيات`.
+2. Clear it and type `maths`.
+3. Go back to **EN** and type `رياضيات`.
+
+<img src="test-guide/images/search-ar.webp" alt="Arabic search with two tutors" width="800">
+
+**You should see**
+
+- All three searches show the same two staging tutors.
+- In Arabic the search window runs from right to left.
+- On a phone there is no search button yet. This is known, so do not report it.
 
 Result: ☐ Working ☐ Not working ☐ Not tested
 
@@ -755,6 +817,62 @@ Result: ☐ Working ☐ Not working ☐ Not tested
 - All text is Arabic, except file names and notes that people typed.
 
 **In Arabic:** the menu item is **طلب التدريس**.
+
+Result: ☐ Working ☐ Not working ☐ Not tested
+
+## HOM. Home page after sign-in
+
+The homework part has its own tests, REP-8 and REP-9. The admin's classes are in ADM-9.
+
+### HOM-1 Parent's home page
+
+**Who:** Parent · Best after a package is paid and lessons are booked
+
+1. Sign in and look at **Home** from top to bottom.
+2. Under **Next 7 days**, press a day that has a number, then a day without one.
+3. Press each of the four boxes with a number and come back.
+
+<img src="user-guide/images/parent-home.webp" alt="Parent's home page" width="800">
+
+**You should see**
+
+- The large card shows your next class with student, tutor, day and time. If no class is booked, it says so and has a button to book one.
+- The chosen day lists its classes. Without a class it says that there is none.
+- The numbers match the pages they open: classes, homework to do, lessons left to book and the average mark.
+
+Result: ☐ Working ☐ Not working ☐ Not tested
+
+### HOM-2 Tutor's home page
+
+**Who:** Tutor
+
+1. Sign in and compare **Home** with **Lessons**, **Reports** and **Find jobs**.
+2. Press each of the four boxes and come back.
+
+<img src="user-guide/images/tutor-home.webp" alt="Tutor's home page" width="800">
+
+**You should see**
+
+- The next class is the largest card. **Start class** appears in it from 10 minutes before the time.
+- The numbers match: classes in the next 7 days, reports to write, homework to mark, and bids left out of 10.
+- The family's phone number and email address are nowhere on the page.
+
+Result: ☐ Working ☐ Not working ☐ Not tested
+
+### HOM-3 Home page in Arabic and on a phone
+
+**Who:** Parent, then Tutor
+
+1. On a phone, sign in and press **العربية**.
+2. Scroll down slowly to the end.
+
+<img src="test-guide/images/phone-home-ar.webp" alt="Parent's home page in Arabic on a phone" width="390">
+
+**You should see**
+
+- Everything runs from right to left and no English sentence is left, apart from names.
+- Nothing goes past the side of the screen and no text covers other text.
+- The homework shows one column at a time, with buttons to change the column.
 
 Result: ☐ Working ☐ Not working ☐ Not tested
 
