@@ -56,6 +56,7 @@ export function TutorGrid({ onBook }: TutorGridProps) {
     if (finder.subject && !tutor.subjects.includes(finder.subject as SubjectId)) return false
     if (finder.grade && !tutor.grades.includes(finder.grade as GradeId)) return false
     if (finder.femaleOnly && tutor.gender !== 'female') return false
+    if (finder.from && !tutor.origin.en.toLowerCase().includes(finder.from.toLowerCase())) return false
     const price = currency === 'SAR' ? tutor.monthlyFromSar : tutor.monthlyFromAed
     if (finder.priceMin && price < Number(finder.priceMin)) return false
     if (finder.priceMax && price > Number(finder.priceMax)) return false
@@ -63,7 +64,7 @@ export function TutorGrid({ onBook }: TutorGridProps) {
     return !parent||!only||!!match(tutor.id)?.saved
   }).sort((a,b)=>score(b.id)-score(a.id))
 
-  const searching=!!(finder.curriculum||finder.subject||finder.grade||finder.femaleOnly||finder.priceMin||finder.priceMax||finder.when||only)
+  const searching=!!(finder.curriculum||finder.subject||finder.grade||finder.femaleOnly||finder.from||finder.priceMin||finder.priceMax||finder.when||only)
   const shown=every||searching?filtered:filtered.slice(0,6)
 
   return (
@@ -85,7 +86,10 @@ export function TutorGrid({ onBook }: TutorGridProps) {
       {state === 'loading' ? (
         <p role="status" className="mt-10 text-[var(--vz-text-2)]">{ar ? 'جارٍ تحميل المعلمين…' : 'Loading tutors…'}</p>
       ) : tutors.length === 0 ? null : filtered.length === 0 ? (
-        <p className="mt-10 rounded-3xl border border-[var(--vz-border)] bg-[var(--vz-surface)] p-6 text-[var(--vz-text-2)]">{t.tutors.empty}</p>
+        <div className="mt-10 rounded-[20px] border border-[var(--vz-border)] bg-[var(--vz-surface)] p-6">
+          <p className="text-[var(--vz-text-2)]">{t.tutors.empty}</p>
+          <a href="#jobs/new" className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-[var(--vz-accent)] px-5 font-semibold text-[var(--vz-accent-text)] hover:bg-[var(--vz-accent-hover)]">{ar ? 'أضف طلباً' : 'Post a request'}</a>
+        </div>
       ) : (
         <div className={(samples ? 'mt-4' : 'mt-10') + ' grid gap-5 md:grid-cols-2'}>
           {shown.map((tutor) => (

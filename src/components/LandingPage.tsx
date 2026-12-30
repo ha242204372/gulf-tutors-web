@@ -6,11 +6,13 @@ import {AssessmentModal} from './AssessmentModal'
 import {Bootcamp} from './Bootcamp'
 import {Pricing} from './Pricing'
 import {TrustSafety} from './TrustSafety'
+import {ReportProof} from './ReportProof'
+import {TrustBar} from './TrustBar'
 import {TutorFinder} from './TutorFinder'
 import {TutorGrid} from './TutorGrid'
 import type {LocalCurrency} from '../lib/format'
 
-export type LandingPageData = (typeof pages)[number] & {country?: string; curriculum?: string; subject?: string; local?: string}
+export type LandingPageData = (typeof pages)[number] & {country?: string; curriculum?: string; subject?: string; local?: string; from?: string}
 
 /** A country or exam page. All of its words come from src/config/landingPages.json. */
 export function LandingPage({page}: {page: LandingPageData}) {
@@ -19,8 +21,8 @@ export function LandingPage({page}: {page: LandingPageData}) {
  const book = (chosen?: Tutor) => { choose(chosen ?? null); setOpen(true) }
  // The tutor list below starts on this page's exam, and leaves the page with the filter cleared.
  useEffect(() => {
-  setFinder({curriculum: page.curriculum || '', subject: page.subject || '', grade: ''})
-  return () => setFinder({curriculum: '', subject: ''})
+  setFinder({curriculum: page.curriculum || '', subject: page.subject || '', grade: '', from: page.from || ''})
+  return () => setFinder({curriculum: '', subject: '', from: ''})
  }, [page.path])
  const others = pages.filter((p) => p.path !== page.path)
  const h2 = 'text-3xl font-bold tracking-tight text-[var(--vz-text)]'
@@ -32,9 +34,11 @@ export function LandingPage({page}: {page: LandingPageData}) {
     <div className="mt-8 flex flex-wrap gap-3">
      <button type="button" onClick={() => book()} className="min-h-12 rounded-xl bg-[var(--vz-pop)] px-6 font-semibold text-[var(--vz-pop-text)] hover:bg-[var(--vz-pop-hover)]">{t.tutors.book}</button>
      <button type="button" onClick={() => document.getElementById('packages')?.scrollIntoView({behavior: 'smooth'})} className="min-h-12 rounded-xl border border-current px-6 font-semibold">{ar ? 'عرض الأسعار' : 'See prices'}</button>
+     {page.from && <a href="/#apply" className="inline-flex min-h-12 items-center px-2 font-semibold underline underline-offset-4">{ar ? 'هل أنت معلّم في باكستان؟ قدّم معنا' : 'A tutor in Pakistan? Apply to teach'}</a>}
     </div>
    </div>
   </section>
+  <TrustBar />
   <section className="mx-auto grid max-w-6xl gap-8 px-4 py-14 sm:px-6 md:grid-cols-3">
    {page.points.map((p) => <div key={p.title.en} className="border-t-4 border-[var(--vz-highlight)] pt-4"><h2 className="text-xl font-semibold text-[var(--vz-text)]">{p.title[language]}</h2><p className="mt-2 leading-7 text-[var(--vz-text-2)]">{p.body[language]}</p></div>)}
   </section>
@@ -43,6 +47,7 @@ export function LandingPage({page}: {page: LandingPageData}) {
   <Pricing onBook={() => book()} local={page.local as LocalCurrency | undefined} />
   <div className="h-16" />
   <Bootcamp onBook={() => book()} exams={page.exams as Parameters<typeof Bootcamp>[0]['exams']} />
+  <ReportProof onBook={() => book()} />
   <TrustSafety />
   <section className="mx-auto max-w-3xl px-4 pb-16 sm:px-6">
    <h2 className={h2}>{ar ? 'أسئلة أولياء الأمور' : 'Questions parents ask'}</h2>
@@ -55,7 +60,7 @@ export function LandingPage({page}: {page: LandingPageData}) {
 
 const names: Record<string, [string, string]> = {
  '/ksa': ['Saudi Arabia', 'السعودية'], '/uae': ['UAE', 'الإمارات'], '/qatar': ['Qatar', 'قطر'], '/kuwait': ['Kuwait', 'الكويت'], '/oman': ['Oman', 'عُمان'], '/bahrain': ['Bahrain', 'البحرين'],
- '/igcse-tutors': ['IGCSE tutors', 'معلّمو IGCSE'], '/ib-tutors': ['IB tutors', 'معلّمو IB'], '/qudurat-tutors': ['Qudurat tutors', 'معلّمو القدرات'], '/tahsili-tutors': ['Tahsili tutors', 'معلّمو التحصيلي'], '/mock-bootcamp': ['Mock Bootcamp', 'معسكر النماذج'],
+ '/igcse-tutors': ['IGCSE tutors', 'معلّمو IGCSE'], '/ib-tutors': ['IB tutors', 'معلّمو IB'], '/qudurat-tutors': ['Qudurat tutors', 'معلّمو القدرات'], '/tahsili-tutors': ['Tahsili tutors', 'معلّمو التحصيلي'], '/pakistani-tutors': ['Tutors from Pakistan', 'معلّمون من باكستان'], '/mock-bootcamp': ['Mock Bootcamp', 'معسكر النماذج'],
 }
 /** Short link text for a page, used here and in the footer. */
 export const pageName = (path: string, ar: boolean) => names[path]?.[ar ? 1 : 0] ?? path

@@ -1004,6 +1004,117 @@
   "country": "SA"
  },
  {
+  "path": "/pakistani-tutors",
+  "lang": "en",
+  "currency": "SAR",
+  "title": {
+   "en": "Tutors from Pakistan for Gulf families, checked by our team | TutorsHubs",
+   "ar": "معلّمون من باكستان لأسر الخليج بفحص من فريقنا | تيوترز هبز"
+  },
+  "description": {
+   "en": "Online tutors from Pakistan for families in the Gulf. Four checks shown on each profile, lessons at Gulf times, a free assessment and a weekly parent report.",
+   "ar": "معلّمون من باكستان لأسر الخليج عبر الإنترنت. أربعة فحوصات تظهر في كل ملف، ومواعيد بتوقيت الخليج، وتقييم مجاني وتقرير أسبوعي."
+  },
+  "h1": {
+   "en": "Tutors from Pakistan, checked before they teach your child",
+   "ar": "معلّمون من باكستان، نفحصهم قبل أن يدرّسوا طفلك"
+  },
+  "intro": {
+   "en": "You see which checks each tutor has passed, and you meet the tutor before you pay.",
+   "ar": "ترى الفحوصات التي اجتازها كل معلّم، وتقابله قبل أن تدفع."
+  },
+  "points": [
+   {
+    "title": {
+     "en": "Four checks, not a directory",
+     "ar": "أربعة فحوصات، لا مجرد دليل"
+    },
+    "body": {
+     "en": "Official ID, degree, a live teaching check and a demo lesson. The profile shows what is done and what is not.",
+     "ar": "الهوية الرسمية والشهادة وتدقيق التدريس المباشر وحصة تجريبية. يوضح الملف ما اكتمل وما لم يكتمل."
+    }
+   },
+   {
+    "title": {
+     "en": "Lessons at Gulf times",
+     "ar": "حصص بتوقيت الخليج"
+    },
+    "body": {
+     "en": "Pakistan is two hours ahead of Riyadh and one hour ahead of Dubai, so lessons after school fit both sides.",
+     "ar": "باكستان متقدمة ساعتين عن الرياض وساعة عن دبي، فتناسب حصص ما بعد المدرسة الطرفين."
+    }
+   },
+   {
+    "title": {
+     "en": "A report every week",
+     "ar": "تقرير كل أسبوع"
+    },
+    "body": {
+     "en": "Attendance, topics, homework scores and what comes next, in your account every Sunday.",
+     "ar": "الحضور والمواضيع ودرجات الواجبات والخطوة التالية، في حسابك كل يوم أحد."
+    }
+   }
+  ],
+  "faq": [
+   {
+    "q": {
+     "en": "Who checks the tutor?",
+     "ar": "من يفحص المعلّم؟"
+    },
+    "a": {
+     "en": "Our own team. A check gets its tick only after we have done it, and you can see all four on the profile.",
+     "ar": "فريقنا نفسه. لا تظهر علامة الفحص إلا بعد أن نجريه، وترى الفحوصات الأربعة في الملف."
+    }
+   },
+   {
+    "q": {
+     "en": "Which language is the lesson in?",
+     "ar": "بأي لغة تكون الحصة؟"
+    },
+    "a": {
+     "en": "Each profile lists the tutor’s languages. Use the free assessment to hear how the tutor explains.",
+     "ar": "يذكر كل ملف لغات المعلّم. استخدم التقييم المجاني لتسمع طريقة شرحه."
+    }
+   },
+   {
+    "q": {
+     "en": "Is the first lesson free?",
+     "ar": "هل الحصة الأولى مجانية؟"
+    },
+    "a": {
+     "en": "The first meeting is a free assessment, online and one to one. You pay only if you want to go on.",
+     "ar": "اللقاء الأول تقييم مجاني عبر الإنترنت، معلّم لطالب واحد. لا تدفع إلا إذا رغبت بالمتابعة."
+    }
+   },
+   {
+    "q": {
+     "en": "Can I ask for a female tutor?",
+     "ar": "هل يمكنني طلب معلّمة؟"
+    },
+    "a": {
+     "en": "Yes. Turn on “Female tutors only” above the tutor list, and choose a female tutor in the assessment form.",
+     "ar": "نعم. فعّل خيار «معلّمات فقط» فوق قائمة المعلّمين، واختر معلّمة في نموذج التقييم."
+    }
+   },
+   {
+    "q": {
+     "en": "What if the tutor is not right for us?",
+     "ar": "ماذا لو لم يناسبنا المعلّم؟"
+    },
+    "a": {
+     "en": "On a monthly package, you can move your booked lessons to another tutor. You can also ask for a refund of the lessons you have not booked.",
+     "ar": "في الباقة الشهرية يمكنك نقل حصصك المحجوزة إلى معلّم آخر، كما يمكنك طلب استرداد قيمة الحصص التي لم تحجزها."
+    }
+   }
+  ],
+  "exams": [
+   "igcse",
+   "ib",
+   "qudurat"
+  ],
+  "from": "Pakistan"
+ },
+ {
   "path": "/mock-bootcamp",
   "lang": "en",
   "currency": "SAR",

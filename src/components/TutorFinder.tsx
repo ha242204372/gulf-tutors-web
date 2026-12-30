@@ -3,6 +3,7 @@ import {
   gradesByCurriculum,
   openTimes,
   subjectsByCurriculum,
+  tutorCountries,
   type CurriculumId,
   type GradeId,
   type OpenTime,
@@ -11,7 +12,7 @@ import {
 import { useApp } from '../context/AppContext'
 
 export function TutorFinder() {
-  const { t, finder, setFinder, resetFinder, currency } = useApp()
+  const { t, finder, setFinder, resetFinder, currency, language } = useApp()
   const curriculum = finder.curriculum as CurriculumId | ''
   const subjects = curriculum ? subjectsByCurriculum[curriculum] : (Object.keys(t.subjects) as SubjectId[])
   const grades = curriculum ? gradesByCurriculum[curriculum] : (Object.keys(t.grades) as GradeId[])
@@ -86,6 +87,21 @@ export function TutorFinder() {
             {grades.map((id) => (
               <option key={id} value={id}>
                 {t.grades[id]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="block text-sm">
+          <span className="mb-1.5 block font-medium text-[var(--vz-text)]">{t.finder.from}</span>
+          <select
+            className="w-full rounded-2xl border border-[var(--vz-border)] bg-paper px-3 py-2.5 text-ink outline-none focus:border-emerald"
+            value={finder.from}
+            onChange={(event) => setFinder({ from: event.target.value })}
+          >
+            <option value="">{t.finder.any}</option>
+            {tutorCountries.map(([en, ar]) => (
+              <option key={en} value={en}>
+                {language === 'ar' ? ar : en}
               </option>
             ))}
           </select>

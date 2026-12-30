@@ -41,6 +41,8 @@ type FinderState = {
   subject: string
   grade: string
   femaleOnly: boolean
+  /** The tutor's country, in English as saved on the profile. */
+  from: string
   /** Monthly price in the chosen currency, as typed. Empty means no limit. */
   priceMin: string
   priceMax: string
@@ -63,6 +65,7 @@ const defaultFinder: FinderState = {
   subject: '',
   grade: '',
   femaleOnly: false,
+  from: '',
   priceMin: '',
   priceMax: '',
   when: '',

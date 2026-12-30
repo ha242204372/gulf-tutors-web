@@ -73,3 +73,6 @@ export const gradesByCurriculum: Record<CurriculumId, GradeId[]> = {
   qudurat: ['g11-12', 'university'],
   quran: ['g6-8', 'g9-10', 'g11-12', 'adult'],
 }
+
+/** Countries offered in the tutor search, as saved on a profile, with the Arabic name. */
+export const tutorCountries = [['Pakistan', 'باكستان'], ['Egypt', 'مصر'], ['Jordan', 'الأردن'], ['Saudi Arabia', 'السعودية'], ['United Kingdom', 'المملكة المتحدة']] as const
