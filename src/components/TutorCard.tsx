@@ -28,7 +28,8 @@ export function TutorCard({ sample, tutor, onBook }: TutorCardProps) {
         {tutor.initials}
       </div>
 
-      <h3 className="mt-2 text-lg font-semibold text-[var(--vz-text)]"><a className="inline-flex min-h-11 items-center hover:underline" href={'/tutors/' + tutor.id}>{tutor.name[language]}</a></h3>
+      {tutor.preview && <span className="mt-3 rounded-full bg-[var(--vz-pop)] px-3 py-1 text-sm font-bold text-[var(--vz-pop-text)]">{language === 'ar' ? 'مثال' : 'Sample'}</span>}
+      <h3 className="mt-2 text-lg font-semibold text-[var(--vz-text)]">{tutor.preview ? tutor.name[language] : <a className="inline-flex min-h-11 items-center hover:underline" href={'/tutors/' + tutor.id}>{tutor.name[language]}</a>}</h3>
       <p className="mt-1 text-sm text-[var(--vz-text-2)]">
         {tutor.origin[language]} · {t.tutors.languages}: {tutor.languages[language]}
       </p>
@@ -67,7 +68,9 @@ export function TutorCard({ sample, tutor, onBook }: TutorCardProps) {
 
       <Profile tutor={tutor} sample={sample} onRequest={() => onBook(tutor)} />
       <div className="mt-auto grid w-full gap-2 pt-5 sm:grid-cols-2">
-        <Profile tutor={tutor} sample={sample} booking onRequest={() => onBook(tutor)}/>
+        {tutor.preview
+          ? <a href="#jobs/new" className="rounded-2xl bg-[var(--vz-accent)] px-3 py-2.5 text-sm font-semibold text-[var(--vz-accent-text)] hover:bg-[var(--vz-accent-hover)]">{language === 'ar' ? 'أضف طلباً' : 'Post a request'}</a>
+          : <Profile tutor={tutor} sample={sample} booking onRequest={() => onBook(tutor)}/>}
         {brand.whatsappNumber && <a href={whatsappUrl(inquiry)}
           target="_blank"
           rel="noreferrer"

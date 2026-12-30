@@ -151,3 +151,5 @@
 .desk .paymentrow details[open]{flex-basis:100%}
 .desk .paymentrow label{display:block}
 .desk .paymentrow textarea{display:block;width:100%;min-height:88px;margin:6px 0 12px;padding:11px 14px;border:1px solid var(--vz-border-strong);border-radius:12px;background:var(--vz-surface);color:var(--vz-text)}
+/* The desk makes links and buttons flex boxes, which moved the text of the tutor card buttons to one side. */
+.desk :is(#tutors,[role=dialog]) :is(a,button).rounded-2xl{justify-content:center;text-align:center}
