@@ -1,0 +1,18 @@
+/* The weekly parent report, in the dashboard and as an example on public pages. */
+.weekly{border:1px solid var(--vz-border);border-radius:20px;background:var(--vz-surface);color:var(--vz-text);padding:20px;font-size:14.5px;line-height:1.6;text-align:start}
+.weekly header{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.weekly header b{display:block;font-size:18px;line-height:1.35}
+.weekly small{font-size:13px;color:var(--vz-text-2)}
+.weekly em{font-style:normal;font-size:12.5px;font-weight:700;padding:3px 11px;border-radius:99px;background:var(--vz-highlight-soft);white-space:nowrap}
+.weekly dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0 4px}
+.weekly dl>div{display:flex;flex-direction:column;justify-content:space-between;gap:4px;padding:12px;border-radius:12px;background:var(--vz-surface-2)}
+.weekly dt{font-size:12.5px;line-height:1.35;color:var(--vz-text-2)}
+.weekly dd{margin:0;font-size:21px;font-weight:800;font-variant-numeric:tabular-nums}
+.weekly p{margin:12px 0 0;overflow-wrap:anywhere}
+.weekly p b{display:block;font-size:13px;color:var(--vz-text-2);font-weight:600}
+.weekly-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:14px}
+.weekly-bar,.weekly-bar>div{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 12px}
+.weekly-bar{margin-bottom:14px}
+.mq-account .weekly-bar button{display:grid;place-items:center;width:44px;padding:0;margin:0;background:var(--vz-surface);border:1px solid var(--vz-border-strong);color:var(--vz-text)}
+.mq-account .weekly{margin:0;padding:20px;border-radius:20px}
+@media(max-width:420px){.weekly{padding:16px}.weekly dl{gap:7px}.weekly dl>div{padding:10px}}

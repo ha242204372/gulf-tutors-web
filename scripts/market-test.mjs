@@ -674,7 +674,15 @@ assert.equal(Number(order.fee_pct),35)
  day.setUTCHours(15,0,0,0);await call('calendar',{action:'add',slot:day})
  assert((await shown()).open_times.includes('evening'))
  cookie=admin
- console.log('PASS commission per tier and tutor, public tutor checks and open times')
+ const {weeklyReports}=await import('../server/reminders.mjs')
+ const sent=async()=>(await c.query("SELECT owner_id,ref FROM alerts WHERE kind='weekly' AND owner_id=$1",[account.id])).rows
+ await c.query("DELETE FROM alerts WHERE kind='weekly'")
+ const {rows:[past]}=await c.query(`INSERT INTO assessment_bookings(account_id,parent_name,parent_email,tutor_id,teacher_account,student_grade,curriculum_slug,status,intro_time)
+  VALUES($1,'Guardian','p@example.invalid',$2,$3,'g9-10','igcse','closed',((date_trunc('week',now() AT TIME ZONE 'Asia/Riyadh'+interval '1 day')-interval '1 day'-interval '1 minute') AT TIME ZONE 'Asia/Riyadh')) RETURNING id`,[account.id,who.id,who.teacher_account])
+ await weeklyReports(c);await weeklyReports(c)
+ assert.equal((await sent()).length,1);assert.equal(new Date((await sent())[0].ref+'T00:00:00Z').getUTCDay(),0)
+ await c.query('DELETE FROM assessment_bookings WHERE id=$1',[past.id])
+ console.log('PASS commission per tier and tutor, public tutor checks, open times and one weekly report notice')
 }
 cookie=freshParent
 await call('support',{order:order.id,body:'Unused package refund please.'})
