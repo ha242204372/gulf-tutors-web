@@ -63,7 +63,8 @@ export function Navbar({ signedIn }: NavbarProps) {
     <header className="sticky top-0 z-40 border-b border-[var(--vz-border)] bg-[var(--vz-surface)] text-[var(--vz-text)]">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <a href="/" className="flex min-h-11 shrink-0 items-center">
-          <Logo className="h-[clamp(20px,6.2vw,34px)]" />
+          <Logo mark className="h-7 min-[360px]:hidden" />
+          <Logo className="hidden h-[clamp(20px,5.8vw,28px)] min-[360px]:block" />
         </a>
 
         <nav className="hidden items-center gap-4 whitespace-nowrap text-sm text-[var(--vz-text-2)] xl:flex">

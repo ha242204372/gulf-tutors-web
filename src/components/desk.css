@@ -1,5 +1,5 @@
 .desk{--green:var(--vz-accent);--line:var(--vz-border);display:grid;grid-template-columns:244px minmax(0,1fr);background:var(--vz-surface-2);color:var(--vz-text);min-height:100dvh;font-size:14px}
-.desk svg:not(.books,.cosmos){height:19px;width:19px;flex-shrink:0}
+.desk svg:not(.books,.cosmos,.vz-logo){height:19px;width:19px;flex-shrink:0}
 .desk :is(a,button){display:inline-flex;align-items:center;gap:10px;font-weight:600;cursor:pointer;min-height:42px}
 .desk button:disabled{opacity:.52;cursor:not-allowed}
 .desk :focus-visible{outline:3px solid var(--vz-accent);outline-offset:3px}
