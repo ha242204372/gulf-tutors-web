@@ -69,6 +69,12 @@ function find(pathname) {
  return {lang: match?.[1], path}
 }
 
+/** Other addresses people use for our pages: /sa, /sa/qudurat-tutors, /uae/igcse-tutors. They lead to the one real page. */
+function alias(path) {
+ const inner = /^\/(?:sa|ksa|uae|qatar|kuwait|oman|bahrain)(\/[a-z-]+)$/.exec(path)?.[1]
+ return pages.find((p) => p.path === (path === '/sa' ? '/ksa' : inner))
+}
+
 const PUBLIC_TUTOR = () => `t.is_active AND t.is_verified ${demoFilter('t')} AND (t.application_id IS NULL OR EXISTS (SELECT FROM tutor_applications a WHERE a.id = t.application_id AND a.status = 'accepted'))`
 
 export function web(app, db) {
@@ -166,6 +172,8 @@ export function web(app, db) {
   if (req.path !== '/' && req.path.endsWith('/')) return res.redirect(301, req.path.replace(/^\/+/, '/').replace(/\/+$/, '') + req.originalUrl.slice(req.path.length) || '/')
   const {lang, path} = find(req.path)
   let page = pages.find((p) => p.path === path)
+  const moved = !page && alias(path)
+  if (moved) return res.redirect(301, address(moved, lang || moved.lang) + req.originalUrl.slice(req.path.length))
   const slug = /^\/tutors\/([a-z0-9-]{1,120})$/.exec(path)?.[1]
   if (slug) page = await tutorPage(slug)
   const shown = lang || page?.lang || 'en'
