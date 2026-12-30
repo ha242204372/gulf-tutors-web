@@ -15,7 +15,7 @@ import {VerifyLink,Replace} from './Growth'
 import {SignIn} from './SignIn'
 import {AccountSettings} from './AccountSettings'
 import {ForcePasswordChange} from './ForcePasswordChange'
-import {ImpersonationBanner} from './ImpersonationBanner'
+import {backToAdmin,ImpersonationBanner} from './ImpersonationBanner'
 import {Planner} from './Planner'
 import {Desk} from './Desk'
 import {Package} from './Package'
@@ -159,7 +159,7 @@ export function Workspace({onSession}:{onSession?:(signedIn:boolean)=>void}){
  }
  return <>
  {user?.impersonator_id&&<ImpersonationBanner email={user.email} ar={ar}/>}
- {user?.must_change_password&&<ForcePasswordChange ar={ar} refresh={()=>void run()} leave={()=>void run('logout',{})}/>}
+ {user?.must_change_password&&!auth&&<ForcePasswordChange ar={ar} tutor={user.role==='tutor'} refresh={()=>void run()} leave={()=>void(user.impersonator_id?backToAdmin():run('logout',{}))} leaveLabel={user.impersonator_id?t('Back to admin','العودة إلى المشرف'):t('Sign out','خروج')}/>}
  {view==='academy'&&!auth&&<Academy key={user?.email} ar={ar} role={user?.role} learners={learners}/>}
  <VerifyLink ar={ar}/>
  {auth?<SignIn view={auth} hash={hash} expired={expired} done={entered}/>:!dashboard?null:
