@@ -66,7 +66,7 @@ A parent can skip the request and pick a tutor from the list on the home page.
 1. **Profile & availability** opens the full profile and the calendar.
 2. **Book Free Assessment** goes straight to choosing a time.
 
-Pick a green time, choose the student and confirm. If the tutor has no open times, use **Request a time**.
+Pick a green time, choose the student and confirm. If the tutor has no open times, use **Request a time**. An admin then opens **Lessons** and selects **Set tutor and time**. Each student gets one free assessment with each tutor.
 
 <img src="images/tutor-profile.webp" alt="Tutor profile with the booking calendar" width="480">
 
@@ -221,7 +221,7 @@ Under **More > Settings**, select **Run system checks**. It tests the database, 
 | My request gets no bids | An admin must publish it first. Until then the page says that the team is checking it. |
 | A tutor sees no jobs | The application must be accepted, and the request must match the tutor's curriculum and subject. |
 | The first lesson time has passed | Open the request and select **Pick a new time**. |
-| **Join classroom** does not open | The room opens 10 minutes before the lesson and closes one hour after it starts. |
+| **Join class** does not appear | The tutor has not started the class yet. The tutor can start 10 minutes before the lesson. The room closes one hour after the start time. |
 | The other person cannot see or hear me | Allow camera and microphone in the browser, then turn on **Camera** and **Microphone** in the room. |
 | A tutor has no times to choose | The tutor has not opened any under **My times**. |
 | I paid but the lessons are not there | Wait a minute and refresh. Payments are checked every minute. If nothing changes, write to Support with the order number. |

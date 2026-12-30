@@ -34,7 +34,9 @@ export function Package({data,id,busy,run}:{data:Data,id:string,busy:boolean,run
      const times=slots.filter(s=>s.slug===tutor.id).map(s=>s.starts_at).sort()
      return {tutor,next:times[0],open:times.length}
     }).filter(v=>v.open).sort((a,b)=>a.next.localeCompare(b.next))
-    if(active){setTutors(list);fail(false);if(list.length===1)choose(list[0].tutor.id)}
+    // Start with the tutor the student already knows. "Choose another tutor" shows the rest.
+    const known=data.bookings.find(b=>b.paired&&b.strengths&&list.some(v=>v.tutor.id===b.teacher_slug))?.teacher_slug
+    if(active){setTutors(list);fail(false);if(list.length===1)choose(list[0].tutor.id);else if(known)choose(c=>c||known)}
    }catch{if(active)fail(true)}
   })()
   return()=>{active=false}
@@ -64,7 +66,7 @@ export function Package({data,id,busy,run}:{data:Data,id:string,busy:boolean,run
  {lessons.map(b=><div className="pack-lesson" key={b.id}><Clock3/><b>{when(b.intro_time!)}</b><span>{b.teacher_name}</span></div>)}
  <p>{zone}</p><a className="primary" href="#dashboard/bookings">{t('Join, move or cancel','الدخول أو التعديل أو الإلغاء')} <ArrowRight/></a></section>}
  {order.held?<section><h2><LockKeyhole className="inline"/> {t('Refund request open','طلب استرداد مفتوح')}</h2><p>{t('Booking is paused until support answers your request.','الحجز متوقف حتى يرد الدعم على طلبك.')}</p><a href="#dashboard/support">{t('Open support','فتح الدعم')}</a></section>:
- !left?<section><h2>{t('All lessons are booked','تم حجز جميع الحصص')}</h2><p>{t('Join each lesson from your bookings at its start time.','ادخل إلى كل حصة من صفحة الحجوزات عند موعدها.')}</p></section>:
+ !left?<section><h2>{t('All lessons are booked','تم حجز جميع الحصص')}</h2><p>{t('The tutor starts each lesson. Join it from the Lessons page.','المعلم يبدأ كل حصة. ادخل إليها من صفحة الحصص.')}</p></section>:
  <section><h2>{order.offer_id?t('Choose your lesson times','اختر مواعيد الحصص'):t('Choose a tutor and time','اختر المعلم والموعد')}</h2>
  {failed?<p role="alert">{t('Tutors could not be loaded. Refresh and try again.','تعذر تحميل المعلمين. حدّث الصفحة.')}</p>:!shown?<p>…</p>:!tutors!.length?<><p>{order.offer_id?t('Your tutor has no open times right now. Your lessons are safe in this package.','لا مواعيد متاحة لدى معلمك الآن. حصصك محفوظة في الباقة.'):t('No tutor has open times right now. Your lessons are safe in this package.','لا مواعيد متاحة لدى المعلمين الآن. حصصك محفوظة في الباقة.')}</p><a className="primary" href="#dashboard/support">{t('Ask support for a time','اطلب موعداً من الدعم')} <ArrowRight/></a></>:<>
  {!chosen&&curricula.length>1&&tutors!.length>3&&<label className="pack-filter">{t('Curriculum','المنهج')}<select value={filter} onChange={e=>{only(e.target.value);choose('')}}><option value="">{t('All','الكل')}</option>{curricula.map(c=><option key={c} value={c}>{copy.curricula[c]}</option>)}</select></label>}

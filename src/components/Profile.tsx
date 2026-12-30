@@ -42,6 +42,8 @@ export function Calendar({tutor,order,booked,free=false,start,onRequest}:{tutor?
    const r=await fetch('/api/calendar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
    await refresh().catch(()=>{})
    if(r.ok)return true
+   const code=r.ok?'':(await r.json().catch(()=>null))?.code
+   if(code==='assessed'){say(tr('This student already has a free assessment with this tutor. Choose another tutor, or buy a package to go on with this one.','لدى هذا الطالب تقييم مجاني مع هذا المعلم. اختر معلماً آخر، أو اشترِ باقة للمتابعة معه.'));return false}
    say(r.status===409?tutor?tr('That time was just taken. Please choose another one.','تم حجز هذا الموعد للتو. اختر موعداً آخر.'):tr('That time was just booked, so it cannot be closed.','تم حجز هذا الموعد للتو ولا يمكن إغلاقه.'):
     r.status===401?tr('Please sign in again.','يرجى تسجيل الدخول مجدداً.'):tr('This could not be saved. Refresh the page and try again.','تعذر الحفظ. حدّث الصفحة وحاول مجدداً.'))
   }catch{say(tr('No connection. Check your lessons before trying again.','لا يوجد اتصال. راجع حصصك قبل المحاولة مجدداً.'))}finally{wait(false)}
@@ -56,6 +58,7 @@ export function Calendar({tutor,order,booked,free=false,start,onRequest}:{tutor?
  const when=(time:string)=>spoken(time)+' · '+slotRange(time,zone)+' · '+place
  if(done)return <div className="planner pl-panel" role="status"><CircleCheck size={40}/><strong>{done.paid?tr('Lesson booked','تم حجز الحصة'):tr('Free assessment booked','تم حجز التقييم المجاني')}</strong>
   <p>{name}<br/>{when(done.time)}{done.weeks>1&&<><br/>{tr('Every week for '+done.weeks+' weeks','كل أسبوع لمدة '+done.weeks+' أسابيع')}</>}</p>
+  <p>{tr('The tutor starts the class. Join it from your Lessons page at that time.','المعلم يبدأ الحصة. ادخل إليها من صفحة الحصص في الموعد.')}</p>
   <div><a className="pl-main" href="#dashboard/bookings">{tr('See my bookings','عرض حجوزاتي')}</a><button type="button" onClick={()=>{finish(undefined);choose('')}}>{tr('Book another time','حجز موعد آخر')}</button></div></div>
  if(!slots.length)return <div className="planner pl-panel"><CalendarX2 size={40}/><strong>{taken.length?tr('All times are booked','كل المواعيد محجوزة'):tr('No open times yet','لا مواعيد متاحة بعد')}</strong>
   <p>{taken.length?tr(name+' has no free times left right now.','لا توجد مواعيد متبقية لدى '+name+' حالياً.'):tr(name+' has not opened any times for booking.','لم يفتح '+name+' أي مواعيد للحجز.')}{onRequest&&' '+tr('Send a request and we will arrange a time with you.','أرسل طلباً وسننسق معك موعداً.')}</p>

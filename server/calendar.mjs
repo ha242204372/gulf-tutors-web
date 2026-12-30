@@ -1,6 +1,7 @@
 import {settlement,change} from './settlement.mjs'
 import {subjects} from './market.mjs'
 import {demoFilter} from './demo.mjs'
+import {WAIT_MINUTES} from './classes.mjs'
 const valid=(ok,code=403)=>{if(!ok)throw Object.assign(Error(),{status:code})}
 const paragraph=v=>typeof v==='string' && v.trim().length>=5 && v.length<=600 && !/@|https?:|wa\.me|(?:\p{N}[\s().+-]*){7}/iu.test(v)
 const free="NOT EXISTS (SELECT 1 FROM assessment_bookings b WHERE b.teacher_account=s.teacher AND b.intro_time=s.starts_at AND b.status<>'closed')"
@@ -9,7 +10,7 @@ export function calendar(app,db){
  app.locals.changeEarning=(u,id,action)=>change(db,u,id,action)
  app.get('/api/earnings',async(req,res)=>{
   valid(req.user,401)
-  const {rows}=await db.query(`SELECT b.id booking_id,b.intro_time,b.teacher_account,b.seconds_present,o.environment,o.currency,coalesce(f.fee_pct,o.fee_pct) fee_pct,
+  const {rows}=await db.query(`SELECT b.id booking_id,b.intro_time,b.teacher_account,b.seconds_present,b.no_show,o.environment,o.currency,coalesce(f.fee_pct,o.fee_pct) fee_pct,
    (SELECT full_name FROM tutors WHERE teacher_account=b.teacher_account LIMIT 1) tutor_name,
    (SELECT state FROM report_outbox WHERE booking_id=b.id) report_state,
    f.state fund_state,f.gross,f.commission,(SELECT state FROM payouts WHERE id=e.payout_id) payout_state,CASE WHEN b.account_id=$1 OR $2 THEN f.issue END AS issue,e.available_at,
@@ -107,6 +108,46 @@ export function calendar(app,db){
      await run("UPDATE assessment_bookings SET status='closed',cancelled_at=now() WHERE id=$1",[b.id])
     }
     await run('INSERT INTO booking_changes(booking_id,actor,previous_time,new_time) VALUES($1,$2,$3,$4)',[b.id,u.id,row.intro_time,target])
+   }else if(b.action==='schedule'){
+    // The team gives a free assessment that was asked for without a time a tutor and one of that tutor's open times.
+    valid(u.role==='admin')
+    const row=await one("SELECT * FROM assessment_bookings WHERE id=$1 AND teacher_account IS NULL AND order_id IS NULL AND cancelled_at IS NULL AND status IN ('pending','contacted') FOR UPDATE",[b.id])
+    valid(row,409)
+    const slot=new Date(b.slot)
+    valid(+slot>Date.now(),400)
+    // A visitor may have asked before signing up. The class needs an account, because that is where the family joins it.
+    const owner=row.account_id||(await one("SELECT id FROM accounts WHERE role='parent' AND disabled_at IS NULL AND lower(email)=lower($1)",[row.parent_email]))?.id
+    valid(owner,409)
+    const t=await one(`SELECT t.id,t.teacher_account FROM teaching_slots s JOIN tutors t ON t.teacher_account=s.teacher
+      JOIN tutor_applications a ON a.id=t.application_id AND a.status='accepted'
+      WHERE t.is_active AND t.is_verified AND t.slug=$1 AND s.starts_at=$2 AND ${free} FOR UPDATE OF s`,[b.slug,slot])
+    valid(t,409)
+    await run("UPDATE assessment_bookings SET status='scheduled',account_id=$2,tutor_id=$3,teacher_account=$4,intro_time=$5 WHERE id=$1",[b.id,owner,t.id,t.teacher_account,slot])
+    await run("INSERT INTO review_log(admin_id,entity,item,status) VALUES($1,'assessment_bookings',$2,'tutor and time set')",[u.id,b.id])
+   }else if(b.action==='tutorAbsent'){
+    // The family waited and the tutor never opened the class. A paid lesson goes back to the package, and the team is told.
+    valid(u.role==='parent')
+    const row=await one(`UPDATE assessment_bookings b SET status='closed',cancelled_at=now(),no_show='tutor' WHERE id=$1 AND account_id=$2 AND status='scheduled' AND cancelled_at IS NULL
+      AND teacher_account IS NOT NULL AND started_at IS NULL AND intro_time+$3::int*interval '1 minute'<=now() AND intro_time>now()-interval '7 days'
+      AND NOT EXISTS(SELECT FROM lesson_funds f WHERE f.booking_id=b.id AND f.state NOT IN ('held','cancelled')) RETURNING id`,[b.id,u.id,WAIT_MINUTES])
+    valid(row,409)
+    await run("INSERT INTO alerts(owner_id,kind,ref) SELECT id,'noShow',$1 FROM accounts WHERE role='admin' ON CONFLICT DO NOTHING",[b.id])
+   }else if(b.action==='studentAbsent'){
+    // The tutor opened the class and waited. A free assessment can be booked again. A paid lesson stays used and the tutor earns it after the usual 24-hour review (049).
+    valid(u.role==='tutor')
+    const row=await one(`UPDATE assessment_bookings SET status='closed',no_show='student',attendance='absent',attendance_at=now(),attendance_auto=false WHERE id=$1 AND teacher_account=$2 AND status='scheduled' AND cancelled_at IS NULL
+      AND started_at IS NOT NULL AND student_joined_at IS NULL AND intro_time+$3::int*interval '1 minute'<=now() RETURNING id,account_id,order_id`,[b.id,u.id,WAIT_MINUTES])
+    valid(row,409)
+    await run("INSERT INTO alerts(owner_id,kind,ref) VALUES($1,'missed',$2) ON CONFLICT DO NOTHING",[row.account_id,b.id])
+    if(row.order_id)await run("INSERT INTO alerts(owner_id,kind,ref) SELECT id,'noShow',$1 FROM accounts WHERE role='admin' ON CONFLICT DO NOTHING",[b.id])
+   }else if(b.action==='giveBack'){
+    valid(u.role==='admin')
+    // Possible until the tutor's share is in the balance. The tutor then earns nothing for this lesson.
+    valid(await one(`UPDATE lesson_funds f SET state='cancelled' FROM assessment_bookings b WHERE f.booking_id=$1 AND b.id=f.booking_id
+      AND b.no_show='student' AND b.cancelled_at IS NULL AND f.state IN ('held','audit','disputed') RETURNING f.booking_id`,[b.id]),409)
+    await run("WITH e AS (UPDATE tutor_earnings SET state='void' WHERE booking_id=$1 RETURNING booking_id) INSERT INTO earning_events(booking_id,actor_id,decision) SELECT booking_id,$2,'void' FROM e",[b.id,u.id])
+    await run('UPDATE assessment_bookings SET cancelled_at=now() WHERE id=$1',[b.id])
+    await run("INSERT INTO review_log(admin_id,entity,item,status) VALUES($1,'assessment_bookings',$2,'missed lesson given back')",[u.id,b.id])
    }else if(b.action==='rate'){
     valid(u.role==='parent')
     valid(Number.isInteger(b.stars)&&b.stars>=1&&b.stars<=5,400)
@@ -171,6 +212,12 @@ export function calendar(app,db){
         AND EXISTS(SELECT 1 FROM tutor_curricula tc JOIN curricula cu ON cu.id=tc.curriculum_id WHERE tc.tutor_id=t.id AND cu.slug=$4)
         FOR UPDATE OF s`,[b.slug,slot,b.grade,b.curriculum])
       valid(t,409)
+      if(!b.order){
+       // One free assessment with each tutor for each student. Missed or cancelled ones do not count.
+       await run('SELECT id FROM accounts WHERE id=$1 FOR UPDATE',[u.id])
+       if(await one('SELECT id FROM assessment_bookings WHERE account_id=$1 AND teacher_account=$2 AND learner_id IS NOT DISTINCT FROM $3 AND order_id IS NULL AND cancelled_at IS NULL AND no_show IS NULL LIMIT 1',[u.id,t.teacher_account,b.learner||null]))
+        throw Object.assign(Error(),{status:409,reason:'assessed'})
+      }
       if(b.order){
        const receipt=await one("SELECT * FROM package_orders WHERE id=$1 AND account_id=$2 AND status='paid' AND lesson_count IS NOT NULL AND credits_closed_at IS NULL AND environment=$3 AND (offer_id IS NULL OR EXISTS(SELECT FROM matched_plans m WHERE m.id=package_orders.offer_id AND m.tutor_id=$4 AND m.grade=$5 AND m.curriculum=$6 AND m.ready)) FOR UPDATE",[b.order,u.id,app.locals.paymentMode,t.teacher_account,b.grade,b.curriculum])
        valid(receipt)

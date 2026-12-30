@@ -67,7 +67,7 @@ export function Desk({data,tab,go,children,run,busy,login}:Props){
  {demo?<div className="switch"><span>{t('Preview','معاينة')}</span>{['parent','tutor','admin'].map((v,i)=><button key={v} aria-pressed={v===role} onClick={()=>{choose(v);pick('');go('home')}}>{[t('Parent','ولي الأمر'),t('Tutor','معلم'),t('Admin','مشرف')][i]}</button>)}</div>:<button className="reload" disabled={busy} onClick={()=>run()}><RefreshCw/>{data?.user?.avatar&&<img className="size-7 rounded-full" alt="" src={data.user.avatar}/>}{data?.user?.display_name||data?.user?.email}</button>}</div>
  {!['home','jobs','package'].includes(tab)&&<h1 className="pageheading">{title}</h1>}
  {parent&&!demo&&['home','orders'].includes(tab)&&<LessonsToBook data={data}/>}
- {tab==='home'&&!demo&&<DeskHome key={data.user?.email} data={data}/>}
+ {tab==='home'&&!demo&&<DeskHome key={data.user?.email} data={data} busy={busy} run={run}/>}
  {receipt&&<Receipt id={receipt} ar={ar} close={()=>openReceipt('')}/>}
  {tab==='orders'&&!teacher&&<>
  {parent&&!demo&&data.agreements?.slice().sort((a,b)=>Number(location.hash.endsWith(b.id))-Number(location.hash.endsWith(a.id))).map(m=>{

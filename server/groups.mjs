@@ -1,10 +1,10 @@
 import {NAME} from './name.mjs'
 import {earlyDemo} from './demo.mjs'
 import {interaction} from './interactions.mjs'
+import {earlyMinutes} from './classes.mjs'
 import {settledPayment,seller} from './moyasar.mjs'
 import {AccessToken,RoomServiceClient,TrackSource} from 'livekit-server-sdk'
 const check=(v,status=403)=>{if(!v)throw Object.assign(Error(),{status})}
-const earlyMinutes=Math.min(1440,Math.max(0,Number.isInteger(Number(process.env.JOIN_EARLY_MINUTES))&&process.env.JOIN_EARLY_MINUTES!==''?Number(process.env.JOIN_EARLY_MINUTES):10))
 const valid=v=>typeof v==='string'&&/^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(v)
 export function groups(app,db){
  const demo=earlyDemo()
@@ -14,7 +14,7 @@ export function groups(app,db){
   res.set('Cache-Control','private, no-store')
   const uid=req.user?.id
   if(!uid)return res.json({sessions:[],orders:[],mode,early:earlyMinutes})
-  const sessions=(await db.query(`SELECT s.id,s.batch_id,s.starts_at,s.ended,c.title,e.learner_id,t.teacher_account=$1 AS teacher,
+  const sessions=(await db.query(`SELECT s.id,s.batch_id,s.starts_at,s.ended,s.started_at,c.title,e.learner_id,t.teacher_account=$1 AS teacher,
     a.joined_at,a.seconds_present, (now()>=s.starts_at-($3::int*interval '1 minute') OR $2) AND now()<s.starts_at+s.minutes*interval '1 minute' AND NOT s.ended AS available
    FROM batch_sessions s JOIN course_batches b ON b.id=s.batch_id JOIN courses c ON c.id=b.course_id
    JOIN batch_instructors i ON i.batch_id=b.id JOIN tutors t ON t.id=i.tutor_id AND t.is_verified AND t.is_active
@@ -48,6 +48,8 @@ export function groups(app,db){
   check(key&&secret&&url,503)
   const room='academy-'+id,svc=new RoomServiceClient(url.replace(/^ws/,'http'),key,secret)
   if(action==='join'){
+   // The tutor opens the class, the same as in a private lesson.
+   if(!teacher&&!s.started_at)throw Object.assign(Error(),{status:409,reason:'waiting'})
    const token=new AccessToken(key,secret,{identity,name:teacher?'Tutor':'Student '+identity.slice(0,5),ttl:Math.min(10800,Math.max(60,Math.ceil((end-now)/1000)))})
    token.addGrant({room,roomJoin:true,canSubscribe:true,canPublish:teacher,canPublishData:false})
    return res.json({url,token:await token.toJwt(),teacher,end})
@@ -69,6 +71,8 @@ export function groups(app,db){
    check(!teacher)
    await db.query(action==='raise'?'INSERT INTO batch_hands(session_id,member) VALUES($1,$2) ON CONFLICT DO NOTHING':'DELETE FROM batch_hands WHERE session_id=$1 AND member=$2',[id,identity])
   }else check(action==='state',400)
+  if(teacher&&!s.started_at)await db.query(`WITH opened AS (UPDATE batch_sessions SET started_at=now() WHERE id=$1 AND started_at IS NULL RETURNING id,batch_id)
+   INSERT INTO alerts(owner_id,kind,ref) SELECT DISTINCT e.owner_id,'classStarted',o.id::text FROM opened o JOIN batch_enrollments e ON e.batch_id=o.batch_id ON CONFLICT DO NOTHING`,[id])
   const ids=peers.map(p=>p.identity).filter(valid)
   if(now>=start&&peers.some(p=>p.identity==='teacher')&&ids.length)
    await db.query(`INSERT INTO batch_attendance(batch_id,session_id,learner_id,joined_at,last_presence)

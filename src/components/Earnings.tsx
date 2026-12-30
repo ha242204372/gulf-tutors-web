@@ -1,6 +1,6 @@
 import {useEffect,useState} from 'react'
 import {Payouts} from './Payouts'
-type Entry={report_state?:string,tutor_name:string,fee_pct:string,booking_id:string,available:boolean,available_at:string,environment:string,state:string,intro_time:string,currency:string,amount_minor:number,teacher_account:string,fund_state:string,gross:number,commission:number,issue?:string,seconds_present:number,can_dispute:boolean,payout_state?:string}
+type Entry={no_show?:string,report_state?:string,tutor_name:string,fee_pct:string,booking_id:string,available:boolean,available_at:string,environment:string,state:string,intro_time:string,currency:string,amount_minor:number,teacher_account:string,fund_state:string,gross:number,commission:number,issue?:string,seconds_present:number,can_dispute:boolean,payout_state?:string}
 export function Earnings({role,ar}:{role:string,ar:boolean}){
  const [entries,set]=useState<Entry[]>([]),[error,fail]=useState(false),[busy,lock]=useState(false),[rate,setRate]=useState('')
  const t=(en:string,a:string)=>ar?a:en
@@ -31,7 +31,7 @@ export function Earnings({role,ar}:{role:string,ar:boolean}){
  const state=e.fund_state==='released'&&!parent&&e.state!=='review'?e.state:e.fund_state
  return <article key={e.booking_id} className="paymentrow"><div><b>{date(e.intro_time)} · {e.tutor_name}</b>
  <small>{e.environment} · {e.booking_id.slice(0,8)} · {Math.floor(e.seconds_present/60)} min</small>
- <p>{!state||state==='legacy'?states.legacy+' · '+e.state:states[state]}</p>
+ <p>{e.no_show==='student'&&t('Student did not come','لم يحضر الطالب')+' · '}{!state||state==='legacy'?states.legacy+' · '+e.state:e.no_show==='student'&&state==='held'?t('Goes to parent review one hour after the start time','تنتقل إلى مراجعة ولي الأمر بعد ساعة من موعد البدء'):states[state]}</p>
  {state==='audit'&&<small>{t('Review until','المراجعة حتى')} {date(e.available_at)}</small>}
  {e.issue&&<p dir="auto">{e.issue}</p>}</div>
  {!!e.gross&&<div><b>{money(e,e.gross)}</b>{!parent&&<><small>{t('Platform','المنصة')} {e.fee_pct}% · {money(e,e.commission)}</small><small>{t('Tutor','المعلم')} · {money(e,e.amount_minor)}</small></>}</div>}
