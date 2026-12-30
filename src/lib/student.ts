@@ -8,6 +8,8 @@ export type Student = {
  other_curriculum?: string | null
  grade?: string | null
  subjects?: string[]
+ /** The next exam on this student's open requests. */
+ exam?: {date: string; target?: string | null; subject?: string | null} | null
  other_subject?: string | null
  study_times?: string[]
 }

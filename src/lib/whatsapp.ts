@@ -4,6 +4,9 @@ export function whatsappUrl(message: string): string {
   return `https://wa.me/${brand.whatsappNumber}?text=${encodeURIComponent(message)}`
 }
 
+/** Opens WhatsApp with a text and lets the person choose who gets it. */
+export const shareUrl = (message: string) => `https://wa.me/?text=${encodeURIComponent(message)}`
+
 export function isValidEmail(value: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim())
 }

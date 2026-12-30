@@ -4,7 +4,7 @@ These rules apply to people and to AI assistants (ChatGPT, Claude, Cursor, and o
 
 ## Source of truth
 
-- The active branch is `claude/project-thread-5bqgnr`. It holds the work of pull requests 2 to 12, and the live Docker deployment is built from it.
+- The active branch is `claude/project-thread-q40x2q`. It holds the work of pull requests 2 to 17, and the live Docker deployment is built from it.
 - Do not commit directly to it. Create a short-lived branch per change, for example `feature/short-name`, and open a pull request into it.
 - When the owner merges that line of work into another branch, change the branch name here and in README.md in the same pull request.
 - Do not change the server by hand. Every change goes through git.
@@ -12,7 +12,7 @@ These rules apply to people and to AI assistants (ChatGPT, Claude, Cursor, and o
 
 ## Before you edit
 
-1. `git fetch origin && git checkout -b feature/<short-name> origin/claude/project-thread-5bqgnr`
+1. `git fetch origin && git checkout -b feature/<short-name> origin/claude/project-thread-q40x2q`
 2. Read the file you are changing before editing it. Keep existing line endings (some files use CRLF).
 
 ## Checks (must pass before a pull request)

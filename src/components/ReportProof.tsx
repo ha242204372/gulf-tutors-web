@@ -13,7 +13,7 @@ export function ReportProof({onBook}: {onBook: () => void}) {
     <ul className="mt-6 grid gap-3">{t.trust.reportPoints.map((p) => <li key={p} className="flex gap-3 leading-7 text-[var(--vz-text)]"><span aria-hidden="true" className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[var(--vz-highlight)] text-[var(--vz-highlight-text)]"><Check className="h-4 w-4" /></span>{p}</li>)}</ul>
     <button type="button" onClick={onBook} className="mt-8 min-h-12 rounded-xl bg-[var(--vz-pop)] px-6 font-semibold text-[var(--vz-pop-text)] hover:bg-[var(--vz-pop-hover)]">{t.pricing.cta}</button>
    </div>
-   <div className="card-shadow rounded-[20px]"><WeeklyExample /></div>
+   <div><WeeklyExample full /></div>
   </div>
  </section>
 }

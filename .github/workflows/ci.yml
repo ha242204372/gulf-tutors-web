@@ -3,7 +3,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [claude/project-thread-5bqgnr]
+    branches: [claude/project-thread-q40x2q]
 
 jobs:
   checks:
