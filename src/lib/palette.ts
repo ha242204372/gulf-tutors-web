@@ -1,3 +1,5 @@
+import {loadSite} from './siteFacts'
+
 /** The site's colour palette. An admin chooses it in Settings; the colours are in src/palettes.css. */
 export const palettes = [
  {id: 'coral', en: 'Coral', ar: 'مرجاني'},
@@ -32,8 +34,5 @@ export function loadPalette() {
  } catch {
   /* Not available: keep the default from index.html. */
  }
- void fetch('/api/site')
-  .then((r) => (r.ok ? r.json() : null))
-  .then((v) => known(v?.palette) && showPalette(v.palette))
-  .catch(() => undefined)
+ void loadSite().then((v) => known(v?.palette) && showPalette(v.palette))
 }

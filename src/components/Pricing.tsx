@@ -1,3 +1,5 @@
+import { ShieldCheck } from 'lucide-react'
+import { payNames, useSiteFacts } from '../lib/siteFacts'
 import { useApp } from '../context/AppContext'
 import { formatMoney, localGuide, type LocalCurrency } from '../lib/format'
 
@@ -9,6 +11,7 @@ type PricingProps = {
 
 export function Pricing({ onBook, local }: PricingProps) {
   const { t, currency, setCurrency, language } = useApp()
+  const { pay } = useSiteFacts()
 
   return (
     <section id="packages" className="bg-[var(--vz-surface-2)] py-16 text-[var(--vz-text)]">
@@ -81,6 +84,10 @@ export function Pricing({ onBook, local }: PricingProps) {
               </article>
             )
           })}
+        </div>
+        <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3">
+          <a href="#safety" className="inline-flex min-h-11 items-center gap-2 font-bold hover:underline"><ShieldCheck aria-hidden="true" className="h-6 w-6 text-[var(--vz-accent-2)]" />{t.trust.guaranteeTitle}</a>
+          {pay.length > 0 && <ul aria-label={language === 'ar' ? 'طرق الدفع' : 'Payment methods'} className="flex flex-wrap gap-2">{pay.map((id) => <li key={id} className="rounded-lg border border-[var(--vz-border-strong)] bg-[var(--vz-surface)] px-3 py-1.5 text-sm font-semibold">{payNames[id]?.[language === 'ar' ? 1 : 0]}</li>)}</ul>}
         </div>
         <a className="mt-6 inline-block font-bold text-[var(--vz-accent-2)]" href="#dashboard/orders">{language==="ar"?"الباقات والمدفوعات":"Packages & payments"} ↗</a><p className="mt-6 text-sm text-[var(--vz-text-2)]">{t.pricing.note}</p>
       </div>

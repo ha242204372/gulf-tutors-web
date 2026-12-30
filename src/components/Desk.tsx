@@ -1,3 +1,4 @@
+import {FactsSetting} from './FactsSetting'
 import {PaletteSetting} from './PaletteSetting'
 import {HealthCheck} from './HubSummary'
 import {DeskHome} from './DeskHome'
@@ -92,6 +93,6 @@ export function Desk({data,tab,go,children,run,busy,login}:Props){
  {!demo&&parent&&tab==='tutors'&&<TutorMarket/>}
  {!demo&&tab==='support'&&<Support admin={admin} ar={ar} parent={parent}/>}
  {children}
- {admin&&!demo&&tab==='settings'&&<PaletteSetting ar={ar}/>}
+ {admin&&!demo&&tab==='settings'&&<><PaletteSetting ar={ar}/><FactsSetting ar={ar}/></>}
  {admin&&!demo&&tab==='settings'&&<section><h2>{t('System check','فحص النظام')}</h2><HealthCheck tr={t}/></section>}<footer><a href="#top">{t(brand.name.en,brand.name.ar)} ↗</a><span>{demo?t('Interactive preview · Sample data','عرض تفاعلي · بيانات تجريبية'):name}</span></footer></main></div>
 }

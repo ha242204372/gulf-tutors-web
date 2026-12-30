@@ -682,6 +682,17 @@ assert.equal(Number(order.fee_pct),35)
  await weeklyReports(c);await weeklyReports(c)
  assert.equal((await sent()).length,1);assert.equal(new Date((await sent())[0].ref+'T00:00:00Z').getUTCDay(),0)
  await c.query('DELETE FROM assessment_bookings WHERE id=$1',[past.id])
+ {
+  const h={},{site:mount}=await import('../server/site.mjs')
+  mount({get:(_p,f)=>{h.get=f},post:(_p,f)=>{h.post=f}},c)
+  const site=async(role,body)=>{let out;await h[body?'post':'get']({user:{role,id:account.id},body},{set(){},json:v=>{out=v}});return out}
+  await c.query("UPDATE site_settings SET pay_methods='{}',cr_number=NULL,nelc_number=NULL,mohre_number=NULL")
+  const before=await site();assert.deepEqual([before.pay,before.numbers],[[],{}])
+  await assert.rejects(site('parent',{pay:['mada'],numbers:{}}));await assert.rejects(site('admin',{pay:['tabby'],numbers:{}}));await assert.rejects(site('admin',{pay:[],numbers:{cr:'<b>1</b>'}}))
+  const saved=await site('admin',{pay:['applepay','mada'],numbers:{cr:' 1010123456 '}});assert.deepEqual([saved.pay,saved.numbers],[['mada','applepay'],{cr:'1010123456'}])
+  await site('admin',{palette:'sky'});assert.deepEqual((await site()).pay,['mada','applepay'])
+  console.log('PASS payment methods and licence numbers appear only after an admin enters them')
+ }
  console.log('PASS commission per tier and tutor, public tutor checks, open times and one weekly report notice')
 }
 cookie=freshParent
