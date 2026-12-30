@@ -4,7 +4,7 @@ Online tutoring for families in Saudi Arabia and the UAE: vetted exam tutors, a 
 
 - **Live site:** https://elearning.vizprosolutions.com
 - **Stack:** React 19, TypeScript, Vite 8 and Tailwind 4 in the browser. Node 22, Express 5 and PostgreSQL on the server. LiveKit for live classes, Moyasar for payments.
-- **Branch to build on and deploy:** `claude/project-thread-5bqgnr`, until its pull requests are merged (see [AGENTS.md](AGENTS.md)).
+- **Branch to build on and deploy:** `claude/project-thread-q40x2q`, until its pull requests are merged (see [AGENTS.md](AGENTS.md)).
 
 ## Documentation
 
@@ -102,7 +102,7 @@ Each public page has a real address, such as `/tutors`, `/tutors/<name>`, `/acad
 
 The production setup is `docker-compose.yml` on your own server. It runs PostgreSQL 17 and the API, and serves the built frontend on port 5173.
 
-1. Clone the canonical branch on the server: `git clone -b claude/project-thread-5bqgnr https://github.com/ha242204372/gulf-tutors-web`.
+1. Clone the canonical branch on the server: `git clone -b claude/project-thread-q40x2q https://github.com/ha242204372/gulf-tutors-web`.
 2. Create `.env` next to `docker-compose.yml` with `DB_PASSWORD` (a random hex string) and the production settings. Set `PUBLIC_ORIGIN=https://elearning.vizprosolutions.com`: the move from HTTP to HTTPS, the canonical links, payments and email depend on it. `MOYASAR_SECRET_KEY`, SMTP and LiveKit are described in `.env.example` and `docker-compose.yml`. Keep secrets out of git.
 3. Back up the database, then start or update: `git pull && docker compose up -d --build`. Migrations run on every start and are safe to repeat.
 4. Check: `curl http://127.0.0.1:4000/api/health` returns `{"ok":true,"database":"up"}`.
