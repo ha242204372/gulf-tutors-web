@@ -141,6 +141,15 @@ app.get('/api/tutors', async (req, res) => {
         t.initials,
         t.accent,
         t.is_verified,
+        ARRAY(SELECT kind FROM tutor_checks WHERE application_id=t.application_id AND kind IN ('identity','degree','audit','demo')) AS checks,
+        -- When the tutor has open times in the next 30 days, in Riyadh time. The weekend is Friday and Saturday.
+        ARRAY(SELECT DISTINCT w.kind FROM teaching_slots s
+          CROSS JOIN LATERAL (SELECT s.starts_at AT TIME ZONE 'Asia/Riyadh' AS at) l
+          CROSS JOIN LATERAL (VALUES
+            (CASE WHEN s.starts_at<now()+interval '7 days' THEN 'week' END),
+            (CASE WHEN extract(dow FROM l.at) IN (5,6) THEN 'weekend' WHEN extract(hour FROM l.at)>=16 THEN 'evening' ELSE 'daytime' END)) w(kind)
+          WHERE s.teacher=t.teacher_account AND s.starts_at BETWEEN now() AND now()+interval '30 days' AND w.kind IS NOT NULL
+            AND NOT EXISTS(SELECT FROM assessment_bookings b WHERE b.teacher_account=s.teacher AND b.intro_time=s.starts_at AND b.status<>'closed')) AS open_times,
         COALESCE(
           json_agg(
             json_build_object('curriculum', c.slug, 'subjects', tc.subjects)
@@ -277,6 +286,7 @@ app.post('/api/tutor-applications', async (req, res) => {
   const country = typeof body.country === 'string' ? body.country.trim() : ''
   const gender = typeof body.gender === 'string' ? body.gender.trim() : ''
   const qualifications = typeof body.qualifications === 'string' ? body.qualifications.trim() : ''
+  const permitNumber = typeof body.permit_number === 'string' ? body.permit_number.trim().slice(0, 60) : ''
   const demoAvailability = typeof body.demo_availability === 'string' ? body.demo_availability.trim() : ''
   const yearsExperience = Number(body.years_experience)
   const curricula = Array.isArray(body.curricula) ? body.curricula.filter(isNonEmpty) : []
@@ -309,9 +319,9 @@ app.post('/api/tutor-applications', async (req, res) => {
       `
       INSERT INTO tutor_applications (
         full_name, email, whatsapp, country, gender, curricula, subjects,
-        qualifications, years_experience, demo_availability, account_id, status, other_curriculum, other_subject
+        qualifications, years_experience, demo_availability, account_id, status, other_curriculum, other_subject, permit_number
       )
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, 'pending', $12, $13)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, 'pending', $12, $13, $14)
       RETURNING id, status, created_at
       `,
       [
@@ -327,6 +337,7 @@ app.post('/api/tutor-applications', async (req, res) => {
         demoAvailability, req.user?.role==='tutor'?req.user.id:null,
         otherCurriculum || null,
         otherSubject || null,
+        permitNumber || null,
       ],
     )
     res.status(201).json({ application: inserted.rows[0] })

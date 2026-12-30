@@ -1,5 +1,5 @@
 import {hub,settings} from './hub.mjs'
-export const subjects={igcse:['maths','physics','chemistry','biology','english','arabic'],ib:['maths','physics','chemistry','biology','english'],qudurat:['qudurat-quant','qudurat-verbal','tahsili','maths','physics','chemistry','biology'],quran:['quran','arabic']}
+export const subjects={igcse:['maths','physics','chemistry','biology','english','arabic'],ib:['maths','physics','chemistry','biology','english'],cbse:['maths','physics','chemistry','biology','english'],american:['maths','physics','chemistry','biology','english'],qudurat:['qudurat-quant','qudurat-verbal','tahsili','maths','physics','chemistry','biology'],quran:['quran','arabic']}
 function guard(condition,status=403){if(!condition)throw Object.assign(new Error(),{status})}
 const money=n=>Number.isInteger(n)&&n>=50&&n<=30000
 const clean=(s,min=8)=>typeof s==='string'&&s.trim().length>=min&&s.length<=350&&!/@|https?:|wa\.me|whatsapp|telegram|skype|(?:\p{N}[\s().+-]*){7}/iu.test(s)

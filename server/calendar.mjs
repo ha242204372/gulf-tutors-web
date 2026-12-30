@@ -8,7 +8,7 @@ export function calendar(app,db){
  app.locals.changeEarning=(u,id,action)=>change(db,u,id,action)
  app.get('/api/earnings',async(req,res)=>{
   valid(req.user,401)
-  const {rows}=await db.query(`SELECT b.id booking_id,b.intro_time,b.teacher_account,b.seconds_present,o.environment,o.currency,o.fee_pct,
+  const {rows}=await db.query(`SELECT b.id booking_id,b.intro_time,b.teacher_account,b.seconds_present,o.environment,o.currency,coalesce(f.fee_pct,o.fee_pct) fee_pct,
    (SELECT full_name FROM tutors WHERE teacher_account=b.teacher_account LIMIT 1) tutor_name,
    (SELECT state FROM report_outbox WHERE booking_id=b.id) report_state,
    f.state fund_state,f.gross,f.commission,(SELECT state FROM payouts WHERE id=e.payout_id) payout_state,CASE WHEN b.account_id=$1 OR $2 THEN f.issue END AS issue,e.available_at,

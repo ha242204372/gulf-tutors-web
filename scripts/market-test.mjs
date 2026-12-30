@@ -638,9 +638,44 @@ assert.equal((await call('business?currency=SAR&mode=live')).months.reduce((n,m)
 await call('site',{palette:'neon'},400);await call('site',{palette:'lime'});await call('site',{palette:'rose'});assert.equal((await call('site')).palette,'rose')
 await call('commission',{version:insights.rate.id,rate:35})
 await call('commission',{version:insights.rate.id,rate:20},409)
-assert.equal(Number((await c.query('SELECT fee_pct FROM package_orders LIMIT 1')).rows[0].fee_pct),40)
+assert.equal(Number((await c.query('SELECT fee_pct FROM package_orders LIMIT 1')).rows[0].fee_pct),30)
 const order=(await c.query("INSERT INTO package_orders(account_id,package_id,amount_minor,currency,status,lesson_count,environment) VALUES($1,$2,10000,'SAR','paid',4,'test') RETURNING id,fee_pct",[account.id,pack.id])).rows[0]
 assert.equal(Number(order.fee_pct),35)
+{
+ // Commission per tier and per tutor, the public checks and the open-time labels.
+ const backup=insights.tutors.find(t=>t.full_name==='Backup')
+ assert.deepEqual([Number(backup.rate),insights.tiers.map(t=>[t.code,Number(t.rate)])],[30,[['proven',25],['top',20]]])
+ for(const wrong of [{tutor:backup.id,tier:'gold',rate:null},{tutor:backup.id,tier:null,rate:120},{tutor:'x',tier:null,rate:null},{tier:'gold',rate:20},{tier:'top',rate:-1}])await call('commission',wrong,400)
+ await call('commission',{tutor:randomUUID(),tier:'top',rate:null},404)
+ await call('commission',{tier:'top',rate:21})
+ await call('commission',{tutor:backup.id,tier:'top',rate:null})
+ const {rows:[who]}=await c.query('SELECT id,teacher_account FROM tutors WHERE id=$1',[backup.id])
+ const lesson=async days=>(await c.query(`INSERT INTO assessment_bookings(account_id,parent_name,parent_email,tutor_id,teacher_account,student_grade,curriculum_slug,status,intro_time,order_id)
+  VALUES($1,'Guardian','p@example.invalid',$2,$3,'g9-10','igcse','scheduled',now()+$4*interval '1 day',$5) RETURNING id`,[account.id,who.id,who.teacher_account,days,order.id])).rows[0].id
+ const cut=async id=>(await c.query('SELECT commission,fee_pct::float FROM lesson_funds WHERE booking_id=$1',[id])).rows[0]
+ const ids=[await lesson(40)]
+ assert.deepEqual(await cut(ids[0]),{commission:525,fee_pct:21})
+ await call('commission',{tutor:backup.id,tier:'top',rate:10})
+ ids.push(await lesson(41));assert.deepEqual(await cut(ids[1]),{commission:250,fee_pct:10})
+ assert.deepEqual(await cut(ids[0]),{commission:525,fee_pct:21})
+ cookie=second;assert.equal(Number((await call('commission')).rate),10);await call('commission',{tutor:backup.id,tier:null,rate:0},403);await call('tutor-checks',{application:secondApp,kinds:['identity']},403)
+ cookie=freshParent;await call('commission',undefined,403)
+ cookie=admin
+ await call('commission',{tutor:backup.id,tier:null,rate:null})
+ ids.push(await lesson(42));assert.deepEqual(await cut(ids[2]),{commission:875,fee_pct:35})
+ await c.query("UPDATE assessment_bookings SET status='closed',cancelled_at=now() WHERE id=ANY($1)",[ids])
+ const shown=async()=>(await call('tutors')).tutors.find(t=>t.id===backup.id)
+ assert.deepEqual((await shown()).checks,[])
+ await call('tutor-checks',{application:secondApp,kinds:['identity','audit']});await call('tutor-checks',{application:secondApp,kinds:['identity','degree']})
+ assert.deepEqual((await shown()).checks.sort(),['degree','identity'])
+ await call('tutor-checks',{application:secondApp,kinds:['english']},400)
+ cookie=second
+ const day=new Date(Date.now()+3*86400000);while(new Date(+day+10800000).getUTCDay()!==1)day.setTime(+day+86400000)
+ day.setUTCHours(15,0,0,0);await call('calendar',{action:'add',slot:day})
+ assert((await shown()).open_times.includes('evening'))
+ cookie=admin
+ console.log('PASS commission per tier and tutor, public tutor checks and open times')
+}
 cookie=freshParent
 await call('support',{order:order.id,body:'Unused package refund please.'})
 await call('support',{order:order.id,body:'Duplicate request'},409)

@@ -149,7 +149,6 @@ export function attach(app,db,send){
   const admin=user.role==='admin'
   const [profile]=await query('SELECT display_name,whatsapp,avatar,verified_at,EXISTS(SELECT FROM wa_preferences WHERE owner_id=$1) AS wa FROM accounts WHERE id=$1',[user.id])
   user={...user,...profile,demoMode:process.env.VIZPROLMS_DEMO_EARLY==='1'}
-  const records=table=>query('SELECT * FROM '+table+' WHERE account_id=$1 OR $2 ORDER BY created_at DESC LIMIT 200',[user.id,admin])
   res.json({user,learners:await query('SELECT id,nickname,curriculum,other_curriculum,grade,subjects,other_subject,study_times FROM learners WHERE owner_id=$1 ORDER BY created_at',[user.id]),bookings:await query(`SELECT CASE WHEN b.account_id=$1 THEN b.learner_id END AS learner_id,b.id,b.order_id,b.attendance,b.attendance_auto,r.subject,
     CASE WHEN NOT $2 THEN (SELECT to_jsonb(h)-'booking_id' FROM homework h WHERE h.booking_id=b.id) END AS homework,(SELECT stars FROM lesson_ratings WHERE booking_id=b.id) AS stars,(b.teacher_account IS NOT NULL AND b.account_id IS NOT NULL) AS paired,CASE WHEN b.cancelled_at IS NULL THEN b.status ELSE 'cancelled' END AS status,
     (SELECT slug FROM tutors WHERE teacher_account=b.teacher_account) AS teacher_slug,b.student_grade,b.curriculum_slug,b.intro_time,b.preferred_gender,
@@ -158,7 +157,7 @@ export function attach(app,db,send){
     CASE WHEN $2 OR b.account_id=$1 THEN b.notes END AS notes,coalesce(t.full_name,a.full_name) AS teacher_name,r.strengths,r.next_steps
     FROM assessment_bookings b LEFT JOIN tutors t ON t.id=b.tutor_id LEFT JOIN teaching_offers o ON o.id=b.offer_id
     LEFT JOIN tutor_applications a ON o.application_id=a.id LEFT JOIN assessment_reports r ON r.booking_id=b.id
-    WHERE b.account_id=$1 OR b.teacher_account=$1 OR $2 ORDER BY b.created_at DESC LIMIT 200`,[user.id,admin]),applications:await records('tutor_applications'),enabled,mode,currencies,
+    WHERE b.account_id=$1 OR b.teacher_account=$1 OR $2 ORDER BY b.created_at DESC LIMIT 200`,[user.id,admin]),applications:await query('SELECT a.*,ARRAY(SELECT kind FROM tutor_checks WHERE application_id=a.id) AS checks FROM tutor_applications a WHERE account_id=$1 OR $2 ORDER BY created_at DESC LIMIT 200',[user.id,admin]),enabled,mode,currencies,
    packages:await query('SELECT id,name_en,name_ar,price_sar,price_aed,sessions_per_month FROM packages ORDER BY sort_order'),
    feedback:admin?await query("SELECT booking_id,comment_text,stars,moderation FROM lesson_ratings WHERE moderation IN ('pending','published') ORDER BY moderation,created_at DESC"):[],
    agreements:await query('SELECT * FROM matched_plans WHERE owner_id=$1',[user.id]),
