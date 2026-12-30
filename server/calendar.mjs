@@ -10,7 +10,7 @@ export function calendar(app,db){
  app.locals.changeEarning=(u,id,action)=>change(db,u,id,action)
  app.get('/api/earnings',async(req,res)=>{
   valid(req.user,401)
-  const {rows}=await db.query(`SELECT b.id booking_id,b.intro_time,b.teacher_account,b.seconds_present,o.environment,o.currency,coalesce(f.fee_pct,o.fee_pct) fee_pct,
+  const {rows}=await db.query(`SELECT b.id booking_id,b.intro_time,b.teacher_account,b.seconds_present,b.no_show,o.environment,o.currency,coalesce(f.fee_pct,o.fee_pct) fee_pct,
    (SELECT full_name FROM tutors WHERE teacher_account=b.teacher_account LIMIT 1) tutor_name,
    (SELECT state FROM report_outbox WHERE booking_id=b.id) report_state,
    f.state fund_state,f.gross,f.commission,(SELECT state FROM payouts WHERE id=e.payout_id) payout_state,CASE WHEN b.account_id=$1 OR $2 THEN f.issue END AS issue,e.available_at,
@@ -133,7 +133,7 @@ export function calendar(app,db){
     valid(row,409)
     await run("INSERT INTO alerts(owner_id,kind,ref) SELECT id,'noShow',$1 FROM accounts WHERE role='admin' ON CONFLICT DO NOTHING",[b.id])
    }else if(b.action==='studentAbsent'){
-    // The tutor opened the class and waited. A free assessment can be booked again. A paid lesson stays used until the team decides.
+    // The tutor opened the class and waited. A free assessment can be booked again. A paid lesson stays used and the tutor earns it after the usual 24-hour review (049).
     valid(u.role==='tutor')
     const row=await one(`UPDATE assessment_bookings SET status='closed',no_show='student',attendance='absent',attendance_at=now(),attendance_auto=false WHERE id=$1 AND teacher_account=$2 AND status='scheduled' AND cancelled_at IS NULL
       AND started_at IS NOT NULL AND student_joined_at IS NULL AND intro_time+$3::int*interval '1 minute'<=now() RETURNING id,account_id,order_id`,[b.id,u.id,WAIT_MINUTES])
@@ -142,8 +142,11 @@ export function calendar(app,db){
     if(row.order_id)await run("INSERT INTO alerts(owner_id,kind,ref) SELECT id,'noShow',$1 FROM accounts WHERE role='admin' ON CONFLICT DO NOTHING",[b.id])
    }else if(b.action==='giveBack'){
     valid(u.role==='admin')
-    valid(await one(`UPDATE assessment_bookings b SET cancelled_at=now() WHERE id=$1 AND no_show='student' AND order_id IS NOT NULL AND cancelled_at IS NULL
-      AND NOT EXISTS(SELECT FROM lesson_funds f WHERE f.booking_id=b.id AND f.state NOT IN ('held','cancelled')) RETURNING id`,[b.id]),409)
+    // Possible until the tutor's share is in the balance. The tutor then earns nothing for this lesson.
+    valid(await one(`UPDATE lesson_funds f SET state='cancelled' FROM assessment_bookings b WHERE f.booking_id=$1 AND b.id=f.booking_id
+      AND b.no_show='student' AND b.cancelled_at IS NULL AND f.state IN ('held','audit','disputed') RETURNING f.booking_id`,[b.id]),409)
+    await run("WITH e AS (UPDATE tutor_earnings SET state='void' WHERE booking_id=$1 RETURNING booking_id) INSERT INTO earning_events(booking_id,actor_id,decision) SELECT booking_id,$2,'void' FROM e",[b.id,u.id])
+    await run('UPDATE assessment_bookings SET cancelled_at=now() WHERE id=$1',[b.id])
     await run("INSERT INTO review_log(admin_id,entity,item,status) VALUES($1,'assessment_bookings',$2,'missed lesson given back')",[u.id,b.id])
    }else if(b.action==='rate'){
     valid(u.role==='parent')

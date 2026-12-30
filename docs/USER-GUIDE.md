@@ -326,7 +326,7 @@ The booked lessons are listed, and the number left goes down:
 
 ## 13. Lessons and weekly progress
 
-Paid lessons work exactly like the free assessment: join, teach, report, homework. A paid lesson counts only if tutor and student were in the room **together for at least 40 minutes**.
+Paid lessons work exactly like the free assessment: join, teach, report, homework. A paid lesson counts only if tutor and student were in the room **together for at least 40 minutes**. If the tutor started the class and the student did not come, the lesson also counts and the tutor is paid.
 
 **Tutor:** once a week, open the job, write what was done and select **Share progress**.
 

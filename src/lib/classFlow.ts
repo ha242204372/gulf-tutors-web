@@ -71,6 +71,6 @@ export function pathSteps(tr: Tr, early: number, wait: number) {
    [tutor, tr('Start each weekly class.', 'ابدأ كل حصة أسبوعية.')],
    [student, tr('Join each class here. Raise a hand to speak.', 'ادخل إلى كل حصة من هنا، وارفع يدك للتحدث.')],
   ],
-  missed: tr(`If the tutor does not start within ${wait} minutes, the parent presses “Tutor did not come”. A paid lesson goes back to the package and our team is told.`, `إذا لم يبدأ المعلم خلال ${wait} دقيقة يضغط ولي الأمر «لم يحضر المعلم»، فتعود الحصة المدفوعة إلى الباقة ويصل بلاغ إلى فريقنا.`),
+  missed: tr(`If the tutor does not start within ${wait} minutes, the parent presses “Tutor did not come”. A paid lesson goes back to the package and our team is told.`, `إذا لم يبدأ المعلم خلال ${wait} دقيقة يضغط ولي الأمر «لم يحضر المعلم»، فتعود الحصة المدفوعة إلى الباقة ويصل بلاغ إلى فريقنا.`) + ' ' + tr(`If the student does not come within ${wait} minutes, the tutor presses “Student did not come”. A paid lesson counts as used and the tutor is paid.`, `إذا لم يحضر الطالب خلال ${wait} دقيقة يضغط المعلم «لم يحضر الطالب»، فتُحتسب الحصة المدفوعة ويُدفع أجر المعلم.`),
  } as {one: [string, string][]; group: [string, string][]; missed: string}
 }

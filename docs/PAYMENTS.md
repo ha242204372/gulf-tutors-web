@@ -4,7 +4,7 @@
 
 1. A parent pays for a package, a matched tutor plan or a course on Moyasar's hosted page. No card data reaches this server.
 2. The payment is confirmed by whichever comes first: the return to the site, the invoice callback, the webhook, or the regular check that runs every minute. The amount and status are always read from Moyasar. The parent then lands on the package page (`#dashboard/package/<order>`), which shows the lessons left and books them.
-3. A lesson with at least 40 minutes together goes to a 24-hour parent review. After that the tutor's share is added to the tutor's balance.
+3. A lesson with at least 40 minutes together goes to a 24-hour parent review. So does a lesson that the tutor started and the student missed. After that the tutor's share is added to the tutor's balance.
 4. The tutor saves bank details and withdraws the full balance, from 200 upwards. An admin pays it under **Finance**: through Moyasar, or by bank transfer with a reference.
 5. Refunds go back to the original payment method through Moyasar:
    - **Unused lessons:** the parent asks under Support, and an admin approves. Only lessons that are not booked are refunded.

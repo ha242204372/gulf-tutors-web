@@ -583,12 +583,17 @@ assert((await call('calendar')).slots.some(s=>Date.parse(s.starts_at)===+change.
  assert.equal(await used(),0)
  const id=await miss('student',new Date())
  assert.equal(await used(),1)
+ // The tutor earns the missed lesson. If the team gives it back during the review, nobody is paid for it.
+ await c.query("UPDATE assessment_bookings SET intro_time=now()-interval '61 minutes' WHERE id=$1",[id])
+ await c.query('SELECT settle_lessons()')
+ assert.equal((await c.query('SELECT state FROM tutor_earnings WHERE booking_id=$1',[id])).rows[0].state,'review')
  await call('calendar',{action:'giveBack',id},403)
  cookie=admin
  await call('calendar',{action:'giveBack',id})
  await call('calendar',{action:'giveBack',id},409)
  cookie=parent
  assert.equal(await used(),0)
+ assert.equal((await c.query('SELECT state FROM tutor_earnings WHERE booking_id=$1',[id])).rows[0].state,'void')
  console.log('PASS missed paid lessons go back to the package')
 }
 await call('calendar',{...reserve,slot:extra,order:v.metadata.order})

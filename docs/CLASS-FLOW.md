@@ -38,4 +38,4 @@ A parent who posts a request and accepts a bid gets the same free assessment, th
 | Case | Who presses | From | Result |
 |---|---|---|---|
 | The tutor did not start | Parent: **Tutor did not come** | 15 minutes after the start time | The lesson is cancelled. A paid lesson goes back to the package. The team is told |
-| The student did not join | Tutor: **Student did not come** | 15 minutes after the start time, if the tutor had started | The class is closed. A free assessment can be booked again. A paid lesson counts as used and the tutor is not credited. The team can press **Give the lesson back** |
+| The student did not join | Tutor: **Student did not come** | 15 minutes after the start time, if the tutor had started | The class is closed. A free assessment can be booked again. A paid lesson counts as used, and the tutor is paid after the usual 24-hour parent review. Until then the team can press **Give the lesson back**: the lesson returns to the package and the tutor is not paid for it |

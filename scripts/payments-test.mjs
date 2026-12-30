@@ -190,8 +190,15 @@ try{
  await call(admin.cookie,'earnings',{id:taught[0].id,action:'void'})
  await until('lesson refund',async()=>(await one('SELECT state FROM lesson_funds WHERE booking_id=$1',[taught[0].id])).state==='refunded')
  assert.equal(o.payment.refunded,25001);assert.equal(await status(o.id),'paid')
+ // The student missed the last one: the tutor is paid for it like the others. A short class without a no-show is not paid.
+ await c.query("UPDATE assessment_bookings SET seconds_present=0 WHERE id=$1",[taught[3].id])
  for(const l of taught.slice(1))await age(l.id)
  await c.query('SELECT settle_lessons()')
+ assert.equal((await one('SELECT state FROM lesson_funds WHERE booking_id=$1',[taught[3].id])).state,'audit')
+ await c.query("UPDATE assessment_bookings SET no_show='student',started_at=intro_time WHERE id=$1",[taught[3].id])
+ await c.query('SELECT settle_lessons()')
+ assert.equal((await one('SELECT state FROM lesson_funds WHERE booking_id=$1',[taught[3].id])).state,'released')
+ await call(admin.cookie,'calendar',{action:'giveBack',id:taught[3].id},409)
  const details={action:'bank',name:'Sara Ahmed',iban:'SA03 8000 0000 6080 1016 7519',city:'Riyadh',mobile:'+966500000000',password}
  const request={action:'request',environment:'test',currency:'SAR'}
  assert.equal((await call(tutor.cookie,'payouts')).available[0].amount_minor,52500)
