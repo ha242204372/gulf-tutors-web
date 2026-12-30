@@ -4,6 +4,7 @@ import {when} from '../lib/bidFlow'
 import {classStep, pathSteps, phase, type ClassList, type ClassRow, type Role} from '../lib/classFlow'
 import {useTr} from './BidFlow'
 import {Lesson} from './Lesson'
+import {dayKey} from '../lib/home'
 import type {Session} from './Group'
 import './bidflow.css'
 import './home.css'
@@ -66,8 +67,11 @@ export function Classes({role, busy, run, guide = false, home}: {role: Role; bus
  // The week beside it already lists the later classes of today, so only those with something to do get a card.
  const deck = sorted.filter((c) => c === next || phase(c, now, list!.early) !== 'soon')
  const lane = (tone: string) => sorted.filter((c) => classStep(c, role, now, list!, tr, clock).tone === tone)
+ // A class that nobody can save any more, from a day before today: kept, but out of the way of today's problems.
+ const old = (c: ClassRow) => phase(c, now, list!.early) === 'over' && dayKey(c.starts_at, zone) < dayKey(now, zone)
+ const earlier = role === 'admin' ? sorted.filter(old) : []
  const lanes: [string, string, string, ClassRow[]][] = role !== 'admin' || home === undefined || !list ? [] : [
-  ['late', tr('Needs you', 'تحتاج إليك'), tr('No problem with any class.', 'لا مشكلة في أي حصة.'), lane('late')],
+  ['late', tr('Needs you', 'تحتاج إليك'), tr('No problem with any class today.', 'لا مشكلة في أي حصة اليوم.'), lane('late').filter((c) => !old(c))],
   ['act', tr('On now', 'جارية الآن'), tr('No class is on now.', 'لا توجد حصة جارية الآن.'), lane('act')],
   ['wait', tr('Next 24 hours', 'الساعات الـ٢٤ القادمة'), tr('No class in the next 24 hours.', 'لا توجد حصص خلال ٢٤ ساعة.'), lane('wait')],
  ]
@@ -83,6 +87,7 @@ export function Classes({role, busy, run, guide = false, home}: {role: Role; bus
   const step = classStep(c, role, now, list!, tr, clock)
   return <article key={c.id + (c.learner_id || '')} className={'bf-card cl-' + step.tone + (big ? ' cl-hero' : '')} data-class={c.id}>
    <div className="bf-line"><h3>{title(c)}</h3><span className="bf-when">{when(c.starts_at, language, zone)} · {zone === 'Dubai' ? tr('Dubai', 'دبي') : tr('Riyadh', 'الرياض')}</span></div>
+   {step.tag && <span className={'bf-tag cl-tag ' + step.tone}>{step.tag}</span>}
    <p className="bf-mute">{who(c)}</p>
    {big && <p className="cl-count">{countdown(c)}</p>}
    <div className="bf-next"><span role="status">{step.text}</span><div className="cl-do">
@@ -91,6 +96,7 @@ export function Classes({role, busy, run, guide = false, home}: {role: Role; bus
      : <button className="bf-btn" onClick={() => enter(c)}>{step.enter === 'join' ? tr('Join class', 'ادخل الحصة') : c.started_at ? tr('Back to class', 'العودة إلى الحصة') : tr('Start class', 'ابدأ الحصة')}</button>)}
     {step.absent && <button className="bf-btn quiet" disabled={busy} onClick={() => void absent(c, step.absent!)}>{step.absent === 'tutorAbsent' ? tr('Tutor did not come', 'لم يحضر المعلم') : tr('Student did not come', 'لم يحضر الطالب')}</button>}
     {step.report && <a className="bf-btn" href={'#dashboard/bookings/' + c.id}>{tr('Write report', 'اكتب التقرير')}</a>}
+    {role === 'admin' && home !== undefined && c.kind === 'one' && <a className="bf-link" href={'#dashboard/bookings/' + c.id}>{tr('Open class', 'افتح الحصة')}</a>}
    </div></div>
   </article>
  }
@@ -114,6 +120,9 @@ export function Classes({role, busy, run, guide = false, home}: {role: Role; bus
    <div className="cl-lanes">{lanes.map(([key, name, none, items]) => <div key={key} className="cl-lane"><h3>{name}<span className={'dh-count' + (key === 'late' && items.length ? ' act' : '')}>{items.length}</span></h3>
     {items.length ? (open.includes(key) ? items : items.slice(0, 3)).map((c) => card(c)) : <p className="dh-none">{none}</p>}
     {items.length > 3 && <button type="button" className="bf-link" aria-expanded={open.includes(key)} onClick={() => unfold(open.includes(key) ? open.filter((k) => k !== key) : [...open, key])}>{open.includes(key) ? tr('Show less', 'عرض أقل') : tr('Show all ', 'عرض الكل ') + items.length}</button>}</div>)}</div>
+   {earlier.length > 0 && <details className="cl-earlier"><summary>{tr('Earlier misses', 'حصص فائتة سابقة')}<span className="dh-count">{earlier.length}</span></summary>
+    <p className="bf-mute">{tr('From the last 7 days. A class leaves this list when someone reports the absence, or after 7 days.', 'من آخر ٧ أيام. تغادر الحصة هذه القائمة عند الإبلاغ عن الغياب أو بعد ٧ أيام.')}</p>
+    <div className="cl-deck">{earlier.map((c) => card(c))}</div></details>}
   </section>}
   {guide && <Path early={list?.early ?? 10} wait={list?.wait ?? 15} open={!!list && !rows.length}/>}
   {group && <Suspense fallback="…"><Group ar={ar} session={{...group, learner_id: group.learner_id || '', title: title(group)!, available: true, seconds_present: 0, joined_at: ''} as Session} done={() => { enter(undefined); void load() }}/></Suspense>}
