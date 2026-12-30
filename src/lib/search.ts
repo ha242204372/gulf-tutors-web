@@ -1,6 +1,6 @@
 // Search engine for the site: an index built once, word-prefix matching, ranked results.
 // Text is normalised once when the index is built, so each keystroke only looks up small token lists.
-export type Entry = {id: string; group: string; title: string; subtitle?: string; href: string; target?: string; keys: string[]; rank: number}
+export type Entry = {id: string; group: string; title: string; subtitle?: string; /** More words to match, such as the names in the other language. Not shown. */ also?: string; href: string; target?: string; keys: string[]; rank: number}
 export type Hit = Entry & {score: number}
 
 export function normalise(value: string): string {
@@ -19,20 +19,23 @@ export function tokens(value: string): string[] {
  return normalise(value).split(/\s+/).filter(Boolean)
 }
 
+/** The word without the Arabic article, so "الرياضيات" and "رياضيات" find each other. */
+const bare = (word: string) => (word.length > 4 && word.startsWith('ال') ? word.slice(2) : word)
+
 export function buildIndex(entries: Omit<Entry, 'keys'>[]): Entry[] {
- return entries.map((e) => ({...e, keys: [...new Set(tokens(`${e.title} ${e.subtitle ?? ''} ${e.group}`))]}))
+ return entries.map((e) => ({...e, keys: [...new Set(tokens(`${e.title} ${e.subtitle ?? ''} ${e.group} ${e.also ?? ''}`).map(bare))]}))
 }
 
 // Prefix match on any token. Every query word must match somewhere; title matches rank first.
 export function search(index: Entry[], query: string, limit = 30): Hit[] {
- const words = tokens(query)
+ const words = tokens(query).map(bare)
  if (!words.length) return []
  const hits: Hit[] = []
  for (const e of index) {
   let score = e.rank
   let ok = true
   for (const w of words) {
-   const inTitle = tokens(e.title).some((k) => k.startsWith(w))
+   const inTitle = tokens(e.title).some((k) => bare(k).startsWith(w))
    const inKeys = inTitle || e.keys.some((k) => k.startsWith(w))
    if (!inKeys) { ok = false; break }
    score += inTitle ? 10 : 3
