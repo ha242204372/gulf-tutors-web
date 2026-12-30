@@ -1,6 +1,10 @@
-# Gulf Tutors — v1 web interface
+# Vizprolms
 
-GCC tutoring marketplace site for KSA and UAE families. The public Hostinger build is a static Vite + React app. Local development can also run a portable Node + Express API against standard PostgreSQL, with no hosted-backend vendor lock-in.
+Online tutoring for families in Saudi Arabia and the UAE: vetted exam tutors, a free assessment first, live lessons, live group courses, and requests that tutors bid on. English and Arabic. The repository keeps its old name, `gulf-tutors-web`.
+
+- **Live site:** https://elearning.vizprosolutions.com
+- **Stack:** React 19, TypeScript, Vite 8 and Tailwind 4 in the browser. Node 22, Express 5 and PostgreSQL on the server. LiveKit for live classes, Moyasar for payments.
+- **Branch to build on and deploy:** `claude/project-thread-5bqgnr`, until its pull requests are merged (see [AGENTS.md](AGENTS.md)).
 
 ## Documentation
 
@@ -74,44 +78,37 @@ docker compose up --build
 
 The schema in `db/migrations/001_initial_schema.sql` is standard PostgreSQL (`UUID`, `TEXT[]`, `JSONB`, foreign keys, check constraints). You can move the same dump to any local GCC datacenter or partner Postgres host.
 
-## Typecheck and production build
+## Checks
 
 ```bash
-npx tsc --noEmit
+npm run typecheck
 npm run build
+npm run market-test
+npm run payments-test
+npm run users-test
+npm run web-test         # needs the build: pages, search tags, security headers, demo data
+npm run qa:adversarial
 ```
+
+The tests need a local PostgreSQL in `DATABASE_URL`. They create their own schemas and drop them afterwards.
+
+## Pages and addresses
+
+Each public page has a real address, such as `/tutors`, `/tutors/<name>`, `/academy`, `/ksa` and `/uae`. Arabic pages begin with `/ar`. An unknown address shows "Page not found" with status 404. Old links such as `/#academy` still open the right page.
+
+`npm start` runs one server (`server/index.mjs --web`). It answers the API and serves `dist/`, and it adds each page's title, description, canonical link, share picture and structured data, `robots.txt`, `sitemap.xml` and the security headers. The texts for search engines are in `src/config/pages.json` and `src/config/landingPages.json`.
 
 ## Deploy with Docker (self-hosted)
 
 The production setup is `docker-compose.yml` on your own server. It runs PostgreSQL 17 and the API, and serves the built frontend on port 5173.
 
-1. Clone the canonical branch on the server: `git clone -b mutqan https://github.com/ha242204372/gulf-tutors-web`.
-2. Create `.env` next to `docker-compose.yml` with `DB_PASSWORD` (a random hex string) and any production settings (`PUBLIC_ORIGIN`, `MOYASAR_SECRET_KEY`, SMTP, LiveKit). Keep secrets out of git.
-3. Start or update: `git pull && docker compose up -d --build`. Migrations run on every start and are safe to repeat. Demo tutors are seeded only when `SEED_DEMO=1`.
+1. Clone the canonical branch on the server: `git clone -b claude/project-thread-5bqgnr https://github.com/ha242204372/gulf-tutors-web`.
+2. Create `.env` next to `docker-compose.yml` with `DB_PASSWORD` (a random hex string) and the production settings. Set `PUBLIC_ORIGIN=https://elearning.vizprosolutions.com`: the move from HTTP to HTTPS, the canonical links, payments and email depend on it. `MOYASAR_SECRET_KEY`, SMTP and LiveKit are described in `.env.example` and `docker-compose.yml`. Keep secrets out of git.
+3. Back up the database, then start or update: `git pull && docker compose up -d --build`. Migrations run on every start and are safe to repeat.
 4. Check: `curl http://127.0.0.1:4000/api/health` returns `{"ok":true,"database":"up"}`.
 
 Never edit files directly on the server. Change the code in git and deploy with the steps above.
 
-## Deploy to Hostinger shared hosting (static frontend only)
+## Demo data
 
-Hostinger shared hosting serves the static frontend only. The API and PostgreSQL are for local or self-hosted infrastructure.
-
-1. Run `npm install` and `npm run build`.
-2. Open Hostinger File Manager (or FTP) and go to `public_html/`.
-3. Upload **the contents** of the local `dist/` folder into `public_html/` (include `index.html`, `assets/`, `favicon.svg`, and `.htaccess`).
-4. Confirm `public_html/.htaccess` is present. It sends unknown paths back to `index.html` so the single-page app loads cleanly.
-5. Visit the domain. Use the navbar **EN / AR** switch for Arabic RTL, and **SAR / AED** for currency.
-
-If `/api` is not available on Hostinger, the assessment and tutor-application modals fall back to client-side confirmation plus WhatsApp handoff.
-
-If the site lives in a subdirectory, keep `base: './'` in `vite.config.ts` (already set) and upload `dist/` into that subdirectory.
-
-## What this v1 includes
-
-- English / Arabic toggle with full RTL (`document.documentElement.dir` and `lang`)
-- Exam-focused hero and live tutor-finder filters, including female-only matching
-- Sample vetted tutor cards with assessment modal and WhatsApp inquiry
-- Monthly and exam-season packages with SAR / AED switching
-- Trust & safety section for KSA and UAE parents
-- Floating WhatsApp CTA and tutor application modal
-- Portable PostgreSQL schema, seed data, and a local Express API
+Demo tutors, courses and requests are marked in the database. In production they never appear on public pages, even if they are still in the database. On a staging server set `SHOW_DEMO=1` to show them and `SEED_DEMO=1` to load them. Never set `SHOW_DEMO=1` on the live site.
