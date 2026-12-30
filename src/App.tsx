@@ -5,7 +5,8 @@ import { ApplySection } from './components/ApplySection'
 import { AssessmentModal } from './components/AssessmentModal'
 import { Footer } from './components/Footer'
 import { Hero } from './components/Hero'
-import { HowBidding } from './components/BidFlow'
+import { Bootcamp } from './components/Bootcamp'
+import { HowItWorks } from './components/HowItWorks'
 import { TutorFinder } from './components/TutorFinder'
 import { Navbar } from './components/Navbar'
 import { Pricing } from './components/Pricing'
@@ -38,11 +39,13 @@ export default function App() {
       <Navbar signedIn={!!signedIn} />
       {jobs?<Market/>:<>
       <Hero />
-      <HowBidding />
+      <HowItWorks />
       <div className="mx-auto max-w-6xl px-4 sm:px-6" id="finder"><TutorFinder /></div>
       <TutorGrid onBook={(tutor) => openAssessment(tutor)} />
 
       <Pricing onBook={() => openAssessment()} />
+      <div className="h-16" />
+      <Bootcamp onBook={() => openAssessment()} />
       <TrustSafety />
       <ApplySection onApply={() => setApplyOpen(true)} />
       <Footer />

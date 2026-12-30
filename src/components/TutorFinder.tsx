@@ -1,15 +1,17 @@
 import {
   curricula,
   gradesByCurriculum,
+  openTimes,
   subjectsByCurriculum,
   type CurriculumId,
   type GradeId,
+  type OpenTime,
   type SubjectId,
 } from '../data/tutors'
 import { useApp } from '../context/AppContext'
 
 export function TutorFinder() {
-  const { t, finder, setFinder, resetFinder } = useApp()
+  const { t, finder, setFinder, resetFinder, currency } = useApp()
   const curriculum = finder.curriculum as CurriculumId | ''
   const subjects = curriculum ? subjectsByCurriculum[curriculum] : (Object.keys(t.subjects) as SubjectId[])
   const grades = curriculum ? gradesByCurriculum[curriculum] : (Object.keys(t.grades) as GradeId[])
@@ -28,6 +30,18 @@ export function TutorFinder() {
           {t.finder.reset}
         </button>
       </div>
+      <label className="mb-4 flex min-h-12 cursor-pointer items-center gap-3 rounded-2xl bg-[var(--vz-highlight-soft)] px-4 py-3 text-[var(--vz-text)]">
+        <input
+          type="checkbox"
+          className="h-5 w-5 shrink-0 accent-emerald"
+          checked={finder.femaleOnly}
+          onChange={(event) => setFinder({ femaleOnly: event.target.checked })}
+        />
+        <span>
+          <b className="block text-base">{t.finder.femaleOnly}</b>
+          <span className="block text-sm text-[var(--vz-text-2)]">{t.finder.femaleNote}</span>
+        </span>
+      </label>
       <div className="grid gap-3 md:grid-cols-2">
         <label className="block text-sm">
           <span className="mb-1.5 block font-medium text-[var(--vz-text)]">{t.finder.curriculum}</span>
@@ -76,17 +90,40 @@ export function TutorFinder() {
             ))}
           </select>
         </label>
-        <div className="flex flex-col justify-end gap-3">
-          <label className="flex cursor-pointer items-center justify-between gap-3 rounded-2xl border border-[var(--vz-border)] bg-paper px-3 py-2.5 text-sm font-medium text-[var(--vz-text)]">
-            <span>{t.finder.femaleOnly}</span>
-            <input
-              type="checkbox"
-              className="h-4 w-4 accent-emerald"
-              checked={finder.femaleOnly}
-              onChange={(event) => setFinder({ femaleOnly: event.target.checked })}
-            />
-          </label>
-        </div>
+        <label className="block text-sm">
+          <span className="mb-1.5 block font-medium text-[var(--vz-text)]">{t.finder.when}</span>
+          <select
+            className="w-full rounded-2xl border border-[var(--vz-border)] bg-paper px-3 py-2.5 text-ink outline-none focus:border-emerald"
+            value={finder.when}
+            onChange={(event) => setFinder({ when: event.target.value as OpenTime | '' })}
+          >
+            <option value="">{t.finder.any}</option>
+            {openTimes.map((id) => (
+              <option key={id} value={id}>
+                {t.finder.times[id]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <fieldset className="text-sm md:col-span-2">
+          <legend className="mb-1.5 font-medium text-[var(--vz-text)]">{t.finder.price} ({currency})</legend>
+          <div className="grid grid-cols-2 gap-3">
+            {(['priceMin', 'priceMax'] as const).map((key) => (
+              <input
+                key={key}
+                type="number"
+                inputMode="numeric"
+                min={0}
+                step={50}
+                aria-label={`${t.finder[key]} (${currency})`}
+                placeholder={t.finder[key]}
+                className="w-full rounded-2xl border border-[var(--vz-border)] bg-paper px-3 py-2.5 text-ink outline-none focus:border-emerald"
+                value={finder[key]}
+                onChange={(event) => setFinder({ [key]: event.target.value })}
+              />
+            ))}
+          </div>
+        </fieldset>
       </div>
       <button
         type="submit"

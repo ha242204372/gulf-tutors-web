@@ -1,11 +1,13 @@
 import { useApp } from '../context/AppContext'
-import { formatMoney } from '../lib/format'
+import { formatMoney, localGuide, type LocalCurrency } from '../lib/format'
 
 type PricingProps = {
   onBook: () => void
+  /** Shows a guide amount in this currency under each price. */
+  local?: LocalCurrency
 }
 
-export function Pricing({ onBook }: PricingProps) {
+export function Pricing({ onBook, local }: PricingProps) {
   const { t, currency, setCurrency, language } = useApp()
 
   return (
@@ -58,6 +60,7 @@ export function Pricing({ onBook }: PricingProps) {
                 <h3 className="min-h-14 text-xl font-semibold">{plan.name}</h3>
                 <p className={`mt-1 text-sm ${featured ? 'opacity-85' : 'text-[var(--vz-text-2)]'}`}>{plan.sessions}</p>
                 <p className="mt-5 text-3xl font-extrabold">{formatMoney(amount, currency, language)}</p>
+                {local && <p className={`mt-1 text-sm ${featured ? 'opacity-85' : 'text-[var(--vz-text-2)]'}`}>{localGuide(plan.sar, local, language)}</p>}
                 <ul className={"mt-5 mb-6 space-y-2 text-sm"}>
                   {plan.points.map((point) => (
                     <li key={point} className="flex gap-2">

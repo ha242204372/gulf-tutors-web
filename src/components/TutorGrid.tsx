@@ -10,7 +10,7 @@ type TutorGridProps = {
 }
 
 export function TutorGrid({ onBook }: TutorGridProps) {
-  const { t, finder, language } = useApp()
+  const { t, finder, language, currency } = useApp()
   type Match={slug:string,saved:boolean,soon:boolean,familiar:boolean}
   const [matches,update]=useState<Match[]>([]),[parent,allow]=useState(false),[only,filter]=useState(false),[notice,note]=useState('')
   const ar=language==='ar'
@@ -53,10 +53,14 @@ export function TutorGrid({ onBook }: TutorGridProps) {
     if (finder.subject && !tutor.subjects.includes(finder.subject as SubjectId)) return false
     if (finder.grade && !tutor.grades.includes(finder.grade as GradeId)) return false
     if (finder.femaleOnly && tutor.gender !== 'female') return false
+    const price = currency === 'SAR' ? tutor.monthlyFromSar : tutor.monthlyFromAed
+    if (finder.priceMin && price < Number(finder.priceMin)) return false
+    if (finder.priceMax && price > Number(finder.priceMax)) return false
+    if (finder.when && !tutor.open?.includes(finder.when)) return false
     return !parent||!only||!!match(tutor.id)?.saved
   }).sort((a,b)=>score(b.id)-score(a.id))
 
-  const searching=!!(finder.curriculum||finder.subject||finder.grade||finder.femaleOnly||only)
+  const searching=!!(finder.curriculum||finder.subject||finder.grade||finder.femaleOnly||finder.priceMin||finder.priceMax||finder.when||only)
   const shown=every||searching?filtered:filtered.slice(0,6)
 
   return (

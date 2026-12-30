@@ -1,3 +1,4 @@
+import {WeeklyExample} from './WeeklyReport'
 import {useEffect, useRef, useState, type FormEvent, type ReactNode} from 'react'
 import {createPortal} from 'react-dom'
 import {ArrowLeft, Check, Eye, EyeOff, Globe2, GraduationCap, Users} from 'lucide-react'
@@ -199,7 +200,7 @@ function Password({fresh, label, t}: {fresh: boolean; label: string; t: Tr}) {
  )
 }
 
-// What makes this marketplace different: one request, several bids. The card is a labelled example, not real data.
+// Parents see an example weekly report, tutors an example request with bids. Both cards are labelled examples, not real data.
 function Pitch({tutor, t}: {tutor: boolean; t: Tr}) {
  const bids = [
   [t('8 lessons, twice a week', '٨ حصص، مرتان أسبوعياً'), t('SAR 95', '٩٥ ر.س')],
@@ -208,8 +209,8 @@ function Pitch({tutor, t}: {tutor: boolean; t: Tr}) {
  ]
  return (
   <aside className="si-pitch">
-   <h2>{tutor ? t('Pick the requests you like. Set your own price.', 'اختر الطلبات التي تناسبك وحدد سعرك.') : t('Post one request. Let tutors bid for it.', 'أضف طلباً واحداً ودع المعلمين يقدمون عروضهم.')}</h2>
-   <div className="si-card">
+   <h2>{tutor ? t('Pick the requests you like. Set your own price.', 'اختر الطلبات التي تناسبك وحدد سعرك.') : t('A free assessment, then a report on your child every week.', 'تقييم مجاني، ثم تقرير عن طفلك كل أسبوع.')}</h2>
+   {!tutor ? <WeeklyExample /> : <div className="si-card">
     <p><small>{t('Example request', 'مثال لطلب')}</small><b>{t('IGCSE Maths, Grade 10', 'رياضيات IGCSE، الصف العاشر')}</b></p>
     <ul>{bids.map(([plan, price], i) => (
      <li key={plan} className={i === 1 ? 'is-picked' : undefined}>
@@ -217,7 +218,7 @@ function Pitch({tutor, t}: {tutor: boolean; t: Tr}) {
       <span><b>{price}</b>{t('per lesson', 'للحصة')}</span>
      </li>
     ))}</ul>
-   </div>
+   </div>}
   </aside>
  )
 }

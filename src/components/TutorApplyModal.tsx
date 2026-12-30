@@ -40,6 +40,8 @@ export function TutorApplyModal({ open, onClose }: TutorApplyModalProps) {
   const [otherCurriculum, setOtherCurriculum] = useState('')
   const [otherSubjectOn, setOtherSubjectOn] = useState(false)
   const [otherSubject, setOtherSubject] = useState('')
+  const [permit, setPermit] = useState('')
+  const [agreed, setAgreed] = useState(false)
   const [error, setError] = useState('')
   const [done, setDone] = useState(false)
 
@@ -66,6 +68,8 @@ export function TutorApplyModal({ open, onClose }: TutorApplyModalProps) {
     setOtherCurriculum('')
     setOtherSubjectOn(false)
     setOtherSubject('')
+    setPermit('')
+    setAgreed(false)
     setDone(false)
     setError('')
   }
@@ -86,6 +90,7 @@ export function TutorApplyModal({ open, onClose }: TutorApplyModalProps) {
       yearsExperience >= 0 &&
       qualifications.trim() &&
       demo.trim() &&
+      agreed &&
       isValidEmail(email) &&
       isValidPhone(whatsapp) &&
       (selectedSubjects.length > 0 || (otherSubjectOn && otherSubject.trim())) &&
@@ -108,6 +113,7 @@ export function TutorApplyModal({ open, onClose }: TutorApplyModalProps) {
       qualifications: qualifications.trim(),
       years_experience: yearsExperience,
       demo_availability: demo.trim(),
+      permit_number: permit.trim(),
     })
     if(result==='unavailable'){
       setError(language==='ar'?'لم يتم الحفظ. الخدمة غير متاحة.':'Service offline. Nothing was saved.')
@@ -119,6 +125,8 @@ export function TutorApplyModal({ open, onClose }: TutorApplyModalProps) {
     }
     setDone(true)
   }
+
+  const place = /emirates|uae|u\.a\.e|dubai|abu dhabi|sharjah|الإمارات|الامارات|دبي/i.test(country) ? 'uae' : /saudi|ksa|k\.s\.a|السعودية/i.test(country) ? 'saudi' : country.trim() ? 'other' : ''
 
   return (
     <Modal open={open} title={done ? t.tutorForm.successTitle : t.tutorForm.title} onClose={handleClose}>
@@ -174,6 +182,27 @@ export function TutorApplyModal({ open, onClose }: TutorApplyModalProps) {
               onChange={(event) => setCountry(event.target.value)}
             />
           </label>
+          {place && (
+            <div className="grid gap-3 rounded-2xl bg-[var(--vz-highlight-soft)] p-4 text-sm text-[var(--vz-text)]">
+              <p className="leading-6">
+                {place === 'uae' ? t.tutorForm.permitUae : place === 'saudi' ? t.tutorForm.permitSaudi : t.tutorForm.permitOther}{' '}
+                {place !== 'other' && (
+                  <a className="font-bold underline underline-offset-4" target="_blank" rel="noreferrer" href={place === 'uae' ? 'https://mohre.gov.ae/en/services/private-tutor-licensing' : 'https://www.hrsd.gov.sa/en/ministry-services/services/1065686'}>
+                    {t.tutorForm.permitLink}
+                  </a>
+                )}
+              </p>
+              <label className="block">
+                <span className="mb-1 block font-medium">{t.tutorForm.permit}</span>
+                <input
+                  className="w-full rounded-2xl border border-[var(--vz-border)] bg-paper px-3 py-2.5"
+                  maxLength={60}
+                  value={permit}
+                  onChange={(event) => setPermit(event.target.value)}
+                />
+              </label>
+            </div>
+          )}
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block text-sm">
               <span className="mb-1 block font-medium text-[var(--vz-text)]">{t.tutorForm.gender}</span>
@@ -271,6 +300,10 @@ export function TutorApplyModal({ open, onClose }: TutorApplyModalProps) {
               onChange={(event) => setDemo(event.target.value)}
               placeholder={t.tutorForm.demoPlaceholder}
             />
+          </label>
+          <label className="flex items-start gap-3 text-sm text-[var(--vz-text)]">
+            <input type="checkbox" className="mt-1 h-5 w-5 shrink-0 accent-emerald" checked={agreed} onChange={(event) => setAgreed(event.target.checked)} />
+            <span>{t.tutorForm.permitAgree}</span>
           </label>
           {error ? <p className="text-sm text-red-700">{error} {brand.whatsappNumber && <a className="underline" href={"https://wa.me/"+brand.whatsappNumber}>WhatsApp</a>}</p> : null}
           <button type="submit" className="w-full rounded-2xl bg-emerald px-4 py-3 text-sm font-semibold text-white">

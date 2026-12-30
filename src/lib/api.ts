@@ -1,3 +1,5 @@
+import type { OpenTime, VettingStep } from '../data/tutors'
+
 export type ApiTutorRow = {
   id: string
   slug: string
@@ -22,6 +24,8 @@ export type ApiTutorRow = {
   initials: string | null
   accent: string | null
   curricula: { curriculum: string; subjects: string[] }[]
+  checks?: VettingStep[]
+  open_times?: OpenTime[]
 }
 
 export type SubmitResult = 'saved' | 'unavailable' | 'error'

@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from 'react'
 import { brand, type Currency, type Language } from '../config/brand'
+import type { OpenTime } from '../data/tutors'
 import { messages, type Messages } from '../i18n/messages'
 
 type FinderState = {
@@ -15,6 +16,10 @@ type FinderState = {
   subject: string
   grade: string
   femaleOnly: boolean
+  /** Monthly price in the chosen currency, as typed. Empty means no limit. */
+  priceMin: string
+  priceMax: string
+  when: OpenTime | ''
 }
 
 type AppContextValue = {
@@ -33,6 +38,9 @@ const defaultFinder: FinderState = {
   subject: '',
   grade: '',
   femaleOnly: false,
+  priceMin: '',
+  priceMax: '',
+  when: '',
 }
 
 const AppContext = createContext<AppContextValue | null>(null)

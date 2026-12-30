@@ -151,7 +151,7 @@ export function RequestTable({rows, tr, subject, learnerName, curriculumName, zo
    <h4 className="font-bold text-[var(--vz-text)]">{tr('Weekly plan', 'الخطة الأسبوعية')}</h4>
    <ul className="list-disc ps-5 text-[var(--vz-text-2)]">{bid.weekly.map((w, i) => <li key={i}>{w}</li>)}</ul>
   </section>}
-  {!!bid.checks?.length && <section className="flex flex-wrap gap-2">{bid.checks.map((c) => <span key={c} className="rounded-full bg-[var(--vz-surface-2)] px-2.5 py-1 text-xs font-semibold text-[var(--vz-text)]">{c}</span>)}</section>}
+  {!!bid.checks?.length && <section className="flex flex-wrap gap-2">{bid.checks.map((c) => <span key={c} className="rounded-full bg-[var(--vz-surface-2)] px-2.5 py-1 text-xs font-semibold text-[var(--vz-text)]">✓ {({identity: tr('Identity', 'الهوية'), degree: tr('Degree', 'الشهادة'), audit: tr('Live teaching check', 'تدقيق التدريس المباشر'), demo: tr('Demo lesson', 'حصة تجريبية'), english: tr('English proficiency', 'إتقان الإنجليزية'), arabic: tr('Arabic proficiency', 'إتقان العربية')} as Record<string, string>)[c] || c}</span>)}</section>}
   <section className="grid gap-2 rounded-xl bg-[var(--vz-surface-2)] p-3 text-sm">
    <h4 className="font-bold text-[var(--vz-text)]">{tr('Request', 'الطلب')}</h4>
    <p className="text-[var(--vz-text-2)]">{subject(current)} · {curriculumName(current)} · {current.grade}</p>

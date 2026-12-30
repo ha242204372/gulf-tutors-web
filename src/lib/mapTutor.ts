@@ -1,7 +1,7 @@
 import type { CurriculumId, GradeId, SubjectId, Tutor } from '../data/tutors'
 import type { ApiTutorRow } from './api'
 
-const curriculumIds: CurriculumId[] = ['igcse', 'ib', 'qudurat', 'quran']
+const curriculumIds: CurriculumId[] = ['igcse', 'cbse', 'american', 'ib', 'qudurat', 'quran']
 const subjectIds: SubjectId[] = [
   'maths',
   'physics',
@@ -44,6 +44,8 @@ export function mapApiTutor(row: ApiTutorRow): Tutor {
     curricula,
     subjects,
     grades: row.grades.filter(isGrade),
+    checks: row.checks,
+    open: row.open_times,
     result: {
       en: row.exam_highlight_en || '',
       ar: row.exam_highlight_ar || row.exam_highlight_en || '',

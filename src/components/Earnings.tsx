@@ -2,7 +2,7 @@ import {useEffect,useState} from 'react'
 import {Payouts} from './Payouts'
 type Entry={report_state?:string,tutor_name:string,fee_pct:string,booking_id:string,available:boolean,available_at:string,environment:string,state:string,intro_time:string,currency:string,amount_minor:number,teacher_account:string,fund_state:string,gross:number,commission:number,issue?:string,seconds_present:number,can_dispute:boolean,payout_state?:string}
 export function Earnings({role,ar}:{role:string,ar:boolean}){
- const [entries,set]=useState<Entry[]>([]),[error,fail]=useState(false),[busy,lock]=useState(false)
+ const [entries,set]=useState<Entry[]>([]),[error,fail]=useState(false),[busy,lock]=useState(false),[rate,setRate]=useState('')
  const t=(en:string,a:string)=>ar?a:en
  const money=(e:Entry,n:number)=>e.currency+' '+(n/100).toFixed(2)
  const date=(s:string)=>new Date(s).toLocaleString(ar?'ar-EG':'en-GB',{timeZone:'Asia/Riyadh',dateStyle:'medium',timeStyle:'short'})
@@ -18,12 +18,13 @@ export function Earnings({role,ar}:{role:string,ar:boolean}){
    set(await r.json())
   }catch{fail(true)}finally{lock(false)}
  }
- useEffect(()=>{void reload()},[role])
+ useEffect(()=>{void reload();if(role==='tutor')void fetch('/api/commission').then(r=>r.ok?r.json():null).then(v=>v&&setRate(String(Number(v.rate)))).catch(()=>{})},[role])
  const tutor=role==='tutor',parent=role==='parent'
  const states:Record<string,string>={held:t('Reserved · awaiting 40 minutes together and lesson end','محجوز حتى انتهاء الحصة وحضور ٤٠ دقيقة'),audit:t('Parent review','مراجعة ولي الأمر'),disputed:t('Disputed · frozen','اعتراض · مجمد'),refund_pending:parent?t('Refund on its way','الاسترداد في الطريق'):t('Refund in progress','الاسترداد قيد التنفيذ'),refunded:t('Refunded','تم الاسترداد'),released:parent?t('Completed','مكتملة'):t('Added to balance','أضيف للرصيد'),requested:t('Withdrawal requested','تم طلب السحب'),approved:t('Withdrawal requested','تم طلب السحب'),paid:t('Paid to tutor','دفع للمعلم'),legacy:t('Previous record','سجل سابق')}
  return <>{tutor&&<Payouts ar={ar} changed={()=>void reload()}/>}<section className="space-y-4">
  <div className="flex flex-wrap justify-between items-center"><h2>{parent?t('Paid lesson review','مراجعة الحصص المدفوعة'):t('Lesson settlements','تسويات الحصص')}</h2><button disabled={busy} onClick={()=>reload()}>{t('Refresh','تحديث')}</button></div>
  <p>{parent?t('Report a missed lesson or raise an issue during review. All times are in Riyadh.','أبلغ عن غياب المعلم أو أي مشكلة أثناء المراجعة. التوقيت حسب الرياض.'):tutor?t('Each paid lesson and what you earn from it.','كل حصة مدفوعة وما تكسبه منها.'):t('Review lesson disputes here. Withdrawals and refunds are under Finance.','راجع الاعتراضات هنا. السحوبات والاستردادات في صفحة المالية.')}</p>
+ {tutor&&rate&&<p><b>{t('Your platform fee now','عمولة المنصة لك الآن')}: {rate}%.</b> {t('You keep','تحصل على')} {100-Number(rate)}%.</p>}
  {error&&<p role="alert">{t('Could not update. Refresh and retry.','تعذّر التحديث.')}</p>}
  {!entries.length&&<p>{t('No paid lessons yet.','لا توجد حصص مدفوعة.')}</p>}
  {entries.map(e=>{

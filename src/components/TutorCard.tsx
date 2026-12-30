@@ -16,7 +16,9 @@ export function TutorCard({ sample, tutor, onBook }: TutorCardProps) {
   const price = currency === 'SAR' ? tutor.monthlyFromSar : tutor.monthlyFromAed
   const inquiry = sample ? t.whatsapp.defaultMessage : t.whatsapp.tutorMessage.replace('{name}', tutor.name[language])
 
-  const badge = sample ? (language === 'ar' ? 'ملف تجريبي' : 'Sample profile') : t.tutors.verified
+  const passed = tutor.checks?.length ?? 0
+  // The badge says only what an admin has ticked for this tutor.
+  const badge = sample ? (language === 'ar' ? 'ملف تجريبي' : 'Sample profile') : passed ? t.vetting.passed.replace('{n}', String(passed)) : t.vetting.reviewed
   return (
     <article className="card-shadow flex h-full flex-col items-center rounded-3xl border border-[var(--vz-border)] bg-[var(--vz-surface)] p-6 text-center">
       <div

@@ -4,7 +4,7 @@ import {Planner,slotRange} from './Planner'
 import {holdBooking,takeBooking} from '../lib/pendingBooking'
 import {useState,useEffect} from 'react'
 import {useApp} from '../context/AppContext'
-import type {Tutor} from '../data/tutors'
+import {vettingSteps,type Tutor} from '../data/tutors'
 import {Modal} from './Modal'
 type Slot={starts_at:string,slug?:string}
 type Order={grade?:string,curriculum?:string,id:string,name_en:string,name_ar:string,used:number,lesson_count:number,environment:string}
@@ -117,7 +117,7 @@ export function Profile({tutor,sample,booking=false,onRequest}:{tutor:Tutor,samp
      <p className="text-sm text-[var(--vz-text-2)]">{tutor.origin[language]} · {t.tutors.languages}: {tutor.languages[language]}</p>
      <div className="mt-1 flex flex-wrap gap-2 text-sm">
       {!sample&&<span className="font-semibold text-[var(--vz-accent-2)]">{tutor.rating?.count?'★ '+tutor.rating.average+' / 5 · '+tutor.rating.count+(ar?' تقييمات حصص موثقة':' verified lesson ratings'):ar?'لا تقييمات بعد':'No ratings yet'}</span>}
-      <span className="rounded-full bg-[var(--vz-surface-2)] px-2.5 py-0.5 text-xs font-semibold text-[var(--vz-accent-2)]">{sample?(ar?'ملف تجريبي':'Sample profile'):t.tutors.verified}</span>
+      <span className="rounded-full bg-[var(--vz-surface-2)] px-2.5 py-0.5 text-xs font-semibold text-[var(--vz-accent-2)]">{sample?(ar?'ملف تجريبي':'Sample profile'):tutor.checks?.length?t.vetting.passed.replace('{n}',String(tutor.checks.length)):t.vetting.reviewed}</span>
       {tutor.gender==='female'&&<span className={chip}>{t.tutors.female}</span>}
      </div>
     </div>
@@ -133,6 +133,11 @@ export function Profile({tutor,sample,booking=false,onRequest}:{tutor:Tutor,samp
     </>}
     <p className="text-sm font-medium leading-6 text-[var(--vz-text)]">{tutor.result[language]}</p>
    </section>
+
+   {!sample&&<section className="grid gap-3">
+    <h3 className="text-lg font-bold text-[var(--vz-text)]">{t.vetting.heading}</h3>
+    <ul className="grid gap-2 sm:grid-cols-2">{vettingSteps.map(k=>{const ok=!!tutor.checks?.includes(k);return <li key={k} className="flex items-center gap-2 text-sm text-[var(--vz-text)]"><span aria-hidden="true" className={'grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs font-bold '+(ok?'bg-[var(--vz-highlight)] text-[var(--vz-highlight-text)]':'border border-[var(--vz-border-strong)] text-[var(--vz-text-2)]')}>{ok?'✓':'–'}</span><span>{t.vetting.steps[k].title}{!ok&&<small className="block text-xs text-[var(--vz-text-2)]">{t.vetting.pending}</small>}</span></li>})}</ul>
+   </section>}
 
    <section className="grid gap-4">
     <h3 className="text-lg font-bold text-[var(--vz-text)]">{ar?'المناهج والمواد':'Curricula and subjects'}</h3>

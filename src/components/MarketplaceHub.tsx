@@ -26,7 +26,7 @@ export function OfferTools({role,setup,tr,b,refresh,active}:Props&{b:Bid,refresh
  else refresh()
  }catch{msg(tr('Unavailable. Refresh and check this offer.','غير متاح. حدّث العرض.'))}finally{wait(false)}
  }
- const badges:Record<string,string>={identity:tr('Identity','الهوية'),degree:tr('Degree','الشهادة'),english:tr('English proficiency','إتقان الإنجليزية'),arabic:tr('Arabic proficiency','إتقان العربية')}
+ const badges:Record<string,string>={identity:tr('Identity','الهوية'),degree:tr('Degree','الشهادة'),audit:tr('Live teaching check','تدقيق التدريس المباشر'),demo:tr('Demo lesson','حصة تجريبية'),english:tr('English proficiency','إتقان الإنجليزية'),arabic:tr('Arabic proficiency','إتقان العربية')}
  const ended=b.started&&Date.now()>=Date.parse(b.started)+900000
  return <div className="mh-tools">
  {modules.sponsorship&&b.promoted&&<mark>{setup.demo?'Demo · ':''}{tr('Sponsored','إعلان ممول')}</mark>}

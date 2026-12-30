@@ -71,9 +71,9 @@ export function DeskHome({data}: {data: Data}) {
  }
 
  const active = rows.filter((r) => !isOver(r)).sort((a, b) => Number(!!bookedBid(a)?.paid) - Number(!!bookedBid(b)?.paid) || stage(b) - stage(a))
- return <div className="bf"><div className="bf-head"><h1>{hello}</h1><div className="bf-line"><a className="bf-link" href="#tutors">{tr('Browse tutors', 'تصفح المعلمين')}</a><a className="bf-btn" href="#jobs/new">{tr('Post a request', 'أضف طلباً')}</a></div></div>
+ return <div className="bf"><div className="bf-head"><h1>{hello}</h1><div className="bf-line"><a className="bf-link" href="#jobs/new">{tr('Post a request', 'أضف طلباً')}</a><a className="bf-btn" href="#tutors">{tr('Book a free assessment', 'احجز تقييماً مجانياً')}</a></div></div>
   {!data.learners.length && <div className="bf-card act"><h3>{tr('Who will be learning?', 'من سيتعلم؟')}</h3><div className="bf-next"><span>{tr('Add the student once, and your requests are filled in for you.', 'أضف الطالب مرة واحدة لتُملأ طلباتك تلقائياً.')}</span><a className="bf-btn" href="#dashboard/family">{tr('Add a student', 'أضف طالباً')}</a></div></div>}
-  {!market ? waiting : <div className="bf-group">{active.length > 0 ? <><div className="bf-line"><h2>{tr('My requests', 'طلباتي')}</h2>{rows.length > 3 && <a className="bf-link" href="#jobs">{tr('All', 'الكل')} {rows.length}</a>}</div>{active.slice(0, 3).map(card)}</> : <><h2>{tr('Tutors bid. You choose.', 'المعلمون يقدمون العروض وأنت تختار.')}</h2><HowBidding heading={false}/></>}</div>}
+  {!market ? waiting : <div className="bf-group">{active.length > 0 ? <><div className="bf-line"><h2>{tr('My requests', 'طلباتي')}</h2>{rows.length > 3 && <a className="bf-link" href="#jobs">{tr('All', 'الكل')} {rows.length}</a>}</div>{active.slice(0, 3).map(card)}</> : <><h2>{tr('Want to compare prices? Let tutors bid.', 'تريد مقارنة الأسعار؟ دع المعلمين يقدمون عروضهم.')}</h2><HowBidding/></>}</div>}
   {calls && (calls.calls.length > 0 || market && !active.length) && <CallOffer call={calls.calls[0]}/>}
   {nextLessons}</div>
 }

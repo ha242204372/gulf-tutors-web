@@ -1,4 +1,4 @@
-export type CurriculumId = 'igcse' | 'ib' | 'qudurat' | 'quran'
+export type CurriculumId = 'igcse' | 'cbse' | 'american' | 'ib' | 'qudurat' | 'quran'
 export type SubjectId =
   | 'maths'
   | 'physics'
@@ -18,7 +18,16 @@ export type GradeId =
   | 'university'
   | 'adult'
 
+/** The four checks our team makes on a tutor, in the order families see them. */
+export const vettingSteps = ['identity', 'degree', 'audit', 'demo'] as const
+export type VettingStep = (typeof vettingSteps)[number]
+/** When a tutor has open times in the next 30 days, in Riyadh time. */
+export const openTimes = ['week', 'daytime', 'evening', 'weekend'] as const
+export type OpenTime = (typeof openTimes)[number]
+
 export type Tutor = {
+  checks?: VettingStep[]
+  open?: OpenTime[]
   comments?:string[]
   video_id?:string
   intro_file?:string
@@ -40,10 +49,12 @@ export type Tutor = {
   accent: string
 }
 
-export const curricula: CurriculumId[] = ['igcse', 'ib', 'qudurat', 'quran']
+export const curricula: CurriculumId[] = ['igcse', 'cbse', 'american', 'ib', 'qudurat', 'quran']
 
 export const subjectsByCurriculum: Record<CurriculumId, SubjectId[]> = {
   igcse: ['maths', 'physics', 'chemistry', 'biology', 'english', 'arabic'],
+  cbse: ['maths', 'physics', 'chemistry', 'biology', 'english'],
+  american: ['maths', 'physics', 'chemistry', 'biology', 'english'],
   ib: ['maths', 'physics', 'chemistry', 'biology', 'english'],
   qudurat: ['qudurat-quant', 'qudurat-verbal', 'tahsili', 'maths', 'physics', 'chemistry', 'biology'],
   quran: ['quran', 'arabic'],
@@ -51,6 +62,8 @@ export const subjectsByCurriculum: Record<CurriculumId, SubjectId[]> = {
 
 export const gradesByCurriculum: Record<CurriculumId, GradeId[]> = {
   igcse: ['g6-8', 'g9-10', 'g11-12'],
+  cbse: ['g6-8', 'g9-10', 'g11-12'],
+  american: ['g6-8', 'g9-10', 'g11-12'],
   ib: ['g9-10', 'g11-12'],
   qudurat: ['g11-12', 'university'],
   quran: ['g6-8', 'g9-10', 'g11-12', 'adult'],

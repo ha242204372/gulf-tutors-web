@@ -7,7 +7,8 @@ import {modules} from '../config/modules'
 import {Replays} from './ReplayList'
 import {NoteDigest} from './NoteDigest'
 import {Progress} from './Progress'
-import {subjectsByCurriculum,type CurriculumId} from '../data/tutors'
+import {WeeklyReport} from './WeeklyReport'
+import {subjectsByCurriculum,vettingSteps,type CurriculumId} from '../data/tutors'
 import {Homework,type Work} from './Homework'
 import {Materials} from './Materials'
 import {VerifyLink,Replace} from './Growth'
@@ -24,7 +25,7 @@ import {Calendar} from './Profile'
 import {useEffect,useRef,useState} from 'react'
 import {useApp} from '../context/AppContext'
 import {authView,CALL_PAGE,openSignIn,takeNext} from '../lib/signin'
-type Item={attendance_auto?:boolean,learner_id?:string,attendance?:string,subject?:string,homework?:Work,teacher_slug?:string,stars?:number,order_id?:string,paired:boolean,account_id?:string,teacher_name?:string,intro_time?:string,strengths?:string,next_steps?:string,id:string,status:string,parent_name?:string,parent_email?:string,parent_whatsapp?:string,student_grade?:string,curriculum_slug?:string,notes?:string,full_name?:string,email?:string,whatsapp?:string,qualifications?:string,subjects?:string[],demo_availability?:string,years_experience?:number,curricula?:string[]}
+type Item={attendance_auto?:boolean,learner_id?:string,attendance?:string,subject?:string,homework?:Work,teacher_slug?:string,stars?:number,order_id?:string,paired:boolean,account_id?:string,teacher_name?:string,intro_time?:string,strengths?:string,next_steps?:string,id:string,status:string,parent_name?:string,parent_email?:string,parent_whatsapp?:string,student_grade?:string,curriculum_slug?:string,notes?:string,full_name?:string,email?:string,whatsapp?:string,qualifications?:string,subjects?:string[],demo_availability?:string,years_experience?:number,curricula?:string[],checks?:string[],permit_number?:string,country?:string}
 export type Data={learners:Student[],feedback:{booking_id:string,comment_text:string,stars:number,moderation:string}[],agreements:{id:string,full_name:string,plan:string,grade:string,subject:string,curriculum:string,currency:string,sessions:number,amount:number,ready:boolean}[],mode:string,currencies:string[],user?:{id?:string,impersonator_id?:string|null,must_change_password?:boolean,email:string,role:string,display_name?:string,whatsapp?:string,avatar?:string,demoMode?:boolean,verified_at?:string,wa?:boolean},bookings:Item[],applications:Item[],enabled:boolean,packages:{sessions_per_month:number|null,id:string,name_en:string,name_ar:string,price_sar:string,price_aed:string}[],orders:{slug?:string,held?:boolean,closed?:boolean,refunded?:number,document_id?:string,refund_documents?:string[],offer_id?:string,lesson_count:number,used:number,name_en:string,name_ar:string,environment:string,created_at:string,package_id:string,issued_at?:string,id:string,amount_minor:number,currency:string,status:string,checkout_url?:string}[]}
 const labels:Record<string,string>={pending:'بانتظار المراجعة',contacted:'تم التواصل',scheduled:'تمت الجدولة',closed:'مغلق',accepted:'مقبول',reviewing:'قيد المراجعة',rejected:'مرفوض',admin:'مشرف',parent:'ولي الأمر',tutor:'معلم',open:'مفتوح',paid:'مدفوع'}
 export function Workspace({onSession}:{onSession?:(signedIn:boolean)=>void}){
@@ -75,7 +76,7 @@ export function Workspace({onSession}:{onSession?:(signedIn:boolean)=>void}){
    }
    const mine=++turn.current
    apply(mine,await request('workspace'))
-   if(path==='calendar'||path==='review'||path==='family')note(t('Changes saved','تم الحفظ'))
+   if(path==='calendar'||path==='tutor-checks'||path==='review'||path==='family')note(t('Changes saved','تم الحفظ'))
    if(body) window.dispatchEvent(new Event('session-change'))
   }catch(e){const failed=e instanceof Error&&e.message.startsWith('payment ')?e.message.slice(8):null
    // A refused action can mean the session ended. Asking again shows the sign-in page if it did.
@@ -110,7 +111,7 @@ export function Workspace({onSession}:{onSession?:(signedIn:boolean)=>void}){
   return <section><h3>{booking?t('Lessons and assessments','الحصص والتقييمات'):t('Tutor applications','طلبات المعلمين')} · {rows.length}</h3>
    {!rows.length&&<p>{t('Nothing here yet. Use the shortcuts to get started.','لا توجد سجلات بعد. استخدم الروابط للبدء.')}</p>}
    {rows.map(x=><article key={x.id}><strong>{x.teacher_name||x.parent_name||x.full_name} {x.order_id&&t(' · Package lesson',' · حصة باقة')}</strong> · {x.status==='cancelled'?t('Cancelled','ملغى'):l(x.status)}
-   <p>{booking?[x.student_grade,x.curriculum_slug,x.notes].filter(Boolean).join(' · '):[x.qualifications,x.subjects?.join(', '),x.curricula?.join(', '),x.years_experience+' '+t('years','سنوات'),x.demo_availability].join(' · ')}</p>
+   <p>{booking?[x.student_grade,x.curriculum_slug,x.notes].filter(Boolean).join(' · '):[x.qualifications,x.subjects?.join(', '),x.curricula?.join(', '),x.years_experience+' '+t('years','سنوات'),x.demo_availability,x.country,x.permit_number&&t('Permit','التصريح')+': '+x.permit_number].filter(Boolean).join(' · ')}</p>
    {booking&&user?.role==='parent'&&x.learner_id&&<b className="text-[var(--vz-accent-2)]">{learners.find(s=>s.id===x.learner_id)?.nickname}</b>}
    {booking&&user?.role==='parent'&&!x.learner_id&&learners.length>0&&<details><summary>{t('Assign to student','تعيين لطالب')}</summary>
    <form onSubmit={e=>{e.preventDefault();void run('family',{action:'link',id:x.id,learner:new FormData(e.currentTarget).get('learner')})}}>
@@ -135,6 +136,11 @@ export function Workspace({onSession}:{onSession?:(signedIn:boolean)=>void}){
    <label>{t('Next steps','الخطوات التالية')}<input name="next" required minLength={5} maxLength={600}/></label>
    <button disabled={busy}>{t('Complete and share report','إنهاء ومشاركة التقرير')}</button></form>}
    {!booking&&x.status==='accepted'&&<details><summary>{t('Introduction video','فيديو تعريفي')}</summary><Materials application={x.id} ar={ar} admin={admin}/></details>}
+   {admin&&!booking&&x.status==='accepted'&&<details><summary>{copy.vetting.heading} · {x.checks?.filter(k=>k in copy.vetting.steps).length||0}/4</summary>
+   <form key={x.checks?.join()} onSubmit={e=>{e.preventDefault();void run('tutor-checks',{application:x.id,kinds:new FormData(e.currentTarget).getAll('kinds')})}}>
+   <p>{t('Tick a check only after you have done it. Families see the ticks on the tutor’s profile.','ضع العلامة بعد إجراء الفحص فقط. ترى الأسر العلامات في ملف المعلم.')}</p>
+   {vettingSteps.map(k=><label key={k}><input type="checkbox" name="kinds" value={k} defaultChecked={x.checks?.includes(k)}/> {copy.vetting.steps[k].title}. {copy.vetting.steps[k].body}</label>)}
+   <button disabled={busy}>{t('Save checks','حفظ الفحوصات')}</button></form></details>}
    {admin&&!booking&&x.status==='accepted'&&x.account_id&&<details><summary>{t('Publish verified profile','نشر ملف معتمد')}</summary>
    <form onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget);void run('calendar',{action:'publish',id:x.id,video:f.get('video'),removeVideo:f.has('removeVideo'),checked:f.has('checked'),bio:f.get('bio'),languages:f.get('languages'),grades:f.getAll('grades'),sar:Number(f.get('sar')),aed:Number(f.get('aed'))})}}>
    <label>{t('Approved video in /intros/ (optional)','ملف الفيديو المعتمد (اختياري)')}<input name="video" placeholder="intro.mp4" maxLength={85}/></label>
@@ -172,6 +178,7 @@ export function Workspace({onSession}:{onSession?:(signedIn:boolean)=>void}){
  {tab==='bookings'&&user.role==='parent'&&<Planner scheduled title={t('My lessons','حصصي')} zone={calendarZone} z={setCalendarZone} ar={ar} slots={visible.filter(b=>b.status==='scheduled'&&b.intro_time&&Date.parse(b.intro_time)+3600000>Date.now()).map(b=>({starts_at:b.intro_time!}))} detail={(_,times)=>times.length?times.map(time=><div key={time} className="pl-time">{new Date(time).toLocaleTimeString(language,{hour:'2-digit',minute:'2-digit',timeZone:'Asia/'+calendarZone})} · {visible.find(b=>b.intro_time&&Date.parse(b.intro_time)===Date.parse(time))?.teacher_name||t('Assessment','التقييم')}</div>):<p>{t('No lessons scheduled','لا توجد حصص مقررة')}</p>}/>}
  {tab==='bookings'&&queue(visible,'booking')}
  {admin&&tab==='reports'&&<section><h2>{t('Review moderation','مراجعة التعليقات')}</h2>{data.feedback?.map(f=><article key={f.booking_id}><b>★ {f.stars} · {f.moderation}</b><p dir="auto">{f.comment_text}</p>{f.moderation==='pending'&&<button disabled={busy} onClick={()=>run('calendar',{action:'moderate',id:f.booking_id,state:'published'})}>{t('Publish review','نشر التعليق')}</button>}<button disabled={busy} onClick={()=>run('calendar',{action:'moderate',id:f.booking_id,state:'hidden'})}>{t('Hide review','إخفاء التعليق')}</button></article>)}</section>}
+ {tab==='reports'&&user.role==='parent'&&<WeeklyReport key={active?.id||'all'} rows={visible} students={active?[active]:learners}/>}
  {tab==='reports'&&user.role==='parent'&&<Progress ar={ar} rows={visible} student={active?.nickname}/>}
  {tab==='reports'&&queue(visible.filter(v=>v.strengths),'booking')}
  {tab==='applications'&&user.role!=='parent'&&queue(data.applications,'application')}

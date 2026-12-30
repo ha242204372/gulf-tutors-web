@@ -74,7 +74,7 @@ export function Market({inside=false}:{inside?:boolean}){
  if(role===undefined)return <section id="jobs" className="marketplace job-page bf"><p role="status">{notice||tr('Loading…','جارٍ التحميل…')}</p></section>
  if(!role)return <section id="jobs" className="marketplace job-page bf public"><div className="job-width">
   <div className="bf-head"><h1>{tr('Tutors bid. You choose.','المعلمون يقدمون العروض وأنت تختار.')}</h1><button className="bf-btn" onClick={()=>window.dispatchEvent(new Event('account-open'))}>{tr('Sign in to post a request','سجل الدخول لإضافة طلب')}</button></div>
-  {notice&&<p role="status">{notice}</p>}<HowBidding heading={false}/></div></section>
+  {notice&&<p role="status">{notice}</p>}<HowBidding/></div></section>
  const active=rows.filter(r=>!isOver(r)),over=rows.filter(isOver)
  const status=notice&&<p role="status" className="bf-note">{notice}</p>
  const student=(id?:string)=>students.find(s=>s.id===id)?.nickname
@@ -87,7 +87,7 @@ export function Market({inside=false}:{inside?:boolean}){
   {status}{row?<Detail key={row.id} row={row} {...{role,setup,busy,act,msg,zone,setZone,sort,sortBy,student,tr,at}} refresh={()=>void load()}/>:!busy&&<p>{tr('This request is no longer available.','هذا الطلب لم يعد متاحاً.')}</p>}
  </>:parent?<>
   <div className="bf-head"><h1>{tr('My requests','طلباتي')}</h1><a className="bf-btn" href="#jobs/new">{tr('Post a request','أضف طلباً')}</a></div>{status}
-  {!rows.length&&<><h2>{tr('Tutors bid. You choose.','المعلمون يقدمون العروض وأنت تختار.')}</h2><HowBidding heading={false}/><div style={{height:18}}/>{offer}</>}
+  {!rows.length&&<><h2>{tr('Tutors bid. You choose.','المعلمون يقدمون العروض وأنت تختار.')}</h2><HowBidding/><div style={{height:18}}/>{offer}</>}
   {over.length>0&&<div className="bf-tabs">{[['active',tr('Active','الحالية'),active.length],['over',tr('Closed','المغلقة'),over.length]].map(([k,label,n])=><button key={k} aria-pressed={tab===k} onClick={()=>pick(String(k))}>{label} {n}</button>)}</div>}
   {(tab==='over'&&over.length?over:active).map(r=><RequestCard key={r.id} row={r} role="parent" zone={zone} student={student(r.learner_id)}/>)}
  </>:teacher?<>
