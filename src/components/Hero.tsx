@@ -1,6 +1,12 @@
 import {useEffect, useRef, useState, type ReactNode} from 'react'
-import {CalendarCheck, ChevronLeft, ChevronRight, Clock, Mic, Pause, PhoneCall, Play, Users, Video} from 'lucide-react'
+import {CalendarCheck, Check, ChevronLeft, ChevronRight, Clock, Pause, Play, Users, Video} from 'lucide-react'
 import {useApp} from '../context/AppContext'
+import {formatMoney} from '../lib/format'
+import call from '../assets/hero/call.webp'
+import exam from '../assets/hero/exam.webp'
+import family from '../assets/hero/family.webp'
+import student from '../assets/hero/student.webp'
+import tutor from '../assets/hero/tutor.webp'
 import './hero.css'
 
 const AUTOPLAY_MS = 8000
@@ -9,45 +15,66 @@ const canAutoplay = () => matchMedia('(min-width: 861px) and (hover: hover) and 
 
 type Tr = (en: string, ar: string) => string
 type Link = [label: string, href: string]
-type Slide = {tab: string; title: [string, string]; text: string; links: [Link, Link]; more?: ReactNode; scene: ReactNode}
+type Slide = {tab: string; title: [string, string]; text: string; links: [Link, Link]; more?: ReactNode; photo: string; alt: string; card: ReactNode}
 
-/** The home page slider. It opens on bidding; the pictures are examples and are labelled as such. */
+/** The home page slider. Photos are stock pictures (src/assets/hero/README.md), so no one in them is named as our tutor or client. */
 export function Hero() {
- const {language} = useApp()
+ const {language, currency} = useApp()
  const ar = language === 'ar'
  const tr: Tr = (en, arabic) => (ar ? arabic : en)
+ // Example amounts for each currency, not converted live.
+ const amounts = currency === 'AED' ? [630, 570, 710] : [640, 580, 720]
+ const bids = [
+  [tr('Tutor A', 'المعلم أ'), tr('9 years', '٩ سنوات خبرة')],
+  [tr('Tutor B', 'المعلم ب'), tr('6 years', '٦ سنوات خبرة')],
+  [tr('Tutor C', 'المعلم ج'), tr('12 years', '١٢ سنة خبرة')],
+ ]
  const slides: Slide[] = [
   {
-   tab: tr('Compare bids', 'قارن العروض'),
-   title: [tr('Tutors bid.', 'العروض تصلك.'), tr('You choose.', 'وأنت تختار.')],
-   text: tr('Post what your child needs. Approved tutors send a price and a plan. The first assessment is free.', 'اكتب ما يحتاجه طفلك. يرسل معلمون معتمدون السعر والخطة. التقييم الأول مجاني.'),
-   links: [[tr('Post a request', 'أضف طلباً'), '#jobs/new'], [tr('Browse tutors', 'تصفح المعلمين'), '#tutors']],
+   tab: tr('Vetted tutors', 'معلمون معتمدون'),
+   title: [tr('Vetted exam tutors', 'معلمون معتمدون'), tr('for Gulf families.', 'لاختبارات أبنائك.')],
+   text: tr('Start with a free assessment. Then follow your child’s progress in a parent report every week.', 'ابدأ بتقييم مجاني، ثم تابع تقدّم طفلك في تقرير أسبوعي للوالدين.'),
+   links: [[tr('Get a free assessment', 'احصل على تقييم مجاني'), '#tutors'], [tr('How it works', 'كيف يعمل'), '#how']],
    more: <>
     <p className="hero-tutor">{tr('Prefer to talk?', 'تفضل التحدث معنا؟')} <a href="#dashboard/call">{tr('Ask our advisor to call you', 'اطلب اتصالاً من مستشارنا')}</a></p>
     <p className="hero-tutor hero-next">{tr('Are you a tutor?', 'هل أنت معلم؟')} <a href="#apply">{tr('Bid on family requests', 'قدّم عروضك على طلبات الأسر')}</a></p>
    </>,
-   scene: <Bids tr={tr} />,
+   photo: student, alt: tr('A girl with a headset laughing during an online lesson', 'طالبة ترتدي سماعة وتضحك أثناء حصة عبر الإنترنت'),
+   card: <Ticks name={tr('Weekly parent report', 'تقرير أسبوعي للوالدين')} note={tr('Example', 'مثال')} items={[tr('2 of 2 lessons attended', 'حضور حصتين من حصتين'), tr('Homework handed in', 'تم تسليم الواجب'), tr('Next week: fractions', 'الأسبوع القادم: الكسور')]} />,
+  },
+  {
+   tab: tr('Compare bids', 'قارن العروض'),
+   title: [tr('Tutors bid.', 'العروض تصلك.'), tr('You choose.', 'وأنت تختار.')],
+   text: tr('Post what your child needs. Approved tutors send a price and a plan, and you pick the one that fits.', 'اكتب ما يحتاجه طفلك. يرسل معلمون معتمدون السعر والخطة، وتختار الأنسب لك.'),
+   links: [[tr('Post a request', 'أضف طلباً'), '#jobs/new'], [tr('Browse tutors', 'تصفح المعلمين'), '#tutors']],
+   photo: family, alt: tr('A mother and son looking at a laptop together at home', 'أم وابنها ينظران إلى حاسوب محمول في المنزل'),
+   card: <div className="hero-card hero-bids"><b>{tr('Maths, Grade 10', 'رياضيات، الصف العاشر')}</b><small>{tr('Example: bids for 8 lessons', 'مثال: عروض لثماني حصص')}</small>
+    <ul>{bids.map(([name, note], i) => <li key={name}><span>{name}<small>{note}</small></span><strong>{formatMoney(amounts[i], currency, language)}</strong></li>)}</ul></div>,
   },
   {
    tab: tr('Free assessment', 'تقييم مجاني'),
    title: [tr('Meet first.', 'قابل المعلم أولاً.'), tr('Pay later.', 'وادفع لاحقاً.')],
    text: tr('Start with a free assessment online, one to one. Pay for the plan only if you want to go on.', 'ابدأ بتقييم مجاني عبر الإنترنت، معلم لطالب واحد. ادفع للخطة فقط إذا رغبت بالمتابعة.'),
    links: [[tr('Choose a tutor', 'اختر معلماً'), '#tutors'], [tr('How it works', 'كيف يعمل'), '#how']],
-   scene: <LessonScene tr={tr} />,
+   photo: tutor, alt: tr('A teacher in a headscarf waving during an online maths lesson', 'معلمة محجبة تلوّح أثناء حصة رياضيات عبر الإنترنت'),
+   card: <div className="hero-card hero-line"><Video size={20} /><span><b>{tr('Free assessment', 'تقييم مجاني')}</b><small>{tr('Online, one to one', 'عبر الإنترنت، معلم لطالب واحد')}</small></span></div>,
   },
   {
    tab: tr('Live courses', 'دورات مباشرة'),
    title: [tr('Exam coming?', 'الاختبار قريب؟'), tr('Team up.', 'لا تذاكر وحدك.')],
    text: tr('Join a live course: one class every week with a tutor and a small number of seats. See the dates and the price before you enrol.', 'انضم إلى دورة مباشرة: حصة كل أسبوع مع معلم وعدد محدود من المقاعد. تعرّف على المواعيد والسعر قبل التسجيل.'),
    links: [[tr('See live courses', 'شاهد الدورات'), '#academy'], [tr('See packages', 'شاهد الباقات'), '#packages']],
-   scene: <CourseScene tr={tr} />,
+   photo: exam, alt: tr('A teenager with headphones studying with a book and a laptop', 'طالب يرتدي سماعات ويذاكر من كتاب وحاسوب محمول'),
+   card: <div className="hero-card"><b>{tr('Qudurat maths', 'القدرات: القسم الكمي')}</b><small>{tr('Example course', 'مثال على دورة')}</small>
+    <ul className="hero-ticks"><li><CalendarCheck size={18} />{tr('Every week', 'كل أسبوع')}</li><li><Clock size={18} />{tr('60 minutes', '٦٠ دقيقة')}</li><li><Users size={18} />{tr('Small group', 'مجموعة صغيرة')}</li></ul></div>,
   },
   {
    tab: tr('Talk to an advisor', 'تحدث مع مستشار'),
    title: [tr('You talk.', 'أنت تتكلم.'), tr('We write.', 'ونحن نكتب.')],
    text: tr('Our advisor calls you, listens and writes the request for you. You still choose the tutor.', 'يتصل بك مستشارنا ويستمع إليك ويكتب الطلب عنك. ويبقى اختيار المعلم لك.'),
    links: [[tr('Ask for a call', 'اطلب اتصالاً'), '#dashboard/call'], [tr('Write it myself', 'أكتب الطلب بنفسي'), '#jobs/new']],
-   scene: <CallScene tr={tr} />,
+   photo: call, alt: tr('A woman in a headscarf on the phone at home with a laptop', 'سيدة محجبة تتحدث بالهاتف في المنزل ومعها حاسوب محمول'),
+   card: <Ticks name={tr('One phone call', 'مكالمة واحدة')} items={[tr('We write your request', 'نكتب طلبك'), tr('Tutors send bids', 'يرسل المعلمون عروضهم'), tr('You choose', 'أنت تختار')]} />,
   },
  ]
  const count = slides.length
@@ -112,7 +139,7 @@ export function Hero() {
       <div className="hero-cta">{s.links.map(([label, href]) => <a key={href} href={href}>{label}</a>)}</div>
       {s.more}
      </div>
-     {s.scene}
+     <div className="hero-photo"><img src={s.photo} alt={s.alt} width={1280} height={1024} loading={i ? 'lazy' : 'eager'} fetchPriority={i ? 'auto' : 'high'} decoding="async" />{s.card}</div>
     </div>
    })}
   </div>
@@ -129,75 +156,6 @@ export function Hero() {
  </section>
 }
 
-function Bids({tr}: {tr: Tr}) {
- const bids = [
-  [tr('Tutor A', 'المعلم أ'), tr('9 years teaching', '٩ سنوات خبرة'), '640'],
-  [tr('Tutor B', 'المعلم ب'), tr('6 years teaching', '٦ سنوات خبرة'), '580'],
-  [tr('Tutor C', 'المعلم ج'), tr('12 years teaching', '١٢ سنة خبرة'), '720'],
- ]
- return <div className="hero-bids">
-  <p>{tr('Maths, Grade 10', 'رياضيات، الصف العاشر')}</p>
-  <small>{tr('Example: three bids for 8 lessons', 'مثال: ثلاثة عروض لثماني حصص')}</small>
-  <ul>{bids.map(([name, note, price]) => <li key={price}><div><strong>{name}</strong><small>{note}</small></div><b dir="ltr">SAR {price}</b></li>)}</ul>
- </div>
-}
-
-/** Head and shoulders of a woman in a headscarf, drawn around x = 0 with the chin near y = 0. */
-function Woman({headset = false}: {headset?: boolean}) {
- return <g>
-  <path className="art-robe" d="M-92 120c0-58 34-88 92-88s92 30 92 88z" />
-  <path className="art-scarf" d="M0-104c-42 0-62 32-62 70 0 34-10 52-18 70 26 22 134 22 160 0-8-18-18-36-18-70 0-38-20-70-62-70z" />
-  <path className="art-skin" d="M-37-38c0-28 14-42 37-42s37 14 37 42c0 30-16 50-37 50s-37-20-37-50z" />
-  <path className="art-line" d="M-21-48q7-5 14 0M7-48q7-5 14 0M-11-12q11 9 22 0" />
-  <circle className="art-ink" cx="-14" cy="-36" r="3.6" /><circle className="art-ink" cx="14" cy="-36" r="3.6" />
-  <path className="art-fold" d="M-46 22c26 20 62 20 92-4" />
-  {headset && <><path className="art-band" d="M-60-40c0-88 120-88 120 0" /><rect className="art-aqua" x="-70" y="-46" width="18" height="36" rx="9" /><rect className="art-aqua" x="52" y="-46" width="18" height="36" rx="9" /><path className="art-mic" d="M-61-12c2 18 14 24 34 24" /><circle className="art-aqua" cx="-26" cy="12" r="6" /></>}
- </g>
-}
-
-function LessonScene({tr}: {tr: Tr}) {
- return <div className="hero-panel" role="img" aria-label={tr('Example of an online lesson with a tutor', 'مثال على حصة عبر الإنترنت مع معلمة')}>
-  <div className="hero-screen">
-   <svg viewBox="0 0 440 250" aria-hidden="true">
-    <rect className="art-wall" width="440" height="250" />
-    <rect className="art-board" x="26" y="26" width="172" height="120" rx="10" />
-    <g className="art-chalk"><path d="M52 126V46M42 116h140" /><path className="art-curve" d="M62 58q44 104 96 0" /></g>
-    <g transform="translate(306 138)"><Woman /></g>
-   </svg>
-   <div className="hero-self"><svg viewBox="0 0 120 90" aria-hidden="true">
-    <rect className="art-tint" width="120" height="90" />
-    <path className="art-shirt" d="M22 92c0-22 14-32 38-32s38 10 38 32z" /><rect className="art-skin" x="52" y="50" width="16" height="16" rx="7" />
-    <circle className="art-skin" cx="60" cy="38" r="19" /><path className="art-ink" d="M40 37c-3-20 9-27 21-27 13 0 22 9 19 27-4-9-9-12-15-13-8 3-18 2-21 4-2 2-3 5-4 9z" />
-    <circle className="art-ink" cx="53" cy="40" r="2" /><circle className="art-ink" cx="67" cy="40" r="2" /><path className="art-line" d="M55 47q5 4 10 0" />
-   </svg></div>
-  </div>
-  <div className="hero-call" aria-hidden="true"><span><b>{tr('Free assessment', 'تقييم مجاني')}</b><small>{tr('Example: Maths, Grade 7', 'مثال: رياضيات، الصف السابع')}</small></span><i><Mic size={18} /></i><i><Video size={18} /></i></div>
- </div>
-}
-
-function CourseScene({tr}: {tr: Tr}) {
- const weeks = [tr('Algebra', 'الجبر'), tr('Geometry', 'الهندسة'), tr('Statistics', 'الإحصاء'), tr('Practice exam', 'اختبار تجريبي')]
- return <div className="hero-bids">
-  <p>{tr('Qudurat maths', 'القدرات: القسم الكمي')}</p>
-  <small>{tr('Example: a four-week live course', 'مثال: دورة مباشرة من أربعة أسابيع')}</small>
-  <div className="hero-course">
-   <div className="hero-facts"><span><CalendarCheck size={18} />{tr('Every week', 'كل أسبوع')}</span><span><Clock size={18} />{tr('60 minutes', '٦٠ دقيقة')}</span><span><Users size={18} />{tr('Small group', 'مجموعة صغيرة')}</span></div>
-   <ol>{weeks.map((w, i) => <li key={w}><b>{tr(String(i + 1), '١٢٣٤'[i])}</b>{w}</li>)}</ol>
-  </div>
- </div>
-}
-
-function CallScene({tr}: {tr: Tr}) {
- return <div className="hero-panel" role="img" aria-label={tr('An advisor with a headset', 'مستشارة ترتدي سماعة')}>
-  <div className="hero-screen">
-   <svg viewBox="0 0 440 250" aria-hidden="true">
-    <rect className="art-wall" width="440" height="250" />
-    <rect className="art-tint" x="34" y="40" width="120" height="86" rx="12" /><path className="art-rule" d="M52 66h84M52 84h84M52 102h50" />
-    <path className="art-tint" d="M346 60h58a12 12 0 0 1 12 12v34a12 12 0 0 1-12 12h-36l-16 14v-14h-6a12 12 0 0 1-12-12V72a12 12 0 0 1 12-12z" />
-    <g className="art-aqua"><circle cx="358" cy="89" r="5" /><circle cx="375" cy="89" r="5" /><circle cx="392" cy="89" r="5" /></g>
-    <g transform="translate(236 138)"><Woman headset /></g>
-   </svg>
-  </div>
-  <div className="hero-call" aria-hidden="true"><span><b>{tr('Your advisor', 'مستشارتك')}</b><small>{tr('Writes the request with you', 'تكتب الطلب معك')}</small></span><i className="on"><PhoneCall size={18} /></i></div>
- </div>
+function Ticks({name, note, items}: {name: string; note?: string; items: string[]}) {
+ return <div className="hero-card"><b>{name}</b>{note && <small>{note}</small>}<ul className="hero-ticks">{items.map((x) => <li key={x}><Check size={18} />{x}</li>)}</ul></div>
 }
