@@ -3,14 +3,14 @@
  * site palette, and the band behind changes with it.
  */
 .hero-band{background:var(--ground);transition:background-color .45s ease;scroll-margin-top:80px}
-.hero-band[data-slide="1"],.hero:nth-child(1){--ground:var(--vz-highlight-soft);--ink:var(--vz-text);--ink-2:var(--vz-text-2);--mark:var(--vz-highlight);--mark-ink:var(--vz-highlight-text);--go:var(--vz-pop);--go-ink:var(--vz-pop-text);--panel:var(--vz-accent);--panel-ink:var(--vz-accent-text)}
-.hero-band[data-slide="2"],.hero:nth-child(2){--ground:var(--vz-highlight);--ink:var(--vz-highlight-text);--ink-2:var(--vz-highlight-text);--mark:var(--vz-accent);--mark-ink:var(--vz-accent-text);--go:var(--vz-accent);--go-ink:var(--vz-accent-text);--panel:var(--vz-accent);--panel-ink:var(--vz-accent-text)}
-.hero-band[data-slide="3"],.hero:nth-child(3){--ground:var(--vz-pop);--ink:var(--vz-pop-text);--ink-2:var(--vz-pop-text);--mark:var(--vz-surface);--mark-ink:var(--vz-text);--go:var(--vz-accent);--go-ink:var(--vz-accent-text);--panel:var(--vz-accent);--panel-ink:var(--vz-accent-text)}
-.hero-band[data-slide="4"],.hero:nth-child(4){--ground:var(--vz-accent);--ink:var(--vz-accent-text);--ink-2:var(--vz-accent-text);--mark:var(--vz-highlight);--mark-ink:var(--vz-highlight-text);--go:var(--vz-pop);--go-ink:var(--vz-pop-text);--panel:var(--vz-surface);--panel-ink:var(--vz-text)}
+.hero-band[data-slide="1"],.hero:nth-child(1){--ground:var(--vz-highlight-soft);--ink:var(--vz-text);--ink-2:var(--vz-text-2);--mark:var(--vz-highlight);--mark-ink:var(--vz-highlight-text);--go:var(--vz-pop);--go-ink:var(--vz-pop-text)}
+.hero-band[data-slide="2"],.hero:nth-child(2),.hero-band[data-slide="5"],.hero:nth-child(5){--ground:var(--vz-accent);--ink:var(--vz-accent-text);--ink-2:var(--vz-accent-text);--mark:var(--vz-highlight);--mark-ink:var(--vz-highlight-text);--go:var(--vz-pop);--go-ink:var(--vz-pop-text)}
+.hero-band[data-slide="3"],.hero:nth-child(3){--ground:var(--vz-highlight);--ink:var(--vz-highlight-text);--ink-2:var(--vz-highlight-text);--mark:var(--vz-accent);--mark-ink:var(--vz-accent-text);--go:var(--vz-accent);--go-ink:var(--vz-accent-text)}
+.hero-band[data-slide="4"],.hero:nth-child(4){--ground:var(--vz-pop);--ink:var(--vz-pop-text);--ink-2:var(--vz-pop-text);--mark:var(--vz-surface);--mark-ink:var(--vz-text);--go:var(--vz-accent);--go-ink:var(--vz-accent-text)}
 .hero-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
 .hero-track::-webkit-scrollbar{display:none}
 .hero{flex:0 0 100%;box-sizing:border-box;scroll-snap-align:start;scroll-snap-stop:always;padding:clamp(32px,4.4vw,60px) max(24px,calc((100% - 72rem)/2 + 24px)) clamp(24px,3vw,40px);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(28px,5vw,72px);align-items:center}
-.hero-title{margin:0;font-size:clamp(40px,5.4vw,70px);line-height:1.12;font-weight:700;letter-spacing:-.02em;color:var(--ink);text-wrap:balance}
+.hero-title{margin:0;font-size:clamp(36px,4.6vw,60px);line-height:1.12;font-weight:700;letter-spacing:-.02em;color:var(--ink);text-wrap:balance}
 .hero-title span{display:table;margin-top:.14em;margin-inline-start:-.04em;padding:.04em .22em .12em;border-radius:.22em;background:var(--mark);color:var(--mark-ink)}
 /* Arabic letters reach further above and below the line. */
 html[lang="ar"] .hero-title{line-height:1.3}
@@ -26,53 +26,23 @@ html[lang="ar"] .hero-title span{padding-block:.02em .16em}
 .hero-next{margin-top:4px}
 .hero-tutor a{display:inline-block;padding:8px 0;font-weight:600;color:var(--vz-accent);text-decoration:underline;text-underline-offset:4px}
 
-/* Pictures beside the text */
-.hero-bids{padding:clamp(18px,2.4vw,28px);border-radius:20px;background:var(--panel);color:var(--panel-ink)}
-.hero-bids>p{margin:0 0 4px;font-size:20px;font-weight:600}
-.hero-bids>small{display:block;margin-bottom:18px;font-size:15px;color:var(--vz-border)}
-.hero-bids ul{display:grid;gap:10px;margin:0;padding:0;list-style:none}
-.hero-bids ul li{display:flex;align-items:center;gap:14px;padding:14px 16px;border-radius:12px;background:var(--vz-surface);color:var(--vz-text)}
-.hero-bids li div{flex:1;min-width:0}
+/* The photo, with a small card over its lower left corner. The photos leave that corner free, so it is not mirrored in Arabic. */
+.hero-photo{position:relative}
+.hero-photo img{display:block;width:100%;height:auto;aspect-ratio:5/4;object-fit:cover;border-radius:24px;background:var(--vz-surface)}
+.hero-card{position:absolute;left:-28px;bottom:24px;min-width:216px;padding:16px 18px;border-radius:16px;background:var(--vz-surface);color:var(--vz-text);box-shadow:0 10px 30px color-mix(in srgb,var(--vz-text) 22%,transparent)}
+.hero-card b,.hero-card strong{font-weight:600}
+.hero-card small{display:block;font-size:13px;color:var(--vz-text-2)}
+.hero-card ul{display:grid;gap:8px;margin:12px 0 0;padding:0;list-style:none;font-size:15px}
+.hero-ticks li{display:flex;align-items:center;gap:9px}
+.hero-ticks svg,.hero-line svg{flex:none;color:var(--vz-accent-2)}
+.hero-line{display:flex;align-items:center;gap:12px}
+.hero-bids li{display:flex;align-items:center;justify-content:space-between;gap:22px;padding:7px 10px;border-radius:10px;background:var(--vz-surface-2)}
 /* One bid is marked, as a family would choose it. */
-.hero-bids ul li:nth-child(2){box-shadow:0 0 0 3px var(--vz-highlight)}
-.hero-bids li :is(strong,b){font-weight:600}
-.hero-bids ul b{white-space:nowrap;font-size:18px}
-.hero-bids li small{display:block;font-size:14px;color:var(--vz-text-2)}
-.hero-course{padding:16px;border-radius:12px;background:var(--vz-surface);color:var(--vz-text)}
-.hero-facts{display:flex;flex-wrap:wrap;gap:8px 18px;padding-bottom:14px;border-bottom:1px solid var(--vz-border);font-size:14px;color:var(--vz-text-2)}
-.hero-facts span{display:inline-flex;align-items:center;gap:7px}
-.hero-facts svg{color:var(--vz-accent-2)}
-.hero-course ol{display:grid;gap:12px;margin:14px 0 0;padding:0;list-style:none}
-.hero-course li{display:flex;align-items:center;gap:12px;font-weight:500}
-.hero-course li b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--vz-surface-2);color:var(--vz-accent-2);font-size:14px}
-.hero-course li:first-child b{background:var(--vz-highlight);color:var(--vz-highlight-text)}
-.hero-panel{padding:clamp(12px,1.4vw,16px);border-radius:20px;background:var(--panel);color:var(--panel-ink)}
-.hero-screen{position:relative;overflow:hidden;border-radius:12px}
-.hero-screen>svg{display:block;width:100%;height:auto}
-.hero-self{position:absolute;inset-block-end:12px;left:12px;width:25%;overflow:hidden;border:3px solid var(--vz-surface);border-radius:12px}
-.hero-self svg{display:block;width:100%}
-.hero-call{display:flex;align-items:center;gap:10px;padding:14px 4px 2px}
-.hero-call span{flex:1;min-width:0}
-.hero-call b{display:block;font-weight:600}
-.hero-call small{display:block;font-size:14px;opacity:.85}
-.hero-call i{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;border:1px solid var(--vz-border)}
-.hero-call i.on{border-color:transparent;background:var(--vz-highlight);color:var(--vz-highlight-text)}
-
-/* Drawings. Skin is the only colour that does not come from the palette. */
-.hero-panel{--art-skin:#e3b08c}
-.art-wall{fill:var(--vz-bg)}
-.art-tint{fill:var(--vz-surface-2)}
-.art-board,.art-robe{fill:var(--vz-accent)}
-.art-shirt,.art-aqua{fill:var(--vz-highlight)}
-.art-scarf{fill:var(--vz-accent-2)}
-.art-skin{fill:var(--art-skin)}
-.art-ink{fill:var(--vz-text)}
-.art-line,.art-chalk,.art-fold,.art-band,.art-mic,.art-rule{fill:none;stroke:var(--vz-text);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
-.art-chalk{stroke:var(--vz-surface)}
-.art-chalk .art-curve{stroke:var(--vz-highlight);stroke-width:5}
-.art-fold{stroke:var(--vz-surface);opacity:.45}
-.art-band{stroke-width:8}
-.art-rule{stroke:var(--vz-border-strong);stroke-width:5}
+.hero-bids li:nth-child(2){box-shadow:0 0 0 2px var(--vz-highlight)}
+.hero-bids li span{display:flex;align-items:baseline;gap:8px;white-space:nowrap}
+.hero-bids strong{white-space:nowrap}
+.hero-bids.hero-card{bottom:-28px}
+.hero-bids ul{gap:6px;margin-top:10px;font-size:14px}
 
 /* Slide names and controls */
 .hero-bar{max-width:72rem;margin:auto;padding:0 24px 24px;display:flex;align-items:center;gap:20px}
@@ -86,12 +56,11 @@ html[lang="ar"] .hero-title span{padding-block:.02em .16em}
 .hero-band :is(a,button):focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 /* The slide that opens: its picture rises, and on the first one the bids arrive one by one. */
 @media(prefers-reduced-motion:no-preference){
- .hero:not([inert]) :is(.hero-panel,.hero-bids){animation:hero-rise .6s cubic-bezier(.2,.8,.2,1) backwards}
- .hero:not([inert]) .hero-bids li{animation:hero-rise .5s cubic-bezier(.2,.8,.2,1) backwards}
- .hero:not([inert]) .hero-bids li:nth-child(1){animation-delay:.25s}
- .hero:not([inert]) .hero-bids li:nth-child(2){animation-delay:.45s}
- .hero:not([inert]) .hero-bids li:nth-child(3){animation-delay:.65s}
- .hero:not([inert]) .hero-bids li:nth-child(4){animation-delay:.85s}
+ .hero:not([inert]) .hero-photo{animation:hero-rise .6s cubic-bezier(.2,.8,.2,1) backwards}
+ .hero:not([inert]) .hero-card li{animation:hero-rise .5s cubic-bezier(.2,.8,.2,1) backwards}
+ .hero:not([inert]) .hero-card li:nth-child(1){animation-delay:.25s}
+ .hero:not([inert]) .hero-card li:nth-child(2){animation-delay:.45s}
+ .hero:not([inert]) .hero-card li:nth-child(3){animation-delay:.65s}
 }
 @keyframes hero-rise{from{opacity:0;transform:translateY(18px)}}
 /* On a phone the marks sit above the slide, in view, and a swipe does the rest. */
@@ -104,4 +73,10 @@ html[lang="ar"] .hero-title span{padding-block:.02em .16em}
  .hero-tabs button{display:grid;align-items:center;padding:0;border:0}
  .hero-tabs button::before{content:"";height:4px;border-radius:2px;background:color-mix(in srgb,var(--ink) 28%,transparent)}
  .hero-tabs button[aria-current]::before{background:var(--ink)}
+ .hero-photo .hero-card{position:relative;left:0;bottom:0;width:fit-content;max-width:calc(100% - 32px);margin:-56px 16px 0;box-sizing:border-box}
+}
+/* On a wide screen the photo grows past the text column instead of leaving an empty side. */
+@media(min-width:1500px){
+ .hero{padding-inline-end:max(24px,calc((100% - 90rem)/2));grid-template-columns:minmax(0,36rem) minmax(0,1fr)}
+ .hero-photo img{aspect-ratio:3/2}
 }
