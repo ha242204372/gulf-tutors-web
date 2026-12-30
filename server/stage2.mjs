@@ -149,7 +149,8 @@ export function attach(app,db,send){
   const admin=user.role==='admin'
   const [profile]=await query('SELECT display_name,whatsapp,avatar,verified_at,EXISTS(SELECT FROM wa_preferences WHERE owner_id=$1) AS wa FROM accounts WHERE id=$1',[user.id])
   user={...user,...profile,demoMode:process.env.VIZPROLMS_DEMO_EARLY==='1'}
-  res.json({user,learners:await query('SELECT id,nickname,curriculum,other_curriculum,grade,subjects,other_subject,study_times FROM learners WHERE owner_id=$1 ORDER BY created_at',[user.id]),bookings:await query(`SELECT CASE WHEN b.account_id=$1 THEN b.learner_id END AS learner_id,b.id,b.order_id,b.attendance,b.attendance_auto,r.subject,
+  res.json({user,learners:await query('SELECT id,nickname,curriculum,other_curriculum,grade,subjects,other_subject,study_times FROM learners WHERE owner_id=$1 ORDER BY created_at',[user.id]),bookings:await query(`SELECT CASE WHEN b.account_id=$1 THEN b.learner_id END AS learner_id,b.id,b.order_id,b.no_show,b.started_at,b.offer_id IS NOT NULL AS bid,
+    CASE WHEN $2 THEN b.account_id IS NOT NULL OR EXISTS(SELECT FROM accounts c WHERE c.role='parent' AND c.disabled_at IS NULL AND lower(c.email)=lower(b.parent_email)) END AS has_account,b.attendance,b.attendance_auto,r.subject,
     CASE WHEN NOT $2 THEN (SELECT to_jsonb(h)-'booking_id' FROM homework h WHERE h.booking_id=b.id) END AS homework,(SELECT stars FROM lesson_ratings WHERE booking_id=b.id) AS stars,(b.teacher_account IS NOT NULL AND b.account_id IS NOT NULL) AS paired,CASE WHEN b.cancelled_at IS NULL THEN b.status ELSE 'cancelled' END AS status,
     (SELECT slug FROM tutors WHERE teacher_account=b.teacher_account) AS teacher_slug,b.student_grade,b.curriculum_slug,b.intro_time,b.preferred_gender,
     CASE WHEN b.teacher_account<>$1 OR b.teacher_account IS NULL THEN b.parent_name END AS parent_name,
@@ -174,7 +175,7 @@ export function attach(app,db,send){
   const {kind,id,status,previous}=req.body
   const table=kind==='booking'?'assessment_bookings':'tutor_applications'
   demand((kind==='booking'?['pending','scheduled','contacted','closed']:['pending','reviewing','accepted','rejected']).includes(status),400)
-  const changed=await query(`WITH changed AS (UPDATE ${table} SET status=$1 WHERE id=$2 AND status=$3 ${kind==='booking'?'AND order_id IS NULL AND cancelled_at IS NULL':''} RETURNING id)
+  const changed=await query(`WITH changed AS (UPDATE ${table} SET status=$1 WHERE id=$2 AND status=$3 ${kind==='booking'?"AND order_id IS NULL AND cancelled_at IS NULL AND ($1<>'scheduled' OR teacher_account IS NOT NULL)":''} RETURNING id)
     INSERT INTO review_log(admin_id,entity,item,status) SELECT $4,$5,id,$1 FROM changed RETURNING id`,[status,id,previous,req.user.id,table])
   demand(changed.length,409);res.json({ok:true})
  })

@@ -367,7 +367,7 @@ app.use((err,req,res,next)=>{
   if(status===500)console.error(`${req.method} ${req.path}:`,err.stack||err)
   // A test account opened by an admin, and an admin, see why Moyasar refused. Everyone else sees only that it did.
   const payment=err.payment?{code:'payment',...(req.user?.role==='admin'||req.user?.impersonator_id?{detail:err.reason}:{})}:{}
-  const sign=!err.payment&&['address','taken','tries','disabled'].includes(err.reason)?{code:err.reason}:{}
+  const sign=!err.payment&&['address','taken','tries','disabled','waiting','assessed'].includes(err.reason)?{code:err.reason}:{}
   res.status(status).json({...payment,...sign,error:status===401?'Invalid credentials':status===409?'Conflict':status===403?'Forbidden':status===428?'Bank details needed':'Request failed'})
 })
 const host = process.env.BIND_HOST||'127.0.0.1'

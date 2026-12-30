@@ -1,16 +1,16 @@
 import {earlyDemo} from './demo.mjs'
 import {AccessToken,RoomServiceClient} from 'livekit-server-sdk'
 import {loadEnv} from '../scripts/load-env.mjs'
+import {classes,earlyMinutes} from './classes.mjs'
 export function classrooms(app,db){
  loadEnv('.env.media.local')
  const preview=earlyDemo()
- // How long before the lesson time the room opens. Default 10 minutes; set JOIN_EARLY_MINUTES to change it (0 to 1440).
- const earlyMinutes=Math.min(1440,Math.max(0,Number.isInteger(Number(process.env.JOIN_EARLY_MINUTES))&&process.env.JOIN_EARLY_MINUTES!==''?Number(process.env.JOIN_EARLY_MINUTES):10))
+ classes(app,db)
  app.post('/api/lesson',async(req,res)=>{
   const {id,action,body}=req.body
   const uid=req.user?.id
   if(!uid)return res.sendStatus(401)
-  const {rows:[l]}=await db.query("SELECT id,intro_time,status,account_id,teacher_account FROM assessment_bookings WHERE id=$1 AND (account_id=$2 OR teacher_account=$2) AND teacher_account IS NOT NULL AND account_id IS NOT NULL",[id,uid])
+  const {rows:[l]}=await db.query("SELECT id,intro_time,status,account_id,teacher_account,started_at FROM assessment_bookings WHERE id=$1 AND (account_id=$2 OR teacher_account=$2) AND teacher_account IS NOT NULL AND account_id IS NOT NULL",[id,uid])
   if(!l)return res.sendStatus(403)
   if(action==='consent'){
    if(l.status!=='scheduled')return res.sendStatus(409)
@@ -21,12 +21,17 @@ export function classrooms(app,db){
   }
   if(action==='presence'){
    const now=Date.now()
-   if(l.status!=='scheduled'||now<+l.intro_time||now>=+l.intro_time+3600000)return res.json({marked:false})
+   if(l.status!=='scheduled'||(!preview&&now<+l.intro_time-earlyMinutes*60000)||now>=+l.intro_time+3600000)return res.json({marked:false})
    const {LIVEKIT_API_KEY:key,LIVEKIT_API_SECRET:secret,LIVEKIT_URL:url}=process.env
    if(!key||!secret||!url)return res.sendStatus(503)
    const service=new RoomServiceClient(url.replace(/^ws/,'http'),key,secret)
    const participants=await service.listParticipants('gulf-'+l.id)
-   if(![l.account_id,l.teacher_account].every(v=>participants.some(p=>p.identity===v&&p.state===2)))return res.json({marked:false})
+   const here=v=>participants.some(p=>p.identity===v&&p.state===2)
+   // The class starts when the tutor is really in the room, not when the button is pressed. The family hears about it once.
+   if(here(l.teacher_account))await db.query(`WITH opened AS (UPDATE assessment_bookings SET started_at=now() WHERE id=$1 AND started_at IS NULL RETURNING id,account_id)
+    INSERT INTO alerts(owner_id,kind,ref) SELECT account_id,'classStarted',id::text FROM opened ON CONFLICT DO NOTHING`,[id])
+   if(here(l.account_id))await db.query('UPDATE assessment_bookings SET student_joined_at=now() WHERE id=$1 AND student_joined_at IS NULL',[id])
+   if(now<+l.intro_time||!here(l.account_id)||!here(l.teacher_account))return res.json({marked:false})
    await db.query("UPDATE assessment_bookings SET attendance=$2,attendance_at=now(),attendance_auto=true WHERE id=$1 AND attendance IS NULL AND status='scheduled' AND intro_time=$3",[id,now-Number(l.intro_time)>600000?'late':'present',l.intro_time])
    await db.query(`UPDATE assessment_bookings SET seconds_present=seconds_present+CASE WHEN now()-last_presence<=interval '30 seconds' THEN floor(extract(epoch from now()-last_presence))::int ELSE 0 END,last_presence=now() WHERE id=$1 AND status='scheduled' AND intro_time=$2 AND (last_presence IS NULL OR now()-last_presence>=interval '5 seconds')`,[id,l.intro_time])
    return res.json({marked:true})
@@ -64,9 +69,11 @@ export function classrooms(app,db){
    if(!key||!secret||!url)return res.sendStatus(503)
    const end=+l.intro_time+3600000
    if(l.status!=='scheduled'||(!preview&&Date.now()<+l.intro_time-earlyMinutes*60000)||Date.now()>=end)return res.sendStatus(409)
+   // The tutor opens the class. Until then the family waits on its own page, not in an empty room.
+   if(l.teacher_account!==uid&&!l.started_at)throw Object.assign(Error(),{status:409,reason:'waiting'})
    const observe=req.body.observe===true
    if(observe&&req.user.role!=='parent')return res.sendStatus(403)
-   const token=new AccessToken(key,secret,{identity:observe?'observer-'+uid:uid,name:observe?'Parent observer':req.user.role,ttl:Math.min(300,Math.max(1,Math.floor((end-Date.now())/1000)))})
+   const token=new AccessToken(key,secret,{identity:observe?'observer-'+uid:uid,name:observe?'Parent':l.teacher_account===uid?'Tutor':'Student',ttl:Math.min(300,Math.max(1,Math.floor((end-Date.now())/1000)))})
    token.addGrant({room:'gulf-'+l.id,roomJoin:true,canPublish:!observe,canSubscribe:true,canPublishData:false})
    return res.json({observe,url,token:await token.toJwt(),end})
   }

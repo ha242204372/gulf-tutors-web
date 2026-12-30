@@ -418,6 +418,87 @@ await call('calendar',{...mod,state:'hidden'})
 assert.deepEqual((await call('tutors')).tutors[0].comments,[])
 cookie=parent
 console.log('PASS private board archive and moderated review lifecycle')
+{
+ // Who starts a class, who may join it, what happens when one side does not come, and free assessments the team schedules.
+ const hour=n=>new Date(Math.ceil(Date.now()/3600000+n)*3600000)
+ const slots=[200,201,202,203,204].map(hour),book={action:'book',slug,grade:'g9-10',curriculum:'igcse'}
+ cookie=tutor
+ for(const slot of slots)await call('calendar',{action:'add',slot})
+ cookie=parent
+ // Omar already had one with this tutor. Amal may have one, and only one at a time.
+ assert.equal((await call('calendar',{...book,slot:slots[0],learner:omar.id},409)).code,'assessed')
+ await call('calendar',{...book,slot:slots[0]})
+ assert.equal((await call('calendar',{...book,slot:slots[1]},409)).code,'assessed')
+ const newest=async()=>(await c.query("SELECT id FROM assessment_bookings WHERE account_id=(SELECT id FROM accounts WHERE email='parent@example.invalid') AND learner_id IS NULL AND order_id IS NULL AND intro_time>now()+interval '7 days' AND cancelled_at IS NULL")).rows[0].id
+ const at=(id,minutes)=>c.query("UPDATE assessment_bookings SET intro_time=now()-$2*interval '1 minute' WHERE id=$1",[id,minutes])
+ const near=async id=>(await call('classes')).classes.find(v=>v.id===id)
+ let id=await newest()
+ assert.equal(await near(id),undefined)
+ await at(id,0)
+ assert.deepEqual((({kind,paid,teacher,student,started_at,family})=>({kind,paid,teacher,student,started_at,family}))(await near(id)),{kind:'one',paid:false,teacher:false,student:null,started_at:null,family:null})
+ // The family cannot enter before the tutor has started the class.
+ assert.equal((await call('lesson',{action:'join',id},409)).code,'waiting')
+ assert.equal((await call('lesson',{action:'join',id,observe:true},409)).code,'waiting')
+ await call('calendar',{action:'tutorAbsent',id},409)
+ await call('calendar',{action:'studentAbsent',id},403)
+ cookie=tutor
+ assert.equal((await near(id)).student,null)
+ assert((await call('lesson',{action:'join',id})).token)
+ await call('calendar',{action:'tutorAbsent',id},403)
+ cookie=admin
+ assert((await near(id)).family)
+ await call('lesson',{action:'join',id},403)
+ // The tutor never came: the booking ends, the team hears about it, and the student can book again.
+ cookie=parent
+ await at(id,20)
+ await call('calendar',{action:'tutorAbsent',id})
+ await call('calendar',{action:'tutorAbsent',id},409)
+ assert.equal((await call('workspace')).bookings.find(b=>b.id===id).no_show,'tutor')
+ cookie=admin
+ assert((await call('alerts')).items.some(a=>a.kind==='noShow'&&a.ref===id))
+ cookie=parent
+ await call('calendar',{...book,slot:slots[1]})
+ // The tutor started and the student never came.
+ id=await newest()
+ await at(id,5)
+ await c.query('UPDATE assessment_bookings SET started_at=now() WHERE id=$1',[id])
+ assert((await call('lesson',{action:'join',id})).token)
+ cookie=tutor
+ await call('calendar',{action:'studentAbsent',id},409)
+ await at(id,20)
+ await call('calendar',{action:'studentAbsent',id})
+ cookie=parent
+ await call('calendar',{action:'tutorAbsent',id},409)
+ assert((await call('alerts')).items.some(a=>a.kind==='missed'&&a.ref===id))
+ await call('calendar',{...book,slot:slots[2]})
+ await call('calendar',{action:'cancel',id:await newest(),previous:slots[2]})
+ console.log('PASS only the tutor starts a class, missed classes on both sides, one free assessment per tutor and student')
+ // Asked for without a time: before sign-up with the same email, and by someone who has no account.
+ cookie=''
+ const ask=email=>call('bookings',{parent_name:'Visitor',parent_email:email,student_grade:'g9-10',curriculum_slug:'igcse'},201).then(v=>v.booking.id)
+ const known=await ask('Parent@example.invalid'),unknown=await ask('nobody@example.invalid')
+ const plan={action:'schedule',id:known,slug,slot:slots[3]}
+ cookie=parent
+ await call('calendar',plan,403)
+ cookie=admin
+ const waiting=(await call('workspace')).bookings
+ assert.deepEqual([known,unknown].map(v=>waiting.find(b=>b.id===v).has_account),[true,false])
+ await call('review',{kind:'booking',id:known,previous:'pending',status:'scheduled'},409)
+ await call('calendar',{...plan,id:unknown},409)
+ await call('calendar',{...plan,slot:hour(500)},409)
+ await call('calendar',plan)
+ await call('calendar',{...plan,slot:slots[4]},409)
+ cookie=parent
+ const set=(await call('workspace')).bookings.find(b=>b.id===known)
+ assert.deepEqual([set.status,set.paired,Date.parse(set.intro_time)],['scheduled',true,+slots[3]])
+ // The first time of a request is news of a booking, not of a change.
+ assert.equal((await c.query("SELECT kind FROM alerts a JOIN accounts o ON o.id=a.owner_id WHERE o.email='parent@example.invalid' ORDER BY a.id DESC LIMIT 1")).rows[0].kind,'booked')
+ await call('calendar',{action:'cancel',id:known,previous:slots[3]})
+ cookie=tutor
+ for(const slot of slots)await call('calendar',{action:'remove',slot})
+ cookie=parent
+ console.log('PASS the team gives a requested assessment a tutor and time')
+}
 await call('calendar',rating,409)
 assert.equal((await call('tutors')).tutors[0].rating.average,5)
 await call('lesson',board,409)
@@ -485,6 +566,31 @@ await call('calendar',cancel)
 await call('calendar',cancel,409)
 assert.equal((await call('workspace')).orders.find(o=>o.offer_id===v.metadata.order||o.id===v.metadata.order).used,0)
 assert((await call('calendar')).slots.some(s=>Date.parse(s.starts_at)===+change.slot))
+{
+ // A missed paid lesson: the tutor's absence returns it at once, the student's absence only when the team gives it back.
+ const used=async()=>(await call('workspace')).orders.find(o=>o.id===v.metadata.order).used
+ const miss=async(who,started)=>{
+  cookie=parent
+  await call('calendar',{...reserve,slot:extra,order:v.metadata.order})
+  const {id}=(await call('workspace')).bookings.find(x=>x.order_id===v.metadata.order&&x.status==='scheduled')
+  await c.query("UPDATE assessment_bookings SET intro_time=now()-interval '20 minutes',started_at=$2 WHERE id=$1",[id,started])
+  cookie=who==='tutor'?parent:tutor
+  await call('calendar',{action:who+'Absent',id})
+  cookie=parent
+  return id
+ }
+ await miss('tutor',null)
+ assert.equal(await used(),0)
+ const id=await miss('student',new Date())
+ assert.equal(await used(),1)
+ await call('calendar',{action:'giveBack',id},403)
+ cookie=admin
+ await call('calendar',{action:'giveBack',id})
+ await call('calendar',{action:'giveBack',id},409)
+ cookie=parent
+ assert.equal(await used(),0)
+ console.log('PASS missed paid lessons go back to the package')
+}
 await call('calendar',{...reserve,slot:extra,order:v.metadata.order})
 console.log('PASS reschedule, stale action, cancellation, credit return and rebooking')
 console.log('PASS matched checkout, owner, price, duplicate, credits')
