@@ -1,70 +1,188 @@
-/* Sign-in page: the form on one side, an example request on a navy panel beside it. Colours come from the chosen theme. */
-.si{position:fixed;inset:0;z-index:100;overflow-y:auto;display:grid;grid-template-columns:minmax(0,46%) minmax(0,1fr);background:var(--vz-bg);color:var(--vz-text)}
-.si-form{display:flex;flex-direction:column;padding:24px clamp(20px,5vw,72px) 48px}
-.si-top{display:flex;align-items:center;justify-content:space-between;gap:16px}
-.si-top button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border-radius:12px;font-weight:600;font-size:14px;color:var(--vz-text-2);cursor:pointer}
-.si-top button:hover{background:var(--vz-surface-2);color:var(--vz-text)}
-.si-top svg{width:18px;height:18px}
-.si-brand{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-size:19px;font-weight:700}
-.si-brand svg{width:26px;height:26px;color:var(--vz-accent)}
-.si-main{width:100%;max-width:420px;margin:auto}
-.si-back{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:24px;font-size:14px;color:var(--vz-text-2)}
-.si-back svg{width:16px;height:16px}
-[dir=rtl] .si-back svg{transform:scaleX(-1)}
-.si-back:hover{color:var(--vz-text)}
-.si h1{margin-top:12px;font-size:32px;line-height:1.25;font-weight:700;outline:none}
-.si-lead{margin:8px 0 28px;font-size:16px;line-height:1.6;color:var(--vz-text-2)}
-.si-main form{display:grid;gap:18px}
+/*
+ * Account forms: one sheet of frosted glass over moving navy, aqua and coral shapes.
+ * The shapes have hard edges, so the glass visibly softens what is behind it.
+ * Only transform and opacity move, and everything stands still for people who ask for less motion.
+ */
+.si{--ease:cubic-bezier(.22,1,.36,1);--link:color-mix(in srgb,var(--vz-accent-2) 70%,var(--vz-text));--line:color-mix(in srgb,var(--vz-text-2) 70%,transparent);--field:color-mix(in srgb,var(--vz-surface) 78%,transparent);--px:0;--py:0;position:fixed;inset:0;z-index:100;overflow:hidden auto;display:flex;flex-direction:column;background:var(--vz-bg);color:var(--vz-text)}
+
+/* Shapes */
+.si-scene{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+.si-scene i{position:absolute;display:block}
+.si-navy{inset-block:-25vh;inset-inline-start:-12vw;width:74vw;border-start-end-radius:50% 50%;border-end-end-radius:50% 50%;background:linear-gradient(155deg,color-mix(in srgb,var(--vz-accent) 82%,var(--vz-highlight)),var(--vz-accent) 38%,var(--vz-accent-hover))}
+.si-orb{border-radius:50%;transition:translate 1.4s var(--ease);animation:si-drift 22s ease-in-out infinite alternate}
+.si-orb-a{width:min(30vw,440px);aspect-ratio:1;inset-inline-end:7vw;top:-9vh;background:linear-gradient(200deg,var(--vz-highlight),color-mix(in srgb,var(--vz-highlight) 65%,var(--vz-accent)));translate:calc(var(--px)*-16px) calc(var(--py)*-16px)}
+.si-orb-b{width:min(21vw,300px);aspect-ratio:1;inset-inline-end:-2vw;bottom:3vh;background:linear-gradient(20deg,var(--vz-pop),color-mix(in srgb,var(--vz-pop) 72%,var(--vz-surface)));translate:calc(var(--px)*26px) calc(var(--py)*26px);animation-duration:17s;animation-delay:-6s}
+.si-orb-c{width:min(40vw,560px);aspect-ratio:1;inset-inline-start:-14vw;bottom:-32vh;border:72px solid color-mix(in srgb,var(--vz-highlight) 20%,transparent);translate:calc(var(--px)*-10px) calc(var(--py)*-10px);animation-duration:28s}
+@keyframes si-drift{from{transform:translate3d(-14px,12px,0) scale(1)}to{transform:translate3d(18px,-20px,0) scale(1.06)}}
+
+/* Header */
+.si-top{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px clamp(20px,4vw,56px) 0}
+.si-brand{display:inline-flex;align-items:center;gap:10px;min-height:44px;font-size:19px;font-weight:700;color:var(--vz-accent-text)}
+.si-brand svg{width:26px;height:26px;color:var(--vz-highlight);transition:rotate .5s var(--ease)}
+.si-brand:hover svg{rotate:-12deg}
+.si-top button{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:99px;border:1px solid color-mix(in srgb,var(--vz-surface) 80%,transparent);background:color-mix(in srgb,var(--vz-surface) 78%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);font-weight:600;font-size:14px;cursor:pointer;transition:background-color .2s,scale .2s var(--ease)}
+.si-top button:hover{background:var(--vz-surface)}
+.si-top button:active{scale:.96}
+.si-top button svg{width:18px;height:18px}
+
+/* Glass sheet */
+.si-stage{position:relative;flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,468px);align-items:center;gap:clamp(32px,5vw,88px);width:100%;max-width:1320px;margin:0 auto;padding:24px clamp(20px,4vw,56px) 40px}
+.si-sheet{position:relative;overflow:hidden;border-radius:28px;background:color-mix(in srgb,var(--vz-surface) 78%,transparent);-webkit-backdrop-filter:blur(26px) saturate(1.7);backdrop-filter:blur(26px) saturate(1.7);box-shadow:0 32px 80px -24px color-mix(in srgb,var(--vz-accent-hover) 50%,transparent);transition:height .5s var(--ease);animation:si-rise .8s var(--ease) both}
+/* A lit edge, and a brighter spot on it that follows the mouse. */
+.si-sheet::before,.si-sheet::after{content:"";position:absolute;inset:0;z-index:1;border-radius:inherit;pointer-events:none}
+.si-sheet::before{border:1px solid color-mix(in srgb,var(--vz-surface) 85%,transparent);box-shadow:inset 0 1px 0 var(--vz-surface)}
+.si-sheet::after{opacity:0;background:radial-gradient(260px circle at var(--lx,50%) var(--ly,0),color-mix(in srgb,var(--vz-surface) 60%,transparent),transparent);transition:opacity .4s;z-index:0}
+.si-body{position:relative;z-index:1}
+.si-step{padding:clamp(24px,2.6vw,36px)}
+.si-step>*,.si-step form>*{animation:si-in .55s var(--ease) both}
+.si-step>:nth-child(2){animation-delay:.05s}
+.si-step>:nth-child(3){animation-delay:.09s}
+.si-step>:nth-child(n+4){animation-delay:.13s}
+.si-step>form{animation:none}
+.si-step form>:nth-child(1){animation-delay:.12s}
+.si-step form>:nth-child(2){animation-delay:.17s}
+.si-step form>:nth-child(n+3){animation-delay:.22s}
+.si-step form>.si-extra{animation-delay:0s}
+@keyframes si-rise{from{opacity:0;transform:translateY(28px) scale(.975)}}
+@keyframes si-in{from{opacity:0;transform:translateY(12px)}}
+
+.si-back{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin-top:-10px;font-size:14px}
+.si-back svg{width:16px;height:16px;transition:translate .3s var(--ease)}
+[dir=rtl] .si :is(.si-back svg,.si-arrow){transform:scaleX(-1)}
+.si-back:hover svg{translate:-4px 0}
+[dir=rtl] .si-back:hover svg{translate:4px 0}
+.si h1{margin-top:4px;font-size:32px;line-height:1.25;font-weight:700;letter-spacing:-.01em;outline:none}
+[lang=ar] .si h1{letter-spacing:0}
+.si-lead{margin:6px 0 24px;font-size:16px;line-height:1.6}
+.si-step form{display:grid;gap:16px}
+/* The parent form has five fields. Closer together, its button shows on an ordinary laptop without scrolling. */
+.si-step form:has(.si-extra){gap:11px}
+
+/* Fields */
 .si-field{display:grid;gap:6px;font-size:14px;font-weight:600}
-.si-field small{font-size:13px;font-weight:400;color:var(--vz-text-2)}
-.si-field input{width:100%;min-height:50px;padding:0 14px;font-size:16px;font-weight:400;color:var(--vz-text);background:var(--vz-surface);border:1px solid color-mix(in srgb,var(--vz-text-2) 65%,var(--vz-surface));border-radius:12px}
-[dir=rtl] .si-field input{text-align:right}
-.si-password{position:relative}
-.si-password input{padding-right:52px}
-[dir=rtl] .si-password input{padding-right:14px;padding-left:52px}
-.si-password button{position:absolute;inset-block:3px;inset-inline-end:3px;width:44px;display:grid;place-items:center;border-radius:8px;color:var(--vz-text-2);cursor:pointer}
-.si-password svg{width:20px;height:20px}
-.si :is(a,button,input):focus-visible,.si-roles label:has(:focus-visible){outline:2px solid var(--vz-accent);outline-offset:2px}
-.si-forgot{justify-self:start;display:inline-flex;align-items:center;min-height:44px;margin-block:-12px -10px;font-size:14px;font-weight:600;color:var(--vz-accent-2)}
-.si-submit{display:grid;place-items:center;width:100%;min-height:50px;border-radius:12px;font-size:16px;font-weight:700;background:var(--vz-pop);color:var(--vz-pop-text);cursor:pointer}
-.si-submit:hover{background:var(--vz-pop-hover)}
-.si-submit:disabled{opacity:.6;cursor:wait}
-.si-error,.si-note{padding:12px 14px;border-radius:12px;font-size:14px;line-height:1.6}
-.si-error{background:#fef2f2;color:#991b1b}
-.si-error a{font-weight:700;text-decoration:underline}
-.si-note{margin-bottom:18px;background:var(--vz-surface-2)}
-.si-sent{display:grid;gap:16px;line-height:1.6}
-.si-sent>svg{width:32px;height:32px;color:var(--vz-accent-2)}
-.si-roles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.si-roles legend{margin-bottom:6px;font-size:14px;font-weight:600}
-.si-roles label{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 14px;border:1px solid color-mix(in srgb,var(--vz-text-2) 65%,var(--vz-surface));border-radius:12px;font-size:14px;font-weight:600;line-height:1.3;cursor:pointer}
-.si-roles label:has(:checked){border-color:var(--vz-accent);box-shadow:inset 0 0 0 1px var(--vz-accent);background:var(--vz-surface-2)}
+.si-field small{display:flex;align-items:center;gap:5px;min-height:20px;font-size:13px;font-weight:400}
+.si-field small svg{width:14px;height:14px;color:var(--link)}
+.si-box{position:relative}
+.si-box>svg{position:absolute;z-index:1;top:16px;inset-inline-start:15px;width:19px;height:19px;color:var(--vz-text-2);pointer-events:none;transition:color .2s,scale .35s var(--ease)}
+.si-box:focus-within>svg:first-child{color:var(--link);scale:1.12}
+.si .si-field :is(input,select){width:100%;min-height:52px;padding:0 14px;font-size:16px;font-weight:400;color:var(--vz-text);background:var(--field);border:1px solid var(--line);border-radius:14px;outline:none;transition:background-color .2s,border-color .2s,box-shadow .3s var(--ease)}
+.si .si-field .si-box input{padding-inline:46px}
+[dir=rtl] .si-box input[dir=ltr]{text-align:right}
+.si .si-field :is(input,select):hover{background:var(--vz-surface)}
+.si .si-field :is(input,select):focus{background:var(--vz-surface);border-color:var(--link);box-shadow:0 0 0 4px color-mix(in srgb,var(--vz-highlight) 38%,transparent)}
+.si-box>.si-valid{inset-inline:auto 15px;color:var(--link);opacity:0;scale:.4;rotate:-30deg;transition:opacity .2s,scale .4s var(--ease),rotate .4s var(--ease)}
+.si-box input:valid:not(:placeholder-shown)~.si-valid{opacity:1;scale:1;rotate:0deg}
+.si-eye{position:absolute;inset-block:4px;inset-inline-end:4px;width:44px;display:grid;place-items:center;border-radius:11px;cursor:pointer;transition:background-color .2s,scale .2s var(--ease)}
+.si-eye:hover{background:var(--vz-highlight-soft)}
+.si-eye:active{scale:.9}
+.si-eye svg{grid-area:1/1;width:20px;height:20px;transition:opacity .2s,scale .3s var(--ease),rotate .3s var(--ease)}
+.si-eye[aria-pressed=false] svg:last-child,.si-eye[aria-pressed=true] svg:first-child{opacity:0;scale:.5;rotate:45deg}
+.si-meter{overflow:hidden;height:4px;margin-top:2px;border-radius:9px;background:color-mix(in srgb,var(--vz-text-2) 22%,transparent)}
+.si-meter i{display:block;height:100%;border-radius:inherit;background:var(--vz-highlight);transform-origin:left;transition:transform .35s var(--ease)}
+[dir=rtl] .si-meter i{transform-origin:right}
+.si-field .si-caps{font-weight:600}
+
+/* Parent or tutor: the chosen side slides. */
+.si-roles{position:relative;display:grid;grid-template-columns:1fr 1fr;padding:4px;border-radius:16px;background:color-mix(in srgb,var(--vz-accent) 12%,transparent)}
+.si-roles legend{float:left;width:100%;grid-column:1/-1;padding:4px 10px 6px;font-size:13px;font-weight:600}
+.si-roles::before{content:"";position:absolute;inset-inline-start:4px;bottom:4px;width:calc(50% - 4px);height:48px;border-radius:12px;background:var(--vz-surface);box-shadow:0 4px 14px -4px color-mix(in srgb,var(--vz-accent-hover) 40%,transparent);transition:transform .45s var(--ease)}
+.si-roles[data-role=tutor]::before{transform:translateX(100%)}
+[dir=rtl] .si-roles[data-role=tutor]::before{transform:translateX(-100%)}
+.si-roles label{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:4px 8px;border-radius:12px;font-size:14px;font-weight:600;line-height:1.3;cursor:pointer}
 .si-roles input{position:absolute;opacity:0;pointer-events:none}
-.si-roles svg{flex:none;width:20px;height:20px;color:var(--vz-accent-2)}
-.si-more{margin-top:24px;padding-top:20px;border-top:1px solid var(--vz-border);font-size:15px;color:var(--vz-text-2)}
-.si-more a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:var(--vz-accent-2)}
-.si :is(.si-forgot,.si-more p a):hover{text-decoration:underline}
-/* Navy panel with an example of one request and its bids. */
-.si-pitch{display:flex;flex-direction:column;justify-content:center;gap:40px;margin:16px;margin-inline-end:0;padding:48px clamp(28px,4vw,64px);border-radius:20px;background:var(--vz-accent);color:var(--vz-accent-text)}
-.si-pitch h2{max-width:13em;font-size:36px;line-height:1.3;font-weight:700;text-wrap:balance}
-.si-card{max-width:440px;padding:22px;border-radius:16px;background:var(--vz-surface);color:var(--vz-text)}
+.si-roles svg{flex:none;width:19px;height:19px;transition:color .3s,scale .45s var(--ease)}
+.si-roles label:has(:checked) svg{color:var(--link);scale:1.14}
+
+/* Buttons and links */
+.si-forgot{justify-self:start;display:inline-flex;align-items:center;min-height:44px;margin-block:-12px -8px;font-size:14px;font-weight:600;color:var(--link)}
+.si-submit{position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;border-radius:14px;font-size:16px;font-weight:700;background:var(--vz-pop);color:var(--vz-pop-text);cursor:pointer;transition:background-color .2s,box-shadow .3s,translate .3s var(--ease),scale .2s var(--ease)}
+.si .si-submit{box-shadow:0 14px 28px -14px var(--vz-pop),inset 0 1px 0 color-mix(in srgb,var(--vz-surface) 45%,transparent)}
+.si-submit::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,color-mix(in srgb,var(--vz-surface) 45%,transparent) 50%,transparent 65%);transform:translateX(-110%)}
+.si-submit:hover{background:var(--vz-pop-hover)}
+.si .si-submit:not(:disabled):hover{translate:0 -2px;box-shadow:0 20px 34px -14px var(--vz-pop),inset 0 1px 0 color-mix(in srgb,var(--vz-surface) 45%,transparent)}
+.si-submit:not(:disabled):hover::after{transform:translateX(110%);transition:transform .8s var(--ease)}
+.si .si-submit:not(:disabled):active{translate:0 0;scale:.98}
+.si-submit:disabled{cursor:wait}
+.si-submit svg{width:19px;height:19px}
+.si-arrow{transition:translate .3s var(--ease)}
+.si-submit:hover .si-arrow{translate:4px 0}
+[dir=rtl] .si-submit:hover .si-arrow{translate:-4px 0}
+.si-spin{width:18px;height:18px;border:2.5px solid color-mix(in srgb,var(--vz-pop-text) 28%,transparent);border-top-color:var(--vz-pop-text);border-radius:50%;animation:si-turn .7s linear infinite}
+.si-submit.is-ok{background:var(--vz-highlight);color:var(--vz-highlight-text)}
+.si-tick path{stroke-dasharray:24;animation:si-draw .4s var(--ease) both}
+@keyframes si-turn{to{transform:rotate(1turn)}}
+@keyframes si-draw{from{stroke-dashoffset:24}to{stroke-dashoffset:0}}
+.si-more{margin-top:20px;padding-top:14px;border-top:1px solid color-mix(in srgb,var(--vz-text-2) 24%,transparent);font-size:15px}
+.si-more :is(a,button){display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:var(--link);cursor:pointer}
+.si :is(.si-forgot,.si-more p a,.si-more p button):hover{text-decoration:underline;text-underline-offset:4px}
+.si-join{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.si-more .si-join a{justify-content:center;min-height:48px;padding:0 10px;text-align:center;border:1px solid var(--line);border-radius:14px;background:var(--field);transition:background-color .2s,border-color .2s,translate .3s var(--ease)}
+.si-more .si-join a:hover{translate:0 -2px;border-color:var(--link);background:var(--vz-surface)}
+.si :is(a,button):focus-visible,.si-roles label:has(:focus-visible){outline:2px solid var(--vz-accent);outline-offset:2px}
+.si-brand:focus-visible{outline-color:var(--vz-highlight)}
+
+/* Messages */
+.si-error,.si-note{padding:12px 14px;border-radius:14px;font-size:14px;line-height:1.6}
+.si-error{background:#fef2f2;color:#991b1b}
+.si-step form>.si-error{animation:si-shake .45s ease-out both}
+@keyframes si-shake{0%{opacity:0;transform:translateX(0)}20%{opacity:1;transform:translateX(-8px)}45%{transform:translateX(6px)}70%{transform:translateX(-3px)}100%{transform:translateX(0)}}
+.si-error a{font-weight:700;text-decoration:underline}
+.si-note{margin-bottom:16px;background:var(--vz-highlight-soft)}
+.si-sent{display:grid;gap:16px;line-height:1.6}
+.si-sent>span{display:grid;place-items:center;width:60px;height:60px;border-radius:50%;background:var(--vz-highlight);color:var(--vz-highlight-text);animation:si-pop .6s var(--ease) .1s both}
+.si-sent>span svg{width:28px;height:28px}
+@keyframes si-pop{from{opacity:0;transform:scale(.4)}60%{transform:scale(1.08)}}
+
+/* Beside the form: the same glass, clear instead of frosted, with white text on navy. */
+.si-pitch{display:grid;gap:32px;max-width:520px;color:var(--vz-accent-text);--vz-surface:color-mix(in srgb,white 12%,transparent);--vz-surface-2:color-mix(in srgb,white 10%,transparent);--vz-border:color-mix(in srgb,white 26%,transparent);--vz-text:white;--vz-text-2:color-mix(in srgb,white 86%,transparent)}
+.si-pitch>*{animation:si-in .8s var(--ease) .1s both}
+.si-pitch h2{max-width:13em;font-size:clamp(30px,3vw,42px);line-height:1.25;font-weight:700;text-wrap:balance}
+.si-pitch :is(.weekly,.si-card){padding:22px;border:1px solid var(--vz-border);border-radius:24px;background:var(--vz-surface);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);color:var(--vz-text);transform:perspective(1100px) rotateX(calc(var(--py)*-2.5deg)) rotateY(calc(var(--px)*3.5deg));transition:transform .9s var(--ease);animation:si-fade .9s ease .2s both}
+.si-pitch .weekly em{color:var(--vz-highlight-text)}
+.si-pitch .weekly dl>div,.si-card li{animation:si-in .7s var(--ease) both}
+.si-pitch .weekly dl>div:nth-child(1),.si-card li:nth-child(1){animation-delay:.35s}
+.si-pitch .weekly dl>div:nth-child(2),.si-card li:nth-child(2){animation-delay:.47s}
+.si-pitch .weekly dl>div:nth-child(3),.si-card li:nth-child(3){animation-delay:.59s}
+@keyframes si-fade{from{opacity:0}}
 .si-card p{display:grid;gap:2px;font-size:17px}
 .si-card small{font-size:13px;color:var(--vz-text-2)}
 .si-card ul{display:grid;gap:8px;margin-top:16px}
-.si-card li{display:flex;justify-content:space-between;gap:16px;padding:12px 14px;border:1px solid var(--vz-border);border-radius:12px}
+.si-card li{display:flex;justify-content:space-between;gap:16px;padding:12px 14px;border:1px solid var(--vz-border);border-radius:14px}
 .si-card li.is-picked{border-color:var(--vz-highlight);box-shadow:inset 0 0 0 1px var(--vz-highlight);background:var(--vz-surface-2)}
 .si-card li span{display:grid;gap:2px;font-size:13px;line-height:1.5;color:var(--vz-text-2)}
 .si-card li span:last-child{text-align:end;white-space:nowrap}
 .si-card li b{font-size:15px;color:var(--vz-text)}
-.si-join{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
-.si-join a{display:grid;place-items:center;min-height:48px;padding:0 12px;text-align:center;border:1px solid var(--vz-accent);border-radius:12px}
-.si-join a:hover{background:var(--vz-surface-2);text-decoration:none}
+
+@media(hover:hover){.si-sheet:hover::after{opacity:1}}
+
+/* Waiting for the dashboard, outside the page above. */
 .si-wait{display:grid;place-content:center;justify-items:center;gap:16px;min-height:70svh;padding:24px;text-align:center}
 .si-wait .si-submit{width:auto;padding:0 24px}
-@media(max-width:900px){
- .si{grid-template-columns:minmax(0,1fr)}
- .si-form{padding-top:12px}
- .si-main{margin:0 auto}
+
+/* Tablet and phone: one column, navy above, the sheet over its edge. Still shapes keep phones cool. */
+@media(max-width:980px){
+ .si-stage{grid-template-columns:minmax(0,1fr);justify-items:center;align-items:start;padding-block:20px 32px}
+ .si-sheet{width:100%;max-width:500px}
  .si-pitch{display:none}
- .si h1{font-size:28px}
+ .si-navy{inset:auto;top:-30vh;inset-inline:-20vw;width:auto;height:76vh;border-radius:0 0 50% 50%/0 0 34% 34%}
+ .si-orb{animation:none}
+ .si-orb-a{width:230px;top:9vh;inset-inline-end:-70px}
+ .si-orb-b{width:210px;bottom:-3vh;inset-inline:-60px auto}
+ .si-orb-c{display:none}
 }
+@media(min-width:481px) and (max-width:980px){.si-stage{align-items:center}}
+@media(max-width:480px){
+ .si-top{padding:12px 16px 0}
+ .si-stage{padding:14px 12px 24px}
+ .si-sheet{border-radius:24px}
+ .si-step{padding:20px 18px}
+ .si h1{font-size:28px}
+ .si-lead{margin-bottom:20px}
+}
+@media(prefers-reduced-motion:reduce){
+ .si *,.si *::before,.si *::after{animation:none!important;transition:none!important}
+ .si-spin{animation:si-turn 1.6s linear infinite!important}
+ .si-orb,.si-pitch :is(.weekly,.si-card){translate:none;transform:none}
+}
+@media(prefers-reduced-transparency:reduce){.si-sheet,.si-top button{background:var(--vz-surface);-webkit-backdrop-filter:none;backdrop-filter:none}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.si-sheet{background:color-mix(in srgb,var(--vz-surface) 94%,transparent)}}
