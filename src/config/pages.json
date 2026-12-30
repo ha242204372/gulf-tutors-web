@@ -16,5 +16,11 @@
     "lang": "en",
     "title": { "en": "Live group courses online | TutorsHubs", "ar": "دورات جماعية مباشرة عبر الإنترنت | تيوترز هبز" },
     "description": { "en": "Small live online courses, one class a week with a tutor. See the dates, the seats left and the full price before you enrol.", "ar": "دورات مباشرة بمجموعات صغيرة، حصة كل أسبوع مع معلم. تعرّف على المواعيد والمقاعد المتبقية والسعر الكامل قبل التسجيل." }
+  },
+  {
+    "path": "/level-check",
+    "lang": "en",
+    "title": { "en": "Free 5-minute level check: IGCSE Maths and Qudurat | TutorsHubs", "ar": "فحص مستوى مجاني في 5 دقائق: القدرات ورياضيات IGCSE | تيوترز هبز" },
+    "description": { "en": "Five short questions, a result at once and a plan for four weeks. No account needed. A practice check, not an official grade.", "ar": "خمسة أسئلة قصيرة ونتيجة فورية وخطة لأربعة أسابيع، دون إنشاء حساب. فحص تدريبي وليس درجة رسمية." }
   }
 ]

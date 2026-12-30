@@ -34,7 +34,7 @@ export function Hero() {
    tab: tr('Vetted tutors', 'معلمون معتمدون'),
    title: [tr('Vetted exam tutors', 'معلمون معتمدون'), tr('for Gulf families.', 'لاختبارات أبنائك.')],
    text: tr('Start with a free assessment. Then follow your child’s progress in a parent report every week.', 'ابدأ بتقييم مجاني، ثم تابع تقدّم طفلك في تقرير أسبوعي للوالدين.'),
-   links: [[tr('Get a free assessment', 'احصل على تقييم مجاني'), '#tutors'], [tr('How it works', 'كيف يعمل'), '#how']],
+   links: [[tr('Try the 5-minute check', 'جرّب فحصاً في 5 دقائق'), '/level-check'], [tr('Get a free assessment', 'احصل على تقييم مجاني'), '#tutors']],
    more: <>
     <p className="hero-tutor">{tr('Prefer to talk?', 'تفضل التحدث معنا؟')} <a href="#dashboard/call">{tr('Ask our advisor to call you', 'اطلب اتصالاً من مستشارنا')}</a></p>
     <p className="hero-tutor hero-next">{tr('Are you a tutor?', 'هل أنت معلم؟')} <a href="#apply">{tr('Bid on family requests', 'قدّم عروضك على طلبات الأسر')}</a></p>

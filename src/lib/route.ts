@@ -8,12 +8,12 @@ export type PageInfo = {path: string; lang: Language; currency?: Currency; title
 export const landingPages = landing as unknown as PageInfo[]
 const pages = [...(fixed as unknown as PageInfo[]), ...landingPages]
 
-export type View = 'home' | 'tutors' | 'tutor' | 'academy' | 'landing' | 'missing'
+export type View = 'home' | 'tutors' | 'tutor' | 'academy' | 'check' | 'landing' | 'missing'
 export type Route = {path: string; hash: string; view: View; page?: PageInfo; slug?: string}
 
 const APP = /^#(dashboard|jobs|signin|signup|forgot|reset|account|verify-email)(\/|\?|$)/
 // Everything a link on the home page can point to.
-const SECTION = /^#(top|how|report|finder|tutors|packages|safety|apply|history|profile-calendar|tutor-.+)?$/
+const SECTION = /^#(top|how|check|report|finder|tutors|packages|safety|apply|history|profile-calendar|tutor-.+)?$/
 
 /** Splits "/ar/uae/" into the language prefix and the page address. */
 export function splitPath(pathname: string): {lang: Language | null; path: string} {
@@ -28,6 +28,7 @@ export function readRoute(): Route {
  if (path === '/') return {...base, view: !hash || APP.test(hash) || SECTION.test(hash) ? 'home' : 'missing'}
  if (path === '/tutors') return {...base, view: 'tutors'}
  if (path === '/academy') return {...base, view: 'academy'}
+ if (path === '/level-check') return {...base, view: 'check'}
  const slug = /^\/tutors\/([a-z0-9-]+)$/.exec(path)?.[1]
  if (slug) return {...base, view: 'tutor', slug}
  return {...base, view: landingPages.some((p) => p.path === path) ? 'landing' : 'missing'}
