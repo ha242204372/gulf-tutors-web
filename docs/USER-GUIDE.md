@@ -14,6 +14,8 @@ All people, prices and bookings are made-up demo data. Button names are the Engl
 
 Tasks that are not part of this story, such as live courses, refunds, user accounts and settings, are in [Other tasks](user-guide/other-tasks.md).
 
+Only need the parent's side? Use the shorter [parent guide](PARENT-GUIDE.md).
+
 ## The full cycle
 
 ```mermaid
@@ -45,7 +47,7 @@ flowchart TD
 | [10. Report and homework](#10-report-and-homework) | Tutor, parent | **Lessons**, **Reports** |
 | [11. The parent pays](#11-the-parent-pays) | Parent | **Payments** |
 | [12. The parent books the lessons](#12-the-parent-books-the-lessons) | Parent | The page after payment |
-| [13. Lessons and weekly progress](#13-lessons-and-weekly-progress) | Tutor, parent | **Lessons**, **My requests** |
+| [13. Lessons and weekly progress](#13-lessons-and-weekly-progress) | Tutor, parent | **Lessons**, **Reports**, **My requests** |
 | [14. The review after each paid lesson](#14-the-review-after-each-paid-lesson) | Parent, admin | **Payments**, **Orders** |
 | [15. The tutor is paid](#15-the-tutor-is-paid) | Tutor, admin | **Earnings**, **Finance** |
 
@@ -184,6 +186,27 @@ When all four documents are verified, hold the demo lesson with the tutor. Then 
 **Publish verified profile** appears only when the four documents are verified **and** the demo lesson is recorded. Changing the status to **accepted** by hand does not open it. Families see only published tutors.
 
 <img src="test-guide/images/doc-published.webp" alt="Timeline with all five steps done" width="800">
+
+**Parent: see what was checked**
+
+Every published tutor's page shows badges, a tick for each passed check and the date.
+
+<img src="test-guide/images/trust-tutor.webp" alt="Tutor page with badges, four checks and the date" width="600">
+
+Select **How we verified this tutor** to see each check with its date. Families never see ID numbers, permit numbers or files.
+
+<img src="test-guide/images/trust-dialog.webp" alt="What we checked window with six checks and dates" width="480">
+
+| Badge | What it means |
+|---|---|
+| **Verified Tutor** | Identity, qualifications and demo lesson are all checked. |
+| **Top-Rated** | At least 5 ratings from 3 families with an average of 4.5, 10 lessons with a report, and in the last 90 days no missed lesson and no late report. |
+| **UAE Private Tutor Permit on file** | The team has seen the permit. Only for tutors in the UAE. |
+| **Freelance document on file** | The team has seen the document. Only for tutors in Saudi Arabia. |
+| **Background Check on file** | The team has seen a police certificate. |
+| **Female tutor** | From the tutor's profile. |
+
+Sample profiles have no badges. The admin records the permit, the freelance document and the police certificate by hand, see [Permit and police certificate badges](user-guide/other-tasks.md#permit-and-police-certificate-badges).
 
 The rules in detail are in [Tutor onboarding](TUTOR-ONBOARDING.md).
 
@@ -325,7 +348,7 @@ The tutor now has **36 hours** to answer. The page shows the exact time.
 
 **Tutor:** select **Start class** on **Home** or **Lessons**. The button opens **10 minutes before** the lesson. The room closes one hour after the start time.
 
-**Student:** use the parent's account. **Join class** appears by itself once the tutor has started. If someone does not come, see [How classes work](CLASS-FLOW.md).
+**Student:** use the parent's account. **Join class** appears by itself once the tutor has started. If someone does not come, see [Someone does not come](user-guide/other-tasks.md#someone-does-not-come).
 
 <img src="user-guide/images/join-class.webp" alt="Class card of the parent with Join class" width="800">
 
@@ -415,13 +438,26 @@ The booked lessons are listed, and the number left goes down:
 
 Paid lessons work exactly like the free assessment: join, teach, report, homework. A paid lesson counts only if tutor and student were in the room **together for at least 40 minutes**. If the tutor started the class and the student did not come, the lesson also counts and the tutor is paid.
 
+**The weekly report**
+
+**Parent:** open **Reports**. The weekly report comes first. It is made by itself from the lessons, attendance, homework and lesson reports, with one card per student. A week runs from Sunday to Saturday.
+
+<img src="test-guide/images/p-weekly.webp" alt="Weekly report with the arrows and the share and print buttons" width="800">
+
+- It shows the lessons attended, the homework handed in, the average score, the change from the week before, the topics, what is going well and what comes next.
+- The arrows open an earlier or a later week. After a full week the page opens on that week. A week that is not over yet says **This week so far**.
+- **Share on WhatsApp** opens a message in English and Arabic. It includes your child's name, and you choose who gets it.
+- **Print / Save PDF** prints only this report.
+
+**The four-week plan**
+
 **Tutor:** once a week, open the job, write what was done and select **Share progress**.
 
 **Parent:** open the request, read it and select **Approve progress**. This records progress only and does not move money.
 
 <img src="test-guide/images/p-week.webp" alt="Weekly plan with Approve progress marked" width="800">
 
-**Reports** shows all homework results over time:
+Below the weekly report, **Reports** shows all homework results over time:
 
 <img src="test-guide/images/p-reports-full.webp" alt="Homework progress with average score" width="800">
 

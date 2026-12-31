@@ -1,6 +1,6 @@
 # TutorsHubs test guide
 
-This guide helps a testing team check the whole site, process by process. For each test it says who does it, the steps, and what you should see. There are 118 tests.
+This guide helps a testing team check the whole site, process by process. For each test it says who does it, the steps, and what you should see. There are 121 tests.
 
 Work on the **test copy** of the site, never on the live site. Everything in the pictures is made-up data.
 
@@ -59,12 +59,12 @@ Report anything that is confusing, even if it works. Say how bad it is: **Blocks
 | PUB | [Public site](#pub-public-site) | 11 | Visitor |
 | LANG | [Arabic, currency and phone](#lang-arabic-currency-and-phone) | 7 | Visitor, Parent |
 | ACC | [Accounts and sign-in](#acc-accounts-and-sign-in) | 6 | Visitor, Parent |
-| TUT | [Tutor application and approval](#tut-tutor-application-and-approval) | 6 | Visitor, Admin, Tutor |
+| TUT | [Tutor application and approval](#tut-tutor-application-and-approval) | 8 | Visitor, Admin, Tutor |
 | DOC | [Tutor documents and verification](#doc-tutor-documents-and-verification) | 12 | Tutor, Admin |
 | HOM | [Home page after sign-in](#hom-home-page-after-sign-in) | 3 | Parent, Tutor |
 | ASM | [Free assessment](#asm-free-assessment) | 5 | Parent, Admin |
 | CLS | [Live class](#cls-live-class) | 8 | Parent, Tutor, Admin |
-| REP | [Report, homework and review](#rep-report-homework-and-review) | 9 | Tutor, Parent, Admin |
+| REP | [Report, homework and review](#rep-report-homework-and-review) | 10 | Tutor, Parent, Admin |
 | PKG | [Package and paid lessons](#pkg-package-and-paid-lessons) | 9 | Parent, Tutor |
 | NOS | [Someone does not come](#nos-someone-does-not-come) | 3 | Parent, Tutor, Admin |
 | BID | [Request, bids and choosing a tutor](#bid-request-bids-and-choosing-a-tutor) | 9 | Parent, Admin, Tutor |
@@ -567,6 +567,48 @@ Result: ☐ Working ☐ Not working ☐ Not tested
 - The confirmation tells the person to create a tutor account.
 - Before the account is connected, the admin sees **No account connected** and cannot publish. The tutor cannot upload documents.
 - After connecting, the tutor sees **Upload your documents** on their home page.
+
+Result: ☐ Working ☐ Not working ☐ Not tested
+
+### TUT-7 Families see what was checked
+
+**Who:** Visitor · After TUT-3
+
+1. Open **Tutors** and look at the card of the tutor you published in TUT-3.
+2. Open the tutor's profile page and press **How we verified this tutor**.
+3. Close the window, press **AR** and open it again.
+4. Open the page of **Staging Tutor One**.
+
+<img src="test-guide/images/trust-tutor.webp" alt="Tutor page with badges, checks and the date" width="600">
+
+<img src="test-guide/images/trust-dialog.webp" alt="What we checked window" width="480">
+
+**You should see**
+
+- The card and the page show **Verified Tutor**. The page also has the four ticks and **Verified on** with a date.
+- The window **What we checked** has a date for each check. It shows no ID number, no permit number and no file.
+- In Arabic the window runs from right to left and nothing is cut off.
+- Staging Tutor One says **Sample profile** and has no badges and no button. This is correct.
+
+Result: ☐ Working ☐ Not working ☐ Not tested
+
+### TUT-8 Permit and police certificate badges
+
+**Who:** Admin and Visitor · After TUT-3, with a tutor whose only country is Saudi Arabia
+
+1. Admin: open **Tutors**, then **Permit and police certificate badges** on the tutor you published.
+2. Enter a last day next year for **Police certificate** and press **Save with this last day**. Do the same for **Saudi freelance document**.
+3. Visitor: reload the tutor's page and open **How we verified this tutor**.
+4. Admin: press **Remove** on **Police certificate**. Visitor: reload the page.
+
+<img src="test-guide/images/a-papers.webp" alt="Two papers with their last day" width="640">
+
+**You should see**
+
+- After saving, the line says **badge shown**. A day in the past cannot be chosen.
+- The tutor's page shows **Background Check on file** and **Freelance document on file**, without the last day or a number.
+- The UAE permit is not offered for a tutor in Saudi Arabia.
+- After **Remove**, the police certificate badge is gone.
 
 Result: ☐ Working ☐ Not working ☐ Not tested
 
@@ -1165,12 +1207,15 @@ Result: ☐ Working ☐ Not working ☐ Not tested
 **Who:** Parent · **Day 2**
 
 1. Open **Reports** and look at the weekly report.
+2. If there are lessons in two different weeks, press the arrows to change the week.
 
-<img src="test-guide/images/p-reports-full.webp" alt="Weekly report" width="480">
+<img src="test-guide/images/p-reports-full.webp" alt="Reports page with the weekly report first" width="480">
 
 **You should see**
 
-- Lessons, homework and scores match what really happened this week, Sunday to Saturday.
+- Lessons, homework and scores match what really happened in that week, Sunday to Saturday.
+- The current week says **This week so far**. With two weeks of marked homework, the change from the week before is shown.
+- An arrow is grey when there is no earlier or later week.
 
 Result: ☐ Working ☐ Not working ☐ Not tested
 
@@ -1207,6 +1252,24 @@ Result: ☐ Working ☐ Not working ☐ Not tested
 - The card moves from **To do** to **With the tutor**, and then to **Marked** with the score.
 - Homework that is due today or tomorrow says so. Homework past its date says **Overdue since**.
 - Each name shows only that student's homework.
+
+Result: ☐ Working ☐ Not working ☐ Not tested
+
+### REP-10 Share and print the weekly report
+
+**Who:** Parent · **Day 2**
+
+1. Under the weekly report press **Share on WhatsApp**. Read the message, but do not send it.
+2. Go back and press **Print / Save PDF** under the weekly report. Look at the preview.
+3. Press **العربية** and look at the report again.
+
+<img src="test-guide/images/p-weekly.webp" alt="Weekly report with the share and print buttons" width="800">
+
+**You should see**
+
+- WhatsApp opens with the report in English and Arabic. The numbers are the same as on the page.
+- The preview has only the logo and this report, without the menu.
+- In Arabic the labels and the numbers are Arabic. The tutor's own words stay as typed.
 
 Result: ☐ Working ☐ Not working ☐ Not tested
 
@@ -1979,7 +2042,8 @@ Result: ☐ Working ☐ Not working ☐ Not tested
 ## What cannot be tested on the test copy
 
 - Emails, such as the password reset link. The test copy sends none.
-- WhatsApp messages.
+- WhatsApp messages that the site sends by itself. Sharing the weekly report (REP-10) works.
+- The **Top-Rated** badge. It needs 5 ratings from 3 families and 10 lessons with a report.
 - Real cards and real bank transfers. Only Moyasar test payments work.
 - Bank payouts through Moyasar. The admin marks them as paid by hand.
 
