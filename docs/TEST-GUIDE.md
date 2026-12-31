@@ -1421,6 +1421,7 @@ Result: ☐ Working ☐ Not working ☐ Not tested
 
 **You should see**
 
+- The status changes to **Published** and the message says how many tutors can see it. The button in the row is now **View**.
 - Tutors who teach this subject see it under **Find jobs**.
 
 Result: ☐ Working ☐ Not working ☐ Not tested

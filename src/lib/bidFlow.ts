@@ -14,6 +14,13 @@ export const liveAward = (r: RequestRow) => r.offers.find(isLive)
 export const isOver = (r: RequestRow) => !!r.cancelled || r.state === 'closed'
 export const isStale = (r: RequestRow) => ['pending', 'open'].includes(r.state) && !bookedBid(r) && Date.parse(r.first_slot) <= Date.now()
 
+/** What the admin reads after publishing: who can see the request now, or why nobody can. */
+export function published(r: RequestRow, tr: Tr) {
+ if (isStale(r)) return tr('Published, but the first lesson time has passed. Tutors see it once the parent picks a new time.', 'نُشر الطلب، لكن وقت أول حصة انتهى. سيراه المعلمون بعد أن يختار ولي الأمر وقتاً جديداً.')
+ if (r.reach === 0) return tr('Published, but no approved tutor teaches this yet, so nobody can bid.', 'نُشر الطلب، لكن لا يوجد معلم معتمد لهذه المادة بعد، فلا يمكن لأحد تقديم عرض.')
+ return tr('Published. Tutors who can see it and bid: ', 'نُشر الطلب. عدد المعلمين الذين يمكنهم رؤيته وتقديم عرض: ') + r.reach
+}
+
 export function stages(tr: Tr) {
  return [tr('Request', 'الطلب'), tr('Bids', 'العروض'), tr('Tutor chosen', 'اختيار المعلم'), tr('Free assessment', 'التقييم المجاني'), tr('Payment', 'الدفع'), tr('Lessons', 'الحصص')]
 }
@@ -61,6 +68,7 @@ export function nextStep(r: RequestRow, role: string, tr: Tr, at: (iso: string) 
   ? {tone: 'wait', text: tr('We are checking your request. Then tutors can bid.', 'نراجع طلبك ثم يبدأ المعلمون بتقديم العروض.'), label: tr('View', 'عرض'), href: page}
   : {tone: 'act', text: tr('Check this request, then publish it to tutors.', 'راجع الطلب ثم انشره للمعلمين.'), label: tr('Review', 'مراجعة'), href: page}
  const n = r.offers.length
+ if (!n && role === 'admin' && r.reach === 0) return {tone: 'act', text: tr('Published, but no approved tutor teaches this yet, so nobody can bid.', 'نُشر الطلب، لكن لا يوجد معلم معتمد لهذه المادة بعد، فلا يمكن لأحد تقديم عرض.'), label: tr('View', 'عرض'), href: page}
  if (!n) return {tone: 'wait', text: tr('Live. Waiting for the first bid.', 'منشور. بانتظار أول عرض.'), label: tr('View', 'عرض'), href: page}
  const refused = r.offers.some((b) => b.declined || isLapsed(b))
  const short = r.offers.filter((b) => b.shortlisted && !b.declined).length
