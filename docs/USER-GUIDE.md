@@ -254,6 +254,8 @@ The request is saved, and the team checks it first. The line of six steps always
 1. **Publish** opens the request to matching tutors.
 2. **Review** shows the details first.
 
+After publishing, the status is **Published** and the message says how many tutors can see the request. If it says **no approved tutor teaches this yet**, nobody can bid until you approve a tutor for that subject. To close a request, open **View** and press **Close request**. A closed request cannot be opened again.
+
 Tutors cannot see a request before this step. If the parent wrote **Other** as curriculum or subject, choose the right one before you publish.
 
 ## 6. Tutors send bids
