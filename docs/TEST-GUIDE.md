@@ -379,6 +379,8 @@ Use made-up names and addresses that end in `@example.com`. The test copy sends 
 
 **You should see**
 
+- Beside the form: **Don’t wait for the report card.** and four steps, from **Sign up free** to **Weekly report**. On a phone the headline is above the form and the steps are below it.
+- After you choose **Tutor**, an example request takes their place.
 - The account opens and asks **Who will be learning?**.
 
 Result: ☐ Working ☐ Not working ☐ Not tested

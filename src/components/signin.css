@@ -136,12 +136,11 @@
 .si-pitch{display:grid;gap:32px;max-width:520px;color:var(--vz-accent-text);--vz-surface:color-mix(in srgb,white 12%,transparent);--vz-surface-2:color-mix(in srgb,white 10%,transparent);--vz-border:color-mix(in srgb,white 26%,transparent);--vz-text:white;--vz-text-2:color-mix(in srgb,white 86%,transparent)}
 .si-pitch>*{animation:si-in .8s var(--ease) .1s both}
 .si-pitch h2{max-width:13em;font-size:clamp(30px,3vw,42px);line-height:1.25;font-weight:700;text-wrap:balance}
-.si-pitch :is(.weekly,.si-card){padding:22px;border:1px solid var(--vz-border);border-radius:24px;background:var(--vz-surface);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);color:var(--vz-text);transform:perspective(1100px) rotateX(calc(var(--py)*-2.5deg)) rotateY(calc(var(--px)*3.5deg));transition:transform .9s var(--ease);animation:si-fade .9s ease .2s both}
-.si-pitch .weekly em{color:var(--vz-highlight-text)}
-.si-pitch .weekly dl>div,.si-card li{animation:si-in .7s var(--ease) both}
-.si-pitch .weekly dl>div:nth-child(1),.si-card li:nth-child(1){animation-delay:.35s}
-.si-pitch .weekly dl>div:nth-child(2),.si-card li:nth-child(2){animation-delay:.47s}
-.si-pitch .weekly dl>div:nth-child(3),.si-card li:nth-child(3){animation-delay:.59s}
+.si-card{padding:22px;border:1px solid var(--vz-border);border-radius:24px;background:var(--vz-surface);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);color:var(--vz-text);transform:perspective(1100px) rotateX(calc(var(--py)*-2.5deg)) rotateY(calc(var(--px)*3.5deg));transition:transform .9s var(--ease);animation:si-fade .9s ease .2s both}
+.si-card li{animation:si-in .7s var(--ease) both}
+.si-card li:nth-child(1){animation-delay:.35s}
+.si-card li:nth-child(2){animation-delay:.47s}
+.si-card li:nth-child(3){animation-delay:.59s}
 @keyframes si-fade{from{opacity:0}}
 .si-card p{display:grid;gap:2px;font-size:17px}
 .si-card small{font-size:13px;color:var(--vz-text-2)}
@@ -152,24 +151,53 @@
 .si-card li span:last-child{text-align:end;white-space:nowrap}
 .si-card li b{font-size:15px;color:var(--vz-text)}
 
+/* The parent's path: aqua steps, and coral for the weekly report it leads to. */
+.si-pitch h2 em{display:block;font-style:normal;color:var(--vz-highlight)}
+.si-journey{display:grid}
+.si-journey li{position:relative;display:grid;grid-template-columns:48px minmax(0,1fr);gap:18px;padding-bottom:22px;animation:si-in .7s var(--ease) both}
+.si-journey li:last-child{padding-bottom:0}
+.si-journey li:not(:last-child)::before{content:"";position:absolute;inset-block:48px 0;inset-inline-start:23px;width:2px;background:var(--vz-highlight);transform-origin:top;animation:si-path .5s var(--ease) both}
+.si-journey li>span{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--vz-highlight);color:var(--vz-highlight-text)}
+.si-journey li:last-child>span{background:var(--vz-pop);color:var(--vz-pop-text)}
+.si-journey svg{width:22px;height:22px}
+.si-journey li>div>b{display:block;font-size:18px;line-height:1.4}
+.si-journey p{text-wrap:pretty;font-size:15px;line-height:1.55;color:var(--vz-text-2)}
+.si-journey dl{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;padding:10px 14px;border:1px solid var(--vz-border);border-radius:14px;background:var(--vz-surface);font-size:14px;color:var(--vz-text-2)}
+.si-journey dt{font-weight:600;color:var(--vz-text)}
+.si-journey dd b{color:var(--vz-text)}
+.si-journey li:nth-child(1),.si-journey li:nth-child(1)::before{animation-delay:.25s}
+.si-journey li:nth-child(2),.si-journey li:nth-child(2)::before{animation-delay:.45s}
+.si-journey li:nth-child(3),.si-journey li:nth-child(3)::before{animation-delay:.65s}
+.si-journey li:nth-child(4){animation-delay:.85s}
+@keyframes si-path{from{transform:scaleY(0)}}
+
 @media(hover:hover){.si-sheet:hover::after{opacity:1}}
 
 /* Waiting for the dashboard, outside the page above. */
 .si-wait{display:grid;place-content:center;justify-items:center;gap:16px;min-height:70svh;padding:24px;text-align:center}
 .si-wait .si-submit{width:auto;padding:0 24px}
 
+/* On a short laptop screen the whole path shows without scrolling, also beside the longer sign-up form. */
+@media(min-width:981px) and (max-height:860px){.si-parent{align-self:start}}
+
 /* Tablet and phone: one column, navy above, the sheet over its edge. Still shapes keep phones cool. */
 @media(max-width:980px){
- .si-stage{grid-template-columns:minmax(0,1fr);justify-items:center;align-items:start;padding-block:20px 32px}
+ .si-stage{grid-template-columns:minmax(0,1fr);justify-items:center;align-items:start;align-content:start;gap:20px;padding-block:20px 32px}
  .si-sheet{width:100%;max-width:500px}
  .si-pitch{display:none}
+ /* The headline goes above the form and the steps below it, so the form stays near the top. */
+ .si-parent:not(.si-wide){display:contents}
+ .si-parent h2{width:100%;max-width:500px;font-size:clamp(24px,6.6vw,32px)}
+ .si-journey{order:1;width:100%;max-width:500px;padding:24px 20px;border-radius:24px;background:var(--vz-accent)}
  .si-navy{inset:auto;top:-30vh;inset-inline:-20vw;width:auto;height:76vh;border-radius:0 0 50% 50%/0 0 34% 34%}
  .si-orb{animation:none}
  .si-orb-a{width:230px;top:9vh;inset-inline-end:-70px}
  .si-orb-b{width:210px;bottom:-3vh;inset-inline:-60px auto}
  .si-orb-c{display:none}
+ /* Away from the aqua line of the headline. */
+ .si:has(.si-parent:not(.si-wide)) .si-orb-a{top:38vh}
 }
-@media(min-width:481px) and (max-width:980px){.si-stage{align-items:center}}
+@media(min-width:481px) and (max-width:980px){.si-stage{align-content:center}}
 @media(max-width:480px){
  .si-top{padding:12px 16px 0}
  .si-stage{padding:14px 12px 24px}
@@ -181,7 +209,7 @@
 @media(prefers-reduced-motion:reduce){
  .si *,.si *::before,.si *::after{animation:none!important;transition:none!important}
  .si-spin{animation:si-turn 1.6s linear infinite!important}
- .si-orb,.si-pitch :is(.weekly,.si-card){translate:none;transform:none}
+ .si-orb,.si-card{translate:none;transform:none}
 }
 @media(prefers-reduced-transparency:reduce){.si-sheet,.si-top button{background:var(--vz-surface);-webkit-backdrop-filter:none;backdrop-filter:none}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.si-sheet{background:color-mix(in srgb,var(--vz-surface) 94%,transparent)}}
