@@ -211,7 +211,10 @@ function Journey({wide, t}: {wide: boolean; t: Tr}) {
  ]
  return (
   <aside className={wide ? 'si-pitch si-parent si-wide' : 'si-pitch si-parent'} key="parent">
-   <h2>{t('Don’t wait for the report card.', 'لا تنتظر شهادة المدرسة.')} <em>{t('See your child’s progress every week.', 'تابع تقدم طفلك كل أسبوع.')}</em></h2>
+   <div className="si-hook">
+    <h2>{t('Together, we build a generation of innovators.', 'معاً نبني جيلاً من المبتكرين.')}</h2>
+    <p>{t('Register now and be part of a bright educational future.', 'سجّل الآن وكن جزءاً من مستقبل تعليمي مشرق.')}</p>
+   </div>
    <ol className="si-journey" aria-label={t('How it works for parents', 'خطوات ولي الأمر')}>
     {steps.map(([Icon, title, body], i) => (
      <li key={title}>

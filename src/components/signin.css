@@ -152,7 +152,7 @@
 .si-card li b{font-size:15px;color:var(--vz-text)}
 
 /* The parent's path: aqua steps, and coral for the weekly report it leads to. */
-.si-pitch h2 em{display:block;font-style:normal;color:var(--vz-highlight)}
+.si-hook p{margin-top:12px;font-size:18px;line-height:1.5;font-weight:600;text-wrap:balance;color:var(--vz-highlight)}
 .si-journey{display:grid}
 .si-journey li{position:relative;display:grid;grid-template-columns:48px minmax(0,1fr);gap:18px;padding-bottom:22px;animation:si-in .7s var(--ease) both}
 .si-journey li:last-child{padding-bottom:0}
@@ -187,14 +187,16 @@
  .si-pitch{display:none}
  /* The headline goes above the form and the steps below it, so the form stays near the top. */
  .si-parent:not(.si-wide){display:contents}
- .si-parent h2{width:100%;max-width:500px;font-size:clamp(24px,6.6vw,32px)}
+ .si-hook{width:100%;max-width:500px}
+ .si-hook h2{max-width:none;font-size:clamp(24px,6.6vw,32px)}
+ .si-hook p{margin-top:6px;font-size:16px}
  .si-journey{order:1;width:100%;max-width:500px;padding:24px 20px;border-radius:24px;background:var(--vz-accent)}
  .si-navy{inset:auto;top:-30vh;inset-inline:-20vw;width:auto;height:76vh;border-radius:0 0 50% 50%/0 0 34% 34%}
  .si-orb{animation:none}
  .si-orb-a{width:230px;top:9vh;inset-inline-end:-70px}
  .si-orb-b{width:210px;bottom:-3vh;inset-inline:-60px auto}
  .si-orb-c{display:none}
- /* Away from the aqua line of the headline. */
+ /* Away from the aqua line above the form. */
  .si:has(.si-parent:not(.si-wide)) .si-orb-a{top:38vh}
 }
 @media(min-width:481px) and (max-width:980px){.si-stage{align-content:center}}
