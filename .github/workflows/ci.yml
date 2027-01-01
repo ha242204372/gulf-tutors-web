@@ -39,6 +39,8 @@ jobs:
         run: npm run market-test
       - name: Payments test
         run: npm run payments-test
+      - name: AI summary test, with a stand-in for the AI service
+        run: npm run summary-test
       - name: Web test
         run: npm run web-test
       - name: Adversarial suite (restart check skipped in CI)

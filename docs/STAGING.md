@@ -2,7 +2,7 @@
 
 Staging is a second copy of the site on the same PC, with its own empty database. Nothing done there reaches the live site.
 
-1. In `.env`, add `STAGING_PASSWORD=` with at least 12 characters. For card tests, also add `STAGING_MOYASAR_SECRET_KEY=` with a `sk_test_` key and the `https://` address below: without both, payment stays switched off. Classes use the `LIVEKIT_…` settings that are already in `.env`.
+1. In `.env`, add `STAGING_PASSWORD=` with at least 12 characters. For card tests, also add `STAGING_MOYASAR_SECRET_KEY=` with a `sk_test_` key and the `https://` address below: without both, payment stays switched off. Classes use the `LIVEKIT_…` settings that are already in `.env`. The AI summary in the parent's report uses `ANTHROPIC_API_KEY` from `.env`, the same key as the live site.
 2. Start it:
 
    ```bash

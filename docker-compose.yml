@@ -53,6 +53,8 @@ services:
       SELLER_NAME: ${SELLER_NAME:-}
       VAT_NUMBER: ${VAT_NUMBER:-}
       VAT_RATE: ${VAT_RATE:-}
+      # AI summary in the parent's periodic report. Without a key the report shows no summary.
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
       # Email for password reset and address verification.
       SMTP_HOST: ${SMTP_HOST:-}
       SMTP_PORT: ${SMTP_PORT:-}

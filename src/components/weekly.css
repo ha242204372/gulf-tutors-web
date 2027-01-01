@@ -10,6 +10,7 @@
 .weekly dd{margin:0;font-size:21px;font-weight:800;font-variant-numeric:tabular-nums}
 .weekly p{margin:12px 0 0;overflow-wrap:anywhere}
 .weekly p b{display:block;font-size:13px;color:var(--vz-text-2);font-weight:600}
+.weekly .weekly-ai{padding:12px 14px;border-radius:12px;background:var(--vz-highlight-soft)}
 .weekly-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:14px}
 .weekly-bar,.weekly-bar>div{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 12px}
 .weekly-bar{margin-bottom:14px}

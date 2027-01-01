@@ -1173,6 +1173,7 @@ Result: ☐ Working ☐ Not working ☐ Not tested
 **You should see**
 
 - Lessons, homework and scores match what really happened this week, Sunday to Saturday.
+- For a finished week with a tutor's note, **AI summary, from the tutor’s notes** appears at the top within about a minute, in the language of the page, and says nothing that is not in the report. It appears only when `ANTHROPIC_API_KEY` is set. The running week has no summary.
 
 Result: ☐ Working ☐ Not working ☐ Not tested
 
