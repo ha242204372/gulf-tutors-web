@@ -34,7 +34,7 @@ export function ForcePasswordChange({ar, tutor, refresh, leave, leaveLabel}: {ar
  }
 
  return (
-  <AuthShell step="first" pitch={<Pitch tutor={tutor} t={t} />}>
+  <AuthShell step="first" pitch={<Pitch tutor={tutor} wide t={t} />}>
    <h1 className="si-first">{t('Choose a new password', 'اختر كلمة مرور جديدة')}</h1>
    <p className="si-lead">{t('Your account uses a temporary password. Choose your own password to continue.', 'حسابك يستخدم كلمة مرور مؤقتة. اختر كلمة مرورك الخاصة للمتابعة.')}</p>
    <form onSubmit={(event) => void submit(event)} onChange={() => { if (error) setError('') }}>

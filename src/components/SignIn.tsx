@@ -1,6 +1,5 @@
-import {WeeklyExample} from './WeeklyReport'
 import {useEffect, useRef, useState, type FormEvent, type ReactNode} from 'react'
-import {ArrowLeft, Check, GraduationCap, Mail, MailCheck, UserRound, Users} from 'lucide-react'
+import {ArrowLeft, CalendarCheck, ChartColumn, Check, GraduationCap, Mail, MailCheck, UserRound, UserRoundCheck, Users} from 'lucide-react'
 import {brand} from '../config/brand'
 import {useApp} from '../context/AppContext'
 import {joinPhone, whatsappUrl} from '../lib/whatsapp'
@@ -117,7 +116,7 @@ export function SignIn({view, hash, expired, done}: Props) {
  }[view]
 
  return (
-  <AuthShell step={view} pitch={<Pitch tutor={view === 'signup' && role === 'tutor'} t={t} />}>
+  <AuthShell step={view} pitch={<Pitch tutor={view === 'signup' && role === 'tutor'} wide={view === 'forgot' || view === 'reset'} t={t} />}>
    <a className="si-back" href="#top"><ArrowLeft aria-hidden="true" />{t('Back to home', 'العودة للرئيسية')}</a>
    <h1 ref={heading} tabIndex={-1}>{title}</h1>
    <p className="si-lead">{lead}</p>
@@ -173,25 +172,61 @@ export function SignIn({view, hash, expired, done}: Props) {
  )
 }
 
-// Parents see an example weekly report, tutors an example request with bids. Both cards are labelled examples, not real data.
-export function Pitch({tutor, t}: {tutor: boolean; t: Tr}) {
+// Parents see their path from sign-up to the weekly report, tutors an example request with bids. The sample figures are labelled examples.
+// `wide` keeps the parent side to wide screens, for the short forms where a phone should show the form alone.
+export function Pitch({tutor, wide = false, t}: {tutor: boolean; wide?: boolean; t: Tr}) {
+ if (!tutor) return <Journey wide={wide} t={t} />
  const bids = [
   [t('8 lessons, twice a week', '٨ حصص، مرتان أسبوعياً'), t('SAR 95', '٩٥ ر.س')],
   [t('6 lessons, exam practice', '٦ حصص، تدريب للاختبار'), t('SAR 110', '١١٠ ر.س')],
   [t('10 lessons, full revision', '١٠ حصص، مراجعة شاملة'), t('SAR 90', '٩٠ ر.س')],
  ]
  return (
-  <aside className="si-pitch" key={tutor ? 'tutor' : 'parent'}>
-   <h2>{tutor ? t('Pick the requests you like. Set your own price.', 'اختر الطلبات التي تناسبك وحدد سعرك.') : t('A free assessment, then a report on your child every week.', 'تقييم مجاني، ثم تقرير عن طفلك كل أسبوع.')}</h2>
-   {!tutor ? <WeeklyExample /> : <div className="si-card">
+  <aside className="si-pitch" key="tutor">
+   <h2>{t('Pick the requests you like. Set your own price.', 'اختر الطلبات التي تناسبك وحدد سعرك.')}</h2>
+   <div className="si-card">
     <p><small>{t('Example request', 'مثال لطلب')}</small><b>{t('IGCSE Maths, Grade 10', 'رياضيات IGCSE، الصف العاشر')}</b></p>
     <ul>{bids.map(([plan, price], i) => (
      <li key={plan} className={i === 1 ? 'is-picked' : undefined}>
-      <span><b>{tutor && i === 1 ? t('Your bid', 'عرضك') : t(`Bid ${i + 1}`, `العرض ${(i + 1).toLocaleString('ar-EG')}`)}</b>{plan}</span>
+      <span><b>{i === 1 ? t('Your bid', 'عرضك') : t(`Bid ${i + 1}`, `العرض ${(i + 1).toLocaleString('ar-EG')}`)}</b>{plan}</span>
       <span><b>{price}</b>{t('per lesson', 'للحصة')}</span>
      </li>
     ))}</ul>
-   </div>}
+   </div>
+  </aside>
+ )
+}
+
+function Journey({wide, t}: {wide: boolean; t: Tr}) {
+ const steps = [
+  [UserRound, t('Sign up free', 'سجّل مجاناً'), t('Tell us your child’s grade and curriculum once.', 'أخبرنا بصف طفلك ومنهجه مرة واحدة.')],
+  [CalendarCheck, t('Free assessment', 'تقييم مجاني'), t('A tutor meets your child online and finds the gaps. You pay nothing.', 'يقابل المعلّم طفلك عبر الإنترنت ويحدد نقاط الضعف، دون أي رسوم.')],
+  [UserRoundCheck, t('Choose your tutor', 'اختر معلّمك'), t('Compare checks, prices and open times. You decide.', 'قارن الفحوصات والأسعار والمواعيد، والقرار لك.')],
+  [ChartColumn, t('Weekly report', 'تقرير أسبوعي'), t('See lessons, homework and what comes next.', 'تابع الحصص والواجبات والخطوة التالية.')],
+ ] as const
+ const report = [
+  [t('Lessons', 'الحصص'), t('2 of 2', '٢ من ٢')],
+  [t('Homework', 'الواجبات'), t('2 of 2', '٢ من ٢')],
+  [t('Average', 'المعدل'), t('84%', '٨٤٪')],
+ ]
+ return (
+  <aside className={wide ? 'si-pitch si-parent si-wide' : 'si-pitch si-parent'} key="parent">
+   <div className="si-hook">
+    <h2>{t('Together, we build a generation of innovators.', 'معاً نبني جيلاً من المبتكرين.')}</h2>
+    <p>{t('Register now and be part of a bright educational future.', 'سجّل الآن وكن جزءاً من مستقبل تعليمي مشرق.')}</p>
+   </div>
+   <ol className="si-journey" aria-label={t('How it works for parents', 'خطوات ولي الأمر')}>
+    {steps.map(([Icon, title, body], i) => (
+     <li key={title}>
+      <span><Icon aria-hidden="true" /></span>
+      <div>
+       <b>{title}</b>
+       <p>{body}</p>
+       {i === steps.length - 1 && <dl><dt>{t('Example', 'مثال')}</dt>{report.map(([label, value]) => <dd key={label}>{label} <b>{value}</b></dd>)}</dl>}
+      </div>
+     </li>
+    ))}
+   </ol>
   </aside>
  )
 }
