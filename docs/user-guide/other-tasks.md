@@ -6,9 +6,9 @@
 
 **Everyone:** [Sign in and passwords](#sign-in-and-passwords) · [Menus and notifications](#menus-and-notifications) · [Settings](#settings) · [Arabic and search](#arabic-and-search)
 
-**Parents:** [Book a tutor directly](#book-a-tutor-directly) · [Buy a package](#buy-a-package) · [Join a live course](#join-a-live-course) · [Refund for lessons not booked](#refund-for-lessons-not-booked)
+**Parents:** [Book a tutor directly](#book-a-tutor-directly) · [Ask us to call you](#ask-us-to-call-you) · [Buy a package](#buy-a-package) · [Change the tutor of a lesson](#change-the-tutor-of-a-lesson) · [Someone does not come](#someone-does-not-come) · [Join a live course](#join-a-live-course) · [Learning centre and study groups](#learning-centre-and-study-groups) · [Refund for lessons not booked](#refund-for-lessons-not-booked)
 
-**Admins:** [First admin account](#first-admin-account) · [Daily checklist](#daily-checklist) · [Choose a tutor for a family](#choose-a-tutor-for-a-family) · [Users](#users) · [Reviews](#reviews) · [Approve a refund](#approve-a-refund) · [Create a live course](#create-a-live-course) · [Insights and platform fee](#insights-and-platform-fee) · [Site colours](#site-colours) · [System check](#system-check)
+**Admins:** [First admin account](#first-admin-account) · [Daily checklist](#daily-checklist) · [Calls](#calls) · [Choose a tutor for a family](#choose-a-tutor-for-a-family) · [Connect a tutor's account](#connect-a-tutors-account) · [Permit and police certificate badges](#permit-and-police-certificate-badges) · [Users](#users) · [Reviews](#reviews) · [Approve a refund](#approve-a-refund) · [Create a live course](#create-a-live-course) · [Insights and platform fee](#insights-and-platform-fee) · [Payment methods and licences](#payment-methods-and-licences) · [Site colours](#site-colours) · [System check](#system-check)
 
 **Help:** [Common problems](#common-problems) · [What must be set up on the server](#what-must-be-set-up-on-the-server)
 
@@ -72,6 +72,12 @@ Pick a green time, choose the student and confirm. If the tutor has no open time
 
 <img src="../test-guide/images/profile.webp" alt="Tutor profile with the booking calendar" width="480">
 
+## Ask us to call you
+
+Open **More > Call me** if you prefer to talk. Type the number, choose the best time and select **Call me**. An advisor calls you and writes the request with you. It is free, and you still choose the tutor.
+
+<img src="../test-guide/images/callme.webp" alt="Call me form" width="800">
+
 ## Buy a package
 
 Packages are on the home page and under **Payments**. They are for lessons that you book directly. A package cannot pay for a bid that you accepted. That has its own **Pay for this plan** button.
@@ -79,6 +85,24 @@ Packages are on the home page and under **Payments**. They are for lessons that 
 <img src="images/payments.webp" alt="Payments page with plan, packages and history" width="480">
 
 After payment you see the same page as in [stage 11](../USER-GUIDE.md#11-the-parent-pays), choose a tutor and book the times.
+
+## Change the tutor of a lesson
+
+Open **Lessons**, find the lesson and select **Change tutor**. Choose another tutor and time, then select **Confirm replacement**. Only this lesson changes.
+
+If the page says "No eligible replacement", no other suitable tutor is free. Lessons of a plan that you agreed with a tutor stay with that tutor.
+
+## Someone does not come
+
+| Case | Who acts | What happens |
+|---|---|---|
+| The tutor did not start | Parent: **Tutor did not come**, from 15 minutes after the start time | The lesson is cancelled. A paid lesson goes back to the package. The team is told. |
+| The student did not join | Tutor: **Student did not come**, from 15 minutes after the start time | The class is closed. A free assessment can be booked again. A paid lesson counts as used, and the tutor is paid after the 24-hour review. |
+| The team decides for the family | Admin: **Give the lesson back** under **Lessons**, within the 24 hours | The lesson goes back to the package, and the tutor is not paid for it. |
+
+<img src="../test-guide/images/absent-tutor.webp" alt="Home page of the parent with Tutor did not come" width="800">
+
+The full rules are in [How classes work](../CLASS-FLOW.md).
 
 ## Join a live course
 
@@ -93,6 +117,13 @@ After payment the course is listed on the same page, with **Join class** when it
 <img src="../test-guide/images/course-enrolled.webp" alt="Live courses page with the paid course and its classes" width="800">
 
 If a course is full, you can join the waitlist. Only parent accounts can enrol.
+
+## Learning centre and study groups
+
+Both are on the **Live courses** page.
+
+- **Learning centre** has the lessons, exams and certificates of a course.
+- **+ Create a private study group** makes a group for families you know. Select **Create invite link** and send the link to them.
 
 ## Refund for lessons not booked
 
@@ -123,16 +154,46 @@ For any other question choose **General support**.
 
 | Check | Where |
 |---|---|
-| New tutor applications | Tutors |
+| New tutor applications and documents | Tutors |
+| Classes marked **Late**, **Missed** or **Student absent** | Home |
+| Parents waiting for a call | More > Calls |
 | Requests waiting to be published | Requests |
 | Withdrawals and failed refunds marked **Needs you** | Finance |
 | Support tickets and refund requests | More > Support |
 | Reported lessons | More > Orders |
 | Reviews waiting for approval | More > Reviews |
 
+## Calls
+
+**More > Calls** lists the parents who asked for a call.
+
+<img src="../test-guide/images/a-calls-1.webp" alt="Parents waiting for a call" width="800">
+
+- **Write the request:** fill in the request during the call. It goes straight to the tutors, and the parent finds it under **My requests**.
+- **No answer:** the parent stays in the list.
+- **Close without a request:** the call is finished.
+
 ## Choose a tutor for a family
 
 If a family asks by phone, open the request under **Requests** and choose a tutor for them. You must write a reason of at least 10 characters. It is kept in the record. The tutor still has to accept.
+
+## Connect a tutor's account
+
+A tutor can apply without signing in. The application then says **No account connected**, and it cannot be published. Ask the tutor to create a tutor account with the same email address. Then open **Tutors** and select **Connect account** on the application.
+
+<img src="../test-guide/images/a-connect.webp" alt="Connecting an account to an application" width="800">
+
+## Permit and police certificate badges
+
+Open **Tutors**, find an accepted tutor and open **Permit and police certificate badges**.
+
+<img src="../test-guide/images/a-papers.webp" alt="Two papers with their last day and the save buttons" width="640">
+
+1. Look at the paper first. There is no upload for it yet.
+2. Enter its last day and select **Save with this last day**. The badge is shown until that day.
+3. **Remove** takes the badge away at once.
+
+The UAE permit is offered only for tutors in the UAE, and the freelance document only for tutors in Saudi Arabia.
 
 ## Users
 
@@ -201,7 +262,13 @@ You can close enrolment on the course card and open it again later.
 
 <img src="images/admin-insights.webp" alt="Insights page" width="800">
 
-**Commission policy** sets the platform fee. Enter the percentage, tick the box and select **Save rate**. It applies to **new** orders only.
+**Commission policy** sets the platform fee. Enter the percentage, tick the box and select **Save rate**. It applies to **new** orders only. Below it, you can put a tutor in a tier or give one tutor their own rate.
+
+## Payment methods and licences
+
+Under **More > Settings** you choose what visitors see about payment methods and licence numbers. Tick a method only when it is on in the Moyasar account. Enter a number only from the official document. What is empty is not shown.
+
+<img src="../test-guide/images/a-facts.webp" alt="Payment methods and licences" width="800">
 
 ## Site colours
 
