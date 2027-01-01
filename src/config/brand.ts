@@ -1,12 +1,12 @@
+import name from './name.json'
+
 /**
- * Vizprolms public contacts — edit this file only.
+ * TutorsHubs public contacts — edit this file only.
  * Adnan can swap names, WhatsApp, and email in about 30 seconds.
  */
 export const brand = {
-  name: {
-    en: 'Vizprolms',
-    ar: 'فيزبرولمز',
-  },
+  /** Edit name.json: the server and the emails read it too. */
+  name,
   tagline: {
     en: 'Exam results families can trust. Vetted 1-on-1 tutors for KSA & UAE.',
     ar: 'نتائج امتحانات تثق بها العائلات. معلّمون موثوقون لحصص فردية في السعودية والإمارات.',

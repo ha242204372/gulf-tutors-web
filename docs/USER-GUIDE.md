@@ -1,4 +1,6 @@
-# Vizprolms user guide
+# TutorsHubs user guide
+
+> The pictures show the current site, December 2026. In some of them the test accounts play the story: **Staging Parent** is Sara, **Staging Tutor One** is Layla and **Staging Admin** is the admin. To check the site step by step, use the [test guide](TEST-GUIDE.md).
 
 This guide follows one family through the whole system, from the first visit to the day the tutor is paid. Every step has a screenshot and says who does it.
 
@@ -16,7 +18,7 @@ Tasks that are not part of this story, such as live courses, refunds, user accou
 
 ```mermaid
 flowchart TD
-  A["Stages 1-2: tutor is approved and opens times"] --> C["Stages 3-4: parent signs up, adds a student, posts a request"]
+  A["Stages 1-2: tutor sends documents, is published and opens times"] --> C["Stages 3-4: parent signs up, adds a student, posts a request"]
   C --> D["Stage 5: admin publishes the request"]
   D --> E["Stage 6: tutors send bids"]
   E --> F["Stages 7-8: parent compares, interviews and chooses"]
@@ -31,7 +33,7 @@ flowchart TD
 
 | Stage | Who | Where |
 |---|---|---|
-| [1. The tutor joins](#1-the-tutor-joins) | Tutor, admin | Tutor application, **Tutors** |
+| [1. The tutor joins](#1-the-tutor-joins) | Tutor, admin | Tutor application, **My application**, **Tutors** |
 | [2. The tutor opens times](#2-the-tutor-opens-times) | Tutor | **My times** |
 | [3. The parent joins](#3-the-parent-joins) | Parent | Sign up, **Students** |
 | [4. The parent posts a request](#4-the-parent-posts-a-request) | Parent | **My requests** |
@@ -51,17 +53,57 @@ flowchart TD
 
 Everyone starts here. No account is needed to look around.
 
-<img src="user-guide/images/home.webp" alt="Home page with five numbered controls" width="800">
+<img src="test-guide/images/home.webp" alt="Home page" width="800">
 
-1. **Sign in**, or create an account.
-2. **Post a request** starts the main flow for parents.
-3. **EN / AR** changes the language.
-4. **SAR / AED** changes the currency.
-5. **Search** finds tutors, subjects and pages.
+- **Get a free assessment** starts with a first meeting. **Post a request** lets tutors send their prices.
+- **EN / AR** changes the language, and **SAR / AED** the currency.
+- **Sign in** is at the top, also for new accounts.
+
+**Search**
+
+Select the magnifier at the top, or press **/** on the keyboard. Type a subject, a tutor's name or a page. English and Arabic words both work.
+
+<img src="user-guide/images/search.webp" alt="Search for maths with two tutors" width="800">
+
+- Tutors who teach the subject come first. Select one, and the page moves to that tutor's card and marks it for a moment.
+- The arrow keys move through the results, **Enter** opens one and **Esc** closes the search.
+- The last five searches are kept on your device.
+- On a phone the search button is not shown yet. Use the filters under **Tutors**.
 
 The page also explains the idea in four steps:
 
 <img src="user-guide/images/how-it-works.webp" alt="How it works section with four steps" width="800">
+
+## Your home page after sign-in
+
+**Home** opens first after sign-in and shows what comes next.
+
+**Parent**
+
+<img src="user-guide/images/parent-home.webp" alt="Parent home page with the next class, the week, counts and homework" width="800">
+
+- **Next class:** the large card at the top. **Join class** appears here once the tutor has started.
+- **Next 7 days:** select a day to see its classes.
+- **Counts:** classes, homework to do, lessons left to book and the average homework mark. Each one opens its page.
+- **Homework:** **To do**, **With the tutor** and **Marked**. Select a card to write the answer or read the feedback. With more than one student, choose a name above the columns.
+
+**Tutor**
+
+<img src="user-guide/images/tutor-home.webp" alt="Tutor home page with the next class, the week, counts and homework" width="800">
+
+- The next class has **Start class**.
+- **Homework** has four columns: **To give**, **With the student**, **To mark** and **Marked**. Select a card to give homework or to mark it.
+- Below are your bids and new jobs.
+
+**Admin**
+
+<img src="user-guide/images/admin-watch.webp" alt="Admin home page with classes in three groups and earlier misses" width="800">
+
+- **Counts:** the work that waits for you. Each one opens its page.
+- **Needs you:** today's classes with a problem, marked **Late**, **Missed** or **Student absent**.
+- **On now** and **Next 24 hours:** the classes that run or come next.
+- **Earlier misses:** missed classes of the last 7 days. Select it to open the list.
+- **Open class** on a card opens that class under **Lessons**.
 
 ## 1. The tutor joins
 
@@ -71,39 +113,85 @@ Select **Sign in**, then create an account and choose **Tutor**. One email addre
 
 <img src="user-guide/images/signup-tutor.webp" alt="Sign-up page for a tutor" width="800">
 
-After sign-up, select **Start tutor application**.
+The home page opens. It shows the five steps, with **Account created** already done, and the next thing to do. Select **Fill in the form**.
 
-<img src="user-guide/images/tutor-apply-start.webp" alt="Start of the tutor application" width="800">
+<img src="test-guide/images/doc-account.webp" alt="Tutor home page after sign-up, with the first step done" width="800">
 
 Fill in contact, country, experience, curricula, subjects, qualifications and the times for a demo lesson. Then send it.
 
-<img src="user-guide/images/tutor-apply.webp" alt="Tutor application form" width="480">
+<img src="test-guide/images/newt-form.webp" alt="Tutor application form" width="480">
 
-Until the team decides, the home page says so. Bidding is closed until then.
+**Tutor: send the documents**
 
-<img src="user-guide/images/tutor-waiting.webp" alt="Tutor home page while the application is reviewed" width="800">
+After the form, select **Upload your documents**. The same button is on the home page. In the menu the page is under **More**, **My application**.
 
-**Admin: approve the tutor**
+<img src="test-guide/images/doc-upload.webp" alt="Upload page with the timeline and five document cards" width="800">
 
-The home page lists what is waiting.
+1. Tick the consent box. The documents are used only to verify the tutor. Only admins can open them, and families never see them.
+2. Upload the four required documents, and the video if you like:
+
+| Document | Needed | File |
+|---|---|---|
+| ID or passport | Yes | PDF, JPEG or PNG, up to 8 MB |
+| Degree, with the same name as the ID | Yes | PDF, JPEG or PNG, up to 8 MB |
+| Proof of teaching: experience letter, contract or certificate | Yes | PDF, JPEG or PNG, up to 8 MB |
+| Bank letter with IBAN | Yes | PDF, JPEG or PNG, up to 8 MB |
+| Intro video, up to 2 minutes | Optional | MP4 or WebM, up to 40 MB |
+
+The bank letter is only for this check. To be paid, the tutor adds bank details under **Earnings** later (stage 15).
+
+The timeline at the top always shows where the application stands:
+
+| Step | What it means for the tutor |
+|---|---|
+| Account created | Done at sign-up. |
+| Documents | The form comes first, then the four documents. |
+| Admin review | We have the documents. A review usually takes 24 to 48 hours. |
+| Demo lesson | The documents are verified. The team agrees a time on WhatsApp. After the lesson is passed, the tutor can bid on requests. |
+| Published | Families can see and book the tutor. |
+
+**Admin: check the documents**
+
+The admin gets a notification when all four documents have arrived. The home page also counts what is waiting.
 
 <img src="user-guide/images/admin-home.webp" alt="Admin home page" width="800">
 
-1. Open **Tutors**, check the application and change its status to **accepted**.
+1. Open **Tutors** and select **Open** on each document. Every opening is written to the **Access log** with the admin's name.
+2. Select **Mark as verified** if the document is right.
+3. If not, select **Send back**, choose the reason and add a note. For the reason **Other**, the note is required.
 
-   <img src="user-guide/images/admin-applications.webp" alt="Tutor applications with the status list" width="800">
+<img src="test-guide/images/doc-review.webp" alt="Admin sends a degree back with a reason" width="800">
 
-2. Open **Publish verified profile** under the accepted application. Fill in the public text, languages, monthly fee and grades. Tick the last box only after identity, qualifications, the demo lesson and the tutor's consent have been checked. Then publish.
+**Tutor: replace a document that was sent back**
 
-   <img src="user-guide/images/admin-publish-profile.webp" alt="Publish verified profile form" width="800">
+The tutor gets a notification. The card shows the reason and the note. Select **Replace file**. Documents that are already verified stay as they are.
 
-Parents can see the tutor only after **both** steps.
+<img src="test-guide/images/doc-sent-back.webp" alt="Tutor sees the reason on the degree card" width="800">
+
+**Admin: record the demo lesson**
+
+When all four documents are verified, hold the demo lesson with the tutor. Then select **Demo lesson passed**. This also changes the application to **accepted**.
+
+<img src="test-guide/images/doc-demo.webp" alt="Demo lesson passed button" width="800">
+
+**Admin: publish the profile**
+
+1. Open **Tutor checks**. Identity, qualifications and demo lesson are already ticked. Tick **Live teaching check** once it is done, then select **Save checks**. Families see these ticks.
+2. Open **Publish verified profile**. Fill in the public text, languages, monthly fee and grades. Tick the last box only if everything it names is true. Then publish.
+
+   <img src="test-guide/images/a-publish.webp" alt="Publish verified profile form" width="800">
+
+**Publish verified profile** appears only when the four documents are verified **and** the demo lesson is recorded. Changing the status to **accepted** by hand does not open it. Families see only published tutors.
+
+<img src="test-guide/images/doc-published.webp" alt="Timeline with all five steps done" width="800">
+
+The rules in detail are in [Tutor onboarding](TUTOR-ONBOARDING.md).
 
 ## 2. The tutor opens times
 
 **Tutor:** open **My times** and select a day.
 
-<img src="user-guide/images/tutor-times-day.webp" alt="One day with the repeat list and the times numbered" width="800">
+<img src="test-guide/images/t-times-day.webp" alt="One day with the repeat list and the times numbered" width="800">
 
 1. **Repeat when I open a time:** the same time can repeat for up to 8 weeks.
 2. Tap a time to open it. Tap it again to close it. Each time is one 60-minute lesson.
@@ -118,18 +206,19 @@ Without open times, families cannot book or move lessons with this tutor.
 
 **Parent:** select **Sign in**, then create an account.
 
-<img src="user-guide/images/signup-parent.webp" alt="Parent sign-up form with six numbered steps" width="800">
+<img src="test-guide/images/signup.webp" alt="Parent sign-up form with five numbered steps" width="800">
 
-1. Keep **Parent or student**.
-2. Your name.
-3. Your email address.
-4. Your WhatsApp number. Only the Vizprolms team sees it.
-5. A password with at least 10 characters.
-6. Select **Create account**.
+Keep **Parent or student**, then fill in:
+
+1. Your name.
+2. Your email address.
+3. Your WhatsApp number. Only the TutorsHubs team sees it.
+4. A password with at least 10 characters.
+5. Select **Create account**.
 
 **Add your child.** This form opens next. The answers fill in every later request, so you write them once. Tutors never see the child's name.
 
-<img src="user-guide/images/student-form.webp" alt="Student profile form" width="480">
+<img src="test-guide/images/student-form.webp" alt="Student profile form" width="480">
 
 You can skip it and add a child later under **More > Students**. Each child has one profile.
 
@@ -141,11 +230,11 @@ You can skip it and add a child later under **More > Students**. Each child has 
 
 **Step 1.** Check the student, then choose the subject and the goal. **Change** lets you use other details for this request.
 
-<img src="user-guide/images/request-1.webp" alt="Request step 1 with student, subject and goal" width="792">
+<img src="test-guide/images/request-1.webp" alt="Request step 1 with student, subject and goal" width="792">
 
 **Step 2.** Time and budget:
 
-<img src="user-guide/images/request-2.webp" alt="Request step 2 with four numbered parts" width="480">
+<img src="test-guide/images/request-2.webp" alt="Request step 2 with four numbered parts" width="480">
 
 1. The number of lessons in four weeks.
 2. The highest total price you would pay for these lessons.
@@ -160,10 +249,12 @@ The request is saved, and the team checks it first. The line of six steps always
 
 **Admin:** open **Requests**.
 
-<img src="user-guide/images/admin-requests.webp" alt="Request table with Publish and Review numbered" width="800">
+<img src="test-guide/images/a-requests.webp" alt="Request table with Publish and Review numbered" width="800">
 
 1. **Publish** opens the request to matching tutors.
 2. **Review** shows the details first.
+
+After publishing, the status is **Published** and the message says how many tutors can see the request. If it says **no approved tutor teaches this yet**, nobody can bid until you approve a tutor for that subject. To close a request, open **View** and press **Close request**. A closed request cannot be opened again.
 
 Tutors cannot see a request before this step. If the parent wrote **Other** as curriculum or subject, choose the right one before you publish.
 
@@ -175,7 +266,7 @@ Tutors cannot see a request before this step. If the parent wrote **Other** as c
 
 Select **Place a bid**.
 
-<img src="user-guide/images/tutor-bid.webp" alt="Bid form with four numbered parts" width="792">
+<img src="test-guide/images/t-bid.webp" alt="Bid form with four numbered parts" width="792">
 
 1. The price for all lessons. It cannot be above the family's budget.
 2. The answer to the family's question.
@@ -192,7 +283,7 @@ A tutor has **10 bids per month**. Phone numbers, email addresses and links are 
 
 <img src="user-guide/images/parent-home-bids.webp" alt="Parent home page with two bids to compare" width="800">
 
-<img src="user-guide/images/parent-compare.webp" alt="Two bids side by side" width="800">
+<img src="test-guide/images/p-compare.webp" alt="Two bids side by side" width="800">
 
 1. **Sort** the bids, for example by best match.
 2. **Shortlist** a tutor you like. More than one is fine.
@@ -201,7 +292,7 @@ Open **Four-week plan** and **About the tutor** to read more.
 
 A shortlisted tutor can be invited to a video call:
 
-<img src="user-guide/images/parent-shortlisted.webp" alt="Shortlisted bid with the interview button" width="600">
+<img src="test-guide/images/p-shortlisted.webp" alt="Shortlisted bid with the interview button" width="600">
 
 Select **Invite to 15-minute video intro**. The tutor is notified. Then both select **Join 15-minute interview**. The tutor joins first. Allow the camera and microphone when the browser asks.
 
@@ -211,9 +302,7 @@ The interview is optional.
 
 ## 8. The parent chooses, the tutor accepts
 
-**Parent:** select **Choose this tutor** and confirm.
-
-<img src="user-guide/images/parent-choose.webp" alt="Bid with Choose this tutor marked" width="600">
+**Parent:** select **Choose this tutor**, number 2 in the last picture of stage 7, and confirm.
 
 The tutor now has **36 hours** to answer. The page shows the exact time.
 
@@ -221,7 +310,7 @@ The tutor now has **36 hours** to answer. The page shows the exact time.
 
 **Tutor:** the home page says that a family chose you. Open the job.
 
-<img src="user-guide/images/tutor-accept.webp" alt="Job with the accept and decline buttons numbered" width="800">
+<img src="test-guide/images/t-accept.webp" alt="Job with the accept and decline buttons numbered" width="800">
 
 1. **Accept and book assessment:** the free assessment is booked for the time the family picked.
 2. **Decline:** the family can choose another tutor.
@@ -236,41 +325,43 @@ The tutor now has **36 hours** to answer. The page shows the exact time.
 
 <img src="user-guide/images/parent-lessons-first.webp" alt="Lessons page with the booked assessment" width="480">
 
-When it is time, select **Join classroom**. The room opens **10 minutes before** the lesson and closes one hour after it starts.
+**Tutor:** select **Start class** on **Home** or **Lessons**. The button opens **10 minutes before** the lesson. The room closes one hour after the start time.
 
-<img src="user-guide/images/join-class.webp" alt="Lesson card with Join classroom marked" width="800">
+**Student:** use the parent's account. **Join class** appears by itself once the tutor has started. If someone does not come, see [How classes work](CLASS-FLOW.md).
 
-<img src="user-guide/images/classroom-tutor.webp" alt="Classroom with two videos and a shared board" width="800">
+<img src="user-guide/images/join-class.webp" alt="Class card of the parent with Join class" width="800">
+
+<img src="test-guide/images/classroom.webp" alt="Classroom with two videos and a shared board" width="800">
 
 - **Board:** both sides can draw. It is saved with the lesson report.
 - **Messages** and **Files:** chat and share material.
 - **Consent:** recording works only if **both** sides allow it. Clips are up to 10 minutes long and kept for 30 days.
 - **Microphone**, **Camera** and **Share screen** are under the video. **Leave** is at the top.
 
-A parent can also select **Observe class** on the lesson card to watch without camera or microphone.
+A parent can also select **Watch as parent** on the class card to watch without camera or microphone.
 
 **If the time does not suit:** a lesson can be moved or cancelled until 10 minutes before it starts. Select **Reschedule** on the lesson card and pick another open time.
 
-<img src="user-guide/images/parent-reschedule.webp" alt="Choosing a new time for a lesson" width="480">
+<img src="test-guide/images/lesson-card.webp" alt="Lesson card with Reschedule marked" width="480">
 
 ## 10. Report and homework
 
 **Tutor:** after the lesson, open **Lessons** and write the report.
 
-<img src="user-guide/images/tutor-report.webp" alt="Report form with four numbered steps" width="800">
+<img src="test-guide/images/t-report.webp" alt="Report form with four numbered steps" width="800">
 
 1. Choose the subject.
 2. Write the strengths.
 3. Write the next steps.
 4. Select **Complete and share report**. The parent sees it at once.
 
-Then set homework with a due date:
+Then set homework with a due date, here or under **Homework** on the home page:
 
-<img src="user-guide/images/homework-assign.webp" alt="Homework form" width="800">
+<img src="test-guide/images/t-homework.webp" alt="Homework form" width="800">
 
-**Parent:** open **Reports**.
+**Parent:** open **Reports**. The homework is also on the home page.
 
-<img src="user-guide/images/parent-report.webp" alt="Report with rating and homework steps numbered" width="800">
+<img src="test-guide/images/p-report.webp" alt="Report with rating and homework steps numbered" width="800">
 
 1. Choose a rating. A public comment is optional, and an admin checks it before it is shown.
 2. Select **Submit anonymous rating**.
@@ -278,7 +369,7 @@ Then set homework with a due date:
 
 **Tutor:** give a score and feedback, then select **Share feedback**.
 
-<img src="user-guide/images/homework-grade.webp" alt="Marking the homework" width="800">
+<img src="test-guide/images/t-grade.webp" alt="Marking the homework" width="800">
 
 The parent sees the score and feedback in the same place:
 
@@ -292,17 +383,17 @@ The parent sees the score and feedback in the same place:
 
 Check the plan and the price, then select **Pay for this plan**.
 
-<img src="user-guide/images/pay-plan.webp" alt="Agreed plan with the payment button marked" width="800">
+<img src="test-guide/images/pay-plan.webp" alt="Agreed plan with the payment button marked" width="800">
 
-Moyasar's secure payment page opens. Vizprolms never sees your card details. Moyasar's page is not shown in this guide.
+Moyasar's secure payment page opens. TutorsHubs never sees your card details. Moyasar's page is not shown in this guide.
 
 After payment you come back to this page:
 
-<img src="user-guide/images/package-paid.webp" alt="Payment received, eight lessons left to book" width="800">
+<img src="test-guide/images/package-paid.webp" alt="Payment received, eight lessons left to book" width="800">
 
 **Receipt** opens a numbered receipt that you can print or save as PDF.
 
-<img src="user-guide/images/receipt.webp" alt="Payment receipt" width="544">
+<img src="test-guide/images/receipt.webp" alt="Payment receipt" width="544">
 
 If a page says **Test**, no real money was charged.
 
@@ -310,7 +401,7 @@ If a page says **Test**, no real money was charged.
 
 **Parent:** choose the times on the same page. You can also come back later with **Book lessons** on the home page.
 
-<img src="user-guide/images/book-lessons.webp" alt="Lesson calendar with three numbered steps" width="800">
+<img src="test-guide/images/book-lessons.webp" alt="Lesson calendar with three numbered steps" width="800">
 
 1. Pick a green time.
 2. Under **Repeat**, choose how many weeks to book at once, up to 8. Each lesson uses one lesson from the plan.
@@ -324,53 +415,49 @@ The booked lessons are listed, and the number left goes down:
 
 ## 13. Lessons and weekly progress
 
-Paid lessons work exactly like the free assessment: join, teach, report, homework. A paid lesson counts only if tutor and student were in the room **together for at least 40 minutes**.
+Paid lessons work exactly like the free assessment: join, teach, report, homework. A paid lesson counts only if tutor and student were in the room **together for at least 40 minutes**. If the tutor started the class and the student did not come, the lesson also counts and the tutor is paid.
 
 **Tutor:** once a week, open the job, write what was done and select **Share progress**.
 
-<img src="user-guide/images/weekly-tutor.webp" alt="Weekly plan with Share progress marked" width="800">
-
 **Parent:** open the request, read it and select **Approve progress**. This records progress only and does not move money.
 
-<img src="user-guide/images/weekly-parent.webp" alt="Weekly plan with Approve progress marked" width="800">
+<img src="test-guide/images/p-week.webp" alt="Weekly plan with Approve progress marked" width="800">
 
 **Reports** shows all homework results over time:
 
-<img src="user-guide/images/parent-progress.webp" alt="Homework progress with average score" width="800">
+<img src="test-guide/images/p-reports-full.webp" alt="Homework progress with average score" width="800">
 
 ## 14. The review after each paid lesson
 
 **Parent:** you have **24 hours** after a paid lesson to report a problem. If all was fine, do nothing. Open **Payments** and look for **Paid lesson review**.
 
-<img src="user-guide/images/parent-lesson-review.webp" alt="Paid lesson review with two numbered steps" width="800">
+<img src="test-guide/images/report-issue.webp" alt="Paid lesson review with two numbered steps" width="800">
 
 1. Open **Report issue** and write what happened.
 2. Select **Freeze payment**. The tutor is not credited until an admin decides.
 
 **Admin:** open **More > Orders** and read the reason.
 
-<img src="user-guide/images/admin-dispute.webp" alt="Reported lesson with two numbered decisions" width="800">
+<img src="test-guide/images/a-dispute.webp" alt="Reported lesson with two numbered decisions" width="800">
 
 1. **Clear dispute:** the lesson was fine, and the normal steps continue.
 2. **Refund this lesson:** the parent gets the price of this lesson back, and the tutor is not credited.
 
 ## 15. The tutor is paid
 
-**Tutor:** when the 24 hours have passed without a problem, the tutor's share is added to the balance under **Earnings**. Every lesson shows the platform fee and the tutor's share. The fee was 40% when this guide was written.
+**Tutor:** when the 24 hours have passed without a problem, the tutor's share is added to the balance under **Earnings**. Every lesson shows the platform fee and the tutor's share. The standard fee is 30%. An admin can change it for new orders.
 
-<img src="user-guide/images/tutor-earnings.webp" alt="Earnings page with the balance and each lesson" width="800">
+<img src="test-guide/images/t-earnings.webp" alt="Earnings page with the balance and each lesson" width="800">
 
 Save your bank details once. Your password is needed to confirm.
 
-<img src="user-guide/images/tutor-bank.webp" alt="Bank details form" width="800">
+<img src="test-guide/images/t-bank.webp" alt="Bank details form" width="800">
 
 Then select **Withdraw full balance**. The smallest withdrawal is 200.
 
-<img src="user-guide/images/tutor-withdraw.webp" alt="Balance with the withdraw button marked" width="800">
-
 **Admin:** open **Finance** and find **Tutor withdrawals**.
 
-<img src="user-guide/images/admin-payout.webp" alt="Withdrawal with three numbered controls" width="800">
+<img src="test-guide/images/a-payout.webp" alt="Withdrawal with three numbered controls" width="800">
 
 1. Send the money from your bank to the IBAN shown, then enter the bank reference here.
 2. Select **Mark as paid by bank**. This only records the transfer. It does not send money.
@@ -378,18 +465,18 @@ Then select **Withdraw full balance**. The smallest withdrawal is 200.
 
 **Tutor:** the withdrawal now says **Paid**, with the bank reference.
 
-<img src="user-guide/images/tutor-paid.webp" alt="Withdrawal marked as paid" width="800">
+<img src="test-guide/images/t-paid.webp" alt="Withdrawal marked as paid" width="800">
 
 ### The money in this example
 
 | | SAR |
 |---|---|
 | Sara pays for 8 lessons at SAR 90 | 720 |
-| 5 lessons were taught: Layla's share, 60% | 270 |
-| 5 lessons were taught: platform fee, 40% | 180 |
+| 5 lessons were taught: Layla's share, 70% | 315 |
+| 5 lessons were taught: platform fee, 30% | 135 |
 | 3 lessons were not booked and were [refunded](user-guide/other-tasks.md#refund-for-lessons-not-booked) | 270 |
 
-The admin sees the same numbers under **Finance**:
+The admin sees such totals under **Finance**. The picture is from another example:
 
 <img src="user-guide/images/admin-finance.webp" alt="Finance page with the money overview" width="800">
 

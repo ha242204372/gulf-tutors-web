@@ -4,6 +4,7 @@ import {readFileSync,readdirSync} from 'node:fs'
 import assert from 'node:assert/strict'
 import pg from 'pg'
 import {requireDatabaseUrl} from './load-env.mjs'
+import {PNG,REQUIRED,sendFile,vet} from './tutor-docs.mjs'
 const u=new URL(requireDatabaseUrl())
 assert(['localhost','127.0.0.1'].includes(u.hostname))
 const schema='qa_'+randomUUID().replaceAll('-','')
@@ -24,6 +25,7 @@ if(r.headers.has('set-cookie'))cookie=r.headers.get('set-cookie').split(';')[0]
 assert.equal(r.status,status,route+' '+body?.action+' '+r.status)
 return r.headers.get('content-type')?.includes('application/json') ? r.json() : r.text()
 }
+const as=who=>{cookie=who}
 const password=randomUUID()
 const register=async(role,name)=>{cookie='';await call('account',{email:name+'@example.invalid',role,password,action:'register'});return cookie}
 const parent=await register('parent','parent')
@@ -41,7 +43,8 @@ await call('bookings',{parent_name:'Demo',parent_email:'parent@example.invalid',
  await call('family',{action:'update',id:amal.id,nickname:'Omar',profile},409)
  await call('family',{action:'update',id:amal.id,nickname:'Amal'},400)
  await update({})
- const kept=(await call('workspace')).learners[0]
+ const {exam,...kept}=(await call('workspace')).learners[0]
+ assert.equal(exam,null)
  assert.deepEqual([kept.curriculum,kept.grade,kept.subjects,kept.study_times,kept.other_subject],['igcse','g9-10',['maths','physics'],['evening','weekend'],null])
  assert.deepEqual((await call('market')).learners[0],kept)
  await call('family',{action:'rename',id:amal.id,nickname:'Amal'})
@@ -69,6 +72,7 @@ assert.equal(savedGoal.city,'Dammam');assert.equal(savedGoal.board,'Edexcel')
 assert.equal(savedGoal.target_grade,'A*')
 assert.deepEqual(savedGoal.study_times,['evening','weekend'])
 assert.equal(savedGoal.exam_date,examDay)
+assert.deepEqual((await call('workspace')).learners.find(l=>l.id===amal.id).exam,{date:examDay,target:'A*',subject:'maths'})
 console.log('PASS exam date and target grade')
 const id=(await call('market')).requests[0].id
 await call('market',{action:'publish',id},403)
@@ -76,9 +80,12 @@ const tutor=await register('tutor','tutor')
 const app=(await call('tutor-applications',{full_name:'Demo',email:'tutor@example.invalid',whatsapp:'0000000000',country:'Egypt',gender:'female',curricula:['igcse'],subjects:['maths'],years_experience:5,qualifications:'Test',demo_availability:'weekdays'},201)).application.id
 const admin=await register('parent','admin')
 await c.query("UPDATE accounts SET role='admin' WHERE email='admin@example.invalid'")
+assert.equal((await call('market')).requests.find(r=>r.id===id).reach,0)
 await call('market',{action:'publish',id})
+cookie=parent;assert.equal((await call('market')).requests.find(r=>r.id===id).reach,null)
 cookie=tutor;assert.equal((await call('market')).requests.length,0)
 cookie=admin;await call('review',{kind:'application',id:app,previous:'pending',status:'accepted'})
+assert.equal((await call('market')).requests.find(r=>r.id===id).reach,1)
 cookie=tutor;assert.equal((await call('market')).requests.length,1)
 {
  // The tutor sees the study times, never the student.
@@ -289,7 +296,7 @@ console.log('PASS proposal credit and milestone approvals')
 assert.equal((await call('workspace')).bookings.length,2)
 assert.equal((await call('market')).requests[0].state,'matched')
 
-cookie=admin
+await vet(call,as,{tutor,admin,application:app})
 await call('calendar',{action:'publish',checked:true,id:app,video:'teacher.mp4',bio:'Exam preparation and practice',languages:'Arabic, English',grades:['g9-10'],sar:800,aed:790})
 assert.equal((await call('tutors')).tutors[0].intro_file,'teacher.mp4')
 let slug=(await call('tutors')).tutors[0].slug
@@ -418,6 +425,87 @@ await call('calendar',{...mod,state:'hidden'})
 assert.deepEqual((await call('tutors')).tutors[0].comments,[])
 cookie=parent
 console.log('PASS private board archive and moderated review lifecycle')
+{
+ // Who starts a class, who may join it, what happens when one side does not come, and free assessments the team schedules.
+ const hour=n=>new Date(Math.ceil(Date.now()/3600000+n)*3600000)
+ const slots=[200,201,202,203,204].map(hour),book={action:'book',slug,grade:'g9-10',curriculum:'igcse'}
+ cookie=tutor
+ for(const slot of slots)await call('calendar',{action:'add',slot})
+ cookie=parent
+ // Omar already had one with this tutor. Amal may have one, and only one at a time.
+ assert.equal((await call('calendar',{...book,slot:slots[0],learner:omar.id},409)).code,'assessed')
+ await call('calendar',{...book,slot:slots[0]})
+ assert.equal((await call('calendar',{...book,slot:slots[1]},409)).code,'assessed')
+ const newest=async()=>(await c.query("SELECT id FROM assessment_bookings WHERE account_id=(SELECT id FROM accounts WHERE email='parent@example.invalid') AND learner_id IS NULL AND order_id IS NULL AND intro_time>now()+interval '7 days' AND cancelled_at IS NULL")).rows[0].id
+ const at=(id,minutes)=>c.query("UPDATE assessment_bookings SET intro_time=now()-$2*interval '1 minute' WHERE id=$1",[id,minutes])
+ const near=async id=>(await call('classes')).classes.find(v=>v.id===id)
+ let id=await newest()
+ assert.equal(await near(id),undefined)
+ await at(id,0)
+ assert.deepEqual((({kind,paid,teacher,student,started_at,family})=>({kind,paid,teacher,student,started_at,family}))(await near(id)),{kind:'one',paid:false,teacher:false,student:null,started_at:null,family:null})
+ // The family cannot enter before the tutor has started the class.
+ assert.equal((await call('lesson',{action:'join',id},409)).code,'waiting')
+ assert.equal((await call('lesson',{action:'join',id,observe:true},409)).code,'waiting')
+ await call('calendar',{action:'tutorAbsent',id},409)
+ await call('calendar',{action:'studentAbsent',id},403)
+ cookie=tutor
+ assert.equal((await near(id)).student,null)
+ assert((await call('lesson',{action:'join',id})).token)
+ await call('calendar',{action:'tutorAbsent',id},403)
+ cookie=admin
+ assert((await near(id)).family)
+ await call('lesson',{action:'join',id},403)
+ // The tutor never came: the booking ends, the team hears about it, and the student can book again.
+ cookie=parent
+ await at(id,20)
+ await call('calendar',{action:'tutorAbsent',id})
+ await call('calendar',{action:'tutorAbsent',id},409)
+ assert.equal((await call('workspace')).bookings.find(b=>b.id===id).no_show,'tutor')
+ cookie=admin
+ assert((await call('alerts')).items.some(a=>a.kind==='noShow'&&a.ref===id))
+ cookie=parent
+ await call('calendar',{...book,slot:slots[1]})
+ // The tutor started and the student never came.
+ id=await newest()
+ await at(id,5)
+ await c.query('UPDATE assessment_bookings SET started_at=now() WHERE id=$1',[id])
+ assert((await call('lesson',{action:'join',id})).token)
+ cookie=tutor
+ await call('calendar',{action:'studentAbsent',id},409)
+ await at(id,20)
+ await call('calendar',{action:'studentAbsent',id})
+ cookie=parent
+ await call('calendar',{action:'tutorAbsent',id},409)
+ assert((await call('alerts')).items.some(a=>a.kind==='missed'&&a.ref===id))
+ await call('calendar',{...book,slot:slots[2]})
+ await call('calendar',{action:'cancel',id:await newest(),previous:slots[2]})
+ console.log('PASS only the tutor starts a class, missed classes on both sides, one free assessment per tutor and student')
+ // Asked for without a time: before sign-up with the same email, and by someone who has no account.
+ cookie=''
+ const ask=email=>call('bookings',{parent_name:'Visitor',parent_email:email,student_grade:'g9-10',curriculum_slug:'igcse'},201).then(v=>v.booking.id)
+ const known=await ask('Parent@example.invalid'),unknown=await ask('nobody@example.invalid')
+ const plan={action:'schedule',id:known,slug,slot:slots[3]}
+ cookie=parent
+ await call('calendar',plan,403)
+ cookie=admin
+ const waiting=(await call('workspace')).bookings
+ assert.deepEqual([known,unknown].map(v=>waiting.find(b=>b.id===v).has_account),[true,false])
+ await call('review',{kind:'booking',id:known,previous:'pending',status:'scheduled'},409)
+ await call('calendar',{...plan,id:unknown},409)
+ await call('calendar',{...plan,slot:hour(500)},409)
+ await call('calendar',plan)
+ await call('calendar',{...plan,slot:slots[4]},409)
+ cookie=parent
+ const set=(await call('workspace')).bookings.find(b=>b.id===known)
+ assert.deepEqual([set.status,set.paired,Date.parse(set.intro_time)],['scheduled',true,+slots[3]])
+ // The first time of a request is news of a booking, not of a change.
+ assert.equal((await c.query("SELECT kind FROM alerts a JOIN accounts o ON o.id=a.owner_id WHERE o.email='parent@example.invalid' ORDER BY a.id DESC LIMIT 1")).rows[0].kind,'booked')
+ await call('calendar',{action:'cancel',id:known,previous:slots[3]})
+ cookie=tutor
+ for(const slot of slots)await call('calendar',{action:'remove',slot})
+ cookie=parent
+ console.log('PASS the team gives a requested assessment a tutor and time')
+}
 await call('calendar',rating,409)
 assert.equal((await call('tutors')).tutors[0].rating.average,5)
 await call('lesson',board,409)
@@ -485,6 +573,36 @@ await call('calendar',cancel)
 await call('calendar',cancel,409)
 assert.equal((await call('workspace')).orders.find(o=>o.offer_id===v.metadata.order||o.id===v.metadata.order).used,0)
 assert((await call('calendar')).slots.some(s=>Date.parse(s.starts_at)===+change.slot))
+{
+ // A missed paid lesson: the tutor's absence returns it at once, the student's absence only when the team gives it back.
+ const used=async()=>(await call('workspace')).orders.find(o=>o.id===v.metadata.order).used
+ const miss=async(who,started)=>{
+  cookie=parent
+  await call('calendar',{...reserve,slot:extra,order:v.metadata.order})
+  const {id}=(await call('workspace')).bookings.find(x=>x.order_id===v.metadata.order&&x.status==='scheduled')
+  await c.query("UPDATE assessment_bookings SET intro_time=now()-interval '20 minutes',started_at=$2 WHERE id=$1",[id,started])
+  cookie=who==='tutor'?parent:tutor
+  await call('calendar',{action:who+'Absent',id})
+  cookie=parent
+  return id
+ }
+ await miss('tutor',null)
+ assert.equal(await used(),0)
+ const id=await miss('student',new Date())
+ assert.equal(await used(),1)
+ // The tutor earns the missed lesson. If the team gives it back during the review, nobody is paid for it.
+ await c.query("UPDATE assessment_bookings SET intro_time=now()-interval '61 minutes' WHERE id=$1",[id])
+ await c.query('SELECT settle_lessons()')
+ assert.equal((await c.query('SELECT state FROM tutor_earnings WHERE booking_id=$1',[id])).rows[0].state,'review')
+ await call('calendar',{action:'giveBack',id},403)
+ cookie=admin
+ await call('calendar',{action:'giveBack',id})
+ await call('calendar',{action:'giveBack',id},409)
+ cookie=parent
+ assert.equal(await used(),0)
+ assert.equal((await c.query('SELECT state FROM tutor_earnings WHERE booking_id=$1',[id])).rows[0].state,'void')
+ console.log('PASS missed paid lessons go back to the package')
+}
 await call('calendar',{...reserve,slot:extra,order:v.metadata.order})
 console.log('PASS reschedule, stale action, cancellation, credit return and rebooking')
 console.log('PASS matched checkout, owner, price, duplicate, credits')
@@ -608,8 +726,210 @@ await call('whatsapp',{optIn:false})
 const second=await register('tutor','alternate')
 const secondApp=(await call('tutor-applications',{full_name:'Backup',email:'alternate@example.invalid',whatsapp:'0000000000',country:'Egypt',gender:'female',curricula:['igcse'],subjects:['maths'],years_experience:6,qualifications:'Test',demo_availability:'weekdays'},201)).application.id
 cookie=admin
-await call('review',{kind:'application',id:secondApp,previous:'pending',status:'accepted'})
-await call('calendar',{action:'publish',checked:true,id:secondApp,bio:'Exam preparation and practice',languages:'English',grades:['g9-10'],sar:800,aed:790})
+{
+ // Documents, demo lesson and the publish gate, step by step.
+ const row=async()=>(await call('tutor-onboarding')).rows.find(r=>r.id===secondApp)
+ const profile={action:'publish',checked:true,id:secondApp,bio:'Exam preparation and practice',languages:'English',grades:['g9-10'],sar:800,aed:790}
+ const start=(more,status=200)=>call('tutor-documents',{action:'start',application:secondApp,kind:'identity',mime:'image/png',size:PNG.length,label:'id.png',consent:true,...more},status)
+ const review=(id,state,more={},status=200)=>call('tutor-onboarding',{action:'review',id,state,...more},status)
+ // The label in the admin's list of users.
+ const step=async()=>{const was=cookie;cookie=admin;const u=(await call('admin/users?q=alternate')).find(u=>u.role==='tutor');cookie=was;assert(!('application_status' in u));return u.tutor_step}
+ const told=async kind=>(await call('alerts')).items.filter(a=>a.kind===kind).length
+ const family=await register('parent','visitor')
+ cookie=second
+ assert.deepEqual([(await row()).stage,(await row()).documents],['documents',[]])
+ assert.equal(await step(),'documents')
+ // Type, size and consent.
+ for(const wrong of [{mime:'text/html'},{mime:'image/svg+xml'},{mime:'video/mp4'},{kind:'video'},{mime:'constructor'}])await start(wrong,415)
+ for(const wrong of [{kind:'selfie'},{size:0},{size:1.5},{size:'9'},{consent:false},{consent:undefined},{application:'x'}])await start(wrong,400)
+ await start({size:8*1048576+1},413);await start({kind:'video',mime:'video/mp4',size:40*1048576+1},413)
+ // Accepted by its name, refused by its content.
+ for(const [mime,text] of [['image/png','<script>alert(1)</script>'],['application/pdf','MZ program'],['image/jpeg','GIF89a']]){
+  const bytes=Buffer.from(text),{id}=await start({mime,size:bytes.length})
+  await call('tutor-documents',{action:'chunk',id,index:0,data:bytes.toString('base64')},415)
+ }
+ {const {id}=await start({});await call('tutor-documents',{action:'chunk',id,index:1,data:PNG.toString('base64')},409)
+  await call('tutor-documents',{action:'chunk',id,index:0,data:Buffer.alloc(PNG.length+1).toString('base64')},413)}
+ assert.deepEqual((await row()).documents,[])
+ // Another tutor, a parent and a visitor can neither send nor see anything here.
+ cookie=tutor;await start({},403);assert(!await row())
+ cookie=family;await start({},403);await call('tutor-onboarding',undefined,403)
+ cookie='';await start({},401);await call('tutor-onboarding',undefined,401)
+ cookie=second
+ const big=Buffer.concat([Buffer.from('%PDF-1.7\n'),Buffer.alloc(2500000,7)])
+ const first=await sendFile(call,secondApp,'identity',{mime:'application/pdf',bytes:big,label:'<b>id</b>.pdf'})
+ assert.deepEqual((({label,size,state})=>[label,size,state])((await row()).documents[0]),['bidb.pdf',big.length,'submitted'])
+ // The file itself: only an admin opens it, and that is recorded before it is sent.
+ for(const [who,status] of [[second,403],[tutor,403],[family,403],['',401]]){cookie=who;await call('tutor-documents/'+first,undefined,status);await call('tutor-onboarding/'+secondApp+'/log',undefined,status);await review(first,'verified',{},status);await call('tutor-onboarding',{action:'demo',id:secondApp},status);await call('media/'+first,undefined,404)}
+ const events=async()=>(await c.query('SELECT kind,event FROM tutor_document_log WHERE application_id=$1 ORDER BY id',[secondApp])).rows.map(r=>r.kind+' '+r.event)
+ assert.deepEqual(await events(),['identity uploaded'])
+ const open=(headers={})=>fetch('http://127.0.0.1:4087/api/tutor-documents/'+first,{headers:{cookie:admin,...headers}})
+ const whole=await open()
+ assert.deepEqual([whole.status,whole.headers.get('content-type'),whole.headers.get('cache-control'),whole.headers.get('x-content-type-options')],[200,'application/pdf','private, no-store','nosniff'])
+ assert(Buffer.from(await whole.arrayBuffer()).equals(big))
+ const piece=await open({range:'bytes=5-7'})
+ assert.deepEqual([piece.status,piece.headers.get('content-range'),await piece.text()],[206,`bytes 5-7/${big.length}`,'1.7'])
+ assert.equal((await open({range:'bytes='+big.length+'-'})).status,416)
+ assert.deepEqual(await events(),['identity uploaded','identity viewed'])
+ cookie=admin;await call('tutor-documents/'+randomUUID(),undefined,404);await call('tutor-documents/x',undefined,404)
+ assert((await call('tutor-onboarding/'+secondApp+'/log')).rows.length===2)
+ // Status changes.
+ await call('tutor-onboarding',{action:'demo',id:secondApp},409)
+ await review(first,'returned',{},400);await review(first,'returned',{reason:'other'},400);await review(first,'returned',{reason:'ugly'},400)
+ await review(first,'returned',{reason:'blurry',note:'Bottom corner'})
+ cookie=second
+ assert.deepEqual((({status,stage,documents:[d]})=>[status,stage,d.state,d.reason,d.note])(await row()),['reviewing','documents','returned','blurry','Bottom corner'])
+ assert.equal(await told('documentReturned'),1)
+ const ids=[]
+ for(const kind of REQUIRED){assert.equal((await row()).stage,'documents');ids.push(await sendFile(call,secondApp,kind))}
+ assert.equal((await row()).stage,'review');assert.equal(await step(),'review')
+ cookie=admin
+ assert.equal((await call('alerts')).items.filter(a=>a.kind==='documents'&&a.ref===ids[3]).length,1)
+ // The old file is gone, and a decision on it cannot land on the new one.
+ await review(first,'verified',{},409);await call('tutor-documents/'+first,undefined,404)
+ for(const id of ids.slice(0,3))await review(id,'verified')
+ await review(ids[0],'verified',{},409)
+ assert.equal((await row()).stage,'review')
+ await call('tutor-onboarding',{action:'demo',id:secondApp},409)
+ // Accepting by hand does not open the gate.
+ await call('review',{kind:'application',id:secondApp,previous:'reviewing',status:'accepted'})
+ await call('tutor-checks',{application:secondApp,kinds:['identity','degree','demo']})
+ await call('calendar',profile,409)
+ await call('tutor-checks',{application:secondApp,kinds:['identity','degree']})
+ await review(ids[3],'verified')
+ assert.equal((await row()).stage,'demo');assert.equal(await step(),'demo');await call('calendar',profile,409)
+ assert(!(await call('tutors')).tutors.some(t=>t.full_name==='Backup'))
+ cookie=second;assert.equal(await told('documentsVerified'),1);await start({},409)
+ cookie=admin;await call('tutor-onboarding',{action:'demo',id:secondApp})
+ assert.equal((await row()).stage,'publish');await call('tutor-onboarding',{action:'demo',id:secondApp},409)
+ assert.equal(await step(),'publish');await call('calendar',profile);assert.equal((await row()).stage,'published');assert.equal(await step(),'published')
+ // A published profile keeps its flow: it can be published again without the documents.
+ await review(ids[1],'returned',{reason:'expired'})
+ assert.deepEqual((await c.query('SELECT kind FROM tutor_checks WHERE application_id=$1 ORDER BY kind',[secondApp])).rows.map(r=>r.kind),['demo','identity'])
+ await call('calendar',profile)
+ await review(ids[1],'verified')
+ cookie=second;assert.equal(await told('tutorApproved'),1)
+ const video=Buffer.concat([Buffer.from('00000018','hex'),Buffer.from('ftypmp42'),Buffer.alloc(3000000)])
+ await sendFile(call,secondApp,'video',{mime:'video/mp4',bytes:video,label:'hello.mp4'})
+ assert.equal((await row()).stage,'published')
+ // Nothing about the documents reaches the public list or the tutor's own workspace.
+ const seen=JSON.stringify([await call('tutors'),await call('workspace')])
+ for(const id of ids)assert(!seen.includes(id))
+ {
+  // The public trust page: checks, days and badges only.
+  const {slug,id:tutorId}=(await c.query('SELECT slug,id FROM tutors WHERE application_id=$1',[secondApp])).rows[0]
+  const trust=async()=>{const before=cookie;cookie='';const v=await call('tutors/'+slug+'/trust');cookie=before;return v}
+  const badges=async()=>(await trust()).badges.map(b=>b.kind)
+  const paper=(kind,until,status)=>call('tutor-papers',{application:secondApp,kind,until},status)
+  const country=v=>c.query('UPDATE tutor_applications SET country=$2,permit_number=$3 WHERE id=$1',[secondApp,v,'PERMIT-778899'])
+  const later=new Date(Date.now()+400*86400000).toISOString().slice(0,10)
+  const today=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Riyadh'}).format(new Date())
+  cookie=admin
+  // A demo tutor never has a badge. With an ordinary address the same tutor counts as a real one.
+  assert.deepEqual(await trust(),{verified_on:null,checks:[],badges:[]})
+  const address=v=>c.query('UPDATE accounts SET email=$2 WHERE id=(SELECT account_id FROM tutor_applications WHERE id=$1) RETURNING (SELECT email FROM accounts o WHERE o.id=accounts.id) AS email',[secondApp,v])
+  const usual=(await address('second@site.test')).rows[0].email
+  assert.deepEqual(await badges(),['verified','female'])
+  assert.equal((await trust()).verified_on,today)
+  // No UAE permit badge outside the UAE, whether it is asked for or already in the table.
+  for(const place of ['Pakistan','Egypt','Saudi Arabia','Pakistan, before that Dubai']){
+   await country(place)
+   await paper('permit',later,409)
+   await c.query("INSERT INTO tutor_papers(application_id,kind,expires_on,checked_by) SELECT $1,'permit',$2,id FROM accounts WHERE role='admin' LIMIT 1",[secondApp,later])
+   assert(!(await badges()).includes('permit'),place)
+   assert(!(await call('tutors')).tutors.find(t=>t.slug===slug).badges.includes('permit'),place)
+   await c.query('DELETE FROM tutor_papers WHERE application_id=$1',[secondApp])
+  }
+  await country('Dubai, UAE')
+  assert(!(await badges()).includes('permit'))
+  await paper('freelance',later,409);await paper('permit','2020-01-01',400);await paper('permit','2027-02-31',400);await paper('visa',later,400)
+  cookie=second;await paper('permit',later,403);await call('tutor-papers/'+secondApp,undefined,403)
+  cookie='';await paper('permit',later,401)
+  cookie=admin;await paper('permit',later);await paper('police',later)
+  assert.deepEqual(await badges(),['verified','permit','background','female'])
+  assert.deepEqual((await call('tutors')).tutors.find(t=>t.slug===slug).badges,['verified','permit','background','female'])
+  // After its last day a paper shows no badge.
+  await c.query("UPDATE tutor_papers SET expires_on=current_date-2 WHERE application_id=$1 AND kind='permit'",[secondApp])
+  assert(!(await badges()).includes('permit'));await paper('permit',later)
+  // Nothing about the documents themselves, and only the known fields.
+  const v=await trust(),text=JSON.stringify([v,(await call('tutors')).tutors])
+  assert.deepEqual(Object.keys(v).sort(),['badges','checks','verified_on'])
+  for(const x of [...v.badges,...v.checks])for(const k of Object.keys(x))assert(['kind','checked_on'].includes(k))
+  const kept=(await c.query('SELECT id FROM tutor_documents WHERE application_id=$1',[secondApp])).rows.map(r=>r.id)
+  assert(kept.length>=4)
+  for(const secret of [...kept,secondApp,'PERMIT-778899','Dubai, UAE','expires',later,'checked_by','alternate@example.invalid'])assert(!text.replaceAll('"origin_country":"Dubai, UAE"','').includes(secret),secret)
+  await paper('permit',null);await paper('permit',null,409)
+  await country('Saudi Arabia');await paper('freelance',later);assert((await badges()).includes('freelance'))
+  // A document that goes back takes the Verified badge with it.
+  await call('tutor-checks',{application:secondApp,kinds:['identity','demo']})
+  assert(!(await badges()).includes('verified'));assert.equal((await trust()).verified_on,null)
+  await call('tutor-checks',{application:secondApp,kinds:['identity','degree','demo']})
+  // Top-Rated: ratings from enough families, enough reported lessons, none missed.
+  const {rows:[{teacher_account:me}]}=await c.query('SELECT teacher_account FROM tutors WHERE id=$1',[tutorId])
+  const people=(await c.query("INSERT INTO accounts(email,password_hash,role) SELECT 'rated'||n||'@example.invalid','x:00','parent' FROM generate_series(1,3) n RETURNING id")).rows.map(r=>r.id)
+  const lessons=[]
+  for(let i=0;i<10;i++){
+   const b=(await c.query("INSERT INTO assessment_bookings(parent_name,parent_email,student_grade,curriculum_slug,account_id,teacher_account,intro_time,status) VALUES('P','p@example.invalid','10','igcse',$1,$2,date_trunc('hour',now())-$3*interval '1 day','closed') RETURNING id",[people[i%3],me,i+400])).rows[0].id
+   lessons.push(b)
+   await c.query("INSERT INTO assessment_reports(booking_id,strengths,next_steps) VALUES($1,'Works well','Fractions')",[b])
+   if(i<4)await c.query('INSERT INTO lesson_ratings(booking_id,stars) VALUES($1,5)',[b])
+  }
+  assert(!(await badges()).includes('top'))
+  await c.query('INSERT INTO lesson_ratings(booking_id,stars) VALUES($1,5)',[lessons[4]])
+  assert((await badges()).includes('top'))
+  await c.query("UPDATE assessment_bookings SET no_show='tutor',intro_time=now()-interval '5 days' WHERE id=$1",[lessons[9]])
+  assert(!(await badges()).includes('top'))
+  await c.query('DELETE FROM lesson_ratings WHERE booking_id=ANY($1)',[lessons]);await c.query('DELETE FROM assessment_reports WHERE booking_id=ANY($1)',[lessons])
+  await c.query('DELETE FROM assessment_bookings WHERE id=ANY($1)',[lessons]);await c.query('DELETE FROM accounts WHERE id=ANY($1)',[people])
+  // Hidden tutors have no trust page.
+  await c.query('UPDATE tutors SET is_active=false WHERE id=$1',[tutorId]);await call('tutors/'+slug+'/trust',undefined,404)
+  await c.query('UPDATE tutors SET is_active=true WHERE id=$1',[tutorId]);await call('tutors/nobody/trust',undefined,404)
+  await address(usual);await country('Egypt');await c.query('DELETE FROM tutor_papers WHERE application_id=$1',[secondApp])
+  console.log('PASS trust page: badges, UAE permit rule, last day, and no document data in public answers')
+ }
+ await c.query('DELETE FROM tutor_checks WHERE application_id=$1',[secondApp])
+ cookie=admin
+ console.log('PASS tutor documents: type, size, consent, private access, access log, status changes and publish gate')
+}
+{
+ // An application sent without signing in: an admin connects the tutor account with the same email, then can publish it.
+ const form={full_name:'Late',email:' Late@Example.invalid',whatsapp:'0000000000',country:'Egypt',gender:'male',curricula:['igcse'],subjects:['maths'],years_experience:3,qualifications:'Test',demo_availability:'weekdays'}
+ const profile={action:'publish',checked:true,bio:'Exam preparation and practice',languages:'English',grades:['g9-10'],sar:800,aed:790}
+ cookie='';const sent=(await call('tutor-applications',form,201)).application
+ assert.equal(sent.linked,false)
+ const seen=async()=>(await call('workspace')).applications.find(x=>x.id===sent.id)
+ cookie=admin
+ assert.equal((await seen()).login,null)
+ await call('tutor-link',{application:sent.id},409)
+ await call('review',{kind:'application',id:sent.id,previous:'pending',status:'accepted'})
+ await call('calendar',{...profile,id:sent.id},403)
+ const late=await register('parent','late')
+ cookie=admin;assert.equal((await seen()).login.role,'parent')
+ await call('tutor-link',{application:sent.id},409)
+ await c.query("UPDATE accounts SET role='tutor' WHERE email='late@example.invalid'")
+ cookie=late
+ // Signing up with an email gives no access to the application by itself.
+ assert.equal((await call('workspace')).applications.length,0)
+ await call('tutor-link',{application:sent.id},403)
+ cookie=admin
+ assert.deepEqual((await seen()).login,{role:'tutor',confirmed:false,disabled:false})
+ await c.query("UPDATE accounts SET disabled_at=now() WHERE email='late@example.invalid'")
+ await call('tutor-link',{application:sent.id},409)
+ await c.query("UPDATE accounts SET disabled_at=NULL WHERE email='late@example.invalid'")
+ await call('tutor-link',{application:'x'},400)
+ await call('tutor-link',{application:sent.id})
+ await call('tutor-link',{application:sent.id},409)
+ await call('calendar',{...profile,id:sent.id},409)
+ await vet(call,as,{tutor:late,admin,application:sent.id})
+ await call('calendar',{...profile,id:sent.id})
+ assert.equal((await seen()).login,null)
+ cookie=late
+ assert.deepEqual((await call('workspace')).applications.map(x=>[x.id,x.status]),[[sent.id,'accepted']])
+ assert((await call('tutors')).tutors.some(x=>x.full_name==='Late'))
+ // Out of the way of the checks below.
+ await c.query("UPDATE tutors SET is_active=false WHERE full_name='Late'")
+ console.log('PASS application sent without an account is connected and published')
+}
 cookie=second
 await call('calendar',{action:'add',slot:series})
 cookie=freshParent
@@ -638,9 +958,63 @@ assert.equal((await call('business?currency=SAR&mode=live')).months.reduce((n,m)
 await call('site',{palette:'neon'},400);await call('site',{palette:'lime'});await call('site',{palette:'rose'});assert.equal((await call('site')).palette,'rose')
 await call('commission',{version:insights.rate.id,rate:35})
 await call('commission',{version:insights.rate.id,rate:20},409)
-assert.equal(Number((await c.query('SELECT fee_pct FROM package_orders LIMIT 1')).rows[0].fee_pct),40)
+assert.equal(Number((await c.query('SELECT fee_pct FROM package_orders LIMIT 1')).rows[0].fee_pct),30)
 const order=(await c.query("INSERT INTO package_orders(account_id,package_id,amount_minor,currency,status,lesson_count,environment) VALUES($1,$2,10000,'SAR','paid',4,'test') RETURNING id,fee_pct",[account.id,pack.id])).rows[0]
 assert.equal(Number(order.fee_pct),35)
+{
+ // Commission per tier and per tutor, the public checks and the open-time labels.
+ const backup=insights.tutors.find(t=>t.full_name==='Backup')
+ assert.deepEqual([Number(backup.rate),insights.tiers.map(t=>[t.code,Number(t.rate)])],[30,[['proven',25],['top',20]]])
+ for(const wrong of [{tutor:backup.id,tier:'gold',rate:null},{tutor:backup.id,tier:null,rate:120},{tutor:'x',tier:null,rate:null},{tier:'gold',rate:20},{tier:'top',rate:-1}])await call('commission',wrong,400)
+ await call('commission',{tutor:randomUUID(),tier:'top',rate:null},404)
+ await call('commission',{tier:'top',rate:21})
+ await call('commission',{tutor:backup.id,tier:'top',rate:null})
+ const {rows:[who]}=await c.query('SELECT id,teacher_account FROM tutors WHERE id=$1',[backup.id])
+ const lesson=async days=>(await c.query(`INSERT INTO assessment_bookings(account_id,parent_name,parent_email,tutor_id,teacher_account,student_grade,curriculum_slug,status,intro_time,order_id)
+  VALUES($1,'Guardian','p@example.invalid',$2,$3,'g9-10','igcse','scheduled',now()+$4*interval '1 day',$5) RETURNING id`,[account.id,who.id,who.teacher_account,days,order.id])).rows[0].id
+ const cut=async id=>(await c.query('SELECT commission,fee_pct::float FROM lesson_funds WHERE booking_id=$1',[id])).rows[0]
+ const ids=[await lesson(40)]
+ assert.deepEqual(await cut(ids[0]),{commission:525,fee_pct:21})
+ await call('commission',{tutor:backup.id,tier:'top',rate:10})
+ ids.push(await lesson(41));assert.deepEqual(await cut(ids[1]),{commission:250,fee_pct:10})
+ assert.deepEqual(await cut(ids[0]),{commission:525,fee_pct:21})
+ cookie=second;assert.equal(Number((await call('commission')).rate),10);await call('commission',{tutor:backup.id,tier:null,rate:0},403);await call('tutor-checks',{application:secondApp,kinds:['identity']},403)
+ cookie=freshParent;await call('commission',undefined,403)
+ cookie=admin
+ await call('commission',{tutor:backup.id,tier:null,rate:null})
+ ids.push(await lesson(42));assert.deepEqual(await cut(ids[2]),{commission:875,fee_pct:35})
+ await c.query("UPDATE assessment_bookings SET status='closed',cancelled_at=now() WHERE id=ANY($1)",[ids])
+ const shown=async()=>(await call('tutors')).tutors.find(t=>t.id===backup.id)
+ assert.deepEqual((await shown()).checks,[])
+ await call('tutor-checks',{application:secondApp,kinds:['identity','audit']});await call('tutor-checks',{application:secondApp,kinds:['identity','degree']})
+ assert.deepEqual((await shown()).checks.sort(),['degree','identity'])
+ await call('tutor-checks',{application:secondApp,kinds:['english']},400)
+ cookie=second
+ const day=new Date(Date.now()+3*86400000);while(new Date(+day+10800000).getUTCDay()!==1)day.setTime(+day+86400000)
+ day.setUTCHours(15,0,0,0);await call('calendar',{action:'add',slot:day})
+ assert((await shown()).open_times.includes('evening'))
+ cookie=admin
+ const {weeklyReports}=await import('../server/reminders.mjs')
+ const sent=async()=>(await c.query("SELECT owner_id,ref FROM alerts WHERE kind='weekly' AND owner_id=$1",[account.id])).rows
+ await c.query("DELETE FROM alerts WHERE kind='weekly'")
+ const {rows:[past]}=await c.query(`INSERT INTO assessment_bookings(account_id,parent_name,parent_email,tutor_id,teacher_account,student_grade,curriculum_slug,status,intro_time)
+  VALUES($1,'Guardian','p@example.invalid',$2,$3,'g9-10','igcse','closed',((date_trunc('week',now() AT TIME ZONE 'Asia/Riyadh'+interval '1 day')-interval '1 day'-interval '1 minute') AT TIME ZONE 'Asia/Riyadh')) RETURNING id`,[account.id,who.id,who.teacher_account])
+ await weeklyReports(c);await weeklyReports(c)
+ assert.equal((await sent()).length,1);assert.equal(new Date((await sent())[0].ref+'T00:00:00Z').getUTCDay(),0)
+ await c.query('DELETE FROM assessment_bookings WHERE id=$1',[past.id])
+ {
+  const h={},{site:mount}=await import('../server/site.mjs')
+  mount({get:(_p,f)=>{h.get=f},post:(_p,f)=>{h.post=f}},c)
+  const site=async(role,body)=>{let out;await h[body?'post':'get']({user:{role,id:account.id},body},{set(){},json:v=>{out=v}});return out}
+  await c.query("UPDATE site_settings SET pay_methods='{}',cr_number=NULL,nelc_number=NULL,mohre_number=NULL")
+  const before=await site();assert.deepEqual([before.pay,before.numbers],[[],{}])
+  await assert.rejects(site('parent',{pay:['mada'],numbers:{}}));await assert.rejects(site('admin',{pay:['tabby'],numbers:{}}));await assert.rejects(site('admin',{pay:[],numbers:{cr:'<b>1</b>'}}))
+  const saved=await site('admin',{pay:['applepay','mada'],numbers:{cr:' 1010123456 '}});assert.deepEqual([saved.pay,saved.numbers],[['mada','applepay'],{cr:'1010123456'}])
+  await site('admin',{palette:'sky'});assert.deepEqual((await site()).pay,['mada','applepay'])
+  console.log('PASS payment methods and licence numbers appear only after an admin enters them')
+ }
+ console.log('PASS commission per tier and tutor, public tutor checks, open times and one weekly report notice')
+}
 cookie=freshParent
 await call('support',{order:order.id,body:'Unused package refund please.'})
 await call('support',{order:order.id,body:'Duplicate request'},409)

@@ -17,20 +17,65 @@ export function business(app,db){
     (SELECT count(*) FROM accounts WHERE role='parent' AND date_trunc('month',created_at AT TIME ZONE 'UTC')=m)::int families,
     (SELECT count(*) FROM learners WHERE date_trunc('month',created_at AT TIME ZONE 'UTC')=m)::int students,
     count(o.id)::int orders,coalesce(sum(o.amount_minor),0) gross,
-    coalesce(sum(round((o.amount_minor-(SELECT coalesce(sum(amount_minor),0) FROM refunds WHERE package_order=o.id AND status='succeeded'))*o.fee_pct/100)),0) projected,
+    coalesce(sum(coalesce(f.commission,0)+round(greatest(0,o.amount_minor-coalesce(f.gross,0)-(SELECT coalesce(sum(amount_minor),0) FROM refunds WHERE package_order=o.id AND status='succeeded'))*o.fee_pct/100)),0) projected,
     (SELECT coalesce(sum(r.amount_minor),0) FROM refunds r WHERE r.package_order IS NOT NULL AND r.status='succeeded' AND r.currency=$1 AND r.environment=$2 AND date_trunc('month',r.finished_at AT TIME ZONE 'UTC')=m) refunded
    FROM months LEFT JOIN package_orders o ON date_trunc('month',o.paid_at AT TIME ZONE 'UTC')=m AND o.status IN ('paid','refunded') AND o.currency=$1 AND o.environment=$2
+   LEFT JOIN LATERAL (SELECT sum(gross) gross,sum(commission) commission FROM lesson_funds WHERE order_id=o.id AND state NOT IN ('cancelled','refund_pending','refunded')) f ON true
    GROUP BY m ORDER BY m`,args)
   const balances=await rows(`SELECT e.state,count(*)::int lessons,sum(e.amount_minor) amount,
     sum(floor(o.amount_minor::numeric/o.lesson_count)-e.amount_minor) spread
     FROM tutor_earnings e JOIN assessment_bookings b ON b.id=e.booking_id JOIN package_orders o ON o.id=b.order_id
     WHERE o.currency=$1 AND o.environment=$2 GROUP BY e.state ORDER BY e.state`,args)
-  res.json({rate,audience,months,balances})
+  const tiers=await rows('SELECT code,rate FROM commission_tiers ORDER BY rate DESC')
+  const tutors=await rows(`SELECT id,full_name,commission_tier AS tier,commission_rate AS own,coalesce(tutor_fee(teacher_account),$1) AS rate
+   FROM tutors WHERE teacher_account IS NOT NULL AND is_active ORDER BY full_name`,[rate.rate])
+  res.json({rate,audience,months,balances,tiers,tutors})
+ })
+ // A tutor sees the rate that applies to their next lesson.
+ app.get('/api/commission',async(req,res)=>{
+  requireOk(req.user?.role==='tutor')
+  const [mine]=await rows('SELECT coalesce(tutor_fee($1),(SELECT rate FROM fee_history ORDER BY id DESC LIMIT 1)) AS rate',[req.user.id])
+  res.json(mine)
+ })
+ // The checks an admin has made on a tutor. Families see the ticked ones on the tutor's page.
+ app.post('/api/tutor-checks',async(req,res)=>{
+  requireOk(req.user?.role==='admin')
+  const {application,kinds}=req.body
+  requireOk(Array.isArray(kinds)&&kinds.length<=4&&kinds.every(k=>['identity','degree','audit','demo'].includes(k))&&typeof application==='string'&&/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(application),400)
+  requireOk((await rows("SELECT id FROM tutor_applications WHERE id=$1 AND status='accepted'",[application])).length,409)
+  await rows(`WITH gone AS (DELETE FROM tutor_checks WHERE application_id=$1 AND kind IN ('identity','degree','audit','demo') AND kind<>ALL($2::text[]))
+   INSERT INTO tutor_checks(application_id,kind,checked_by) SELECT $1,k,$3 FROM unnest($2::text[]) k ON CONFLICT DO NOTHING`,[application,kinds,req.user.id])
+  await rows("INSERT INTO review_log(admin_id,entity,item,status) VALUES($1,'tutor_applications',$2,$3)",[req.user.id,application,'checks: '+(kinds.join(', ')||'none')])
+  res.json({ok:true})
+ })
+ // An application sent without signing in has no account. An admin connects the tutor account with the same email,
+ // after checking with the applicant: anyone can sign up with an email that is not theirs.
+ app.post('/api/tutor-link',async(req,res)=>{
+  requireOk(req.user?.role==='admin')
+  const {application}=req.body
+  requireOk(typeof application==='string'&&/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(application),400)
+  // Setting the status again tells an accepted tutor about the open requests that match, as an acceptance does.
+  requireOk((await rows(`WITH changed AS (UPDATE tutor_applications t SET account_id=a.id,status=t.status FROM accounts a
+    WHERE t.id=$1 AND t.account_id IS NULL AND t.status<>'rejected' AND a.email=lower(trim(t.email)) AND a.role='tutor' AND a.disabled_at IS NULL RETURNING t.id)
+   INSERT INTO review_log(admin_id,entity,item,status) SELECT $2,'tutor_applications',id,'account connected' FROM changed RETURNING id`,[application,req.user.id])).length,409)
+  res.json({ok:true})
  })
  app.post('/api/commission',async(req,res)=>{
   requireOk(req.user?.role==='admin')
-  const {rate,version}=req.body
-  requireOk(typeof rate==='number'&&rate>=0&&rate<=99&&+rate.toFixed(2)===rate,400)
+  const {rate,version,tier,tutor}=req.body
+  const valid=typeof rate==='number'&&rate>=0&&rate<=99&&+rate.toFixed(2)===rate
+  if(tutor!==undefined){
+   // A tutor's own rate wins over the tier. Both empty means the standard rate.
+   requireOk(typeof tutor==='string'&&/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(tutor)&&(rate===null||valid)&&[null,'proven','top'].includes(tier),400)
+   requireOk((await rows(`WITH changed AS (UPDATE tutors SET commission_tier=$2,commission_rate=$3 WHERE id=$1 AND teacher_account IS NOT NULL RETURNING id)
+    INSERT INTO review_log(admin_id,entity,item,status) SELECT $4,'tutors',id,'commission: '||coalesce($2,'standard')||coalesce(' '||$3::numeric||'%','') FROM changed RETURNING id`,[tutor,tier,rate,req.user.id])).length,404)
+   return res.json({ok:true})
+  }
+  requireOk(valid,400)
+  if(tier!==undefined){
+   requireOk((await rows('UPDATE commission_tiers SET rate=$2,updated_by=$3,updated_at=now() WHERE code=$1 RETURNING code',[tier,rate,req.user.id])).length,400)
+   return res.json({ok:true})
+  }
   const c=await db.connect()
   try{
    await c.query('BEGIN')

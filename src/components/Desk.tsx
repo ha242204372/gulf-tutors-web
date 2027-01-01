@@ -1,3 +1,4 @@
+import {FactsSetting} from './FactsSetting'
 import {PaletteSetting} from './PaletteSetting'
 import {HealthCheck} from './HubSummary'
 import {DeskHome} from './DeskHome'
@@ -11,6 +12,8 @@ import {LessonsToBook} from './Package'
 import {TutorMarket} from './TutorMarket'
 import {useEffect,useState} from 'react'
 import {UserSearch,ChartColumn,Phone,LifeBuoy,Settings,ShieldCheck,ReceiptText,BookOpen,CalendarCheck,Wallet,LayoutDashboard,CalendarDays,Users,GraduationCap,Globe2,LogOut,RefreshCw,ChevronDown,ClipboardList,Check,LockKeyhole} from 'lucide-react'
+import {brand} from '../config/brand'
+import {Logo} from './Logo'
 import {useApp} from '../context/AppContext'
 import type {Data} from './Workspace'
 import './desk.css'
@@ -56,15 +59,15 @@ export function Desk({data,tab,go,children,run,busy,login}:Props){
  },[waiting,data?.enabled])
  return <div className="desk glass still">
  <header className="sitebar"><div>
- <a className="wordmark" href="#top"><GraduationCap/>{t('Vizprolms','فيزبرولمز')}</a>
+ <a className="wordmark" href="#top"><Logo onDark/></a>
  <div className="toolbar">{!demo&&<Alerts key={data.user?.email} ar={ar}/>}<button onClick={()=>setCurrency(currency==='SAR'?'AED':'SAR')}>{currency}</button><button onClick={()=>setLanguage(ar?'en':'ar')}><Globe2/>{ar?'EN':'العربية'}</button>
  <button onClick={()=>demo?login():run('logout',{})}>{!demo&&<LogOut/>}{demo?t('Sign in','دخول'):t('Sign out','خروج')}</button></div></div></header>
  <main>
  <div className="dashline"><nav>{nav.map(link)}{!demo&&<details className="desk-more" onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))e.currentTarget.open=false}}><summary className={more.some(v=>v[0]===tab)?'on':''}>{t('More','المزيد')}<ChevronDown/></summary><div>{more.map(link)}</div></details>}</nav>
  {demo?<div className="switch"><span>{t('Preview','معاينة')}</span>{['parent','tutor','admin'].map((v,i)=><button key={v} aria-pressed={v===role} onClick={()=>{choose(v);pick('');go('home')}}>{[t('Parent','ولي الأمر'),t('Tutor','معلم'),t('Admin','مشرف')][i]}</button>)}</div>:<button className="reload" disabled={busy} onClick={()=>run()}><RefreshCw/>{data?.user?.avatar&&<img className="size-7 rounded-full" alt="" src={data.user.avatar}/>}{data?.user?.display_name||data?.user?.email}</button>}</div>
  {!['home','jobs','package'].includes(tab)&&<h1 className="pageheading">{title}</h1>}
- {parent&&!demo&&['home','orders'].includes(tab)&&<LessonsToBook data={data}/>}
- {tab==='home'&&!demo&&<DeskHome key={data.user?.email} data={data}/>}
+ {parent&&!demo&&tab==='orders'&&<LessonsToBook data={data}/>}
+ {tab==='home'&&!demo&&<DeskHome key={data.user?.email} data={data} busy={busy} run={run}/>}
  {receipt&&<Receipt id={receipt} ar={ar} close={()=>openReceipt('')}/>}
  {tab==='orders'&&!teacher&&<>
  {parent&&!demo&&data.agreements?.slice().sort((a,b)=>Number(location.hash.endsWith(b.id))-Number(location.hash.endsWith(a.id))).map(m=>{
@@ -90,6 +93,6 @@ export function Desk({data,tab,go,children,run,busy,login}:Props){
  {!demo&&parent&&tab==='tutors'&&<TutorMarket/>}
  {!demo&&tab==='support'&&<Support admin={admin} ar={ar} parent={parent}/>}
  {children}
- {admin&&!demo&&tab==='settings'&&<PaletteSetting ar={ar}/>}
- {admin&&!demo&&tab==='settings'&&<section><h2>{t('System check','فحص النظام')}</h2><HealthCheck tr={t}/></section>}<footer><a href="#top">Vizprolms ↗</a><span>{demo?t('Interactive preview · Sample data','عرض تفاعلي · بيانات تجريبية'):name}</span></footer></main></div>
+ {admin&&!demo&&tab==='settings'&&<><PaletteSetting ar={ar}/><FactsSetting ar={ar}/></>}
+ {admin&&!demo&&tab==='settings'&&<section><h2>{t('System check','فحص النظام')}</h2><HealthCheck tr={t}/></section>}<footer><a href="#top">{t(brand.name.en,brand.name.ar)} ↗</a><span>{demo?t('Interactive preview · Sample data','عرض تفاعلي · بيانات تجريبية'):name}</span></footer></main></div>
 }

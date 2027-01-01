@@ -7,7 +7,7 @@ import {Track} from 'livekit-client'
 import {Hand,Presentation,Users,PhoneOff} from 'lucide-react'
 import '@livekit/components-styles'
 import './group.css'
-export type Session={id:string,batch_id:string,learner_id:string,starts_at:string,teacher:boolean,available:boolean,seconds_present:number,joined_at:string,ended:boolean,title:string}
+export type Session={id:string,batch_id:string,learner_id:string,starts_at:string,started_at?:string|null,teacher:boolean,available:boolean,seconds_present:number,joined_at:string,ended:boolean,title:string}
 type Member={member:string,raised_at:string,seconds_present:number,joined_at:string,mic:boolean,online:boolean}
 type Login={url:string,token:string,teacher:boolean,end:number}
 type Props={teacher:boolean,mic:boolean,ar:boolean,people:Member[],raised:boolean,board:boolean,panel:boolean,pen:boolean,title:string,startedAt:number,onRaise:()=>void,onBoard:()=>void,onPanel:()=>void,onLeave:()=>void,onEnd:()=>void}

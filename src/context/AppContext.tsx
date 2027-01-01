@@ -8,7 +8,9 @@ import {
   type ReactNode,
 } from 'react'
 import { brand, type Currency, type Language } from '../config/brand'
+import type { OpenTime } from '../data/tutors'
 import { messages, type Messages } from '../i18n/messages'
+import { defaultLocale } from '../lib/defaultLocale'
 import { pageLanguage, readRoute, showLanguage, splitPath } from '../lib/route'
 
 const LANGUAGE_KEY = 'vz-language'
@@ -28,10 +30,10 @@ function save(key: string, value: string) {
     // The choice then lasts until the page is closed.
   }
 }
-/** /ar/uae names its language. Otherwise the visitor's last choice counts, then the page's own language. */
+/** /ar/uae names its language. Otherwise the visitor's last choice counts, then Arabic in Saudi Arabia, then the page's own language. */
 function firstLanguage(): Language {
   const { lang, path } = splitPath(location.pathname)
-  return lang ?? saved(LANGUAGE_KEY, ['en', 'ar'] as const) ?? pageLanguage(path)
+  return lang ?? saved(LANGUAGE_KEY, ['en', 'ar'] as const) ?? defaultLocale().language ?? pageLanguage(path)
 }
 
 type FinderState = {
@@ -39,6 +41,12 @@ type FinderState = {
   subject: string
   grade: string
   femaleOnly: boolean
+  /** The tutor's country, in English as saved on the profile. */
+  from: string
+  /** Monthly price in the chosen currency, as typed. Empty means no limit. */
+  priceMin: string
+  priceMax: string
+  when: OpenTime | ''
 }
 
 type AppContextValue = {
@@ -57,6 +65,10 @@ const defaultFinder: FinderState = {
   subject: '',
   grade: '',
   femaleOnly: false,
+  from: '',
+  priceMin: '',
+  priceMax: '',
+  when: '',
 }
 
 const AppContext = createContext<AppContextValue | null>(null)
@@ -64,7 +76,7 @@ const AppContext = createContext<AppContextValue | null>(null)
 export function AppProvider({ children }: { children: ReactNode }) {
   const [language, setLanguageState] = useState<Language>(firstLanguage)
   const [currency, setCurrencyState] = useState<Currency>(
-    () => saved(CURRENCY_KEY, ['SAR', 'AED'] as const) ?? readRoute().page?.currency ?? brand.defaultCurrency,
+    () => saved(CURRENCY_KEY, ['SAR', 'AED'] as const) ?? readRoute().page?.currency ?? defaultLocale().currency ?? brand.defaultCurrency,
   )
   const [finder, setFinderState] = useState<FinderState>(defaultFinder)
 

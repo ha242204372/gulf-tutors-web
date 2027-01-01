@@ -1,6 +1,6 @@
 import {randomUUID} from 'node:crypto'
 const valid=(ok,status=403)=>{if(!ok)throw Object.assign(Error(),{status})}
-const types={
+export const types={
  'image/jpeg':b=>b.subarray(0,3).toString('hex')==='ffd8ff',
  'image/png':b=>b.subarray(0,8).toString('hex')==='89504e470d0a1a0a',
  'application/pdf':b=>b.subarray(0,5).toString()==='%PDF-',

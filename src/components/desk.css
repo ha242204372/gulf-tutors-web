@@ -1,11 +1,11 @@
 .desk{--green:var(--vz-accent);--line:var(--vz-border);display:grid;grid-template-columns:244px minmax(0,1fr);background:var(--vz-surface-2);color:var(--vz-text);min-height:100dvh;font-size:14px}
-.desk svg:not(.books,.cosmos){height:19px;width:19px;flex-shrink:0}
+.desk svg:not(.books,.cosmos,.vz-logo){height:19px;width:19px;flex-shrink:0}
 .desk :is(a,button){display:inline-flex;align-items:center;gap:10px;font-weight:600;cursor:pointer;min-height:42px}
 .desk button:disabled{opacity:.52;cursor:not-allowed}
 .desk :focus-visible{outline:3px solid var(--vz-accent);outline-offset:3px}
 .desk>aside{background:var(--vz-text);color:var(--vz-border);padding:32px 18px;display:flex;flex-direction:column;gap:18px}
 .desk>aside .wordmark{font-size:27px;color:white;font-weight:800;letter-spacing:-1px;margin:0 12px 25px}
-.desk .wordmark svg:not(.books,.cosmos){width:34px;height:34px;color:var(--vz-accent)}
+.desk .wordmark svg:not(.books,.cosmos,.vz-logo){width:34px;height:34px;color:var(--vz-accent)}
 .desk>aside small{padding-inline:13px;font-size:11px;text-transform:uppercase;letter-spacing:1.6px;color:#96adbe}
 .desk nav,.desklinks{display:grid;gap:7px}.desk>aside :is(button,.desklinks a){padding:12px 14px;border-radius:10px;text-align:start}
 .desk>aside button:hover,.desklinks a:hover{background:var(--vz-text);color:white}
@@ -100,7 +100,7 @@
 /* Dashboard on the theme variables. These rules come last, so they win over the older ones above. */
 .glass{color:var(--vz-text);background:var(--vz-bg);--line:var(--vz-border)}
 .glass .sitebar{background:var(--vz-accent);color:var(--vz-accent-text)}
-.glass .sitebar .wordmark svg{color:var(--vz-highlight)}
+.glass .sitebar .wordmark .vz-logo{height:clamp(22px,3vw,36px)}
 .glass .sitebar .sitelinks,.glass .toolbar>*{color:inherit}
 .glass .sitebar :focus-visible{outline-color:var(--vz-highlight)}
 .glass .toolbar button:last-child{border:1px solid color-mix(in srgb,var(--vz-accent-text) 45%,transparent)}
@@ -139,7 +139,7 @@
 .glass .mq-account form button:not([type=button]){background:var(--vz-accent);color:var(--vz-accent-text)}
 .glass .mq-account form>small{display:block}
 .desk .marketplace td button{background:var(--vz-surface);color:var(--vz-accent)}
-@media(max-width:700px){.glass .sitebar>div{min-height:64px;padding-block:6px;flex-wrap:nowrap}.sitebar .wordmark{font-size:18px;gap:6px}.desk .sitebar .wordmark svg{width:26px;height:26px}.glass .toolbar{flex-wrap:nowrap;gap:2px}.glass .toolbar>*{padding:6px;gap:5px}.glass .toolbar button:last-child{font-size:0;gap:0;border:0;padding:6px}
+@media(max-width:700px){.glass .sitebar>div{min-height:64px;padding-block:6px;flex-wrap:nowrap}.sitebar .wordmark{font-size:18px;gap:6px}.glass .toolbar{flex-wrap:nowrap;gap:2px}.glass .toolbar>*{padding:6px;gap:5px}.glass .toolbar button:last-child{font-size:0;gap:0;border:0;padding:6px}
 .glass .dashline{display:block;padding-top:8px}.glass .dashline nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.glass .dashline nav>button,.glass .desk-more summary{width:100%;min-height:56px;justify-content:center;padding:6px 2px;font-size:12px;text-align:center}.glass .desk-more summary{display:flex;align-items:center;flex-direction:column;gap:4px}.glass .dashline .reload{display:none}}
 .palettes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr));gap:12px;margin-top:16px}
 .desk .palettes button{display:grid;gap:10px;padding:10px;border:1px solid var(--vz-border);border-radius:12px;background:var(--vz-surface);color:var(--vz-text);text-align:start}

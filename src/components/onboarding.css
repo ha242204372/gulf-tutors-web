@@ -1,0 +1,95 @@
+/* Tutor verification, in the glass style. Colours come from the theme variables only.
+   .ob is repeated to win over the older button and form rules of the dashboard. */
+.ob{position:relative;isolation:isolate;overflow:hidden;color:var(--vz-text);font-size:15px;line-height:1.6;overflow-wrap:anywhere}
+.ob.glass-panel{padding:clamp(18px,3vw,30px);margin:18px 0}
+.ob.glass-panel::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--glass-mesh)}
+.ob h2{font-size:22px;font-weight:750;color:var(--vz-text)}
+.ob.ob.ob.ob h3{margin:12px 0 4px;font-size:16.5px;font-weight:720;color:var(--vz-text)}
+.ob p{color:var(--vz-text-2)}
+.ob-line,.ob-next{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 14px}
+.ob-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 12px;font-size:13px;font-weight:650;color:var(--vz-text);white-space:nowrap}
+.ob-pill svg{width:14px;height:14px}
+.ob-pill.is-done{background:var(--vz-highlight);color:var(--vz-highlight-text)}
+.ob-pill.is-now{background:var(--vz-highlight-soft)}
+.ob-pill.is-act{background:var(--vz-pop);color:var(--vz-pop-text)}
+
+.ob-steps{display:grid;grid-template-columns:repeat(var(--steps),minmax(0,1fr));list-style:none;margin:22px 0 6px;padding:0}
+.ob-steps li{position:relative;display:grid;justify-items:center;gap:7px;padding-inline:4px;text-align:center;font-size:13px;line-height:1.35;color:var(--vz-text-2)}
+.ob-steps li+li::before{content:"";position:absolute;top:15px;inset-inline-end:50%;width:100%;height:3px;background:var(--vz-border);z-index:-1}
+.ob-steps :is(.past,.now)::before{background:var(--vz-highlight)}
+.ob-steps i{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:2px solid var(--vz-border-strong);background:var(--vz-surface);font-style:normal;font-weight:750;color:var(--vz-text-2)}
+.ob-steps i svg{width:17px;height:17px}
+.ob-steps .past i{border-color:var(--vz-highlight);background:var(--vz-highlight);color:var(--vz-highlight-text)}
+.ob-steps .now{color:var(--vz-text);font-weight:720}
+.ob-steps .now i{border-color:var(--vz-pop);background:var(--vz-pop);color:var(--vz-pop-text)}
+
+.ob .ob-lead{margin:16px 0;font-size:16px;color:var(--vz-text)}
+.ob.ob.ob.ob .ob-consent{display:flex;gap:10px;align-items:flex-start;margin:0 0 18px;padding:14px 16px;border-radius:14px;border:1px solid var(--glass-border);background:var(--glass-bg-strong);font-weight:500;cursor:pointer}
+.ob-consent input{flex:none;width:22px;height:22px;margin-top:2px;accent-color:var(--vz-accent)}
+.ob-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:16px}
+.ob-card{display:flex;flex-direction:column;padding:18px}
+.ob.ob.ob.ob .ob-card{margin:0;border-radius:20px}
+.ob-card.is-back{border-color:var(--vz-pop)}
+.ob-card>small{margin-top:8px;font-size:12.5px;color:var(--vz-text-2)}
+.ob-card>p{font-size:14.5px}
+.ob-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--vz-highlight-soft);color:var(--vz-accent)}
+.ob-icon svg{width:22px;height:22px}
+.ob .ob-file{display:flex;flex-wrap:wrap;align-items:center;gap:4px 7px;margin:8px 0;font-size:13.5px;color:var(--vz-text)}
+.ob-file svg{flex:none;width:16px;height:16px}
+.ob-file span{color:var(--vz-text-2)}
+.ob .ob-reason{margin:8px 0;padding:10px 13px;border-radius:12px;background:color-mix(in srgb,var(--vz-pop) 14%,var(--vz-surface));color:var(--vz-text);font-size:14px}
+.ob-reason :is(b,span){display:block}
+.ob-bar{height:6px;margin:10px 0;border-radius:9px;overflow:hidden;background:var(--vz-border)}
+.ob-bar i{display:block;height:100%;background:var(--vz-accent);transform-origin:left;transition:transform .24s var(--ease-glass)}
+[dir=rtl] .ob-bar i{transform-origin:right}
+
+.ob.ob.ob.ob .ob-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:auto;min-height:44px;margin:0;padding:8px 18px;border-radius:12px;border:1px solid var(--vz-border-strong);background:var(--vz-surface);color:var(--vz-text);font-size:15px;font-weight:680;text-decoration:none;cursor:pointer}
+.ob.ob.ob.ob .ob-btn:hover{background:var(--vz-surface-2)}
+.ob.ob.ob.ob .ob-btn.is-main{border-color:transparent;background:var(--vz-pop);color:var(--vz-pop-text)}
+.ob.ob.ob.ob .ob-btn.is-main:hover{background:var(--vz-pop-hover)}
+.ob.ob.ob.ob .ob-btn.is-yes{border-color:transparent;background:var(--vz-accent);color:var(--vz-accent-text)}
+.ob.ob.ob.ob .ob-btn.is-yes:hover{background:var(--vz-accent-hover)}
+.ob.ob.ob.ob .ob-btn:is(:disabled,[aria-disabled=true]){opacity:.5;cursor:not-allowed}
+.ob-btn:focus-within{outline:3px solid var(--vz-highlight);outline-offset:2px}
+.ob-btn svg{width:18px;height:18px}
+.ob-card>.ob-btn{margin-top:auto}
+.ob-card>:nth-last-child(3){margin-bottom:14px}
+
+.ob-admin.glass-card{padding:16px;margin:12px 0}
+.ob-list,.ob-log{list-style:none;margin:16px 0 0;padding:0}
+.ob-list>li{padding:14px 0;border-top:1px solid var(--vz-border)}
+.ob-actions{display:flex;flex-wrap:wrap;gap:8px}
+.ob-back{display:grid;gap:4px;max-width:480px;margin-top:12px}
+.ob-back .ob-btn{justify-self:start}
+.ob-next{margin:14px 0;padding:14px 16px;border-radius:14px;background:var(--vz-highlight-soft)}
+.ob-next span{flex:1 1 260px;font-weight:600}
+.ob details{margin-top:10px}
+.ob summary{display:flex;align-items:center;min-height:44px}
+.ob-log li{display:flex;flex-wrap:wrap;gap:2px 14px;padding:7px 0;border-top:1px solid var(--vz-border);font-size:13.5px}
+.ob-log time{color:var(--vz-text-2)}
+.ob-view{display:grid;place-items:center;min-height:180px;border-radius:14px;background:var(--vz-surface-2)}
+.ob-view :is(img,video){max-width:100%;max-height:68vh;border-radius:10px}
+.ob-open{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 18px;border-radius:12px;background:var(--vz-accent);color:var(--vz-accent-text);font-weight:680}
+.ob-private{margin-top:12px;font-size:14px;color:var(--vz-text-2)}
+
+.ob-loading{display:grid;gap:14px;min-height:420px;align-content:start}
+.ob-loading i{height:54px;border-radius:14px;background:var(--vz-border)}
+.ob-loading i:first-child{width:45%;height:28px}
+.ob-loading i:last-child{height:240px}
+/* The dashboard holds animations still (.desk.still), so these are let through by name. The cards only move and never start
+   hidden: a card that waits for an animation could stay invisible. */
+@media(prefers-reduced-motion:no-preference){
+ .desk .ob.ob :is(.ob-card,i){animation-play-state:running!important}
+ .ob-card{animation:ob-rise .42s var(--ease-glass) both}
+ .ob-card:nth-child(2){animation-delay:.06s}.ob-card:nth-child(3){animation-delay:.12s}.ob-card:nth-child(4){animation-delay:.18s}.ob-card:nth-child(5){animation-delay:.24s}
+ .ob-loading i{animation:ob-wait 1.2s ease-in-out infinite alternate}
+ @keyframes ob-rise{from{transform:translateY(16px)}}
+ @keyframes ob-wait{to{opacity:.45}}
+}
+/* On a phone the steps stand in a column, so their names stay readable. */
+@media(max-width:700px){
+ .ob-steps{grid-template-columns:1fr;gap:10px}
+ .ob-steps li{grid-template-columns:32px 1fr;justify-items:start;align-items:center;gap:12px;text-align:start;font-size:15px}
+ .ob-steps li+li::before{top:-14px;inset-inline:18.5px auto;width:3px;height:18px}
+ .ob-admin .ob-steps{display:none}
+}

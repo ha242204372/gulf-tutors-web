@@ -1,22 +1,1198 @@
 [
-  {
-    "path": "/ksa", "lang": "ar", "currency": "SAR",
-    "title": { "en": "Online tutors in Saudi Arabia | Vizprolms", "ar": "معلمون عبر الإنترنت في السعودية | فيزبرولمز" },
-    "description": { "en": "One-to-one online tutors for families in Saudi Arabia: Qudurat, Tahsili, IGCSE and IB. Prices in riyals and a free first assessment.", "ar": "معلمون لحصص فردية عبر الإنترنت للأسر في السعودية: القدرات والتحصيلي وIGCSE والبكالوريا الدولية. الأسعار بالريال والتقييم الأول مجاني." }
+ {
+  "path": "/ksa",
+  "lang": "ar",
+  "currency": "SAR",
+  "title": {
+   "en": "Private tutors in Saudi Arabia: Qudurat, Tahsili, IGCSE | TutorsHubs",
+   "ar": "معلّم خصوصي أونلاين في السعودية: قدرات وتحصيلي وIGCSE | تيوترز هبز"
   },
-  {
-    "path": "/uae", "lang": "en", "currency": "AED",
-    "title": { "en": "Online tutors in the UAE | Vizprolms", "ar": "معلمون عبر الإنترنت في الإمارات | فيزبرولمز" },
-    "description": { "en": "One-to-one online tutors for families in the UAE: IGCSE, A Level and IB. Prices in dirhams and a free first assessment.", "ar": "معلمون لحصص فردية عبر الإنترنت للأسر في الإمارات: IGCSE وA Level والبكالوريا الدولية. الأسعار بالدرهم والتقييم الأول مجاني." }
+  "description": {
+   "en": "Vetted online tutors for families in Saudi Arabia. Qudurat, Tahsili, IGCSE, IB and American curriculum. Free assessment, female tutors, periodic reports for parents.",
+   "ar": "معلّمون معتمدون عبر الإنترنت لأسر السعودية. قدرات وتحصيلي وIGCSE وIB والمنهج الأمريكي. تقييم مجاني ومعلّمات وتقارير دورية لولي الأمر."
   },
-  {
-    "path": "/igcse-tutors", "lang": "en",
-    "title": { "en": "Online IGCSE tutors | Vizprolms", "ar": "معلمو IGCSE عبر الإنترنت | فيزبرولمز" },
-    "description": { "en": "One-to-one online IGCSE tutoring in maths, sciences, English and Arabic. Start with a free assessment.", "ar": "حصص IGCSE فردية عبر الإنترنت في الرياضيات والعلوم والإنجليزية والعربية. ابدأ بتقييم مجاني." }
+  "h1": {
+   "en": "Vetted exam tutors for families in Saudi Arabia",
+   "ar": "معلّمون معتمدون للاختبارات لأسر السعودية"
   },
-  {
-    "path": "/qudurat-tutors", "lang": "ar", "currency": "SAR",
-    "title": { "en": "Online Qudurat tutors | Vizprolms", "ar": "معلمو القدرات عبر الإنترنت | فيزبرولمز" },
-    "description": { "en": "One-to-one online preparation for the Saudi Qudurat test, quantitative and verbal. Start with a free assessment.", "ar": "تحضير فردي عبر الإنترنت لاختبار القدرات العامة، الكمي واللفظي. ابدأ بتقييم مجاني." }
-  }
+  "intro": {
+   "en": "Qudurat, Tahsili and international school subjects, one to one and online, at Riyadh times.",
+   "ar": "القدرات والتحصيلي ومواد المدارس العالمية، حصص فردية عبر الإنترنت بتوقيت الرياض."
+  },
+  "points": [
+   {
+    "title": {
+     "en": "Qudurat and Tahsili",
+     "ar": "القدرات والتحصيلي"
+    },
+    "body": {
+     "en": "Quantitative and verbal practice for Qudurat. Maths, physics, chemistry and biology for Tahsili.",
+     "ar": "تدريب كمي ولفظي للقدرات، ورياضيات وفيزياء وكيمياء وأحياء للتحصيلي."
+    }
+   },
+   {
+    "title": {
+     "en": "International schools",
+     "ar": "المدارس العالمية"
+    },
+    "body": {
+     "en": "IGCSE, A Level, IB, American and Indian CBSE.",
+     "ar": "IGCSE و A Level و IB والمنهجان الأمريكي والهندي CBSE."
+    }
+   },
+   {
+    "title": {
+     "en": "Periodic reports",
+     "ar": "تقارير دورية"
+    },
+    "body": {
+     "en": "Attendance, topics, homework scores and what comes next, in your account every Sunday.",
+     "ar": "الحضور والمواضيع ودرجات الواجبات والخطوة التالية، في حسابك كل يوم أحد."
+    }
+   }
+  ],
+  "faq": [
+   {
+    "q": {
+     "en": "Is the first lesson free?",
+     "ar": "هل الحصة الأولى مجانية؟"
+    },
+    "a": {
+     "en": "The first meeting is a free assessment, online and one to one. You pay only if you want to go on.",
+     "ar": "اللقاء الأول تقييم مجاني عبر الإنترنت، معلّم لطالب واحد. لا تدفع إلا إذا رغبت بالمتابعة."
+    }
+   },
+   {
+    "q": {
+     "en": "Can I ask for a female tutor?",
+     "ar": "هل يمكنني طلب معلّمة؟"
+    },
+    "a": {
+     "en": "Yes. Turn on “Female tutors only” above the tutor list, and choose a female tutor in the assessment form.",
+     "ar": "نعم. فعّل خيار «معلّمات فقط» فوق قائمة المعلّمين، واختر معلّمة في نموذج التقييم."
+    }
+   },
+   {
+    "q": {
+     "en": "What if the tutor is not right for us?",
+     "ar": "ماذا لو لم يناسبنا المعلّم؟"
+    },
+    "a": {
+     "en": "On a monthly package, you can move your booked lessons to another tutor. You can also ask for a refund of the lessons you have not booked.",
+     "ar": "في الباقة الشهرية يمكنك نقل حصصك المحجوزة إلى معلّم آخر، كما يمكنك طلب استرداد قيمة الحصص التي لم تحجزها."
+    }
+   },
+   {
+    "q": {
+     "en": "Are lessons at Saudi times?",
+     "ar": "هل المواعيد بتوقيت السعودية؟"
+    },
+    "a": {
+     "en": "Yes. The calendar shows Riyadh time, and you can filter tutors with open times on weekday evenings or on Friday and Saturday.",
+     "ar": "نعم. يعرض التقويم توقيت الرياض، ويمكنك تصفية المعلّمين المتاحين مساء أيام الأسبوع أو الجمعة والسبت."
+    }
+   }
+  ],
+  "exams": [
+   "qudurat",
+   "igcse",
+   "american"
+  ],
+  "country": "SA"
+ },
+ {
+  "path": "/uae",
+  "lang": "en",
+  "currency": "AED",
+  "title": {
+   "en": "Private tutors in the UAE: IGCSE, IB, CBSE, American | TutorsHubs",
+   "ar": "معلّم خصوصي أونلاين في الإمارات: IGCSE وIB وCBSE | تيوترز هبز"
+  },
+  "description": {
+   "en": "Vetted online tutors for families in the UAE. British IGCSE and A Level, IB, Indian CBSE and American curriculum. Prices in dirhams and a free assessment.",
+   "ar": "معلّمون معتمدون عبر الإنترنت لأسر الإمارات. IGCSE و A Level و IB و CBSE والمنهج الأمريكي. أسعار بالدرهم وتقييم مجاني."
+  },
+  "h1": {
+   "en": "Vetted exam tutors for families in the UAE",
+   "ar": "معلّمون معتمدون للاختبارات لأسر الإمارات"
+  },
+  "intro": {
+   "en": "British, Indian, American and IB subjects, one to one and online, with prices in dirhams.",
+   "ar": "المناهج البريطانية والهندية والأمريكية والبكالوريا الدولية، حصص فردية عبر الإنترنت بأسعار بالدرهم."
+  },
+  "points": [
+   {
+    "title": {
+     "en": "British and IB",
+     "ar": "البريطاني والبكالوريا الدولية"
+    },
+    "body": {
+     "en": "IGCSE, A Level and IB maths, sciences and English, with past-paper practice.",
+     "ar": "رياضيات وعلوم ولغة إنجليزية لـ IGCSE و A Level و IB مع تدريب على الأوراق السابقة."
+    }
+   },
+   {
+    "title": {
+     "en": "Indian CBSE and American",
+     "ar": "الهندي CBSE والأمريكي"
+    },
+    "body": {
+     "en": "Classes 6 to 12 for CBSE, and middle and high school for the American curriculum.",
+     "ar": "الصفوف 6 إلى 12 لمنهج CBSE، والمرحلتان المتوسطة والثانوية للمنهج الأمريكي."
+    }
+   },
+   {
+    "title": {
+     "en": "Periodic reports",
+     "ar": "تقارير دورية"
+    },
+    "body": {
+     "en": "Attendance, topics, homework scores and what comes next, in your account every Sunday.",
+     "ar": "الحضور والمواضيع ودرجات الواجبات والخطوة التالية، في حسابك كل يوم أحد."
+    }
+   }
+  ],
+  "faq": [
+   {
+    "q": {
+     "en": "Is the first lesson free?",
+     "ar": "هل الحصة الأولى مجانية؟"
+    },
+    "a": {
+     "en": "The first meeting is a free assessment, online and one to one. You pay only if you want to go on.",
+     "ar": "اللقاء الأول تقييم مجاني عبر الإنترنت، معلّم لطالب واحد. لا تدفع إلا إذا رغبت بالمتابعة."
+    }
+   },
+   {
+    "q": {
+     "en": "Can I ask for a female tutor?",
+     "ar": "هل يمكنني طلب معلّمة؟"
+    },
+    "a": {
+     "en": "Yes. Turn on “Female tutors only” above the tutor list, and choose a female tutor in the assessment form.",
+     "ar": "نعم. فعّل خيار «معلّمات فقط» فوق قائمة المعلّمين، واختر معلّمة في نموذج التقييم."
+    }
+   },
+   {
+    "q": {
+     "en": "What if the tutor is not right for us?",
+     "ar": "ماذا لو لم يناسبنا المعلّم؟"
+    },
+    "a": {
+     "en": "On a monthly package, you can move your booked lessons to another tutor. You can also ask for a refund of the lessons you have not booked.",
+     "ar": "في الباقة الشهرية يمكنك نقل حصصك المحجوزة إلى معلّم آخر، كما يمكنك طلب استرداد قيمة الحصص التي لم تحجزها."
+    }
+   },
+   {
+    "q": {
+     "en": "Do tutors need a permit in the UAE?",
+     "ar": "هل يحتاج المعلّم إلى تصريح في الإمارات؟"
+    },
+    "a": {
+     "en": "Tutors who live in the UAE need the Private Teacher Work Permit from the Ministry of Human Resources and the Ministry of Education. We tell them when they apply and ask for the number.",
+     "ar": "يحتاج المعلّم المقيم في الإمارات إلى تصريح عمل المعلّم الخاص من وزارة الموارد البشرية والتوطين ووزارة التربية والتعليم. نوضح ذلك عند التقديم ونطلب رقم التصريح."
+    }
+   }
+  ],
+  "exams": [
+   "igcse",
+   "cbse",
+   "ib",
+   "american"
+  ],
+  "country": "AE"
+ },
+ {
+  "path": "/qatar",
+  "lang": "en",
+  "currency": "SAR",
+  "title": {
+   "en": "Online tutors in Qatar: prices for IGCSE, IB, CBSE | TutorsHubs",
+   "ar": "معلّم خصوصي أونلاين في قطر: الأسعار والمناهج | تيوترز هبز"
+  },
+  "description": {
+   "en": "Vetted online tutors for families in Qatar, with monthly prices you can see before you ask. IGCSE, IB, CBSE and American curriculum. Free assessment.",
+   "ar": "معلّمون معتمدون عبر الإنترنت لأسر قطر، بأسعار شهرية تراها قبل أن تسأل. IGCSE و IB و CBSE والمنهج الأمريكي. تقييم مجاني."
+  },
+  "h1": {
+   "en": "Vetted exam tutors for families in Qatar",
+   "ar": "معلّمون معتمدون للاختبارات لأسر قطر"
+  },
+  "intro": {
+   "en": "The full monthly price is on this page. No call needed to find out what it costs.",
+   "ar": "السعر الشهري الكامل في هذه الصفحة، دون الحاجة إلى مكالمة لمعرفته."
+  },
+  "points": [
+   {
+    "title": {
+     "en": "Prices in the open",
+     "ar": "أسعار معلنة"
+    },
+    "body": {
+     "en": "Each package shows its price, with a guide amount in Qatari riyals.",
+     "ar": "تعرض كل باقة سعرها مع مبلغ تقريبي بـالريال القطري."
+    }
+   },
+   {
+    "title": {
+     "en": "Your child’s curriculum",
+     "ar": "منهج طفلك"
+    },
+    "body": {
+     "en": "IGCSE, A Level, IB, Indian CBSE and American.",
+     "ar": "IGCSE و A Level و IB والهندي CBSE والأمريكي."
+    }
+   },
+   {
+    "title": {
+     "en": "Periodic reports",
+     "ar": "تقارير دورية"
+    },
+    "body": {
+     "en": "Attendance, topics, homework scores and what comes next, in your account every Sunday.",
+     "ar": "الحضور والمواضيع ودرجات الواجبات والخطوة التالية، في حسابك كل يوم أحد."
+    }
+   }
+  ],
+  "faq": [
+   {
+    "q": {
+     "en": "Which currency do I pay in?",
+     "ar": "بأي عملة أدفع؟"
+    },
+    "a": {
+     "en": "Prices are set in Saudi riyals and UAE dirhams. The amount in Qatari riyals is a guide only, and your bank sets the final rate.",
+     "ar": "الأسعار محددة بالريال السعودي والدرهم الإماراتي. المبلغ بـالريال القطري تقريبي فقط، ويحدد بنكك سعر الصرف النهائي."
+    }
+   },
+   {
+    "q": {
+     "en": "Is the first lesson free?",
+     "ar": "هل الحصة الأولى مجانية؟"
+    },
+    "a": {
+     "en": "The first meeting is a free assessment, online and one to one. You pay only if you want to go on.",
+     "ar": "اللقاء الأول تقييم مجاني عبر الإنترنت، معلّم لطالب واحد. لا تدفع إلا إذا رغبت بالمتابعة."
+    }
+   },
+   {
+    "q": {
+     "en": "Can I ask for a female tutor?",
+     "ar": "هل يمكنني طلب معلّمة؟"
+    },
+    "a": {
+     "en": "Yes. Turn on “Female tutors only” above the tutor list, and choose a female tutor in the assessment form.",
+     "ar": "نعم. فعّل خيار «معلّمات فقط» فوق قائمة المعلّمين، واختر معلّمة في نموذج التقييم."
+    }
+   },
+   {
+    "q": {
+     "en": "What if the tutor is not right for us?",
+     "ar": "ماذا لو لم يناسبنا المعلّم؟"
+    },
+    "a": {
+     "en": "On a monthly package, you can move your booked lessons to another tutor. You can also ask for a refund of the lessons you have not booked.",
+     "ar": "في الباقة الشهرية يمكنك نقل حصصك المحجوزة إلى معلّم آخر، كما يمكنك طلب استرداد قيمة الحصص التي لم تحجزها."
+    }
+   }
+  ],
+  "exams": [
+   "igcse",
+   "ib",
+   "cbse",
+   "american"
+  ],
+  "country": "QA",
+  "local": "QAR"
+ },
+ {
+  "path": "/kuwait",
+  "lang": "en",
+  "currency": "SAR",
+  "title": {
+   "en": "Online tutors in Kuwait: prices for IGCSE, IB, CBSE | TutorsHubs",
+   "ar": "معلّم خصوصي أونلاين في الكويت: الأسعار والمناهج | تيوترز هبز"
+  },
+  "description": {
+   "en": "Vetted online tutors for families in Kuwait, with monthly prices you can see before you ask. IGCSE, IB, CBSE and American curriculum. Free assessment.",
+   "ar": "معلّمون معتمدون عبر الإنترنت لأسر الكويت، بأسعار شهرية تراها قبل أن تسأل. IGCSE و IB و CBSE والمنهج الأمريكي. تقييم مجاني."
+  },
+  "h1": {
+   "en": "Vetted exam tutors for families in Kuwait",
+   "ar": "معلّمون معتمدون للاختبارات لأسر الكويت"
+  },
+  "intro": {
+   "en": "The full monthly price is on this page. No call needed to find out what it costs.",
+   "ar": "السعر الشهري الكامل في هذه الصفحة، دون الحاجة إلى مكالمة لمعرفته."
+  },
+  "points": [
+   {
+    "title": {
+     "en": "Prices in the open",
+     "ar": "أسعار معلنة"
+    },
+    "body": {
+     "en": "Each package shows its price, with a guide amount in Kuwaiti dinars.",
+     "ar": "تعرض كل باقة سعرها مع مبلغ تقريبي بـالدينار الكويتي."
+    }
+   },
+   {
+    "title": {
+     "en": "Your child’s curriculum",
+     "ar": "منهج طفلك"
+    },
+    "body": {
+     "en": "IGCSE, A Level, IB, Indian CBSE and American.",
+     "ar": "IGCSE و A Level و IB والهندي CBSE والأمريكي."
+    }
+   },
+   {
+    "title": {
+     "en": "Periodic reports",
+     "ar": "تقارير دورية"
+    },
+    "body": {
+     "en": "Attendance, topics, homework scores and what comes next, in your account every Sunday.",
+     "ar": "الحضور والمواضيع ودرجات الواجبات والخطوة التالية، في حسابك كل يوم أحد."
+    }
+   }
+  ],
+  "faq": [
+   {
+    "q": {
+     "en": "Which currency do I pay in?",
+     "ar": "بأي عملة أدفع؟"
+    },
+    "a": {
+     "en": "Prices are set in Saudi riyals and UAE dirhams. The amount in Kuwaiti dinars is a guide only, and your bank sets the final rate.",
+     "ar": "الأسعار محددة بالريال السعودي والدرهم الإماراتي. المبلغ بـالدينار الكويتي تقريبي فقط، ويحدد بنكك سعر الصرف النهائي."
+    }
+   },
+   {
+    "q": {
+     "en": "Is the first lesson free?",
+     "ar": "هل الحصة الأولى مجانية؟"
+    },
+    "a": {
+     "en": "The first meeting is a free assessment, online and one to one. You pay only if you want to go on.",
+     "ar": "اللقاء الأول تقييم مجاني عبر الإنترنت، معلّم لطالب واحد. لا تدفع إلا إذا رغبت بالمتابعة."
+    }
+   },
+   {
+    "q": {
+     "en": "Can I ask for a female tutor?",
+     "ar": "هل يمكنني طلب معلّمة؟"
+    },
+    "a": {
+     "en": "Yes. Turn on “Female tutors only” above the tutor list, and choose a female tutor in the assessment form.",
+     "ar": "نعم. فعّل خيار «معلّمات فقط» فوق قائمة المعلّمين، واختر معلّمة في نموذج التقييم."
+    }
+   },
+   {
+    "q": {
+     "en": "What if the tutor is not right for us?",
+     "ar": "ماذا لو لم يناسبنا المعلّم؟"
+    },
+    "a": {
+     "en": "On a monthly package, you can move your booked lessons to another tutor. You can also ask for a refund of the lessons you have not booked.",
+     "ar": "في الباقة الشهرية يمكنك نقل حصصك المحجوزة إلى معلّم آخر، كما يمكنك طلب استرداد قيمة الحصص التي لم تحجزها."
+    }
+   }
+  ],
+  "exams": [
+   "igcse",
+   "ib",
+   "cbse",
+   "american"
+  ],
+  "country": "KW",
+  "local": "KWD"
+ },
+ {
+  "path": "/oman",
+  "lang": "en",
+  "currency": "SAR",
+  "title": {
+   "en": "Online tutors in Oman: prices for IGCSE, IB, CBSE | TutorsHubs",
+   "ar": "معلّم خصوصي أونلاين في عُمان: الأسعار والمناهج | تيوترز هبز"
+  },
+  "description": {
+   "en": "Vetted online tutors for families in Oman, with monthly prices you can see before you ask. IGCSE, IB, CBSE and American curriculum. Free assessment.",
+   "ar": "معلّمون معتمدون عبر الإنترنت لأسر عُمان، بأسعار شهرية تراها قبل أن تسأل. IGCSE و IB و CBSE والمنهج الأمريكي. تقييم مجاني."
+  },
+  "h1": {
+   "en": "Vetted exam tutors for families in Oman",
+   "ar": "معلّمون معتمدون للاختبارات لأسر عُمان"
+  },
+  "intro": {
+   "en": "The full monthly price is on this page. No call needed to find out what it costs.",
+   "ar": "السعر الشهري الكامل في هذه الصفحة، دون الحاجة إلى مكالمة لمعرفته."
+  },
+  "points": [
+   {
+    "title": {
+     "en": "Prices in the open",
+     "ar": "أسعار معلنة"
+    },
+    "body": {
+     "en": "Each package shows its price, with a guide amount in Omani rials.",
+     "ar": "تعرض كل باقة سعرها مع مبلغ تقريبي بـالريال العُماني."
+    }
+   },
+   {
+    "title": {
+     "en": "Your child’s curriculum",
+     "ar": "منهج طفلك"
+    },
+    "body": {
+     "en": "IGCSE, A Level, IB, Indian CBSE and American.",
+     "ar": "IGCSE و A Level و IB والهندي CBSE والأمريكي."
+    }
+   },
+   {
+    "title": {
+     "en": "Periodic reports",
+     "ar": "تقارير دورية"
+    },
+    "body": {
+     "en": "Attendance, topics, homework scores and what comes next, in your account every Sunday.",
+     "ar": "الحضور والمواضيع ودرجات الواجبات والخطوة التالية، في حسابك كل يوم أحد."
+    }
+   }
+  ],
+  "faq": [
+   {
+    "q": {
+     "en": "Which currency do I pay in?",
+     "ar": "بأي عملة أدفع؟"
+    },
+    "a": {
+     "en": "Prices are set in Saudi riyals and UAE dirhams. The amount in Omani rials is a guide only, and your bank sets the final rate.",
+     "ar": "الأسعار محددة بالريال السعودي والدرهم الإماراتي. المبلغ بـالريال العُماني تقريبي فقط، ويحدد بنكك سعر الصرف النهائي."
+    }
+   },
+   {
+    "q": {
+     "en": "Is the first lesson free?",
+     "ar": "هل الحصة الأولى مجانية؟"
+    },
+    "a": {
+     "en": "The first meeting is a free assessment, online and one to one. You pay only if you want to go on.",
+     "ar": "اللقاء الأول تقييم مجاني عبر الإنترنت، معلّم لطالب واحد. لا تدفع إلا إذا رغبت بالمتابعة."
+    }
+   },
+   {
+    "q": {
+     "en": "Can I ask for a female tutor?",
+     "ar": "هل يمكنني طلب معلّمة؟"
+    },
+    "a": {
+     "en": "Yes. Turn on “Female tutors only” above the tutor list, and choose a female tutor in the assessment form.",
+     "ar": "نعم. فعّل خيار «معلّمات فقط» فوق قائمة المعلّمين، واختر معلّمة في نموذج التقييم."
+    }
+   },
+   {
+    "q": {
+     "en": "What if the tutor is not right for us?",
+     "ar": "ماذا لو لم يناسبنا المعلّم؟"
+    },
+    "a": {
+     "en": "On a monthly package, you can move your booked lessons to another tutor. You can also ask for a refund of the lessons you have not booked.",
+     "ar": "في الباقة الشهرية يمكنك نقل حصصك المحجوزة إلى معلّم آخر، كما يمكنك طلب استرداد قيمة الحصص التي لم تحجزها."
+    }
+   }
+  ],
+  "exams": [
+   "igcse",
+   "ib",
+   "cbse",
+   "american"
+  ],
+  "country": "OM",
+  "local": "OMR"
+ },
+ {
+  "path": "/bahrain",
+  "lang": "en",
+  "currency": "SAR",
+  "title": {
+   "en": "Online tutors in Bahrain: prices for IGCSE, IB, CBSE | TutorsHubs",
+   "ar": "معلّم خصوصي أونلاين في البحرين: الأسعار والمناهج | تيوترز هبز"
+  },
+  "description": {
+   "en": "Vetted online tutors for families in Bahrain, with monthly prices you can see before you ask. IGCSE, IB, CBSE and American curriculum. Free assessment.",
+   "ar": "معلّمون معتمدون عبر الإنترنت لأسر البحرين، بأسعار شهرية تراها قبل أن تسأل. IGCSE و IB و CBSE والمنهج الأمريكي. تقييم مجاني."
+  },
+  "h1": {
+   "en": "Vetted exam tutors for families in Bahrain",
+   "ar": "معلّمون معتمدون للاختبارات لأسر البحرين"
+  },
+  "intro": {
+   "en": "The full monthly price is on this page. No call needed to find out what it costs.",
+   "ar": "السعر الشهري الكامل في هذه الصفحة، دون الحاجة إلى مكالمة لمعرفته."
+  },
+  "points": [
+   {
+    "title": {
+     "en": "Prices in the open",
+     "ar": "أسعار معلنة"
+    },
+    "body": {
+     "en": "Each package shows its price, with a guide amount in Bahraini dinars.",
+     "ar": "تعرض كل باقة سعرها مع مبلغ تقريبي بـالدينار البحريني."
+    }
+   },
+   {
+    "title": {
+     "en": "Your child’s curriculum",
+     "ar": "منهج طفلك"
+    },
+    "body": {
+     "en": "IGCSE, A Level, IB, Indian CBSE and American.",
+     "ar": "IGCSE و A Level و IB والهندي CBSE والأمريكي."
+    }
+   },
+   {
+    "title": {
+     "en": "Periodic reports",
+     "ar": "تقارير دورية"
+    },
+    "body": {
+     "en": "Attendance, topics, homework scores and what comes next, in your account every Sunday.",
+     "ar": "الحضور والمواضيع ودرجات الواجبات والخطوة التالية، في حسابك كل يوم أحد."
+    }
+   }
+  ],
+  "faq": [
+   {
+    "q": {
+     "en": "Which currency do I pay in?",
+     "ar": "بأي عملة أدفع؟"
+    },
+    "a": {
+     "en": "Prices are set in Saudi riyals and UAE dirhams. The amount in Bahraini dinars is a guide only, and your bank sets the final rate.",
+     "ar": "الأسعار محددة بالريال السعودي والدرهم الإماراتي. المبلغ بـالدينار البحريني تقريبي فقط، ويحدد بنكك سعر الصرف النهائي."
+    }
+   },
+   {
+    "q": {
+     "en": "Is the first lesson free?",
+     "ar": "هل الحصة الأولى مجانية؟"
+    },
+    "a": {
+     "en": "The first meeting is a free assessment, online and one to one. You pay only if you want to go on.",
+     "ar": "اللقاء الأول تقييم مجاني عبر الإنترنت، معلّم لطالب واحد. لا تدفع إلا إذا رغبت بالمتابعة."
+    }
+   },
+   {
+    "q": {
+     "en": "Can I ask for a female tutor?",
+     "ar": "هل يمكنني طلب معلّمة؟"
+    },
+    "a": {
+     "en": "Yes. Turn on “Female tutors only” above the tutor list, and choose a female tutor in the assessment form.",
+     "ar": "نعم. فعّل خيار «معلّمات فقط» فوق قائمة المعلّمين، واختر معلّمة في نموذج التقييم."
+    }
+   },
+   {
+    "q": {
+     "en": "What if the tutor is not right for us?",
+     "ar": "ماذا لو لم يناسبنا المعلّم؟"
+    },
+    "a": {
+     "en": "On a monthly package, you can move your booked lessons to another tutor. You can also ask for a refund of the lessons you have not booked.",
+     "ar": "في الباقة الشهرية يمكنك نقل حصصك المحجوزة إلى معلّم آخر، كما يمكنك طلب استرداد قيمة الحصص التي لم تحجزها."
+    }
+   }
+  ],
+  "exams": [
+   "igcse",
+   "ib",
+   "cbse",
+   "american"
+  ],
+  "country": "BH",
+  "local": "BHD"
+ },
+ {
+  "path": "/igcse-tutors",
+  "lang": "en",
+  "currency": "AED",
+  "title": {
+   "en": "IGCSE tutors online: maths, sciences, English | TutorsHubs",
+   "ar": "معلّم IGCSE أونلاين: رياضيات وعلوم وإنجليزي | تيوترز هبز"
+  },
+  "description": {
+   "en": "Vetted IGCSE and A Level tutors for Gulf families. Cambridge and Edexcel past-paper practice, free assessment and periodic reports for parents.",
+   "ar": "معلّمون معتمدون لـ IGCSE و A Level لأسر الخليج. تدريب على أوراق Cambridge و Edexcel السابقة وتقييم مجاني وتقارير دورية."
+  },
+  "h1": {
+   "en": "IGCSE and A Level tutors who teach to the paper",
+   "ar": "معلّمو IGCSE و A Level بتركيز على ورقة الاختبار"
+  },
+  "intro": {
+   "en": "One-to-one lessons for Cambridge and Edexcel, planned back from the exam month.",
+   "ar": "حصص فردية لمجلسي Cambridge و Edexcel، بخطة تبدأ من شهر الاختبار."
+  },
+  "points": [
+   {
+    "title": {
+     "en": "Six subjects",
+     "ar": "ست مواد"
+    },
+    "body": {
+     "en": "Maths, physics, chemistry, biology, English and Arabic.",
+     "ar": "الرياضيات والفيزياء والكيمياء والأحياء والإنجليزية والعربية."
+    }
+   },
+   {
+    "title": {
+     "en": "Past papers, marked",
+     "ar": "أوراق سابقة مع التصحيح"
+    },
+    "body": {
+     "en": "The Exam Intensive package has four lessons a week, paper marking and an error log.",
+     "ar": "تشمل باقة مكثّف الاختبارات أربع حصص أسبوعياً وتصحيح الأوراق وسجل أخطاء."
+    }
+   },
+   {
+    "title": {
+     "en": "Periodic reports",
+     "ar": "تقارير دورية"
+    },
+    "body": {
+     "en": "Attendance, topics, homework scores and what comes next, in your account every Sunday.",
+     "ar": "الحضور والمواضيع ودرجات الواجبات والخطوة التالية، في حسابك كل يوم أحد."
+    }
+   }
+  ],
+  "faq": [
+   {
+    "q": {
+     "en": "Cambridge or Edexcel?",
+     "ar": "Cambridge أم Edexcel؟"
+    },
+    "a": {
+     "en": "Both. Tell us the exam board in the assessment form or in your request, so the practice papers match.",
+     "ar": "كلاهما. اذكر مجلس الاختبار في نموذج التقييم أو في طلبك لتطابق أوراق التدريب اختبارك."
+    }
+   },
+   {
+    "q": {
+     "en": "Is the first lesson free?",
+     "ar": "هل الحصة الأولى مجانية؟"
+    },
+    "a": {
+     "en": "The first meeting is a free assessment, online and one to one. You pay only if you want to go on.",
+     "ar": "اللقاء الأول تقييم مجاني عبر الإنترنت، معلّم لطالب واحد. لا تدفع إلا إذا رغبت بالمتابعة."
+    }
+   },
+   {
+    "q": {
+     "en": "Can I ask for a female tutor?",
+     "ar": "هل يمكنني طلب معلّمة؟"
+    },
+    "a": {
+     "en": "Yes. Turn on “Female tutors only” above the tutor list, and choose a female tutor in the assessment form.",
+     "ar": "نعم. فعّل خيار «معلّمات فقط» فوق قائمة المعلّمين، واختر معلّمة في نموذج التقييم."
+    }
+   },
+   {
+    "q": {
+     "en": "What if the tutor is not right for us?",
+     "ar": "ماذا لو لم يناسبنا المعلّم؟"
+    },
+    "a": {
+     "en": "On a monthly package, you can move your booked lessons to another tutor. You can also ask for a refund of the lessons you have not booked.",
+     "ar": "في الباقة الشهرية يمكنك نقل حصصك المحجوزة إلى معلّم آخر، كما يمكنك طلب استرداد قيمة الحصص التي لم تحجزها."
+    }
+   }
+  ],
+  "exams": [
+   "igcse"
+  ],
+  "curriculum": "igcse"
+ },
+ {
+  "path": "/ib-tutors",
+  "lang": "en",
+  "currency": "AED",
+  "title": {
+   "en": "IB tutors online: maths, sciences, English | TutorsHubs",
+   "ar": "معلّم IB أونلاين: رياضيات وعلوم وإنجليزي | تيوترز هبز"
+  },
+  "description": {
+   "en": "Vetted IB tutors for Gulf families. One-to-one maths, physics, chemistry, biology and English, with a free assessment and periodic reports for parents.",
+   "ar": "معلّمون معتمدون للبكالوريا الدولية IB لأسر الخليج. رياضيات وفيزياء وكيمياء وأحياء وإنجليزي مع تقييم مجاني وتقارير دورية."
+  },
+  "h1": {
+   "en": "IB tutors for maths, sciences and English",
+   "ar": "معلّمو IB للرياضيات والعلوم والإنجليزية"
+  },
+  "intro": {
+   "en": "One-to-one help with the topics that hold the grade back, before the May or November exams.",
+   "ar": "مساعدة فردية في المواضيع التي تؤخر الدرجة، قبل اختبارات مايو أو نوفمبر."
+  },
+  "points": [
+   {
+    "title": {
+     "en": "Five subjects",
+     "ar": "خمس مواد"
+    },
+    "body": {
+     "en": "Maths, physics, chemistry, biology and English.",
+     "ar": "الرياضيات والفيزياء والكيمياء والأحياء والإنجليزية."
+    }
+   },
+   {
+    "title": {
+     "en": "Lessons around school",
+     "ar": "حصص تناسب المدرسة"
+    },
+    "body": {
+     "en": "Filter tutors by weekday evenings or the weekend.",
+     "ar": "صفِّ المعلّمين حسب مساء أيام الأسبوع أو نهايته."
+    }
+   },
+   {
+    "title": {
+     "en": "Periodic reports",
+     "ar": "تقارير دورية"
+    },
+    "body": {
+     "en": "Attendance, topics, homework scores and what comes next, in your account every Sunday.",
+     "ar": "الحضور والمواضيع ودرجات الواجبات والخطوة التالية، في حسابك كل يوم أحد."
+    }
+   }
+  ],
+  "faq": [
+   {
+    "q": {
+     "en": "Is the first lesson free?",
+     "ar": "هل الحصة الأولى مجانية؟"
+    },
+    "a": {
+     "en": "The first meeting is a free assessment, online and one to one. You pay only if you want to go on.",
+     "ar": "اللقاء الأول تقييم مجاني عبر الإنترنت، معلّم لطالب واحد. لا تدفع إلا إذا رغبت بالمتابعة."
+    }
+   },
+   {
+    "q": {
+     "en": "Can I ask for a female tutor?",
+     "ar": "هل يمكنني طلب معلّمة؟"
+    },
+    "a": {
+     "en": "Yes. Turn on “Female tutors only” above the tutor list, and choose a female tutor in the assessment form.",
+     "ar": "نعم. فعّل خيار «معلّمات فقط» فوق قائمة المعلّمين، واختر معلّمة في نموذج التقييم."
+    }
+   },
+   {
+    "q": {
+     "en": "What if the tutor is not right for us?",
+     "ar": "ماذا لو لم يناسبنا المعلّم؟"
+    },
+    "a": {
+     "en": "On a monthly package, you can move your booked lessons to another tutor. You can also ask for a refund of the lessons you have not booked.",
+     "ar": "في الباقة الشهرية يمكنك نقل حصصك المحجوزة إلى معلّم آخر، كما يمكنك طلب استرداد قيمة الحصص التي لم تحجزها."
+    }
+   },
+   {
+    "q": {
+     "en": "Do tutors write the IA or Extended Essay?",
+     "ar": "هل يكتب المعلّم البحث الداخلي أو المقال المطوّل؟"
+    },
+    "a": {
+     "en": "No. A tutor can explain the subject behind it, but the work must be the student’s own.",
+     "ar": "لا. يشرح المعلّم المادة المرتبطة به، لكن يجب أن يكون العمل من إنجاز الطالب."
+    }
+   }
+  ],
+  "exams": [
+   "ib"
+  ],
+  "curriculum": "ib"
+ },
+ {
+  "path": "/qudurat-tutors",
+  "lang": "ar",
+  "currency": "SAR",
+  "title": {
+   "en": "Qudurat tutors online: quantitative and verbal | TutorsHubs",
+   "ar": "معلّم قدرات أونلاين: كمي ولفظي | تيوترز هبز"
+  },
+  "description": {
+   "en": "One-to-one Qudurat preparation with vetted tutors. Quantitative and verbal practice, timed mocks, female tutors and a free assessment.",
+   "ar": "تأسيس وتدريب فردي للقدرات مع معلّمين معتمدين. كمي ولفظي ونماذج موقوتة ومعلّمات وتقييم مجاني."
+  },
+  "h1": {
+   "en": "Qudurat preparation, one to one",
+   "ar": "تحضير القدرات في حصص فردية"
+  },
+  "intro": {
+   "en": "Find the weak sections first, then practise them against the clock.",
+   "ar": "نحدد الأقسام الضعيفة أولاً، ثم نتدرب عليها بالوقت."
+  },
+  "points": [
+   {
+    "title": {
+     "en": "Quantitative",
+     "ar": "القسم الكمي"
+    },
+    "body": {
+     "en": "Arithmetic, algebra, geometry and data analysis.",
+     "ar": "الحساب والجبر والهندسة وتحليل البيانات."
+    }
+   },
+   {
+    "title": {
+     "en": "Verbal",
+     "ar": "القسم اللفظي"
+    },
+    "body": {
+     "en": "Analogies, sentence completion, contextual errors and reading.",
+     "ar": "التناظر اللفظي وإكمال الجمل والخطأ السياقي واستيعاب المقروء."
+    }
+   },
+   {
+    "title": {
+     "en": "Periodic reports",
+     "ar": "تقارير دورية"
+    },
+    "body": {
+     "en": "Attendance, topics, homework scores and what comes next, in your account every Sunday.",
+     "ar": "الحضور والمواضيع ودرجات الواجبات والخطوة التالية، في حسابك كل يوم أحد."
+    }
+   }
+  ],
+  "faq": [
+   {
+    "q": {
+     "en": "Can my child take Qudurat again?",
+     "ar": "هل يمكن إعادة اختبار القدرات؟"
+    },
+    "a": {
+     "en": "Yes, more than one attempt is allowed. Check the current rules and dates with Qiyas before you plan.",
+     "ar": "نعم، يُسمح بأكثر من محاولة. راجع الأنظمة والمواعيد الحالية لدى قياس قبل وضع الخطة."
+    }
+   },
+   {
+    "q": {
+     "en": "Is the first lesson free?",
+     "ar": "هل الحصة الأولى مجانية؟"
+    },
+    "a": {
+     "en": "The first meeting is a free assessment, online and one to one. You pay only if you want to go on.",
+     "ar": "اللقاء الأول تقييم مجاني عبر الإنترنت، معلّم لطالب واحد. لا تدفع إلا إذا رغبت بالمتابعة."
+    }
+   },
+   {
+    "q": {
+     "en": "Can I ask for a female tutor?",
+     "ar": "هل يمكنني طلب معلّمة؟"
+    },
+    "a": {
+     "en": "Yes. Turn on “Female tutors only” above the tutor list, and choose a female tutor in the assessment form.",
+     "ar": "نعم. فعّل خيار «معلّمات فقط» فوق قائمة المعلّمين، واختر معلّمة في نموذج التقييم."
+    }
+   },
+   {
+    "q": {
+     "en": "What if the tutor is not right for us?",
+     "ar": "ماذا لو لم يناسبنا المعلّم؟"
+    },
+    "a": {
+     "en": "On a monthly package, you can move your booked lessons to another tutor. You can also ask for a refund of the lessons you have not booked.",
+     "ar": "في الباقة الشهرية يمكنك نقل حصصك المحجوزة إلى معلّم آخر، كما يمكنك طلب استرداد قيمة الحصص التي لم تحجزها."
+    }
+   }
+  ],
+  "exams": [
+   "qudurat"
+  ],
+  "curriculum": "qudurat",
+  "country": "SA"
+ },
+ {
+  "path": "/tahsili-tutors",
+  "lang": "ar",
+  "currency": "SAR",
+  "title": {
+   "en": "Tahsili tutors online: maths and sciences | TutorsHubs",
+   "ar": "معلّم تحصيلي أونلاين: رياضيات وعلوم | تيوترز هبز"
+  },
+  "description": {
+   "en": "One-to-one Tahsili preparation with vetted tutors in maths, physics, chemistry and biology. Timed mocks, female tutors and a free assessment.",
+   "ar": "تحضير فردي للتحصيلي مع معلّمين معتمدين في الرياضيات والفيزياء والكيمياء والأحياء. نماذج موقوتة ومعلّمات وتقييم مجاني."
+  },
+  "h1": {
+   "en": "Tahsili preparation, one to one",
+   "ar": "تحضير التحصيلي في حصص فردية"
+  },
+  "intro": {
+   "en": "Revise secondary school maths and sciences in the order your child needs, not chapter by chapter.",
+   "ar": "مراجعة رياضيات وعلوم المرحلة الثانوية حسب حاجة طفلك، لا فصلاً بعد فصل."
+  },
+  "points": [
+   {
+    "title": {
+     "en": "Four subjects",
+     "ar": "أربع مواد"
+    },
+    "body": {
+     "en": "Maths, physics, chemistry and biology.",
+     "ar": "الرياضيات والفيزياء والكيمياء والأحياء."
+    }
+   },
+   {
+    "title": {
+     "en": "Together with Qudurat",
+     "ar": "مع القدرات"
+    },
+    "body": {
+     "en": "One tutor can plan both, so practice for one does not crowd out the other.",
+     "ar": "يمكن لمعلّم واحد وضع خطة للاختبارين حتى لا يطغى أحدهما على الآخر."
+    }
+   },
+   {
+    "title": {
+     "en": "Periodic reports",
+     "ar": "تقارير دورية"
+    },
+    "body": {
+     "en": "Attendance, topics, homework scores and what comes next, in your account every Sunday.",
+     "ar": "الحضور والمواضيع ودرجات الواجبات والخطوة التالية، في حسابك كل يوم أحد."
+    }
+   }
+  ],
+  "faq": [
+   {
+    "q": {
+     "en": "Is the first lesson free?",
+     "ar": "هل الحصة الأولى مجانية؟"
+    },
+    "a": {
+     "en": "The first meeting is a free assessment, online and one to one. You pay only if you want to go on.",
+     "ar": "اللقاء الأول تقييم مجاني عبر الإنترنت، معلّم لطالب واحد. لا تدفع إلا إذا رغبت بالمتابعة."
+    }
+   },
+   {
+    "q": {
+     "en": "Can I ask for a female tutor?",
+     "ar": "هل يمكنني طلب معلّمة؟"
+    },
+    "a": {
+     "en": "Yes. Turn on “Female tutors only” above the tutor list, and choose a female tutor in the assessment form.",
+     "ar": "نعم. فعّل خيار «معلّمات فقط» فوق قائمة المعلّمين، واختر معلّمة في نموذج التقييم."
+    }
+   },
+   {
+    "q": {
+     "en": "What if the tutor is not right for us?",
+     "ar": "ماذا لو لم يناسبنا المعلّم؟"
+    },
+    "a": {
+     "en": "On a monthly package, you can move your booked lessons to another tutor. You can also ask for a refund of the lessons you have not booked.",
+     "ar": "في الباقة الشهرية يمكنك نقل حصصك المحجوزة إلى معلّم آخر، كما يمكنك طلب استرداد قيمة الحصص التي لم تحجزها."
+    }
+   }
+  ],
+  "exams": [
+   "qudurat"
+  ],
+  "curriculum": "qudurat",
+  "subject": "tahsili",
+  "country": "SA"
+ },
+ {
+  "path": "/pakistani-tutors",
+  "lang": "en",
+  "currency": "SAR",
+  "title": {
+   "en": "Tutors from Pakistan for Gulf families, checked by our team | TutorsHubs",
+   "ar": "معلّمون من باكستان لأسر الخليج بفحص من فريقنا | تيوترز هبز"
+  },
+  "description": {
+   "en": "Online tutors from Pakistan for families in the Gulf. Four checks shown on each profile, lessons at Gulf times, a free assessment and periodic reports for parents.",
+   "ar": "معلّمون من باكستان لأسر الخليج عبر الإنترنت. أربعة فحوصات تظهر في كل ملف، ومواعيد بتوقيت الخليج، وتقييم مجاني وتقارير دورية."
+  },
+  "h1": {
+   "en": "Tutors from Pakistan, checked before they teach your child",
+   "ar": "معلّمون من باكستان، نفحصهم قبل أن يدرّسوا طفلك"
+  },
+  "intro": {
+   "en": "You see which checks each tutor has passed, and you meet the tutor before you pay.",
+   "ar": "ترى الفحوصات التي اجتازها كل معلّم، وتقابله قبل أن تدفع."
+  },
+  "points": [
+   {
+    "title": {
+     "en": "Four checks, not a directory",
+     "ar": "أربعة فحوصات، لا مجرد دليل"
+    },
+    "body": {
+     "en": "Official ID, degree, a live teaching check and a demo lesson. The profile shows what is done and what is not.",
+     "ar": "الهوية الرسمية والشهادة وتدقيق التدريس المباشر وحصة تجريبية. يوضح الملف ما اكتمل وما لم يكتمل."
+    }
+   },
+   {
+    "title": {
+     "en": "Lessons at Gulf times",
+     "ar": "حصص بتوقيت الخليج"
+    },
+    "body": {
+     "en": "Pakistan is two hours ahead of Riyadh and one hour ahead of Dubai, so lessons after school fit both sides.",
+     "ar": "باكستان متقدمة ساعتين عن الرياض وساعة عن دبي، فتناسب حصص ما بعد المدرسة الطرفين."
+    }
+   },
+   {
+    "title": {
+     "en": "Periodic reports",
+     "ar": "تقارير دورية"
+    },
+    "body": {
+     "en": "Attendance, topics, homework scores and what comes next, in your account every Sunday.",
+     "ar": "الحضور والمواضيع ودرجات الواجبات والخطوة التالية، في حسابك كل يوم أحد."
+    }
+   }
+  ],
+  "faq": [
+   {
+    "q": {
+     "en": "Who checks the tutor?",
+     "ar": "من يفحص المعلّم؟"
+    },
+    "a": {
+     "en": "Our own team. A check gets its tick only after we have done it, and you can see all four on the profile.",
+     "ar": "فريقنا نفسه. لا تظهر علامة الفحص إلا بعد أن نجريه، وترى الفحوصات الأربعة في الملف."
+    }
+   },
+   {
+    "q": {
+     "en": "Which language is the lesson in?",
+     "ar": "بأي لغة تكون الحصة؟"
+    },
+    "a": {
+     "en": "Each profile lists the tutor’s languages. Use the free assessment to hear how the tutor explains.",
+     "ar": "يذكر كل ملف لغات المعلّم. استخدم التقييم المجاني لتسمع طريقة شرحه."
+    }
+   },
+   {
+    "q": {
+     "en": "Is the first lesson free?",
+     "ar": "هل الحصة الأولى مجانية؟"
+    },
+    "a": {
+     "en": "The first meeting is a free assessment, online and one to one. You pay only if you want to go on.",
+     "ar": "اللقاء الأول تقييم مجاني عبر الإنترنت، معلّم لطالب واحد. لا تدفع إلا إذا رغبت بالمتابعة."
+    }
+   },
+   {
+    "q": {
+     "en": "Can I ask for a female tutor?",
+     "ar": "هل يمكنني طلب معلّمة؟"
+    },
+    "a": {
+     "en": "Yes. Turn on “Female tutors only” above the tutor list, and choose a female tutor in the assessment form.",
+     "ar": "نعم. فعّل خيار «معلّمات فقط» فوق قائمة المعلّمين، واختر معلّمة في نموذج التقييم."
+    }
+   },
+   {
+    "q": {
+     "en": "What if the tutor is not right for us?",
+     "ar": "ماذا لو لم يناسبنا المعلّم؟"
+    },
+    "a": {
+     "en": "On a monthly package, you can move your booked lessons to another tutor. You can also ask for a refund of the lessons you have not booked.",
+     "ar": "في الباقة الشهرية يمكنك نقل حصصك المحجوزة إلى معلّم آخر، كما يمكنك طلب استرداد قيمة الحصص التي لم تحجزها."
+    }
+   }
+  ],
+  "exams": [
+   "igcse",
+   "ib",
+   "qudurat"
+  ],
+  "from": "Pakistan"
+ },
+ {
+  "path": "/mock-bootcamp",
+  "lang": "en",
+  "currency": "SAR",
+  "title": {
+   "en": "Mock Bootcamp: timed practice exams for IGCSE and Qudurat | TutorsHubs",
+   "ar": "معسكر النماذج: اختبارات تجريبية موقوتة للقدرات وIGCSE | تيوترز هبز"
+  },
+  "description": {
+   "en": "Exam-season package for IGCSE, IB, CBSE, Qudurat and Tahsili. Timed mocks with feedback, then one-to-one lessons on weak topics.",
+   "ar": "باقة موسم الاختبارات لـ IGCSE و IB و CBSE والقدرات والتحصيلي. نماذج موقوتة مع التصحيح، ثم حصص فردية على المواضيع الضعيفة."
+  },
+  "h1": {
+   "en": "Mock Bootcamp before the real exam",
+   "ar": "معسكر النماذج قبل الاختبار الحقيقي"
+  },
+  "intro": {
+   "en": "Sit timed papers, see where the marks go, and fix those topics first.",
+   "ar": "اختبارات موقوتة تكشف أين تضيع الدرجات، ثم نبدأ بتلك المواضيع."
+  },
+  "points": [
+   {
+    "title": {
+     "en": "Timed mocks",
+     "ar": "نماذج موقوتة"
+    },
+    "body": {
+     "en": "Practice papers under exam time, with examiner-style feedback.",
+     "ar": "أوراق تدريب بوقت الاختبار مع تعليقات بأسلوب المصحّح."
+    }
+   },
+   {
+    "title": {
+     "en": "Weak topics first",
+     "ar": "المواضيع الضعيفة أولاً"
+    },
+    "body": {
+     "en": "A short plan built from the errors in each mock.",
+     "ar": "خطة قصيرة مبنية على أخطاء كل نموذج."
+    }
+   },
+   {
+    "title": {
+     "en": "A family briefing",
+     "ar": "إحاطة للأسرة"
+    },
+    "body": {
+     "en": "Before exam week, we go through what is ready and what is left.",
+     "ar": "قبل أسبوع الاختبار نراجع معك ما اكتمل وما تبقى."
+    }
+   }
+  ],
+  "faq": [
+   {
+    "q": {
+     "en": "How do we start?",
+     "ar": "كيف نبدأ؟"
+    },
+    "a": {
+     "en": "Book a free assessment. We confirm the exam date and the schedule with you before any payment.",
+     "ar": "احجز تقييماً مجانياً. نؤكد معك موعد الاختبار والجدول قبل أي دفع."
+    }
+   },
+   {
+    "q": {
+     "en": "Can I ask for a female tutor?",
+     "ar": "هل يمكنني طلب معلّمة؟"
+    },
+    "a": {
+     "en": "Yes. Turn on “Female tutors only” above the tutor list, and choose a female tutor in the assessment form.",
+     "ar": "نعم. فعّل خيار «معلّمات فقط» فوق قائمة المعلّمين، واختر معلّمة في نموذج التقييم."
+    }
+   }
+  ],
+  "exams": [
+   "qudurat",
+   "igcse",
+   "cbse",
+   "ib"
+  ]
+ }
 ]

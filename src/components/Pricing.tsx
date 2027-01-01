@@ -1,15 +1,20 @@
+import { ShieldCheck } from 'lucide-react'
+import { payNames, useSiteFacts } from '../lib/siteFacts'
 import { useApp } from '../context/AppContext'
-import { formatMoney } from '../lib/format'
+import { formatMoney, localGuide, type LocalCurrency } from '../lib/format'
 
 type PricingProps = {
   onBook: () => void
+  /** Shows a guide amount in this currency under each price. */
+  local?: LocalCurrency
 }
 
-export function Pricing({ onBook }: PricingProps) {
+export function Pricing({ onBook, local }: PricingProps) {
   const { t, currency, setCurrency, language } = useApp()
+  const { pay } = useSiteFacts()
 
   return (
-    <section id="packages" className="bg-[var(--vz-surface-2)] py-16 text-[var(--vz-text)]">
+    <section data-reveal id="packages" className="bg-[var(--vz-surface-2)] py-16 text-[var(--vz-text)]">
       <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
@@ -43,6 +48,7 @@ export function Pricing({ onBook }: PricingProps) {
             const featured = 'featured' in plan && plan.featured
             return (
               <article
+                data-tilt
                 key={plan.id}
                 className={`flex flex-col rounded-[20px] p-6 ${
                   featured ? 'bg-[var(--vz-accent)] text-[var(--vz-accent-text)]' : 'border border-[var(--vz-border)] bg-[var(--vz-surface)]'
@@ -58,6 +64,7 @@ export function Pricing({ onBook }: PricingProps) {
                 <h3 className="min-h-14 text-xl font-semibold">{plan.name}</h3>
                 <p className={`mt-1 text-sm ${featured ? 'opacity-85' : 'text-[var(--vz-text-2)]'}`}>{plan.sessions}</p>
                 <p className="mt-5 text-3xl font-extrabold">{formatMoney(amount, currency, language)}</p>
+                {local && <p className={`mt-1 text-sm ${featured ? 'opacity-85' : 'text-[var(--vz-text-2)]'}`}>{localGuide(plan.sar, local, language)}</p>}
                 <ul className={"mt-5 mb-6 space-y-2 text-sm"}>
                   {plan.points.map((point) => (
                     <li key={point} className="flex gap-2">
@@ -78,6 +85,10 @@ export function Pricing({ onBook }: PricingProps) {
               </article>
             )
           })}
+        </div>
+        <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-3">
+          <a href="#safety" className="inline-flex min-h-11 items-center gap-2 font-bold hover:underline"><ShieldCheck aria-hidden="true" className="h-6 w-6 text-[var(--vz-accent-2)]" />{t.trust.guaranteeTitle}</a>
+          {pay.length > 0 && <ul aria-label={language === 'ar' ? 'طرق الدفع' : 'Payment methods'} className="flex flex-wrap gap-2">{pay.map((id) => <li key={id} className="rounded-lg border border-[var(--vz-border-strong)] bg-[var(--vz-surface)] px-3 py-1.5 text-sm font-semibold">{payNames[id]?.[language === 'ar' ? 1 : 0]}</li>)}</ul>}
         </div>
         <a className="mt-6 inline-block font-bold text-[var(--vz-accent-2)]" href="#dashboard/orders">{language==="ar"?"الباقات والمدفوعات":"Packages & payments"} ↗</a><p className="mt-6 text-sm text-[var(--vz-text-2)]">{t.pricing.note}</p>
       </div>

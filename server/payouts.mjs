@@ -1,3 +1,4 @@
+import {NAME} from './name.mjs'
 import {randomUUID} from 'node:crypto'
 const check=(v,status=409)=>{if(!v)throw Object.assign(Error(),{status})}
 const uuid=/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
@@ -46,7 +47,7 @@ export function payouts(db,api){
   if(v.status==='paid')return paid(p.id,['processing'])
   if(['failed','canceled','returned'].includes(v.status))return failed(p.id,String(v.failure_reason||v.message||'Moyasar: '+v.status).slice(0,200))
  }
- const body=p=>({source_id:source,given_id:p.attempt,amount:p.amount_minor,purpose:'expenses_services',comment:'Vizprolms tutor payout',
+ const body=p=>({source_id:source,given_id:p.attempt,amount:p.amount_minor,purpose:'expenses_services',comment:NAME.en+' tutor payout',
   destination:{type:'bank',iban:p.iban,name:p.name,mobile:p.mobile,country:'SA',city:p.city},metadata:{payout:p.id}})
  async function send(id,actor){
   const [row]=await query('SELECT * FROM payouts WHERE id=$1',[id])

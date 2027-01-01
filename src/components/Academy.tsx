@@ -1,6 +1,8 @@
 import {Study,Verify} from './Study'
+import {brand} from '../config/brand'
+import {Logo} from './Logo'
 import {lazy,Suspense,useEffect,useState} from 'react'
-import {CalendarDays,Users,GraduationCap} from 'lucide-react'
+import {CalendarDays,Users} from 'lucide-react'
 import './academy.css'
 import {courseText,Enrol,groupNames,paying,wanted,type Batch,type Learner} from './Enrol'
 import {Receipt} from './Receipt'
@@ -65,12 +67,12 @@ export function Academy({ar,role,learners:saved}:{ar:boolean,role?:string,learne
  const date=(iso:string)=>new Date(iso).toLocaleString(ar?'ar-SA-u-ca-gregory':'en-GB',{timeZone:'Asia/Riyadh',day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})
  const day=(iso:string)=>new Date(iso).toLocaleDateString(ar?'ar-SA-u-ca-gregory':'en-GB',{timeZone:'Asia/Riyadh',day:'numeric',month:'short'})
  const time=(iso:string)=>new Date(iso).toLocaleTimeString(ar?'ar-SA':'en-GB',{timeZone:'Asia/Riyadh',hour:'2-digit',minute:'2-digit'})
- const early=t(`The Join button opens here ${info?.early??10} minutes before class.`,`يظهر زر الانضمام هنا قبل الحصة بـ ${info?.early??10} دقائق.`)
+ const early=t('The Join button appears here when the tutor starts the class.','يظهر زر الانضمام هنا عندما يبدأ المعلم الحصة.')
  if(invite==='verify')return <main className="academy"><Verify key={certificate} id={certificate} ar={ar}/></main>
  return <main className="academy"  dir={ar?'rtl':'ltr'}>
  <div className="ac-wrap">
  <div className="ac-links"><a href="/tutors">{t('Private tutors','معلم خاص')}</a><a href="#jobs">{t('Post a request','اطلب معلماً')}</a></div>
- <div className="ac-brand"><GraduationCap/> {t('VIZPROLMS ACADEMY','أكاديمية فيزبرولمز')}</div>
+ <div className="ac-brand"><Logo mark className="h-7"/> {t(brand.name.en.toUpperCase()+' ACADEMY','أكاديمية '+brand.name.ar)}</div>
  <h1>{t('Live group courses','دورات جماعية مباشرة')}</h1>
  <p>{t('Learn with a tutor in a small online class. The price covers the full course for one student. All times are Riyadh time.','تعلّم مع معلم في مجموعة صغيرة عبر الإنترنت. السعر يشمل الدورة كاملة لطالب واحد. جميع الأوقات بتوقيت الرياض.')}</p>
  {role!=='admin'&&role!=='tutor'&&<ol className="ac-steps"><li>{t('Press Enrol now and choose the student','اضغط «سجّل الآن» واختر الطالب')}</li><li>{t('Pay the course fee to confirm the seat','ادفع رسوم الدورة لتأكيد المقعد')}</li><li>{t('Join each class from this page','انضم لكل حصة من هذه الصفحة')}</li></ol>}
@@ -108,7 +110,7 @@ export function Academy({ar,role,learners:saved}:{ar:boolean,role?:string,learne
  {info?.sessions.some(s=>s.teacher||s.learner_id===learner)&&<details open><summary>{t('My group sessions','حصصي الجماعية')}</summary>
  {info.sessions.filter(s=>s.teacher||s.learner_id===learner).map(s=><div key={s.id} className="ac-session"><b>{s.title}</b><span>{date(s.starts_at)}</span>
  {s.joined_at&&<span>{t('Present','حاضر')} · {Math.floor(s.seconds_present/60)}m {s.seconds_present%60}s</span>}
- {s.available?<button onClick={()=>join(s)}>{s.teacher?t('Teach class','ابدأ التدريس'):t('Join class','انضم للحصة')}</button>:<span>{s.ended?t('Ended','انتهت'):t('Outside join window','خارج وقت الدخول')}</span>}</div>)}</details>}
+ {s.available&&(s.teacher||s.started_at)?<button onClick={()=>join(s)}>{s.teacher?s.started_at?t('Back to class','العودة إلى الحصة'):t('Start class','ابدأ الحصة'):t('Join class','انضم للحصة')}</button>:s.available?<span>{t('Waiting for the tutor to start','بانتظار أن يبدأ المعلم')}</span>:<span>{s.ended?t('Ended','انتهت'):t('Outside join window','خارج وقت الدخول')}</span>}</div>)}</details>}
  {error&&<p role="alert">{t('Could not update. Check your details and refresh.','تعذر التحديث، تحقق من البيانات وأعد المحاولة.')}</p>}
  {!data&&!error&&<p>…</p>}
  {data&&!data.rows.length&&<p>{t('No upcoming groups yet.','لا توجد مجموعات قادمة حالياً.')}</p>}
@@ -134,7 +136,7 @@ export function Academy({ar,role,learners:saved}:{ar:boolean,role?:string,learne
   return <div className="ac-mine" key={l.id}>
   {o?.needs_review?<p><b>{l.nickname}</b> {t('Payment received, but no seat was free. We will contact you, or message support.','تم استلام الدفع، لكن لم يتوفر مقعد. سنتواصل معك أو راسل الدعم.')} <a href="#dashboard/support">{t('Support','الدعم')}</a></p>
   :joined?<><p><b>✓ {l.nickname}</b> {t('is enrolled','مسجل')}</p>
-   {next&&(next.available?<button onClick={()=>join(next)}>{t('Join class','انضم للحصة')}</button>:<p>{t('Next class: ','الحصة القادمة: ')+date(next.starts_at)}. {early}</p>)}
+   {next&&(next.available&&next.started_at?<button onClick={()=>join(next)}>{t('Join class','انضم للحصة')}</button>:next.available?<p>{t('Waiting for the tutor to start. The Join button appears here.','بانتظار أن يبدأ المعلم. يظهر زر الانضمام هنا.')}</p>:<p>{t('Next class: ','الحصة القادمة: ')+date(next.starts_at)}. {early}</p>)}
    {receipt&&<button className="ac-quiet" onClick={()=>openReceipt(receipt.id)}>{t('Receipt','الإيصال')}</button>}
    {!b.price_sar&&open&&<button className="ac-quiet" disabled={busy} onClick={()=>{if(confirm(t('Cancel this enrolment?','إلغاء هذا التسجيل؟')))void send({action:'release',learner:l.id,id:b.id})}}>{t('Cancel enrolment','إلغاء التسجيل')}</button>}</>
   :held||o?<><p><b>{l.nickname}</b> {held?t('Seat held until ','المقعد محجوز حتى ')+time(held)+t('. Not paid yet.','. لم يتم الدفع بعد.'):t('Payment not finished yet.','لم يكتمل الدفع بعد.')}</p>

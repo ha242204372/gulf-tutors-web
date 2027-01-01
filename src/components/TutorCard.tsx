@@ -1,24 +1,26 @@
 import {Profile} from './Profile'
-import { brand } from '../config/brand'
 import type { Tutor } from '../data/tutors'
 import { useApp } from '../context/AppContext'
 import { formatMoney } from '../lib/format'
-import { whatsappUrl } from '../lib/whatsapp'
+import { TrustBadges } from './TutorTrust'
 
 type TutorCardProps = {
+  /** The page above the card already shows the badges. */
+  plain?: boolean
   sample: boolean
   tutor: Tutor
   onBook: (tutor: Tutor) => void
 }
 
-export function TutorCard({ sample, tutor, onBook }: TutorCardProps) {
+export function TutorCard({ sample, tutor, onBook, plain }: TutorCardProps) {
   const { language, currency, t } = useApp()
   const price = currency === 'SAR' ? tutor.monthlyFromSar : tutor.monthlyFromAed
-  const inquiry = sample ? t.whatsapp.defaultMessage : t.whatsapp.tutorMessage.replace('{name}', tutor.name[language])
 
-  const badge = sample ? (language === 'ar' ? 'ملف تجريبي' : 'Sample profile') : t.tutors.verified
+  const passed = tutor.checks?.length ?? 0
+  // The badge says only what an admin has ticked for this tutor.
+  const badge = sample ? (language === 'ar' ? 'ملف تجريبي' : 'Sample profile') : passed ? t.vetting.passed.replace('{n}', String(passed)) : t.vetting.reviewed
   return (
-    <article className="card-shadow flex h-full flex-col items-center rounded-3xl border border-[var(--vz-border)] bg-[var(--vz-surface)] p-6 text-center">
+    <article data-tilt className="card-shadow flex h-full flex-col items-center rounded-3xl border border-[var(--vz-border)] bg-[var(--vz-surface)] p-6 text-center">
       <div
         className="tutor-avatar flex h-20 w-20 items-center justify-center rounded-full text-xl font-bold ring-4 ring-[var(--vz-surface-2)]"
         aria-hidden="true"
@@ -34,6 +36,8 @@ export function TutorCard({ sample, tutor, onBook }: TutorCardProps) {
       {!sample && !!tutor.rating?.count && (
         <b className="mt-2 text-sm text-[var(--vz-accent-2)]">★ {tutor.rating.average} · {tutor.rating.count} {language === 'ar' ? 'تقييمات' : 'ratings'}</b>
       )}
+
+      {!sample && !plain && <TrustBadges badges={tutor.badges} skip="female" />}
 
       <p className="mt-3 text-sm font-medium leading-6 text-[var(--vz-text)]">{tutor.result[language]}</p>
 
@@ -65,15 +69,8 @@ export function TutorCard({ sample, tutor, onBook }: TutorCardProps) {
       </div>
 
       <Profile tutor={tutor} sample={sample} onRequest={(wanted) => onBook({ ...tutor, wanted })} />
-      <div className="mt-auto grid w-full gap-2 pt-5 sm:grid-cols-2">
+      <div className="mt-auto grid w-full gap-2 pt-5">
         <Profile tutor={tutor} sample={sample} booking onRequest={(wanted) => onBook({ ...tutor, wanted })}/>
-        {brand.whatsappNumber && <a href={whatsappUrl(inquiry)}
-          target="_blank"
-          rel="noreferrer"
-          className="rounded-2xl border border-[var(--vz-border-strong)] px-3 py-2.5 text-center text-sm font-semibold text-[var(--vz-text)] hover:bg-[var(--vz-surface-2)]"
-        >
-          {t.tutors.whatsapp}
-        </a>}
       </div>
     </article>
   )

@@ -3,11 +3,11 @@ import express from 'express'
 import {existsSync, readFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {demoFilter} from './demo.mjs'
+import {NAME} from './name.mjs'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const list = (name) => JSON.parse(readFileSync(root + 'src/config/' + name, 'utf8'))
 const pages = [...list('pages.json'), ...list('landingPages.json')]
-const NAME = {en: 'Vizprolms', ar: 'فيزبرولمز'}
 const other = {en: 'ar', ar: 'en'}
 
 const siteOrigin = () => process.env.PUBLIC_ORIGIN || ''
@@ -69,6 +69,12 @@ function find(pathname) {
  return {lang: match?.[1], path}
 }
 
+/** Other addresses people use for our pages: /sa, /sa/qudurat-tutors, /uae/igcse-tutors. They lead to the one real page. */
+function alias(path) {
+ const inner = /^\/(?:sa|ksa|uae|qatar|kuwait|oman|bahrain)(\/[a-z-]+)$/.exec(path)?.[1]
+ return pages.find((p) => p.path === (path === '/sa' ? '/ksa' : inner))
+}
+
 const PUBLIC_TUTOR = () => `t.is_active AND t.is_verified ${demoFilter('t')} AND (t.application_id IS NULL OR EXISTS (SELECT FROM tutor_applications a WHERE a.id = t.application_id AND a.status = 'accepted'))`
 
 export function web(app, db) {
@@ -94,7 +100,7 @@ export function web(app, db) {
  }
 
  async function facts(page, lang, origin, url) {
-  const organisation = {'@type': 'EducationalOrganization', '@id': origin + '/#organization', name: NAME.en, alternateName: NAME.ar, url: origin + '/', logo: origin + '/og.png'}
+  const organisation = {'@type': 'EducationalOrganization', '@id': origin + '/#organization', name: NAME.en, alternateName: NAME.ar, url: origin + '/', logo: origin + '/apple-touch-icon.png'}
   const items = [organisation, {'@type': 'WebPage', '@id': url, url, name: page.title[lang], description: page.description[lang], inLanguage: lang, publisher: {'@id': organisation['@id']}}]
   if (page.person) items.push({'@type': 'Person', name: page.person.full_name, jobTitle: 'Online tutor', knowsLanguage: page.person.languages, url, worksFor: {'@id': organisation['@id']}})
   if (page.path === '/academy') {
@@ -166,6 +172,8 @@ export function web(app, db) {
   if (req.path !== '/' && req.path.endsWith('/')) return res.redirect(301, req.path.replace(/^\/+/, '/').replace(/\/+$/, '') + req.originalUrl.slice(req.path.length) || '/')
   const {lang, path} = find(req.path)
   let page = pages.find((p) => p.path === path)
+  const moved = !page && alias(path)
+  if (moved) return res.redirect(301, address(moved, lang || moved.lang) + req.originalUrl.slice(req.path.length))
   const slug = /^\/tutors\/([a-z0-9-]{1,120})$/.exec(path)?.[1]
   if (slug) page = await tutorPage(slug)
   const shown = lang || page?.lang || 'en'

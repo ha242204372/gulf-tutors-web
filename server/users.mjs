@@ -1,5 +1,6 @@
 import {createHash, randomBytes, randomInt} from 'node:crypto'
 import {hashPassword} from './stage2.mjs'
+import {stagesOf} from './onboarding.mjs'
 
 const digest=x=>createHash('sha256').update(x).digest('hex')
 const cookieValue=(req,name)=>req.headers.cookie?.match(new RegExp('(?:^|; *)'+name+'=([a-f0-9]{64})'))?.[1]||''
@@ -34,10 +35,10 @@ export function users(app,db){
  app.get('/api/admin/users',async(req,res)=>{
   need(req.user?.role==='admin')
   const q=typeof req.query.q==='string'?req.query.q.trim().toLowerCase().slice(0,254):''
-  const {rows}=await db.query(`SELECT a.id,a.email,a.display_name,a.whatsapp,a.role,a.created_at,a.must_change_password,a.disabled_at,a.test_account,
-    (SELECT t.status FROM tutor_applications t WHERE t.account_id=a.id ORDER BY t.created_at DESC LIMIT 1) AS application_status
+  const {rows}=await db.query(`SELECT a.id,a.email,a.display_name,a.whatsapp,a.role,a.created_at,a.must_change_password,a.disabled_at,a.test_account
     FROM accounts a WHERE ($1='' OR strpos(a.email,$1)>0) ORDER BY a.created_at DESC LIMIT 50`,[q])
-  res.set('Cache-Control','no-store').json(rows)
+  const stages=await stagesOf(db,rows.filter(r=>r.role==='tutor').map(r=>r.id))
+  res.set('Cache-Control','no-store').json(rows.map(r=>({...r,tutor_step:stages[r.id]||null})))
  })
 
  // Creates an account with a temporary password. The password is returned once and stored only as a hash.

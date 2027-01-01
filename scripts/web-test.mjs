@@ -88,6 +88,8 @@ try{
   const profile=(await get('/tutors/huda-salem')).body
   assert.ok(profile.includes('content="Maths &amp; &lt;b&gt;physics&lt;/b&gt; &quot;tutor&quot;."'))
   assert.equal((await get('/en/uae?x=1')).headers.location,'/uae?x=1');assert.equal((await get('/uae/')).headers.location,'/uae')
+  for(const [from,to] of [['/ar/sa','/ksa'],['/sa','/ksa'],['/en/sa','/en/ksa'],['/uae/igcse-tutors?x=1','/igcse-tutors?x=1'],['/sa/qudurat-tutors','/qudurat-tutors'],['/ar/uae/igcse-tutors','/ar/igcse-tutors']]){const r=await get(from);assert.deepEqual([r.status,r.headers.location],[301,to],from)}
+  assert.equal((await get('/sa/nothing')).status,404)
   assert.equal((await get('//evil.example/')).headers.location,'/evil.example')
   console.log('PASS GT-10 robots, sitemap, and own title, canonical, social and structured data on '+all.length+' addresses')
  }

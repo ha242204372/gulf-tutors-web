@@ -1,7 +1,13 @@
-import { useEffect, useState } from 'react'
-import { brand } from '../config/brand'
+import { useEffect, useRef, useState } from 'react'
+import { ChevronDown } from 'lucide-react'
 import { useApp } from '../context/AppContext'
 import { GlobalSearch } from './GlobalSearch'
+import { Logo } from './Logo'
+import { pageName } from './LandingPage'
+import { localPath } from '../lib/route'
+import './motion.css'
+
+type NavItem = { href: string; label: string; section?: string; items?: { href: string; label: string }[] }
 
 type NavbarProps = {
   signedIn: boolean
@@ -28,19 +34,85 @@ function Toggle<T extends string>({ label, value, options, onChange }: { label: 
   )
 }
 
+/** Opens under the mouse, and with a click, Enter or Space. Escape closes it and puts the focus back on its button. */
+function Dropdown({ item, current }: { item: NavItem; current: boolean }) {
+  const [open, setOpen] = useState(false)
+  const box = useRef<HTMLDivElement>(null)
+  // A mouse has already opened the menu when it clicks, so that click must not close it.
+  const hovered = useRef(false)
+  useEffect(() => {
+    if (!open) return
+    const close = () => setOpen(false)
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return
+      if (box.current?.contains(document.activeElement)) box.current.querySelector('button')?.focus()
+      close()
+    }
+    const outside = (event: PointerEvent) => {
+      if (!box.current?.contains(event.target as Node)) close()
+    }
+    window.addEventListener('hashchange', close)
+    document.addEventListener('keydown', onKey)
+    document.addEventListener('pointerdown', outside)
+    return () => {
+      window.removeEventListener('hashchange', close)
+      document.removeEventListener('keydown', onKey)
+      document.removeEventListener('pointerdown', outside)
+    }
+  }, [open])
+  return (
+    <div
+      ref={box}
+      className="nav-drop"
+      onPointerEnter={(event) => { if (event.pointerType === 'mouse') { hovered.current = true; setOpen(true) } }}
+      onPointerLeave={(event) => { if (event.pointerType === 'mouse') { hovered.current = false; setOpen(false) } }}
+      onBlur={(event) => { if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) setOpen(false) }}
+    >
+      <button type="button" className="nav-link" aria-expanded={open} aria-current={current ? 'location' : undefined}
+        onClick={(event) => setOpen((value) => (hovered.current && event.detail > 0) || !value)}>
+        {item.label}
+        <ChevronDown size={16} aria-hidden="true" />
+      </button>
+      {open && (
+        <div className="nav-panel" onClick={(event) => { if ((event.target as Element).closest('a')) setOpen(false) }}>
+          <ul>{item.items!.map((link) => <li key={link.href}><a href={link.href}>{link.label}</a></li>)}</ul>
+        </div>
+      )}
+    </div>
+  )
+}
+
 export function Navbar({ signedIn }: NavbarProps) {
   const { language, setLanguage, currency, setCurrency, t } = useApp()
   const [open, setOpen] = useState(false)
-  const name = brand.name[language]
 
   const ar = language === 'ar'
-  const links = [
-    { href: '/#how', label: ar ? 'كيف يعمل' : 'How it works' },
-    { href: '/#tutors', label: t.nav.tutors },
+  const pageLinks = (paths: string[]) => paths.map((path) => ({ href: localPath(path, language), label: pageName(path, ar) }))
+  const links: NavItem[] = [
+    { href: '/#how', section: 'how', label: ar ? 'كيف يعمل' : 'How it works' },
+    { href: '/#tutors', section: 'tutors', label: t.nav.tutors, items: [
+      { href: localPath('/tutors', language), label: ar ? 'كل المعلمين' : 'All tutors' },
+      ...pageLinks(['/igcse-tutors', '/ib-tutors', '/qudurat-tutors', '/tahsili-tutors', '/pakistani-tutors']),
+    ] },
     { href: '/academy', label: ar ? 'دورات مباشرة' : 'Live courses' },
-    { href: '/#packages', label: t.nav.packages },
-    { href: '/#apply', label: t.nav.apply },
+    { href: '/#packages', section: 'packages', label: t.nav.packages, items: [
+      { href: '/#packages', label: ar ? 'كل الباقات' : 'All packages' },
+      ...pageLinks(['/mock-bootcamp', '/ksa', '/uae', '/qatar', '/kuwait', '/oman', '/bahrain']),
+    ] },
+    { href: '/#apply', section: 'apply', label: t.nav.apply },
   ]
+  const [scrolled, setScrolled] = useState(false)
+  const [here, setHere] = useState('')
+  // The last of these sections whose top has passed the middle of the screen is the one being read.
+  useEffect(() => {
+    const read = () => {
+      setScrolled(scrollY > 8)
+      setHere(['how', 'tutors', 'packages', 'apply'].filter((id) => (document.getElementById(id)?.getBoundingClientRect().top ?? Infinity) < innerHeight / 2).pop() ?? '')
+    }
+    read()
+    window.addEventListener('scroll', read, { passive: true })
+    return () => window.removeEventListener('scroll', read)
+  }, [])
   // Any move to another page or section closes the menu, however it was started.
   useEffect(() => {
     if (!open) return
@@ -61,21 +133,16 @@ export function Navbar({ signedIn }: NavbarProps) {
     <Toggle label={ar ? 'العملة' : 'Currency'} value={currency} onChange={setCurrency} options={[['SAR', 'SAR'], ['AED', 'AED']]} />
   </>
   return (
-    <header className="sticky top-0 z-40 border-b border-[var(--vz-border)] bg-[var(--vz-surface)] text-[var(--vz-text)]">
+    <header data-scrolled={scrolled || undefined} className="site-header sticky top-0 z-40 border-b border-[var(--vz-border)] bg-[var(--vz-surface)] text-[var(--vz-text)]">
       <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        <a href="/" className="flex min-h-11 items-center gap-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[var(--vz-accent)] text-[var(--vz-accent-text)]" aria-hidden="true">
-            <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8">
-              <path d="M4 19V7.5A2.5 2.5 0 0 1 6.5 5H20v14H6.5A2.5 2.5 0 0 1 4 16.5" />
-              <path d="M8 9h8M8 13h6" />
-            </svg>
-          </span>
-          <span className="text-base font-semibold tracking-tight">{name}</span>
+        <a href="/" className="flex min-h-11 shrink-0 items-center">
+          <Logo mark className="h-7 min-[360px]:hidden" />
+          <Logo className="hidden h-[clamp(20px,5.8vw,28px)] min-[360px]:block" />
         </a>
 
         <nav className="hidden items-center gap-4 whitespace-nowrap text-sm text-[var(--vz-text-2)] xl:flex">
-          {links.map((link) => (
-            <a key={link.href} href={link.href} className="inline-flex min-h-11 items-center hover:text-[var(--vz-accent)]">
+          {links.map((link) => link.items ? <Dropdown key={link.href} item={link} current={here === link.section} /> : (
+            <a key={link.href} href={link.href} className="nav-link" aria-current={link.section && here === link.section ? 'location' : undefined}>
               {link.label}
             </a>
           ))}
@@ -106,7 +173,12 @@ export function Navbar({ signedIn }: NavbarProps) {
       {open ? (
         <div id="site-menu" className="absolute inset-x-0 top-full max-h-[calc(100dvh-69px)] overflow-y-auto border-y border-[var(--vz-border)] bg-[var(--vz-surface)] px-4 py-3 shadow-lg xl:hidden">
           <div className="flex flex-col text-base" onClick={(event) => { if ((event.target as Element).closest('a')) setOpen(false) }}>
-            {[{ href: '/', label: ar ? 'الرئيسية' : 'Home' }, ...links].map((link) => (
+            {[{ href: '/', label: ar ? 'الرئيسية' : 'Home' } as NavItem, ...links].map((link) => link.items ? (
+              <details key={link.href} name="site-menu" className="group border-b border-[var(--vz-border)]">
+                <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between [&::-webkit-details-marker]:hidden">{link.label}<ChevronDown size={18} aria-hidden="true" className="transition-transform group-open:rotate-180" /></summary>
+                <ul className="pb-2 ps-4">{link.items.map((sub) => <li key={sub.href}><a href={sub.href} className="flex min-h-11 items-center text-[var(--vz-text-2)]">{sub.label}</a></li>)}</ul>
+              </details>
+            ) : (
               <a key={link.href} href={link.href} className="flex min-h-12 items-center border-b border-[var(--vz-border)]">
                 {link.label}
               </a>

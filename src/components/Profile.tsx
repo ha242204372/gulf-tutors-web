@@ -4,7 +4,7 @@ import {Planner,slotRange} from './Planner'
 import {holdBooking,takeBooking} from '../lib/pendingBooking'
 import {useState,useEffect} from 'react'
 import {useApp} from '../context/AppContext'
-import type {Tutor} from '../data/tutors'
+import {vettingSteps,type Tutor} from '../data/tutors'
 import {Modal} from './Modal'
 import {SampleCalendar} from './SampleCalendar'
 type Slot={starts_at:string,slug?:string}
@@ -42,6 +42,8 @@ export function Calendar({tutor,order,booked,free=false,start,onRequest}:{tutor?
    const r=await fetch('/api/calendar',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)})
    await refresh().catch(()=>{})
    if(r.ok)return true
+   const code=r.ok?'':(await r.json().catch(()=>null))?.code
+   if(code==='assessed'){say(tr('This student already has a free assessment with this tutor. Choose another tutor, or buy a package to go on with this one.','لدى هذا الطالب تقييم مجاني مع هذا المعلم. اختر معلماً آخر، أو اشترِ باقة للمتابعة معه.'));return false}
    say(r.status===409?tutor?tr('That time was just taken. Please choose another one.','تم حجز هذا الموعد للتو. اختر موعداً آخر.'):tr('That time was just booked, so it cannot be closed.','تم حجز هذا الموعد للتو ولا يمكن إغلاقه.'):
     r.status===401?tr('Please sign in again.','يرجى تسجيل الدخول مجدداً.'):tr('This could not be saved. Refresh the page and try again.','تعذر الحفظ. حدّث الصفحة وحاول مجدداً.'))
   }catch{say(tr('No connection. Check your lessons before trying again.','لا يوجد اتصال. راجع حصصك قبل المحاولة مجدداً.'))}finally{wait(false)}
@@ -56,6 +58,7 @@ export function Calendar({tutor,order,booked,free=false,start,onRequest}:{tutor?
  const when=(time:string)=>spoken(time)+' · '+slotRange(time,zone)+' · '+place
  if(done)return <div className="planner pl-panel" role="status"><CircleCheck size={40}/><strong>{done.paid?tr('Lesson booked','تم حجز الحصة'):tr('Free assessment booked','تم حجز التقييم المجاني')}</strong>
   <p>{name}<br/>{when(done.time)}{done.weeks>1&&<><br/>{tr('Every week for '+done.weeks+' weeks','كل أسبوع لمدة '+done.weeks+' أسابيع')}</>}</p>
+  <p>{tr('The tutor starts the class. Join it from your Lessons page at that time.','المعلم يبدأ الحصة. ادخل إليها من صفحة الحصص في الموعد.')}</p>
   <div><a className="pl-main" href="#dashboard/bookings">{tr('See my bookings','عرض حجوزاتي')}</a><button type="button" onClick={()=>{finish(undefined);choose('')}}>{tr('Book another time','حجز موعد آخر')}</button></div></div>
  if(!slots.length)return <div className="planner pl-panel"><CalendarX2 size={40}/><strong>{taken.length?tr('All times are booked','كل المواعيد محجوزة'):tr('No open times yet','لا مواعيد متاحة بعد')}</strong>
   <p>{taken.length?tr(name+' has no free times left right now.','لا توجد مواعيد متبقية لدى '+name+' حالياً.'):tr(name+' has not opened any times for booking.','لم يفتح '+name+' أي مواعيد للحجز.')}{onRequest&&' '+tr('Send a request and we will arrange a time with you.','أرسل طلباً وسننسق معك موعداً.')}</p>
@@ -118,7 +121,7 @@ export function Profile({tutor,sample,booking=false,onRequest}:{tutor:Tutor,samp
      <p className="text-sm text-[var(--vz-text-2)]">{tutor.origin[language]} · {t.tutors.languages}: {tutor.languages[language]}</p>
      <div className="mt-1 flex flex-wrap gap-2 text-sm">
       <span className="font-semibold text-[var(--vz-accent-2)]">{tutor.rating?.count?'★ '+tutor.rating.average+' / 5 · '+tutor.rating.count+(ar?' تقييمات حصص موثقة':' verified lesson ratings'):ar?'لا تقييمات بعد':'No ratings yet'}</span>
-      <span className="rounded-full bg-[var(--vz-surface-2)] px-2.5 py-0.5 text-xs font-semibold text-[var(--vz-accent-2)]">{sample?(ar?'ملف تجريبي':'Sample profile'):t.tutors.verified}</span>
+      <span className="rounded-full bg-[var(--vz-surface-2)] px-2.5 py-0.5 text-xs font-semibold text-[var(--vz-accent-2)]">{sample?(ar?'ملف تجريبي':'Sample profile'):tutor.checks?.length?t.vetting.passed.replace('{n}',String(tutor.checks.length)):t.vetting.reviewed}</span>
       {tutor.gender==='female'&&<span className={chip}>{t.tutors.female}</span>}
      </div>
     </div>
@@ -135,6 +138,11 @@ export function Profile({tutor,sample,booking=false,onRequest}:{tutor:Tutor,samp
     </>
     <p className="text-sm font-medium leading-6 text-[var(--vz-text)]">{tutor.result[language]}</p>
    </section>
+
+   {!sample&&<section className="grid gap-3">
+    <h3 className="text-lg font-bold text-[var(--vz-text)]">{t.vetting.heading}</h3>
+    <ul className="grid gap-2 sm:grid-cols-2">{vettingSteps.map(k=>{const ok=!!tutor.checks?.includes(k);return <li key={k} className="flex items-center gap-2 text-sm text-[var(--vz-text)]"><span aria-hidden="true" className={'grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs font-bold '+(ok?'bg-[var(--vz-highlight)] text-[var(--vz-highlight-text)]':'border border-[var(--vz-border-strong)] text-[var(--vz-text-2)]')}>{ok?'✓':'–'}</span><span>{t.vetting.steps[k].title}{!ok&&<small className="block text-xs text-[var(--vz-text-2)]">{t.vetting.pending}</small>}</span></li>})}</ul>
+   </section>}
 
    <section className="grid gap-4">
     <h3 className="text-lg font-bold text-[var(--vz-text)]">{ar?'المناهج والمواد':'Curricula and subjects'}</h3>
@@ -155,7 +163,7 @@ export function Profile({tutor,sample,booking=false,onRequest}:{tutor:Tutor,samp
     <b className="text-2xl font-extrabold text-[var(--vz-text)]">{currency} {price}</b>
     <small className="block text-xs text-[var(--vz-text-2)]">{ar?'شهرياً':'per month'}</small>
    </div>
-   <button type="button" onClick={()=>document.getElementById('profile-calendar')?.scrollIntoView({behavior:'smooth'})} className="rounded-2xl bg-[var(--vz-accent)] px-4 py-3 text-center text-sm font-semibold text-[var(--vz-accent-text)] hover:bg-[var(--vz-accent-hover)]">{ar?'اختر موعداً':'Choose a time'}</button>
+   <button type="button" onClick={()=>document.getElementById('profile-calendar')?.scrollIntoView()} className="rounded-2xl bg-[var(--vz-accent)] px-4 py-3 text-center text-sm font-semibold text-[var(--vz-accent-text)] hover:bg-[var(--vz-accent-hover)]">{ar?'اختر موعداً':'Choose a time'}</button>
   </aside>
 
   <div id="profile-calendar" className="md:col-span-2">{tutor.preview?<SampleCalendar onRequest={time=>request?.(time)}/>:<Calendar tutor={tutor} onRequest={()=>request?.()}/>}</div>

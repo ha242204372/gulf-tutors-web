@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import type { CurriculumId, GradeId, SubjectId, Tutor } from '../data/tutors'
-import { sampleTutors } from '../data/sampleTutors'
 import { useApp } from '../context/AppContext'
 import { fetchApiTutors } from '../lib/api'
 import { mapApiTutor } from '../lib/mapTutor'
+import { tutorCardId, visibleTutors } from '../lib/tutorSearch'
 import { TutorCard } from './TutorCard'
 
 type TutorGridProps = {
@@ -11,7 +11,7 @@ type TutorGridProps = {
 }
 
 export function TutorGrid({ onBook }: TutorGridProps) {
-  const { t, finder, language } = useApp()
+  const { t, finder, resetFinder, language, currency } = useApp()
   type Match={slug:string,saved:boolean,soon:boolean,familiar:boolean}
   const [matches,update]=useState<Match[]>([]),[parent,allow]=useState(false),[only,filter]=useState(false),[notice,note]=useState('')
   const ar=language==='ar'
@@ -31,11 +31,12 @@ export function TutorGrid({ onBook }: TutorGridProps) {
   const [state,settle]=useState<'loading'|'ready'|'error'>('loading')
   // Six tutors first, so the landing page stays short. A search always shows every match.
   const [every,showEvery]=useState(false)
-  useEffect(()=>{const all=()=>showEvery(true);window.addEventListener('show-all-tutors',all);return()=>window.removeEventListener('show-all-tutors',all)},[])
+  // A link to one card (#tutor-name, from the site search) must find it, so no filter may hide it.
+  useEffect(()=>{const all=()=>{if(!location.hash.startsWith('#tutor-'))return;showEvery(true);filter(false);resetFinder()};all();window.addEventListener('hashchange',all);return()=>window.removeEventListener('hashchange',all)},[resetFinder])
   const [published, setTutors] = useState<Tutor[]>([])
   // Sample cards fill the section only while the server says that no tutor is published.
   const samples = state === 'ready' && published.length === 0
-  const tutors = samples ? sampleTutors : published
+  const tutors = samples ? visibleTutors(published) : published
 
   useEffect(() => {
     let cancelled = false
@@ -56,14 +57,19 @@ export function TutorGrid({ onBook }: TutorGridProps) {
     if (finder.subject && !tutor.subjects.includes(finder.subject as SubjectId)) return false
     if (finder.grade && !tutor.grades.includes(finder.grade as GradeId)) return false
     if (finder.femaleOnly && tutor.gender !== 'female') return false
+    if (finder.from && !tutor.origin.en.toLowerCase().includes(finder.from.toLowerCase())) return false
+    const price = currency === 'SAR' ? tutor.monthlyFromSar : tutor.monthlyFromAed
+    if (finder.priceMin && price < Number(finder.priceMin)) return false
+    if (finder.priceMax && price > Number(finder.priceMax)) return false
+    if (finder.when && !tutor.open?.includes(finder.when)) return false
     return !parent||!only||!!match(tutor.id)?.saved
   }).sort((a,b)=>score(b.id)-score(a.id))
 
-  const searching=!!(finder.curriculum||finder.subject||finder.grade||finder.femaleOnly||only)
+  const searching=!!(finder.curriculum||finder.subject||finder.grade||finder.femaleOnly||finder.from||finder.priceMin||finder.priceMax||finder.when||only)
   const shown=every||searching?filtered:filtered.slice(0,6)
 
   return (
-    <section id="tutors" className="mx-auto max-w-6xl px-4 py-16 pb-24 sm:px-6">
+    <section data-reveal id="tutors" className="mx-auto max-w-6xl px-4 py-16 pb-24 sm:px-6">
       <div className="max-w-2xl">
         <h2 className="text-3xl font-bold tracking-tight text-[var(--vz-text)]">{t.tutors.heading}</h2>
         {published.length>0&&<p className="mt-3 text-[var(--vz-text-2)]">{language==='ar'?'اختر معلماً واحجز تقييماً':'Choose a tutor to request an assessment.'}</p>}
@@ -81,11 +87,14 @@ export function TutorGrid({ onBook }: TutorGridProps) {
       {state === 'loading' ? (
         <p role="status" className="mt-10 text-[var(--vz-text-2)]">{ar ? 'جارٍ تحميل المعلمين…' : 'Loading tutors…'}</p>
       ) : tutors.length === 0 ? null : filtered.length === 0 ? (
-        <p className="mt-10 rounded-3xl border border-[var(--vz-border)] bg-[var(--vz-surface)] p-6 text-[var(--vz-text-2)]">{t.tutors.empty}</p>
+        <div className="mt-10 rounded-[20px] border border-[var(--vz-border)] bg-[var(--vz-surface)] p-6">
+          <p className="text-[var(--vz-text-2)]">{t.tutors.empty}</p>
+          <a href="#jobs/new" className="mt-4 inline-flex min-h-11 items-center rounded-xl bg-[var(--vz-accent)] px-5 font-semibold text-[var(--vz-accent-text)] hover:bg-[var(--vz-accent-hover)]">{ar ? 'أضف طلباً' : 'Post a request'}</a>
+        </div>
       ) : (
         <div className={(samples ? 'mt-4' : 'mt-10') + ' grid gap-5 md:grid-cols-2'}>
           {shown.map((tutor) => (
-            <div key={tutor.id} id={`tutor-${tutor.id}`} className="flex flex-col scroll-mt-28 rounded-3xl transition-shadow">{parent&&!tutor.preview&&<div className="flex items-center justify-between gap-2 p-2 text-sm text-[var(--vz-accent-2)]"><span>{match(tutor.id)?.familiar?(ar?'نفس المنهج والصف':'Matches a previous grade and curriculum'):''} {match(tutor.id)?.soon?(ar?' · متاح هذا الأسبوع':' · Available within 7 days'):''}</span><button aria-pressed={!!match(tutor.id)?.saved} onClick={()=>save(tutor.id)} className="rounded-full border px-3 py-2 font-bold">{match(tutor.id)?.saved?(ar?'♥ محفوظ':'♥ Saved'):(ar?'♡ حفظ':'♡ Save')}</button></div>}<TutorCard sample={!!tutor.sample} tutor={tutor} onBook={onBook} /></div>
+            <div key={tutor.id} id={tutorCardId(tutor.id)} className="flex flex-col scroll-mt-28 rounded-3xl transition-shadow">{parent&&!tutor.preview&&<div className="flex items-center justify-between gap-2 p-2 text-sm text-[var(--vz-accent-2)]"><span>{match(tutor.id)?.familiar?(ar?'نفس المنهج والصف':'Matches a previous grade and curriculum'):''} {match(tutor.id)?.soon?(ar?' · متاح هذا الأسبوع':' · Available within 7 days'):''}</span><button aria-pressed={!!match(tutor.id)?.saved} onClick={()=>save(tutor.id)} className="rounded-full border px-3 py-2 font-bold">{match(tutor.id)?.saved?(ar?'♥ محفوظ':'♥ Saved'):(ar?'♡ حفظ':'♡ Save')}</button></div>}<TutorCard sample={!!tutor.sample} tutor={tutor} onBook={onBook} /></div>
           ))}
         </div>
       )}

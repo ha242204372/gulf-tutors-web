@@ -4,7 +4,7 @@ import './hub.css'
 import {JobShelf} from './JobShelf'
 import {RequestTable} from './RequestTable'
 import {HowBidding,RequestCard,Steps,useNames} from './BidFlow'
-import {answered,bookedBid,isLapsed,isLive,isOver,isStale,liveAward,nextStep,when} from '../lib/bidFlow'
+import {answered,published,bookedBid,isLapsed,isLive,isOver,isStale,liveAward,nextStep,when} from '../lib/bidFlow'
 import './bids.css'
 import {Chips} from './Chips'
 import {studentLine,subjectName} from './Students'
@@ -16,7 +16,7 @@ import {useEffect,useState,type ReactNode} from 'react'
 import {useApp} from '../context/AppContext'
 import {curricula,gradesByCurriculum,subjectsByCurriculum,type CurriculumId,type SubjectId,type GradeId} from '../data/tutors'
 type Offer={mine?:boolean,assessed?:boolean,paid?:string,awarded?:string,acceptBy?:string,accepted?:string,declined?:string,notSelected?:string,checks:string[],invited?:string,started?:string,promoted:boolean,diagnostic?:string,verified:boolean,rating?:number,milestones?:{week:number,objective:string,demo?:boolean,hold?:{amount:number,state:'funded'|'review'|'disputed'|'released'|'refunded',reason?:string,until?:string},evidence?:string,approved?:string}[],weekly?:string[],intro?:string,profile?:string,id:string,name:string,country:string,experience:number,plan:string,amount:number,shortlisted:boolean,booked:boolean}
-export type RequestRow={saved:boolean,advised?:boolean,study_times?:string[],other_curriculum?:string,other_subject?:string,screening?:string,baseline?:string,min_budget?:number,city?:string,board?:string,learner_id?:string,cancelled?:boolean,target_grade?:string,exam_date?:string,id:string,curriculum:CurriculumId,subject:SubjectId,grade:GradeId,goal:string,state:string,first_slot:string,sessions:number,budget:number,currency:string,female_only:boolean,offers:Offer[]}
+export type RequestRow={saved:boolean,reach?:number|null,advised?:boolean,study_times?:string[],other_curriculum?:string,other_subject?:string,screening?:string,baseline?:string,min_budget?:number,city?:string,board?:string,learner_id?:string,cancelled?:boolean,target_grade?:string,exam_date?:string,id:string,curriculum:CurriculumId,subject:SubjectId,grade:GradeId,goal:string,state:string,first_slot:string,sessions:number,budget:number,currency:string,female_only:boolean,offers:Offer[]}
 type Act=(body:object)=>void
 const pages=['new','bids']
 export function Market({inside=false}:{inside?:boolean}){
@@ -56,12 +56,14 @@ export function Market({inside=false}:{inside?:boolean}){
     if(!res.ok){
      done=res.status===429?tr('You have used your 10 bids for this month.','استخدمت عروضك العشرة لهذا الشهر.'):res.status===409?tr('This changed a moment ago, or the time is already taken. The page now shows the latest.','تغير هذا قبل لحظات أو أن الموعد محجوز. تعرض الصفحة الآن آخر تحديث.'):tr('Check your answers. Do not include phone numbers, emails or links.','راجع إجاباتك. لا تضف أرقام هواتف أو بريداً أو روابط.')
      if(res.status!==409){msg(done);return}
-    }else done=({create:tr('Request posted. We check it first, then tutors can bid.','تمت إضافة الطلب. نراجعه أولاً ثم يقدم المعلمون عروضهم.'),offer:tr('Bid sent.','أُرسل العرض.'),withdraw:tr('Bid withdrawn. Your credit is back.','سُحب العرض وأُعيد رصيدك.'),book:tr('Tutor chosen. They have 36 hours to accept.','تم اختيار المعلم. لديه ٣٦ ساعة للقبول.'),accept:tr('Accepted. The free assessment is booked.','تم القبول وحُجز التقييم المجاني.')} as Record<string,string>)[body.action]||tr('Saved','تم الحفظ')
+    }else done=({create:tr('Request posted. We check it first, then tutors can bid.','تمت إضافة الطلب. نراجعه أولاً ثم يقدم المعلمون عروضهم.'),offer:tr('Bid sent.','أُرسل العرض.'),withdraw:tr('Bid withdrawn. Your credit is back.','سُحب العرض وأُعيد رصيدك.'),book:tr('Tutor chosen. They have 36 hours to accept.','تم اختيار المعلم. لديه ٣٦ ساعة للقبول.'),accept:tr('Accepted. The free assessment is booked.','تم القبول وحُجز التقييم المجاني.'),close:tr('Request closed.','أُغلق الطلب.')} as Record<string,string>)[body.action]||tr('Saved','تم الحفظ')
     if(res.ok&&body.action==='create')location.hash='jobs'
    }
    const response=await fetch('/api/market')
    if(!response.ok)throw Error()
-   fill(await response.json());msg(done)
+   const data=await response.json()
+   if(done&&body?.action==='publish'){const row=(data.requests as RequestRow[]).find(r=>r.id===body.id);if(row?.state==='open')done=published(row,tr)}
+   fill(data);msg(done)
   }catch{setRole(r=>r||'');msg(tr('Could not connect. Try again.','تعذر الاتصال. حاول مجدداً.'))}finally{wait(false)}
  }
  const act:Act=b=>void load(b as {action:string})
@@ -74,7 +76,7 @@ export function Market({inside=false}:{inside?:boolean}){
  if(role===undefined)return <section id="jobs" className="marketplace job-page bf"><p role="status">{notice||tr('Loading…','جارٍ التحميل…')}</p></section>
  if(!role)return <section id="jobs" className="marketplace job-page bf public"><div className="job-width">
   <div className="bf-head"><h1>{tr('Tutors bid. You choose.','المعلمون يقدمون العروض وأنت تختار.')}</h1><button className="bf-btn" onClick={()=>window.dispatchEvent(new Event('account-open'))}>{tr('Sign in to post a request','سجل الدخول لإضافة طلب')}</button></div>
-  {notice&&<p role="status">{notice}</p>}<HowBidding heading={false}/></div></section>
+  {notice&&<p role="status">{notice}</p>}<HowBidding/></div></section>
  const active=rows.filter(r=>!isOver(r)),over=rows.filter(isOver)
  const status=notice&&<p role="status" className="bf-note">{notice}</p>
  const student=(id?:string)=>students.find(s=>s.id===id)?.nickname
@@ -87,7 +89,7 @@ export function Market({inside=false}:{inside?:boolean}){
   {status}{row?<Detail key={row.id} row={row} {...{role,setup,busy,act,msg,zone,setZone,sort,sortBy,student,tr,at}} refresh={()=>void load()}/>:!busy&&<p>{tr('This request is no longer available.','هذا الطلب لم يعد متاحاً.')}</p>}
  </>:parent?<>
   <div className="bf-head"><h1>{tr('My requests','طلباتي')}</h1><a className="bf-btn" href="#jobs/new">{tr('Post a request','أضف طلباً')}</a></div>{status}
-  {!rows.length&&<><h2>{tr('Tutors bid. You choose.','المعلمون يقدمون العروض وأنت تختار.')}</h2><HowBidding heading={false}/><div style={{height:18}}/>{offer}</>}
+  {!rows.length&&<><h2>{tr('Tutors bid. You choose.','المعلمون يقدمون العروض وأنت تختار.')}</h2><HowBidding/><div style={{height:18}}/>{offer}</>}
   {over.length>0&&<div className="bf-tabs">{[['active',tr('Active','الحالية'),active.length],['over',tr('Closed','المغلقة'),over.length]].map(([k,label,n])=><button key={k} aria-pressed={tab===k} onClick={()=>pick(String(k))}>{label} {n}</button>)}</div>}
   {(tab==='over'&&over.length?over:active).map(r=><RequestCard key={r.id} row={r} role="parent" zone={zone} student={student(r.learner_id)}/>)}
  </>:teacher?<>

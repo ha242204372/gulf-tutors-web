@@ -178,6 +178,11 @@ await check('1.4 parent cannot use admin review, publish, commission, business o
     ['review', {kind: 'booking', id: bookingA, status: 'closed', previous: 'pending'}, 'POST'],
     ['media', {action: 'publish', id: randomUUID(), publish: true}, 'POST'],
     ['commission', {rate: 1, version: 0}, 'POST'],
+    ['tutor-onboarding', undefined, 'GET'],
+    ['tutor-onboarding', {action: 'demo', id: randomUUID()}, 'POST'],
+    ['tutor-documents/' + randomUUID(), undefined, 'GET'],
+    ['tutor-papers', {application: randomUUID(), kind: 'permit', until: '2099-01-01'}, 'POST'],
+    ['tutor-papers/' + randomUUID(), undefined, 'GET'],
     ['site', {palette: 'rose'}, 'POST'],
     ['business', undefined, 'GET'],
     ['earnings', {action: 'retry-report', id: bookingA}, 'POST'],
@@ -192,6 +197,10 @@ await check('1.5 tutor cannot use admin review or publish endpoints', async () =
   assert.ok(denied(r1.status), 'tutor review -> ' + r1.status)
   const r2 = await tutorT.req('media', {body: {action: 'publish', id: randomUUID(), publish: true}})
   assert.ok(denied(r2.status), 'tutor publish -> ' + r2.status)
+  const r3 = await tutorT.req('tutor-onboarding', {body: {action: 'demo', id: randomUUID()}})
+  assert.equal(r3.status, 403, 'tutor demo result -> ' + r3.status)
+  const r4 = await tutorT.req('tutor-documents/' + randomUUID())
+  assert.equal(r4.status, 403, 'tutor opens a document -> ' + r4.status)
 })
 await check('1.6 positive control: admin can reach business and review', async () => {
   const biz = await adminA.req('business?currency=SAR&mode=test')

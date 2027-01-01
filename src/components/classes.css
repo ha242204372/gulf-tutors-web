@@ -1,0 +1,17 @@
+/* Class cards and the "who does what" list. Colours come from the theme variables only. */
+.bf.classes{margin-bottom:26px}
+.classes .bf-group>h2{margin-bottom:12px}
+.bf.classes .cl-act{border-color:var(--vz-pop);border-width:2px}
+.bf.classes .cl-late{border-color:var(--vz-accent);border-width:2px}
+.cl-do{display:flex;flex-wrap:wrap;gap:10px}
+.cl-do>div{display:contents}
+.cl-do p[role=alert]{flex-basis:100%;margin:0;font-weight:600;color:var(--vz-text)}
+.cl-paths{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin:10px 0 14px}
+.cl-path{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:12px}
+.cl-path li{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;align-items:start}
+.cl-path .bf-tag{justify-content:center}
+@media(max-width:760px){.cl-paths{grid-template-columns:1fr}.cl-do,.cl-do :is(button,a){width:100%}}
+/* The older button rules of the Lessons page are stronger than one class. */
+.bf.classes.classes .cl-do .bf-btn:not(.quiet){background:var(--vz-pop);color:var(--vz-pop-text);margin:0}
+.bf.classes.classes .cl-do .bf-btn:not(.quiet):hover{background:var(--vz-pop-hover)}
+.bf.classes.classes .cl-do .bf-btn.quiet{background:transparent;color:var(--vz-text);margin:0}

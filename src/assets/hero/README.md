@@ -3,7 +3,7 @@
 Stock photos from Pexels, cropped to 5:4. The Pexels licence allows free commercial use without a credit:
 https://www.pexels.com/license/
 
-Do not present anyone in them as a Vizprolms tutor, student or client.
+Do not present anyone in them as a TutorsHubs tutor, student or client.
 
 | File | Source |
 | --- | --- |

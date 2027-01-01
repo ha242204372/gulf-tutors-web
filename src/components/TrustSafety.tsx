@@ -1,30 +1,33 @@
-import { CalendarDays, ClipboardList, Files, ShieldCheck, UserCheck, Video } from 'lucide-react'
-import { useApp } from '../context/AppContext'
+import {Check, ShieldCheck} from 'lucide-react'
+import {useApp} from '../context/AppContext'
+import {vettingSteps} from '../data/tutors'
 
-/** One for each item of t.trust.items, in the same order. */
-const icons = [UserCheck, Video, ClipboardList, ShieldCheck, Files, CalendarDays]
-
+/** Promises a parent can check in the product: the ticks on a profile, the replace and refund rules, and the female filter. */
 export function TrustSafety() {
-  const { t } = useApp()
-
-  return (
-    <section id="safety" className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-      <div className="max-w-2xl">
-        <h2 className="text-3xl font-bold tracking-tight text-[var(--vz-text)]">{t.trust.heading}</h2>
-        <p className="mt-3 text-[var(--vz-text-2)]">{t.trust.sub}</p>
-      </div>
-      <div className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-        {t.trust.items.map((item, i) => {
-          const Icon = icons[i] ?? ShieldCheck
-          return (
-          <article key={item.title} className="rounded-[20px] border border-[var(--vz-border)] bg-[var(--vz-surface)] p-6">
-            <span className="mb-4 grid h-12 w-12 place-items-center rounded-2xl bg-[var(--vz-highlight-soft)] text-[var(--vz-accent)]" aria-hidden="true"><Icon className="h-6 w-6" /></span>
-            <h3 className="text-lg font-semibold text-[var(--vz-text)]">{item.title}</h3>
-            <p className="mt-2 text-sm leading-6 text-[var(--vz-text-2)]">{item.body}</p>
-          </article>
-          )
-        })}
-      </div>
-    </section>
-  )
+ const {t, setFinder} = useApp()
+ const card = 'rounded-[20px] border border-[var(--vz-border)] bg-[var(--vz-surface)] p-6'
+ const title = 'text-xl font-semibold text-[var(--vz-text)]', text = 'mt-2 text-[15px] leading-7 text-[var(--vz-text-2)]'
+ const tick = <span aria-hidden="true" className="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[var(--vz-highlight)] text-[var(--vz-highlight-text)]"><Check className="h-4 w-4" /></span>
+ return <section data-reveal id="safety" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-16 sm:px-6">
+  <h2 className="text-3xl font-bold tracking-tight text-[var(--vz-text)]">{t.trust.heading}</h2>
+  <p className="mt-3 text-[var(--vz-text-2)]">{t.trust.sub}</p>
+  <div className="mt-10 grid items-start gap-5 lg:grid-cols-2">
+   <div className="grid gap-5">
+    <article className={card}>
+     <h3 className={title}>{t.trust.checksTitle}</h3><p className={text}>{t.trust.checksBody}</p>
+     <ul className="mt-5 grid gap-4 sm:grid-cols-2">{vettingSteps.map((k) => <li key={k} className="flex gap-3">{tick}<div><b className="text-[var(--vz-text)]">{t.vetting.steps[k].title}</b><p className="text-sm leading-6 text-[var(--vz-text-2)]">{t.vetting.steps[k].body}</p></div></li>)}</ul>
+    </article>
+   </div>
+   <div className="grid gap-5">
+    <article className="rounded-[20px] bg-[var(--vz-highlight-soft)] p-6">
+     <h3 className={title + ' flex items-center gap-3'}><ShieldCheck aria-hidden="true" className="h-7 w-7 shrink-0 text-[var(--vz-accent-2)]" />{t.trust.guaranteeTitle}</h3>
+     <ul className="mt-4 grid gap-3">{t.trust.guarantee.map((line) => <li key={line} className="flex gap-3 text-[15px] leading-7 text-[var(--vz-text)]">{tick}<span>{line}</span></li>)}</ul>
+    </article>
+    <article className={card}>
+     <h3 className={title}>{t.trust.femaleTitle}</h3><p className={text}>{t.trust.femaleBody}</p>
+     <button type="button" className="mt-4 min-h-11 rounded-xl bg-[var(--vz-accent)] px-5 font-semibold text-[var(--vz-accent-text)] hover:bg-[var(--vz-accent-hover)]" onClick={() => { setFinder({femaleOnly: true}); document.getElementById('tutors')?.scrollIntoView() }}>{t.trust.femaleCta}</button>
+    </article>
+   </div>
+  </div>
+ </section>
 }

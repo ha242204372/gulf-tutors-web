@@ -43,8 +43,8 @@ export function RequestCard({row, role, student, zone, extra}: {row: RequestRow;
  </article>
 }
 
-/** The four steps, shown on the home page and to families with no request yet. */
-export function HowBidding({heading = true}: {heading?: boolean}) {
+/** The four steps of a request, shown to families with no request yet. */
+export function HowBidding() {
  const tr = useTr()
  const steps = [
   [tr('Post your request', 'أضف طلبك'), tr('Choose the subject, grade, budget and first lesson time. Posting is free.', 'اختر المادة والصف والميزانية وموعد أول حصة. الإضافة مجانية.')],
@@ -52,8 +52,5 @@ export function HowBidding({heading = true}: {heading?: boolean}) {
   [tr('Choose one tutor', 'اختر معلماً واحداً'), tr('Compare the bids and choose. The tutor has 36 hours to accept.', 'قارن العروض واختر. لدى المعلم ٣٦ ساعة للقبول.')],
   [tr('Start with a free assessment', 'ابدأ بتقييم مجاني'), tr('Meet the tutor online first. Pay for the plan only if you want to go on.', 'قابل المعلم عبر الإنترنت أولاً. ادفع للخطة فقط إذا رغبت بالمتابعة.')],
  ]
- return <section id="how" className={heading ? 'mx-auto max-w-6xl scroll-mt-20 px-4 py-16 sm:px-6' : ''}>
-  {heading && <h2 className="text-3xl font-bold tracking-tight text-[var(--vz-text)]">{tr('How it works', 'كيف يعمل')}</h2>}
-  <ol className="bf-how">{steps.map(([name, text]) => <li key={name}><b>{name}</b><p>{text}</p></li>)}</ol>
- </section>
+ return <ol className="bf-how">{steps.map(([name, text]) => <li key={name}><b>{name}</b><p>{text}</p></li>)}</ol>
 }

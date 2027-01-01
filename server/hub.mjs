@@ -1,3 +1,4 @@
+import {NAME} from './name.mjs'
 import {loadEnv} from '../scripts/load-env.mjs'
 import {AccessToken,RoomServiceClient} from 'livekit-server-sdk'
 loadEnv()
@@ -57,7 +58,7 @@ export function hub(app,db,demo){
   const tutor=u.role==='tutor'&&o.tutor_id===u.id
   const parent=u.role==='parent'&&o.owner_id===u.id
   if(action==='check'){
-   need(u.role==='admin'&&['identity','degree','english','arabic'].includes(kind)&&typeof req.body.checked==='boolean')
+   need(u.role==='admin'&&['identity','degree','audit','demo','english','arabic'].includes(kind)&&typeof req.body.checked==='boolean')
    await db.query(req.body.checked?'INSERT INTO tutor_checks(application_id,kind,checked_by) VALUES($1,$2,$3) ON CONFLICT DO NOTHING':'DELETE FROM tutor_checks WHERE application_id=$1 AND kind=$2',req.body.checked?[o.application_id,kind,u.id]:[o.application_id,kind])
    return res.json({ok:true})
   }
@@ -76,7 +77,7 @@ export function hub(app,db,demo){
    }
    const back=g.origin+'/#jobs/'+o.request_id
    try{
-    const v=await g.invoice(null,{amount:fee,currency:'SAR',description:'Vizprolms sponsored offer',metadata:{promotion:row.id},success_url:back,back_url:back,callback_url:g.origin+'/api/promotion/'+row.id})
+    const v=await g.invoice(null,{amount:fee,currency:'SAR',description:NAME.en+' sponsored offer',metadata:{promotion:row.id},success_url:back,back_url:back,callback_url:g.origin+'/api/promotion/'+row.id})
     await db.query("UPDATE offer_promotions SET status='open',invoice_id=$2,checkout_url=$3 WHERE id=$1",[row.id,v.id,v.url])
     return res.json({url:v.url})
    }catch(e){if(e.definite)await db.query("UPDATE offer_promotions SET status='failed' WHERE id=$1",[row.id]);throw e}

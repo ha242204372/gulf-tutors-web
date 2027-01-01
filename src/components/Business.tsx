@@ -1,9 +1,11 @@
 import {useEffect,useState} from 'react'
 import {Download,ChartColumn} from 'lucide-react'
+import {brand} from '../config/brand'
 import {Earnings} from './Earnings'
 import './business.css'
 type Month={month:string,gross:string,refunded:string,projected:string,orders:number,families:number,students:number}
-type Stats={rate:{id:string,rate:string},audience:{families:number,students:number,booked:number,buyers:number},months:Month[],balances:{state:string,lessons:number,amount:string,spread:string}[]}
+type Fee={id:string,full_name:string,tier:string|null,own:string|null,rate:string}
+type Stats={tiers:{code:string,rate:string}[],tutors:Fee[],rate:{id:string,rate:string},audience:{families:number,students:number,booked:number,buyers:number},months:Month[],balances:{state:string,lessons:number,amount:string,spread:string}[]}
 async function request(path:string,body?:object){
  const r=await fetch('/api/'+path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})
  if(!r.ok)throw Error()
@@ -32,7 +34,7 @@ export function Business({ar,currency,initial}:{ar:boolean,currency:string,initi
  return <div className="biz">
  <section><div className="biz-line"><h2><ChartColumn/>{t('Six months · UTC','ستة أشهر · UTC')}</h2>
  <select aria-label={t('Payment environment','بيئة الدفع')} value={mode} onChange={e=>choose(e.target.value)}><option value="test">{t('Test orders','طلبات تجريبية')}</option><option value="live">{t('Live orders','طلبات فعلية')}</option></select>
- <button onClick={()=>csv('Vizprolms-'+key,[['Month UTC','Mode','Currency','Gross collections','Refunds','Projected fees','Paid orders','New families','New students'],...months.map(m=>[m.month,mode,currency,(+m.gross/100).toFixed(2),(+m.refunded/100).toFixed(2),(+m.projected/100).toFixed(2),m.orders,m.families,m.students])])}><Download size={16}/> CSV</button></div>
+ <button onClick={()=>csv(brand.name.en+'-'+key,[['Month UTC','Mode','Currency','Gross collections','Refunds','Projected fees','Paid orders','New families','New students'],...months.map(m=>[m.month,mode,currency,(+m.gross/100).toFixed(2),(+m.refunded/100).toFixed(2),(+m.projected/100).toFixed(2),m.orders,m.families,m.students])])}><Download size={16}/> CSV</button></div>
  <div className="biz-grid">{summary.map(([label,value])=><div key={label}><small>{label}</small><strong>{value}</strong></div>)}</div>
  <p>{t('Package payments only. Collections are before refunds, taxes and payment costs. Fees use the rate saved on each order, after refunds.','مدفوعات الباقات فقط. التحصيل قبل الاسترداد والضرائب ورسوم الدفع. العمولة حسب نسبة كل طلب بعد الاسترداد.')}</p>
  <div className="biz-line">{(['gross','families','students'] as const).map((k,i)=><button key={k} aria-pressed={metric===k} onClick={()=>select(k)}>{[t('Collections','التحصيل'),t('New families','الأسر الجديدة'),t('New students','الطلاب الجدد')][i]}</button>)}</div>
@@ -47,11 +49,26 @@ export function Business({ar,currency,initial}:{ar:boolean,currency:string,initi
   try{await request('commission',{rate:Number(f.get('rate')),version:rate.id});reload(n=>n+1);note(t('Commission updated','تم تعديل العمولة'))}
   catch{note(t('Refresh to check the latest rate.','حدّث الصفحة للتحقق من النسبة.'))}finally{wait(false)}
  }}><label>{t('Platform fee (%)','عمولة المنصة (%)')} <input type="number" step=".01" min="0" max="99" defaultValue={rate.rate} required name="rate"/></label>
- <label><input required type="checkbox"/> {t('Confirm rate for future orders','تأكيد النسبة للطلبات الجديدة')}</label><button disabled={busy}>{t('Save rate','حفظ النسبة')}</button></form><p role="status">{message}</p></section>
+ <label><input required type="checkbox"/> {t('Confirm rate for future orders','تأكيد النسبة للطلبات الجديدة')}</label><button disabled={busy}>{t('Save rate','حفظ النسبة')}</button></form><p role="status">{message}</p>
+ <TutorFees key={JSON.stringify([data.tiers,data.tutors,rate.rate])} {...{t,rate:rate.rate,tiers:data.tiers,tutors:data.tutors}} saved={ok=>{note(ok?t('Commission updated','تم تعديل العمولة'):t('Could not save. Check the rate.','تعذر الحفظ. تحقق من النسبة.'));reload(n=>n+1)}}/></section>
  <section><div className="biz-line"><h2>{t('Tutor earnings · all time','الأرباح · كل الفترات')} · {currency} {mode}</h2><button onClick={()=>csv('Earnings-'+key,[['State','Environment','Currency','Lessons','Earnings'],...balances.map(b=>[b.state,mode,currency,b.lessons,(+b.amount/100).toFixed(2)])])}>CSV</button></div>
  {balances.map(b=><div className="biz-line" key={b.state}><span>{b.state} · {b.lessons} {t('lessons','حصص')}</span><b>{money(b.amount)}</b></div>)}
  {!balances.length&&<p>{t('No matching earnings.','لا توجد أرباح مطابقة.')}</p>}
  <a href="#dashboard/finance">{t('Manage withdrawals & refunds','إدارة السحوبات والاستردادات')} ↗</a></section></div>
+}
+/** Lower rates for chosen tutors. A tutor's own rate wins over the tier, and the tier over the standard rate. */
+function TutorFees({t,rate,tiers,tutors,saved}:{t:(en:string,a:string)=>string,rate:string,tiers:Stats['tiers'],tutors:Fee[],saved:(ok:boolean)=>void}){
+ const names:Record<string,string>={proven:t('Proven','متمرّس'),top:t('Top','متميز')},[busy,wait]=useState(false)
+ const save=async(body:object)=>{wait(true);const ok=await request('commission',body).then(()=>true,()=>false);wait(false);saved(ok)}
+ return <><h2 style={{marginTop:28}}>{t('Lower rates for good tutors','نسب أقل للمعلمين الجيدين')}</h2>
+ <p>{t('Put a tutor in a tier, or give one tutor their own rate. A new rate applies to package lessons booked from now on, and to plans paid from now on.','ضع المعلم في فئة أو حدد له نسبة خاصة. تسري النسبة الجديدة على حصص الباقات المحجوزة من الآن وعلى الخطط المدفوعة من الآن.')}</p>
+ {tiers.map(v=><form key={v.code} onSubmit={e=>{e.preventDefault();void save({tier:v.code,rate:Number(new FormData(e.currentTarget).get('rate'))})}}>
+  <label>{names[v.code]} (%) <input name="rate" type="number" step=".01" min="0" max="99" required defaultValue={Number(v.rate)}/></label><button disabled={busy}>{t('Save','حفظ')}</button></form>)}
+ {tutors.map(v=><form key={v.id} onSubmit={e=>{e.preventDefault();const f=new FormData(e.currentTarget),own=f.get('own');void save({tutor:v.id,tier:f.get('tier')||null,rate:own===''?null:Number(own)})}}>
+  <b style={{minWidth:170}}>{v.full_name}<small>{t('Pays now','يدفع الآن')} {Number(v.rate)}%</small></b>
+  <label>{t('Tier','الفئة')} <select name="tier" defaultValue={v.tier||''}><option value="">{t('Standard','أساسي')} ({Number(rate)}%)</option>{tiers.map(k=><option key={k.code} value={k.code}>{names[k.code]} ({Number(k.rate)}%)</option>)}</select></label>
+  <label>{t('Own rate (%)','نسبة خاصة (%)')} <input name="own" type="number" step=".01" min="0" max="99" defaultValue={v.own===null?'':Number(v.own)} placeholder="—"/></label>
+  <button disabled={busy}>{t('Save','حفظ')}</button></form>)}</>
 }
 type Order={id:string,currency:string,amount_minor:number,environment:string}
 type Ticket=Order&{body:string,reply:string,refund_status?:string,state:string,order_id?:string,created_at:string}

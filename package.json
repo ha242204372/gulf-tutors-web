@@ -15,9 +15,12 @@
     "db:seed": "node scripts/db-seed.mjs",
     "db:setup": "npm run db:migrate && npm run db:seed",
     "market-test": "node scripts/market-test.mjs",
+    "staging:accounts": "node scripts/staging-accounts.mjs",
     "users-test": "node scripts/users-test.mjs",
+    "search-test": "node scripts/search-test.mjs",
     "web-test": "node scripts/web-test.mjs",
     "payments-test": "node scripts/payments-test.mjs",
+    "summary-test": "node scripts/summary-test.mjs",
   "qa:adversarial": "node scripts/adversarial-test.mjs"
   },
   "dependencies": {

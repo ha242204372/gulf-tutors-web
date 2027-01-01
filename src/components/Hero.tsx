@@ -15,7 +15,7 @@ const canAutoplay = () => matchMedia('(min-width: 861px) and (hover: hover) and 
 
 type Tr = (en: string, ar: string) => string
 type Link = [label: string, href: string]
-type Slide = {tab: string; title: [string, string]; text: string; links: [Link, Link]; more?: ReactNode; photo: string; alt: string; card: ReactNode}
+type Slide = {tab: string; title: [string, string]; text: string; links: [Link, Link]; more?: ReactNode; photo: string; alt: string; card: ReactNode; badge?: ReactNode}
 
 /** The home page slider. Photos are stock pictures (src/assets/hero/README.md), so no one in them is named as our tutor or client. */
 export function Hero() {
@@ -33,14 +33,15 @@ export function Hero() {
   {
    tab: tr('Vetted tutors', 'معلمون معتمدون'),
    title: [tr('Vetted exam tutors', 'معلمون معتمدون'), tr('for Gulf families.', 'لاختبارات أبنائك.')],
-   text: tr('Start with a free assessment. Then follow your child’s progress in a parent report every week.', 'ابدأ بتقييم مجاني، ثم تابع تقدّم طفلك في تقرير أسبوعي للوالدين.'),
+   text: tr('Start with a free assessment. Then follow your child’s progress in periodic reports.', 'ابدأ بتقييم مجاني، ثم تابع تقدّم طفلك في تقارير دورية.'),
    links: [[tr('Get a free assessment', 'احصل على تقييم مجاني'), '#tutors'], [tr('How it works', 'كيف يعمل'), '#how']],
    more: <>
     <p className="hero-tutor">{tr('Prefer to talk?', 'تفضل التحدث معنا؟')} <a href="#dashboard/call">{tr('Ask our advisor to call you', 'اطلب اتصالاً من مستشارنا')}</a></p>
     <p className="hero-tutor hero-next">{tr('Are you a tutor?', 'هل أنت معلم؟')} <a href="#apply">{tr('Bid on family requests', 'قدّم عروضك على طلبات الأسر')}</a></p>
    </>,
    photo: student, alt: tr('A girl with a headset laughing during an online lesson', 'طالبة ترتدي سماعة وتضحك أثناء حصة عبر الإنترنت'),
-   card: <Ticks name={tr('Weekly parent report', 'تقرير أسبوعي للوالدين')} note={tr('Example', 'مثال')} items={[tr('2 of 2 lessons attended', 'حضور حصتين من حصتين'), tr('Homework handed in', 'تم تسليم الواجب'), tr('Next week: fractions', 'الأسبوع القادم: الكسور')]} />,
+   card: <Ticks name={tr('Periodic reports', 'تقارير دورية')} note={tr('Example', 'مثال')} items={[tr('2 of 2 lessons attended', 'حضور حصتين من حصتين'), tr('Homework handed in', 'تم تسليم الواجب'), tr('Next week: fractions', 'الأسبوع القادم: الكسور')]} />,
+   badge: <div className="hero-verified glass-panel"><i aria-hidden="true"><Check /></i><span><b>{tr('Verified Tutor', 'معلم موثّق')} <small>{tr('Example', 'مثال')}</small></b><span>{tr('ID · Degree · Demo lesson', 'الهوية · الشهادة · حصة تجريبية')}</span></span></div>,
   },
   {
    tab: tr('Compare bids', 'قارن العروض'),
@@ -84,6 +85,14 @@ export function Hero() {
  const [index, setIndex] = useState(0)
  const [playing, setPlaying] = useState(canAutoplay)
  const [held, hold] = useState(false)
+ // The drifting background and the floating cards rest while the slider is off the screen, and when the visitor presses pause.
+ const band = useRef<HTMLElement>(null)
+ const [away, leave] = useState(false), [paused, pause] = useState(false)
+ useEffect(() => {
+  const seen = new IntersectionObserver(([entry]) => leave(!entry.isIntersecting))
+  if (band.current) seen.observe(band.current)
+  return () => seen.disconnect()
+ }, [])
 
  function show(i: number, smooth = true) {
   const el = track.current
@@ -126,9 +135,10 @@ export function Hero() {
   return () => { cancelAnimationFrame(id); clearTimeout(settle.current) }
  }, [ar])
 
- return <section id="top" className="hero-band" data-slide={index + 1} aria-roledescription="carousel" aria-label={tr('What you can do here', 'ما يمكنك فعله هنا')}
+ return <section id="top" ref={band} data-spotlight data-rest={away || paused || undefined} className="hero-band" data-slide={index + 1} aria-roledescription="carousel" aria-label={tr('What you can do here', 'ما يمكنك فعله هنا')}
   onMouseEnter={() => hold(true)} onMouseLeave={() => hold(false)}
   onFocus={(e) => { if (e.target.matches(':focus-visible')) hold(true) }} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) hold(false) }}>
+  <div className="hero-mesh" aria-hidden="true" />
   <div className="hero-track" ref={track} onScroll={scrolled} onTouchStart={() => setPlaying(false)} onWheel={(e) => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) setPlaying(false) }} aria-live={playing ? 'off' : 'polite'}>
    {slides.map((s, i) => {
     const Title = i ? 'h2' : 'h1'
@@ -136,10 +146,10 @@ export function Hero() {
      <div>
       <Title className="hero-title">{s.title[0]} <span>{s.title[1]}</span></Title>
       <p className="hero-text">{s.text}</p>
-      <div className="hero-cta">{s.links.map(([label, href]) => <a key={href} href={href}>{label}</a>)}</div>
+      <div className="hero-cta">{s.links.map(([label, href], n) => <a key={href} href={href} data-magnetic={n ? undefined : true}>{label}</a>)}</div>
       {s.more}
      </div>
-     <div className="hero-photo"><img src={s.photo} alt={s.alt} width={1280} height={1024} loading={i ? 'lazy' : 'eager'} fetchPriority={i ? 'auto' : 'high'} decoding="async" />{s.card}</div>
+     <div className="hero-photo" data-tilt><img src={s.photo} alt={s.alt} width={1280} height={1024} loading={i ? 'lazy' : 'eager'} fetchPriority={i ? 'auto' : 'high'} decoding="async" />{s.badge}{s.card}</div>
     </div>
    })}
   </div>
@@ -148,7 +158,7 @@ export function Hero() {
     {slides.map((s, i) => <button key={i} type="button" aria-label={s.tab} aria-current={i === index ? 'true' : undefined} onClick={() => pick(i)}><span>{s.tab}</span></button>)}
    </div>
    <div className="hero-moves">
-    <button type="button" className="hero-play" onClick={() => setPlaying(!playing)} aria-label={playing ? tr('Pause slides', 'إيقاف الشرائح') : tr('Play slides', 'تشغيل الشرائح')}>{playing ? <Pause size={18} /> : <Play size={18} />}</button>
+    <button type="button" className="hero-play" onClick={() => { setPlaying(!playing); pause(playing) }} aria-label={playing ? tr('Pause slides', 'إيقاف الشرائح') : tr('Play slides', 'تشغيل الشرائح')}>{playing ? <Pause size={18} /> : <Play size={18} />}</button>
     <button type="button" onClick={() => pick(index - 1)} aria-label={tr('Previous slide', 'الشريحة السابقة')}><ChevronLeft size={20} className="rtl:rotate-180" /></button>
     <button type="button" onClick={() => pick(index + 1)} aria-label={tr('Next slide', 'الشريحة التالية')}><ChevronRight size={20} className="rtl:rotate-180" /></button>
    </div>

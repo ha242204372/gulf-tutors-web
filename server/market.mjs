@@ -1,6 +1,6 @@
 import {hub,settings} from './hub.mjs'
 import {showDemo} from './demo.mjs'
-export const subjects={igcse:['maths','physics','chemistry','biology','english','arabic'],ib:['maths','physics','chemistry','biology','english'],qudurat:['qudurat-quant','qudurat-verbal','tahsili','maths','physics','chemistry','biology'],quran:['quran','arabic']}
+export const subjects={igcse:['maths','physics','chemistry','biology','english','arabic'],ib:['maths','physics','chemistry','biology','english'],cbse:['maths','physics','chemistry','biology','english'],american:['maths','physics','chemistry','biology','english'],qudurat:['qudurat-quant','qudurat-verbal','tahsili','maths','physics','chemistry','biology'],quran:['quran','arabic']}
 function guard(condition,status=403){if(!condition)throw Object.assign(new Error(),{status})}
 const money=n=>Number.isInteger(n)&&n>=50&&n<=30000
 const clean=(s,min=8)=>typeof s==='string'&&s.trim().length>=min&&s.length<=350&&!/@|https?:|wa\.me|whatsapp|telegram|skype|(?:\p{N}[\s().+-]*){7}/iu.test(s)
@@ -20,7 +20,11 @@ export function market(app,db){
   const admin=u.role==='admin'
   // In production a real tutor is not offered requests that belong to demo or test parents.
   const demoRequests=showDemo()?'':"AND (EXISTS(SELECT FROM accounts WHERE id=$1 AND (test_account OR email LIKE '%@example.invalid')) OR NOT EXISTS(SELECT FROM accounts WHERE id=r.owner_id AND (test_account OR email LIKE '%@example.invalid'))) "
-  const {rows}=await db.query(`SELECT CASE WHEN r.owner_id=$1 THEN r.learner_id END learner_id,r.id,r.created_at,EXISTS(SELECT FROM saved_jobs sj WHERE sj.request_id=r.id AND sj.tutor_id=$1) saved,EXISTS(SELECT FROM teaching_offers f JOIN assessment_bookings ab ON ab.offer_id=f.id WHERE f.request_id=r.id AND ab.cancelled_at IS NOT NULL) AS cancelled,r.screening,r.baseline,r.min_budget,r.city,r.board,r.target_grade,r.exam_date::text,r.subject,r.grade,r.curriculum,r.other_curriculum,r.other_subject,r.study_times,r.currency,r.budget,r.first_slot,r.sessions,r.goal,r.female_only,r.state,CASE WHEN r.owner_id=$1 OR $2 THEN r.written_by IS NOT NULL END AS advised,
+  // For the admin: how many tutors can see this request once it is published. The same rules as the tutor's own list below.
+  const reach=`CASE WHEN $2 AND r.state IN ('pending','open') THEN (SELECT count(DISTINCT a.account_id)::int FROM tutor_applications a JOIN accounts t ON t.id=a.account_id
+   WHERE a.status='accepted' AND t.disabled_at IS NULL AND (NOT r.female_only OR a.gender='female') AND r.curriculum=ANY(a.curricula) AND r.subject=ANY(a.subjects)
+   ${showDemo()?'':"AND (t.test_account OR t.email LIKE '%@example.invalid' OR NOT EXISTS(SELECT FROM accounts WHERE id=r.owner_id AND (test_account OR email LIKE '%@example.invalid')))"}) END AS reach`
+  const {rows}=await db.query(`SELECT ${reach},CASE WHEN r.owner_id=$1 THEN r.learner_id END learner_id,r.id,r.created_at,EXISTS(SELECT FROM saved_jobs sj WHERE sj.request_id=r.id AND sj.tutor_id=$1) saved,EXISTS(SELECT FROM teaching_offers f JOIN assessment_bookings ab ON ab.offer_id=f.id WHERE f.request_id=r.id AND ab.cancelled_at IS NOT NULL) AS cancelled,r.screening,r.baseline,r.min_budget,r.city,r.board,r.target_grade,r.exam_date::text,r.subject,r.grade,r.curriculum,r.other_curriculum,r.other_subject,r.study_times,r.currency,r.budget,r.first_slot,r.sessions,r.goal,r.female_only,r.state,CASE WHEN r.owner_id=$1 OR $2 THEN r.written_by IS NOT NULL END AS advised,
    (SELECT coalesce(json_agg(json_build_object('id',o.id,'mine',o.tutor_id=$1,'name',a.full_name,'country',a.country,'experience',a.years_experience,'verified',a.status='accepted','diagnostic',o.diagnostic,
    'checks',ARRAY(SELECT kind FROM tutor_checks WHERE application_id=a.id),
    'invited',o.invited_at,'started',o.intro_started,'promoted',CASE WHEN $3 THEN o.demo_highlight ELSE EXISTS(SELECT FROM offer_promotions p WHERE p.offer_id=o.id AND p.environment=$4 AND p.status='paid') END,

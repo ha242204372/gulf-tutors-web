@@ -1,3 +1,4 @@
+import {NAME} from './name.mjs'
 // Moyasar API client and payment settings. The secret key is read here and never leaves the server.
 const hosted=/^https:\/\/([\w-]+\.)*moyasar\.com\//i
 // The connection never opened, so the request cannot have reached Moyasar.
@@ -75,5 +76,5 @@ export const returnedMinor=p=>p.status==='voided'?Number(p.amount):Number(p.refu
 // Printed on receipts. Without a valid Saudi VAT number a receipt shows no tax.
 export function seller(){
  const vat=(process.env.VAT_NUMBER||'').trim(),rate=Number(process.env.VAT_RATE||15)
- return [text(process.env.SELLER_NAME).trim()||'Vizprolms',/^3\d{13}3$/.test(vat)?vat:null,rate>0&&rate<100?rate:15]
+ return [text(process.env.SELLER_NAME).trim()||NAME.en,/^3\d{13}3$/.test(vat)?vat:null,rate>0&&rate<100?rate:15]
 }

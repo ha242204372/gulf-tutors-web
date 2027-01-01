@@ -1,21 +1,26 @@
 import { brand } from '../config/brand'
 import { useApp } from '../context/AppContext'
+import { Logo } from './Logo'
+import { pageName } from './LandingPage'
 import { landingPages, localPath } from '../lib/route'
+import { numberNames, useSiteFacts } from '../lib/siteFacts'
 import { whatsappUrl } from '../lib/whatsapp'
 
 export function Footer() {
   const { language, t } = useApp()
   const ar = language === 'ar'
+  const { numbers } = useSiteFacts()
 
   return (
     <footer className="bg-[var(--vz-accent)] text-[var(--vz-accent-text)]">
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 sm:flex-row sm:items-start sm:justify-between sm:px-6">
         <div>
-          <p className="text-lg font-semibold">{brand.name[language]}</p>
-          <p className="mt-2 max-w-md text-sm opacity-85">{t.footer.blurb}</p>
+          <Logo onDark className="h-10" />
+          <p className="mt-4 max-w-md text-sm opacity-85">{t.footer.blurb}</p>
+          {(Object.keys(numberNames) as (keyof typeof numberNames)[]).filter((k) => numbers[k]).map((k) => <p key={k} className="mt-2 text-sm">{numberNames[k][ar ? 1 : 0]}: <bdi>{numbers[k]}</bdi></p>)}
         </div>
-        <nav className="grid gap-x-8 text-sm sm:grid-cols-2" aria-label={ar ? 'صفحات الموقع' : 'Site pages'}>
-          {[{ path: '/tutors', label: ar ? 'المعلمون' : 'Tutors' }, { path: '/academy', label: ar ? 'دورات مباشرة' : 'Live courses' }, ...landingPages.map((p) => ({ path: p.path, label: p.title[language].split(' | ')[0] }))].map((p) => (
+        <nav className="grid gap-x-8 text-sm grid-cols-2 sm:grid-cols-3" aria-label={ar ? 'صفحات الموقع' : 'Site pages'}>
+          {[{ path: '/tutors', label: ar ? 'المعلمون' : 'Tutors' }, { path: '/academy', label: ar ? 'دورات مباشرة' : 'Live courses' }, ...landingPages.map((p) => ({ path: p.path, label: pageName(p.path, ar) }))].map((p) => (
             <a key={p.path} href={localPath(p.path, language)} className="flex min-h-11 items-center opacity-85 hover:underline hover:opacity-100">{p.label}</a>
           ))}
         </nav>

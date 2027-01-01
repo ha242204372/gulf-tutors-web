@@ -1,0 +1,80 @@
+/*
+ * Movement on the public pages. Motion.tsx sets the attributes and the --variables used here.
+ * .site-live is on the page only while a public page is open, so the dashboard, sign-in, payment and class screens stay still.
+ * A dialog inside a moving element would be placed against that element, not the screen. The :has([role=dialog]) rules prevent that.
+ */
+
+/* Scroll reveal: a section's content fades in once. The content moves, not the section, so links to #packages land in the right place. */
+@media screen{[data-reveal=wait]>*{opacity:0}}
+[data-reveal=in]>*{animation:site-reveal .6s cubic-bezier(.2,.8,.2,1) backwards}
+[data-reveal=in]>:nth-child(2){animation-delay:.08s}
+[data-reveal=in]>:nth-child(n+3){animation-delay:.16s}
+[data-reveal]>:has([role=dialog]){animation:none;opacity:1}
+@keyframes site-reveal{from{opacity:0;transform:translateY(28px)}}
+
+/* Hover feedback, and the same for keyboard focus */
+@media(hover:hover) and (pointer:fine){
+ .site-live :is(header,[data-reveal],[data-spotlight]) :is(a,button).rounded-xl:not(:disabled,[role=dialog] *){transition:translate .18s ease,box-shadow .18s ease,background-color .18s ease}
+ .site-live :is(header,[data-reveal],[data-spotlight]) :is(a,button).rounded-xl:not(:disabled,[role=dialog] *):hover{translate:0 -2px;box-shadow:0 6px 14px -6px color-mix(in srgb,var(--vz-text) 45%,transparent)}
+ .site-live :is(header,[data-reveal],[data-spotlight]) :is(a,button).rounded-xl:not(:disabled,[role=dialog] *):active{translate:0 0;box-shadow:none}
+ .site-live article[data-tilt]{transition:transform .2s ease-out,border-color .2s,box-shadow .2s}
+ .site-live article[data-tilt]:hover{border-color:var(--vz-highlight);box-shadow:0 18px 34px -22px color-mix(in srgb,var(--vz-text) 55%,transparent)}
+}
+
+/* Tilt card */
+[data-tilt]{transition:transform .2s ease-out}
+[data-tilting]{transform:perspective(900px) rotateX(var(--rx)) rotateY(var(--ry))}
+[data-tilt]:has([role=dialog]){transform:none;transition:none}
+
+/* Magnetic button: only the main button of an opening */
+[data-magnetic]{transition:translate .3s cubic-bezier(.2,.8,.2,1),transform .15s,background-color .15s}
+
+/* A light that crosses the main button once when the pointer arrives */
+[data-magnetic]{position:relative;overflow:hidden}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ [data-magnetic]::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(100deg,transparent 25%,color-mix(in srgb,var(--vz-surface) 45%,transparent) 50%,transparent 75%);transform:translateX(-101%)}
+ [dir=rtl] [data-magnetic]::after{transform:translateX(101%)}
+ [data-magnetic]:is(:hover,:focus-visible)::after{transform:translateX(101%);transition:transform .5s var(--ease-glass)}
+ [dir=rtl] [data-magnetic]:is(:hover,:focus-visible)::after{transform:translateX(-101%)}
+}
+
+/* Cursor spotlight: a soft light on the coloured bands, under the text */
+[data-spotlight]{position:relative;isolation:isolate}
+[data-spotlight]::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .35s;background:radial-gradient(circle 340px at var(--mx,50%) var(--my,50%),var(--glow,color-mix(in srgb,var(--vz-highlight) 34%,transparent)),transparent)}
+[data-spotlight][data-lit]::before{opacity:1}
+
+/* Custom cursor: a ring that follows the normal pointer. Two colours, so it shows on every background. */
+.site-cursor{position:fixed;left:0;top:0;z-index:45;width:34px;height:34px;margin:-17px 0 0 -17px;border:2px solid var(--vz-highlight);border-radius:50%;outline:1px solid color-mix(in srgb,var(--vz-text) 45%,transparent);pointer-events:none;opacity:0;transition:opacity .2s,scale .2s,background-color .2s}
+.site-cursor[data-on]{opacity:1}
+.site-cursor[data-over]{scale:1.45;background:color-mix(in srgb,var(--vz-highlight) 18%,transparent)}
+
+/* Sticky header: a shadow once the page moves, and a line under the section on screen */
+.site-header{transition:box-shadow .2s}
+.site-header[data-scrolled]{box-shadow:0 8px 24px -16px color-mix(in srgb,var(--vz-text) 50%,transparent)}
+.nav-link{position:relative;display:inline-flex;min-height:44px;align-items:center;gap:4px}
+.nav-link::after{content:"";position:absolute;inset-inline:0;bottom:6px;height:2px;border-radius:2px;background:var(--vz-highlight);transform:scaleX(0);transform-origin:left;transition:transform .2s ease}
+[dir=rtl] .nav-link::after{transform-origin:right}
+.nav-link:is(:hover,:focus-visible,[aria-expanded=true],[aria-current])::after{transform:none}
+.nav-link:is(:hover,[aria-expanded=true],[aria-current]){color:var(--vz-accent)}
+.nav-link svg{transition:rotate .2s}
+.nav-link[aria-expanded=true] svg{rotate:180deg}
+
+/* Dropdown menus. The space above the panel is part of it, so the pointer can cross it without closing the menu. */
+.nav-drop{position:relative}
+.nav-panel{position:absolute;top:100%;inset-inline-start:-16px;z-index:1;padding-top:8px;animation:nav-drop .16s ease-out}
+.nav-panel ul{min-width:236px;margin:0;padding:8px;list-style:none;border:1px solid var(--vz-border);border-radius:16px;background:var(--vz-surface);box-shadow:0 18px 40px -18px color-mix(in srgb,var(--vz-text) 45%,transparent)}
+.nav-panel a{display:flex;min-height:44px;align-items:center;padding:0 12px;border-radius:10px;color:var(--vz-text);transition:background-color .15s,padding .15s}
+.nav-panel a:is(:hover,:focus-visible){background:var(--vz-highlight-soft);padding-inline-start:16px}
+.nav-panel li:first-child a{font-weight:600}
+@keyframes nav-drop{from{opacity:0;transform:translateY(-6px)}}
+
+/* Back to top. It sits above the WhatsApp button. */
+.to-top{position:fixed;inset-inline-end:16px;bottom:76px;z-index:39;display:grid;place-items:center;width:48px;height:48px;border:1px solid var(--vz-border-strong);border-radius:50%;background:var(--vz-surface);color:var(--vz-accent);box-shadow:0 8px 20px -10px color-mix(in srgb,var(--vz-text) 60%,transparent);transition:opacity .2s,translate .2s,visibility .2s,background-color .2s,color .2s}
+.to-top:hover{background:var(--vz-accent);color:var(--vz-accent-text);translate:0 -3px}
+.to-top[data-away]{visibility:hidden;opacity:0;translate:0 12px}
+
+@media(prefers-reduced-motion:reduce){
+ .site-header,.nav-link::after,.nav-link svg,.nav-panel a,.to-top,.site-live [data-tilt],[data-magnetic],[data-spotlight]::before{transition:none!important}
+ [data-reveal]>*,.nav-panel{animation:none!important}
+ .site-live :is(a,button).rounded-xl:hover,.to-top:hover{translate:none!important}
+}

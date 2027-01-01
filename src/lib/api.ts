@@ -1,3 +1,5 @@
+import type { Badge, OpenTime, VettingStep } from '../data/tutors'
+
 export type ApiTutorRow = {
   id: string
   slug: string
@@ -23,9 +25,13 @@ export type ApiTutorRow = {
   initials: string | null
   accent: string | null
   curricula: { curriculum: string; subjects: string[] }[]
+  checks?: VettingStep[]
+  badges?: Badge[]
+  open_times?: OpenTime[]
 }
 
-export type SubmitResult = 'saved' | 'unavailable' | 'error'
+// 'unlinked': a tutor application was saved, but the person has no tutor account yet.
+export type SubmitResult = 'saved' | 'unlinked' | 'unavailable' | 'error'
 
 async function request<T>(path: string, init?: RequestInit): Promise<T | null> {
   try {
@@ -59,7 +65,8 @@ async function submit(path: string, payload: Record<string, unknown>): Promise<S
     }
     if (!response.ok) return 'error'
     if(response.status!==201 || !response.headers.get('content-type')?.includes('application/json'))return 'unavailable'
-    return 'saved'
+    const saved = (await response.json()) as { application?: { linked?: boolean } }
+    return saved.application?.linked === false ? 'unlinked' : 'saved'
   } catch {
     return 'unavailable'
   }

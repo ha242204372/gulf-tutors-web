@@ -2,6 +2,7 @@ import {useEffect,useState} from 'react'
 import {createPortal} from 'react-dom'
 import {QRCodeSVG} from 'qrcode.react'
 import {Printer} from 'lucide-react'
+import {Logo} from './Logo'
 import {Modal} from './Modal'
 import './payments.css'
 type Doc={number:number,kind:'receipt'|'refund',order_id:string,label:string,amount_minor:number,vat_minor:number,vat_rate?:string,currency:string,seller:string,vat_number?:string,issued_at:string,environment:string,email:string,display_name?:string,receipt_number?:number,qr?:string}
@@ -27,6 +28,7 @@ export function Receipt({id,ar,close}:{id:string,ar:boolean,close:()=>void}){
   ['Item · البند',d.label],
   ...(d.vat_number?[['Before VAT · قبل الضريبة',money(d.amount_minor-d.vat_minor)],[`VAT ${Number(d.vat_rate)}% · الضريبة`,money(d.vat_minor)]] as [string,string][]:[])]
  return createPortal(<div className="receipt-print"><Modal open title={title} onClose={close}>
+  <Logo className="mb-4 h-9"/>
   {failed?<p role="alert">{ar?'تعذر تحميل الإيصال.':'Could not load this receipt. Close it and try again.'}</p>:!d?<p>…</p>:<div className="receipt">
    {d.environment==='test'&&<p className="receipt-test">TEST · No real money was charged · تجريبي</p>}
    <dl>{rows.map(([k,v])=><div key={k}><dt>{k}</dt><dd dir="auto">{v}</dd></div>)}

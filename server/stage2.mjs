@@ -149,8 +149,8 @@ export function attach(app,db,send){
   const admin=user.role==='admin'
   const [profile]=await query('SELECT display_name,whatsapp,avatar,verified_at,EXISTS(SELECT FROM wa_preferences WHERE owner_id=$1) AS wa FROM accounts WHERE id=$1',[user.id])
   user={...user,...profile,demoMode:process.env.VIZPROLMS_DEMO_EARLY==='1'}
-  const records=table=>query('SELECT * FROM '+table+' WHERE account_id=$1 OR $2 ORDER BY created_at DESC LIMIT 200',[user.id,admin])
-  res.json({user,learners:await query('SELECT id,nickname,curriculum,other_curriculum,grade,subjects,other_subject,study_times FROM learners WHERE owner_id=$1 ORDER BY created_at',[user.id]),bookings:await query(`SELECT CASE WHEN b.account_id=$1 THEN b.learner_id END AS learner_id,b.id,b.order_id,b.attendance,b.attendance_auto,r.subject,
+  res.json({user,learners:await query(`SELECT id,nickname,curriculum,other_curriculum,grade,subjects,other_subject,study_times,(SELECT json_build_object('date',to_char(r.exam_date,'YYYY-MM-DD'),'target',r.target_grade,'subject',r.subject) FROM learning_requests r WHERE r.learner_id=learners.id AND r.owner_id=learners.owner_id AND r.state<>'closed' AND r.exam_date>=current_date ORDER BY r.exam_date LIMIT 1) AS exam FROM learners WHERE owner_id=$1 ORDER BY created_at`,[user.id]),bookings:await query(`SELECT CASE WHEN b.account_id=$1 THEN b.learner_id END AS learner_id,b.id,b.order_id,b.no_show,$2 AND b.no_show='student' AND EXISTS(SELECT FROM lesson_funds f WHERE f.booking_id=b.id AND f.state IN ('held','audit','disputed')) AS returnable,b.started_at,b.offer_id IS NOT NULL AS bid,
+    CASE WHEN $2 THEN b.account_id IS NOT NULL OR EXISTS(SELECT FROM accounts c WHERE c.role='parent' AND c.disabled_at IS NULL AND lower(c.email)=lower(b.parent_email)) END AS has_account,b.attendance,b.attendance_auto,r.subject,
     CASE WHEN NOT $2 THEN (SELECT to_jsonb(h)-'booking_id' FROM homework h WHERE h.booking_id=b.id) END AS homework,(SELECT stars FROM lesson_ratings WHERE booking_id=b.id) AS stars,(b.teacher_account IS NOT NULL AND b.account_id IS NOT NULL) AS paired,CASE WHEN b.cancelled_at IS NULL THEN b.status ELSE 'cancelled' END AS status,
     (SELECT slug FROM tutors WHERE teacher_account=b.teacher_account) AS teacher_slug,b.student_grade,b.curriculum_slug,b.intro_time,b.preferred_gender,
     CASE WHEN b.teacher_account<>$1 OR b.teacher_account IS NULL THEN b.parent_name END AS parent_name,
@@ -158,7 +158,7 @@ export function attach(app,db,send){
     CASE WHEN $2 OR b.account_id=$1 THEN b.notes END AS notes,coalesce(t.full_name,a.full_name) AS teacher_name,r.strengths,r.next_steps
     FROM assessment_bookings b LEFT JOIN tutors t ON t.id=b.tutor_id LEFT JOIN teaching_offers o ON o.id=b.offer_id
     LEFT JOIN tutor_applications a ON o.application_id=a.id LEFT JOIN assessment_reports r ON r.booking_id=b.id
-    WHERE b.account_id=$1 OR b.teacher_account=$1 OR $2 ORDER BY b.created_at DESC LIMIT 200`,[user.id,admin]),applications:await records('tutor_applications'),enabled,mode,currencies,
+    WHERE b.account_id=$1 OR b.teacher_account=$1 OR $2 ORDER BY b.created_at DESC LIMIT 200`,[user.id,admin]),applications:await query(`SELECT a.*,ARRAY(SELECT kind FROM tutor_checks WHERE application_id=a.id) AS checks,CASE WHEN $2 AND a.account_id IS NULL THEN (SELECT json_build_object('role',c.role,'confirmed',c.verified_at IS NOT NULL,'disabled',c.disabled_at IS NOT NULL) FROM accounts c WHERE c.email=lower(trim(a.email))) END AS login FROM tutor_applications a WHERE account_id=$1 OR $2 ORDER BY created_at DESC LIMIT 200`,[user.id,admin]),enabled,mode,currencies,
    packages:await query('SELECT id,name_en,name_ar,price_sar,price_aed,sessions_per_month FROM packages ORDER BY sort_order'),
    feedback:admin?await query("SELECT booking_id,comment_text,stars,moderation FROM lesson_ratings WHERE moderation IN ('pending','published') ORDER BY moderation,created_at DESC"):[],
    agreements:await query('SELECT * FROM matched_plans WHERE owner_id=$1',[user.id]),
@@ -175,7 +175,7 @@ export function attach(app,db,send){
   const {kind,id,status,previous}=req.body
   const table=kind==='booking'?'assessment_bookings':'tutor_applications'
   demand((kind==='booking'?['pending','scheduled','contacted','closed']:['pending','reviewing','accepted','rejected']).includes(status),400)
-  const changed=await query(`WITH changed AS (UPDATE ${table} SET status=$1 WHERE id=$2 AND status=$3 ${kind==='booking'?'AND order_id IS NULL AND cancelled_at IS NULL':''} RETURNING id)
+  const changed=await query(`WITH changed AS (UPDATE ${table} SET status=$1 WHERE id=$2 AND status=$3 ${kind==='booking'?"AND order_id IS NULL AND cancelled_at IS NULL AND ($1<>'scheduled' OR teacher_account IS NOT NULL)":''} RETURNING id)
     INSERT INTO review_log(admin_id,entity,item,status) SELECT $4,$5,id,$1 FROM changed RETURNING id`,[status,id,previous,req.user.id,table])
   demand(changed.length,409);res.json({ok:true})
  })

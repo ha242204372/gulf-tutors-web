@@ -18,8 +18,19 @@ export async function reminders(db,send){
   await db.query('UPDATE wa_queue SET state=$3 WHERE booking_id=$1 AND starts_at=$2',[item.booking_id,item.starts_at,state])
  }
 }
+/** One notification for each family that had a lesson in the last full week, Sunday to Saturday in Riyadh time. */
+export async function weeklyReports(db){
+ await db.query(`WITH w AS (SELECT date_trunc('week',now() AT TIME ZONE 'Asia/Riyadh'+interval '1 day')-interval '8 days' AS sunday)
+ INSERT INTO alerts(owner_id,kind,ref) SELECT DISTINCT b.account_id,'weekly',to_char(w.sunday,'YYYY-MM-DD') FROM w JOIN assessment_bookings b
+ ON b.intro_time>=w.sunday AT TIME ZONE 'Asia/Riyadh' AND b.intro_time<(w.sunday+interval '7 days') AT TIME ZONE 'Asia/Riyadh'
+ WHERE b.account_id IS NOT NULL AND b.teacher_account IS NOT NULL AND b.cancelled_at IS NULL ON CONFLICT DO NOTHING`)
+}
 export function startReminders(db){
  const e=process.env
+ if(e.VIZPROLMS_DEMO_EARLY!=='1'){
+  const weekly=()=>weeklyReports(db).catch(()=>console.warn('Weekly report notices unavailable'))
+  setTimeout(weekly,20000).unref();setInterval(weekly,1800000).unref()
+ }
  if(e.VIZPROLMS_DEMO_EARLY==='1'||e.WA_ENABLED!=='true'||!e.WA_TOKEN||!e.WA_PHONE_ID||!e.WA_TEMPLATE||!e.WA_GRAPH_VERSION)return
  const send=async (phone,template=e.WA_TEMPLATE)=>{
   const r=await fetch('https://graph.facebook.com/'+e.WA_GRAPH_VERSION+'/'+e.WA_PHONE_ID+'/messages',{
