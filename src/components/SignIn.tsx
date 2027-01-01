@@ -202,7 +202,7 @@ function Journey({wide, t}: {wide: boolean; t: Tr}) {
   [UserRound, t('Sign up free', 'سجّل مجاناً'), t('Tell us your child’s grade and curriculum once.', 'أخبرنا بصف طفلك ومنهجه مرة واحدة.')],
   [CalendarCheck, t('Free assessment', 'تقييم مجاني'), t('A tutor meets your child online and finds the gaps. You pay nothing.', 'يقابل المعلّم طفلك عبر الإنترنت ويحدد نقاط الضعف، دون أي رسوم.')],
   [UserRoundCheck, t('Choose your tutor', 'اختر معلّمك'), t('Compare checks, prices and open times. You decide.', 'قارن الفحوصات والأسعار والمواعيد، والقرار لك.')],
-  [ChartColumn, t('Periodic reports', 'تقارير دورية'), t('See lessons, homework and what comes next.', 'تابع الحصص والواجبات والخطوة التالية.')],
+  [ChartColumn, t('AI Periodic Reports', 'تقارير دورية بالذكاء الاصطناعي'), t('See lessons, homework and what comes next.', 'تابع الحصص والواجبات والخطوة التالية.')],
  ] as const
  const report = [
   [t('Lessons', 'الحصص'), t('2 of 2', '٢ من ٢')],
