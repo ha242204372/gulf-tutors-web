@@ -24,7 +24,6 @@
   "qa:adversarial": "node scripts/adversarial-test.mjs"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.25.0",
     "@livekit/components-react": "^2.9.26",
     "@livekit/components-styles": "^1.2.0",
     "cors": "^2.8.6",

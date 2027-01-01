@@ -89,10 +89,16 @@ function useSummaries(week: number | undefined, learners: string) {
  useEffect(() => {
   if (week === undefined || week >= weekOf(Date.now())) return
   let alive = true
-  for (const id of learners.split(',')) void fetch('/api/report-summary', {
-   method: 'POST', headers: {'Content-Type': 'application/json'}, signal: AbortSignal.timeout(90000),
+  // The text is written while the page is open, so the page asks again: every 10 seconds, for 10 minutes at most.
+  const ask = (id: string, left: number): Promise<void> => fetch('/api/report-summary', {
+   method: 'POST', headers: {'Content-Type': 'application/json'}, signal: AbortSignal.timeout(20000),
    body: JSON.stringify({learner: id || null, week: new Date(week).toISOString().slice(0, 10)}),
-  }).then((r) => r.ok ? r.json() : null).then((v) => { if (alive && v?.summary) set((old) => ({...old, [week + id]: v.summary})) }).catch(() => {})
+  }).then((r) => r.ok ? r.json() : null).then((v) => {
+   if (!alive) return
+   if (v?.summary) set((old) => ({...old, [week + id]: v.summary}))
+   else if (v?.pending && left > 0) setTimeout(() => { if (alive) void ask(id, left - 1) }, 10000)
+  }).catch(() => {})
+  for (const id of learners.split(',')) void ask(id, 60)
   return () => { alive = false }
  }, [week, learners])
  return found
