@@ -83,6 +83,8 @@ import {lms} from './lms.mjs'
 lms(app,pool)
 import {advanced} from './advanced.mjs'
 advanced(app,pool)
+import {reportSummary} from './report-summary.mjs'
+reportSummary(app,pool)
 classrooms(app,pool)
 import {users} from './users.mjs'
 users(app,pool)

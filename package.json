@@ -20,6 +20,7 @@
     "search-test": "node scripts/search-test.mjs",
     "web-test": "node scripts/web-test.mjs",
     "payments-test": "node scripts/payments-test.mjs",
+    "summary-test": "node scripts/summary-test.mjs",
   "qa:adversarial": "node scripts/adversarial-test.mjs"
   },
   "dependencies": {

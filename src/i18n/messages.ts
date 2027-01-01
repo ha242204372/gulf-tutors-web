@@ -182,6 +182,7 @@ export const messages = {
     },
     report: {
       title: 'Periodic report',
+      summary: 'AI summary, from the tutor’s notes',
       example: 'Example',
       attended: 'Lessons attended',
       homework: 'Homework handed in',
@@ -461,6 +462,7 @@ export const messages = {
     },
     report: {
       title: 'التقرير الدوري',
+      summary: 'ملخص بالذكاء الاصطناعي من ملاحظات المعلّم',
       example: 'مثال',
       attended: 'الحصص التي حضرها',
       homework: 'الواجبات المسلّمة',

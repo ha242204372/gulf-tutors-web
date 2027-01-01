@@ -15,7 +15,8 @@ import './progress.css'
 import './weekly.css'
 
 type Row = {id: string; learner_id?: string; homework?: Work | null; intro_time?: string; subject?: string; attendance?: string; strengths?: string; next_steps?: string; status: string; paired: boolean}
-type Card = {name?: string; dates: string; attended: string; homework: string; score: string; trend?: string; topics: string; strengths: string[]; next: string[]; upcoming?: string; exam?: string; example?: boolean; running?: boolean}
+type Summary = {en: string; ar: string}
+type Card = {summary?: string; name?: string; dates: string; attended: string; homework: string; score: string; trend?: string; topics: string; strengths: string[]; next: string[]; upcoming?: string; exam?: string; example?: boolean; running?: boolean}
 
 const DAY = 86400000
 /** The Sunday that starts the week of a lesson, in Riyadh time (always three hours ahead of UTC). */
@@ -32,6 +33,7 @@ function ReportCard({card, language}: {card: Card; language: Language}) {
  const lines = [[r.topics, card.topics], [r.strengths, card.strengths.join(' · ')], [r.next, card.next.join(' · ')], [r.upcoming, card.upcoming], [r.exam, card.exam]]
  return <article className="weekly" lang={language} dir={language === 'ar' ? 'rtl' : 'ltr'}>
   <header><div><b>{card.name || r.title}</b><small>{card.dates}</small></div>{card.example ? <em>{r.example}</em> : card.running && <em>{r.running}</em>}</header>
+  {card.summary && <p className="weekly-ai"><b>{r.summary}</b><span dir="auto">{card.summary}</span></p>}
   <dl>{facts.map(([name, value, note]) => <div key={name}><dt>{name}</dt><dd>{value}{note && <small>{note}</small>}</dd></div>)}</dl>
   {lines.map(([name, value]) => value && <p key={name}><b>{name}</b><span dir="auto">{value}</span></p>)}
  </article>
@@ -42,6 +44,7 @@ function asText(card: Card, language: Language) {
  const r = messages[language].report
  return [
   `*${[r.title, card.example ? r.example : card.name].filter(Boolean).join(' · ')}*`, card.dates,
+  ...(card.summary ? [`${r.summary}: ${card.summary}`] : []),
   `${r.attended}: ${card.attended}`, `${r.homework}: ${card.homework}`, `${r.score}: ${card.score}${card.trend ? ` (${card.trend})` : ''}`,
   ...[[r.topics, card.topics], [r.strengths, card.strengths.join(' · ')], [r.next, card.next.join(' · ')], [r.upcoming, card.upcoming], [r.exam, card.exam]].flatMap(([name, value]) => value ? [`${name}: ${value}`] : []),
  ].join('\n')
@@ -80,6 +83,27 @@ function Recordings({lessons, ar}: {lessons: Row[]; ar: boolean}) {
  return <details className="weekly-clips"><summary>{t.report.recording}</summary>{found.map((id) => <Replays key={id} id={id} ar={ar}/>)}</details>
 }
 
+/** The AI summary of each student's finished week, as it arrives. The report does not wait for it. */
+function useSummaries(week: number | undefined, learners: string) {
+ const [found, set] = useState<Record<string, Summary>>({})
+ useEffect(() => {
+  if (week === undefined || week >= weekOf(Date.now())) return
+  let alive = true
+  // The text is written while the page is open, so the page asks again: every 10 seconds, for 10 minutes at most.
+  const ask = (id: string, left: number): Promise<void> => fetch('/api/report-summary', {
+   method: 'POST', headers: {'Content-Type': 'application/json'}, signal: AbortSignal.timeout(20000),
+   body: JSON.stringify({learner: id || null, week: new Date(week).toISOString().slice(0, 10)}),
+  }).then((r) => r.ok ? r.json() : null).then((v) => {
+   if (!alive) return
+   if (v?.summary) set((old) => ({...old, [week + id]: v.summary}))
+   else if (v?.pending && left > 0) setTimeout(() => { if (alive) void ask(id, left - 1) }, 10000)
+  }).catch(() => {})
+  for (const id of learners.split(',')) void ask(id, 60)
+  return () => { alive = false }
+ }, [week, learners])
+ return found
+}
+
 /** One card per student for a chosen week, made from the lessons, attendance, homework and lesson reports already saved. */
 export function WeeklyReport({rows, students}: {rows: Row[]; students: Student[]}) {
  const {t, language, currency} = useApp(), ar = language === 'ar', r = t.report
@@ -91,6 +115,8 @@ export function WeeklyReport({rows, students}: {rows: Row[]; students: Student[]
  // Opens on the last full week, which is the one the Sunday notification is about.
  const [picked, pick] = useState<number>()
  const week = picked ?? weeks.find((w) => w < current) ?? weeks[0]
+ const withNotes = [...new Set(held.filter((b) => b.strengths && weekOf(Date.parse(b.intro_time!)) === week).map((b) => b.learner_id || ''))].sort().join()
+ const summaries = useSummaries(held.some((b) => b.strengths && weekOf(Date.parse(b.intro_time!)) === week) ? week : undefined, withNotes)
  if (week === undefined) return <section><h2>{r.title}</h2><p>{r.none}</p></section>
  const day = (v: number, l: Language) => new Date(v).toLocaleDateString(locale(l), {day: 'numeric', month: 'short', timeZone: 'UTC'})
  const dates = (l: Language) => `${day(week, l)} – ${day(week + 6 * DAY, l)}`
@@ -111,7 +137,7 @@ export function WeeklyReport({rows, students}: {rows: Row[]; students: Student[]
    const m = messages[l], subject = (s?: string | null) => s ? m.subjects[s as SubjectId] || s : ''
    const change = score !== null && before !== null ? score - before : null
    return {
-    name: nickname, dates: dates(l), running: week === current,
+    summary: summaries[week + id]?.[l], name: nickname, dates: dates(l), running: week === current,
     attended: marked.length ? digits(`${marked.filter((b) => b.attendance !== 'absent').length} / ${mine.length}`, l) : '—',
     homework: work.length ? digits(`${work.filter((b) => b.homework!.answer).length} / ${work.length}`, l) : '—',
     score: score !== null ? digits(score, l) + '%' : '—',
