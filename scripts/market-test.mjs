@@ -80,9 +80,12 @@ const tutor=await register('tutor','tutor')
 const app=(await call('tutor-applications',{full_name:'Demo',email:'tutor@example.invalid',whatsapp:'0000000000',country:'Egypt',gender:'female',curricula:['igcse'],subjects:['maths'],years_experience:5,qualifications:'Test',demo_availability:'weekdays'},201)).application.id
 const admin=await register('parent','admin')
 await c.query("UPDATE accounts SET role='admin' WHERE email='admin@example.invalid'")
+assert.equal((await call('market')).requests.find(r=>r.id===id).reach,0)
 await call('market',{action:'publish',id})
+cookie=parent;assert.equal((await call('market')).requests.find(r=>r.id===id).reach,null)
 cookie=tutor;assert.equal((await call('market')).requests.length,0)
 cookie=admin;await call('review',{kind:'application',id:app,previous:'pending',status:'accepted'})
+assert.equal((await call('market')).requests.find(r=>r.id===id).reach,1)
 cookie=tutor;assert.equal((await call('market')).requests.length,1)
 {
  // The tutor sees the study times, never the student.

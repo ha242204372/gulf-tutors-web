@@ -277,6 +277,8 @@ The request is saved, and the team checks it first. The line of six steps always
 1. **Publish** opens the request to matching tutors.
 2. **Review** shows the details first.
 
+After publishing, the status is **Published** and the message says how many tutors can see the request. If it says **no approved tutor teaches this yet**, nobody can bid until you approve a tutor for that subject. To close a request, open **View** and press **Close request**. A closed request cannot be opened again.
+
 Tutors cannot see a request before this step. If the parent wrote **Other** as curriculum or subject, choose the right one before you publish.
 
 ## 6. Tutors send bids
@@ -438,11 +440,11 @@ The booked lessons are listed, and the number left goes down:
 
 Paid lessons work exactly like the free assessment: join, teach, report, homework. A paid lesson counts only if tutor and student were in the room **together for at least 40 minutes**. If the tutor started the class and the student did not come, the lesson also counts and the tutor is paid.
 
-**The weekly report**
+**The periodic report**
 
-**Parent:** open **Reports**. The weekly report comes first. It is made by itself from the lessons, attendance, homework and lesson reports, with one card per student. A week runs from Sunday to Saturday.
+**Parent:** open **Reports**. The periodic report comes first. It is made by itself from the lessons, attendance, homework and lesson reports, with one card per student. A week runs from Sunday to Saturday.
 
-<img src="test-guide/images/p-weekly.webp" alt="Weekly report with the arrows and the share and print buttons" width="800">
+<img src="test-guide/images/p-weekly.webp" alt="Periodic report with the arrows and the share and print buttons" width="800">
 
 - It shows the lessons attended, the homework handed in, the average score, the change from the week before, the topics, what is going well and what comes next.
 - The arrows open an earlier or a later week. After a full week the page opens on that week. A week that is not over yet says **This week so far**.
@@ -457,7 +459,7 @@ Paid lessons work exactly like the free assessment: join, teach, report, homewor
 
 <img src="test-guide/images/p-week.webp" alt="Weekly plan with Approve progress marked" width="800">
 
-Below the weekly report, **Reports** shows all homework results over time:
+Below the periodic report, **Reports** shows all homework results over time:
 
 <img src="test-guide/images/p-reports-full.webp" alt="Homework progress with average score" width="800">
 

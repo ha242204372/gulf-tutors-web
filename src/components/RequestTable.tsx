@@ -1,6 +1,7 @@
 import {Fragment, useEffect, useState} from 'react'
 import {X} from 'lucide-react'
 import type {RequestRow} from './Market'
+import {isStale} from '../lib/bidFlow'
 import {curricula, subjectsByCurriculum} from '../data/tutors'
 
 type Act=(body: object) => void
@@ -19,7 +20,8 @@ export function RequestTable({rows, tr, subject, learnerName, curriculumName, zo
 }) {
  const status = (r: RequestRow) => {
   if (r.state === 'matched') return {label: tr('Assessment booked', 'تم حجز التقييم'), cls: 'bg-emerald-100 text-emerald-800'}
-  if (r.state === 'open') return {label: tr('Open', 'متاح'), cls: 'bg-sky-100 text-sky-800'}
+  if (isStale(r)) return {label: tr('Lesson time passed', 'انتهى وقت الحصة'), cls: 'bg-amber-100 text-amber-800'}
+  if (r.state === 'open') return r.reach === 0 && !r.offers.length ? {label: tr('Published, no tutor for this', 'منشور، لا يوجد معلم'), cls: 'bg-amber-100 text-amber-800'} : {label: tr('Published', 'منشور'), cls: 'bg-sky-100 text-sky-800'}
   if (r.state === 'closed') return {label: tr('Closed', 'مغلق'), cls: 'bg-slate-200 text-slate-700'}
   return {label: tr('Awaiting review', 'بانتظار المراجعة'), cls: 'bg-amber-100 text-amber-800'}
  }
@@ -100,8 +102,7 @@ export function RequestTable({rows, tr, subject, learnerName, curriculumName, zo
         {r.offers.length > 0 && <button type="button" onClick={() => setOpen(open === r.id ? null : r.id)} aria-expanded={open === r.id} className="min-h-10 rounded-xl border border-[var(--vz-border-strong)] px-3 text-xs font-bold text-[var(--vz-text)] hover:bg-[var(--vz-surface-2)]">{tr('Bids', 'العروض')} {r.offers.length}</button>}
         {isAdmin && r.state === 'pending' && ((r.curriculum as string) === 'other' || (r.subject as string) === 'other') && act && <form className="flex flex-wrap items-center gap-1" onSubmit={(e) => { e.preventDefault(); const d = new FormData(e.currentTarget); act({action: 'classify', id: r.id, curriculum: String(d.get('curriculum')), subject: String(d.get('subject'))}) }} onClick={(e) => e.stopPropagation()}><select name="curriculum" required defaultValue="" aria-label={tr('Curriculum', 'المنهج')} className="min-h-10 rounded-xl border border-[var(--vz-border)] bg-paper px-2 text-xs"><option value="" disabled>{tr('Curriculum', 'المنهج')}</option>{curricula.map((c) => <option key={c} value={c}>{c}</option>)}</select><select name="subject" required defaultValue="" aria-label={tr('Subject', 'المادة')} className="min-h-10 rounded-xl border border-[var(--vz-border)] bg-paper px-2 text-xs"><option value="" disabled>{tr('Subject', 'المادة')}</option>{[...new Set(Object.values(subjectsByCurriculum).flat())].map((s) => <option key={s} value={s}>{s}</option>)}</select><button type="submit" className="min-h-10 rounded-xl bg-[var(--vz-accent)] px-3 text-xs font-bold text-[var(--vz-accent-text)]">{tr('Classify', 'تصنيف')}</button></form>}
         {isAdmin && r.state === 'pending' && (r.curriculum as string) !== 'other' && (r.subject as string) !== 'other' && act && <button type="button" onClick={() => { if (confirm(tr('Publish this request to tutors?', 'نشر هذا الطلب للمعلمين؟'))) act({action: 'publish', id: r.id}) }} className="min-h-10 rounded-xl bg-[var(--vz-highlight)] px-3 text-xs font-bold text-[var(--vz-highlight-text)]">{tr('Publish', 'نشر')}</button>}
-        {isAdmin && r.state === 'open' && act && <button type="button" onClick={() => act({action: 'close', id: r.id})} className="min-h-10 rounded-xl border border-[var(--vz-border-strong)] px-3 text-xs font-bold text-[var(--vz-text)] hover:bg-[var(--vz-surface-2)]">{tr('Close', 'إغلاق')}</button>}
-        <a href={'#jobs/' + r.id} className="inline-flex min-h-10 items-center rounded-xl bg-[var(--vz-accent)] px-4 text-xs font-bold text-[var(--vz-accent-text)] hover:bg-[var(--vz-accent-hover)]">{tr('Review', 'مراجعة')}</a>
+        <a href={'#jobs/' + r.id} className="inline-flex min-h-10 items-center rounded-xl bg-[var(--vz-accent)] px-4 text-xs font-bold text-[var(--vz-accent-text)] hover:bg-[var(--vz-accent-hover)]">{r.state === 'pending' ? tr('Review', 'مراجعة') : tr('View', 'عرض')}</a>
        </div>
       </td>
      </tr>

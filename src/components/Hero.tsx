@@ -33,14 +33,14 @@ export function Hero() {
   {
    tab: tr('Vetted tutors', 'معلمون معتمدون'),
    title: [tr('Vetted exam tutors', 'معلمون معتمدون'), tr('for Gulf families.', 'لاختبارات أبنائك.')],
-   text: tr('Start with a free assessment. Then follow your child’s progress in a parent report every week.', 'ابدأ بتقييم مجاني، ثم تابع تقدّم طفلك في تقرير أسبوعي للوالدين.'),
+   text: tr('Start with a free assessment. Then follow your child’s progress in periodic reports.', 'ابدأ بتقييم مجاني، ثم تابع تقدّم طفلك في تقارير دورية.'),
    links: [[tr('Get a free assessment', 'احصل على تقييم مجاني'), '#tutors'], [tr('How it works', 'كيف يعمل'), '#how']],
    more: <>
     <p className="hero-tutor">{tr('Prefer to talk?', 'تفضل التحدث معنا؟')} <a href="#dashboard/call">{tr('Ask our advisor to call you', 'اطلب اتصالاً من مستشارنا')}</a></p>
     <p className="hero-tutor hero-next">{tr('Are you a tutor?', 'هل أنت معلم؟')} <a href="#apply">{tr('Bid on family requests', 'قدّم عروضك على طلبات الأسر')}</a></p>
    </>,
    photo: student, alt: tr('A girl with a headset laughing during an online lesson', 'طالبة ترتدي سماعة وتضحك أثناء حصة عبر الإنترنت'),
-   card: <Ticks name={tr('Weekly parent report', 'تقرير أسبوعي للوالدين')} note={tr('Example', 'مثال')} items={[tr('2 of 2 lessons attended', 'حضور حصتين من حصتين'), tr('Homework handed in', 'تم تسليم الواجب'), tr('Next week: fractions', 'الأسبوع القادم: الكسور')]} />,
+   card: <Ticks name={tr('Periodic reports', 'تقارير دورية')} note={tr('Example', 'مثال')} items={[tr('2 of 2 lessons attended', 'حضور حصتين من حصتين'), tr('Homework handed in', 'تم تسليم الواجب'), tr('Next week: fractions', 'الأسبوع القادم: الكسور')]} />,
    badge: <div className="hero-verified glass-panel"><i aria-hidden="true"><Check /></i><span><b>{tr('Verified Tutor', 'معلم موثّق')} <small>{tr('Example', 'مثال')}</small></b><span>{tr('ID · Degree · Demo lesson', 'الهوية · الشهادة · حصة تجريبية')}</span></span></div>,
   },
   {

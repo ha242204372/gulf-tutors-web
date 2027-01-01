@@ -203,9 +203,9 @@ Paid lessons work like the free assessment: the tutor starts, your child selects
 
 ## Step 9. Follow the progress every week
 
-Open **Reports**. The weekly report shows the lessons attended, the homework, the average score, what is going well and what comes next. Use the arrows to change the week.
+Open **Reports**. The periodic report shows the lessons attended, the homework, the average score, what is going well and what comes next. Use the arrows to change the week.
 
-<img src="test-guide/images/p-weekly.webp" alt="Weekly report with the share and print buttons" width="800">
+<img src="test-guide/images/p-weekly.webp" alt="Periodic report with the share and print buttons" width="800">
 
 **Share on WhatsApp** opens a message that includes your child’s name, and you choose who gets it. **Print / Save PDF** saves the report.
 

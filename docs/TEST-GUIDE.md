@@ -103,7 +103,7 @@ Do these signed out, in a private window. The first page must explain the servic
 
 **You should see**
 
-- The TutorsHubs logo, a slider, the trust line, how it works, a weekly report example, tutors and packages.
+- The TutorsHubs logo, a slider, the trust line, how it works, a periodic report example, tutors and packages.
 - No empty boxes, broken pictures or overlapping text.
 
 Result: ☐ Working ☐ Not working ☐ Not tested
@@ -379,6 +379,8 @@ Use made-up names and addresses that end in `@example.com`. The test copy sends 
 
 **You should see**
 
+- Beside the form: **Together, we build a generation of innovators.** and four steps, from **Sign up free** to **Periodic reports**. On a phone the headline is above the form and the steps are below it.
+- After you choose **Tutor**, an example request takes their place.
 - The account opens and asks **Who will be learning?**.
 
 Result: ☐ Working ☐ Not working ☐ Not tested
@@ -1202,14 +1204,14 @@ Result: ☐ Working ☐ Not working ☐ Not tested
 
 Result: ☐ Working ☐ Not working ☐ Not tested
 
-### REP-7 Weekly report
+### REP-7 Periodic report
 
 **Who:** Parent · **Day 2**
 
-1. Open **Reports** and look at the weekly report.
+1. Open **Reports** and look at the periodic report.
 2. If there are lessons in two different weeks, press the arrows to change the week.
 
-<img src="test-guide/images/p-reports-full.webp" alt="Reports page with the weekly report first" width="480">
+<img src="test-guide/images/p-reports-full.webp" alt="Reports page with the periodic report first" width="480">
 
 **You should see**
 
@@ -1255,15 +1257,15 @@ Result: ☐ Working ☐ Not working ☐ Not tested
 
 Result: ☐ Working ☐ Not working ☐ Not tested
 
-### REP-10 Share and print the weekly report
+### REP-10 Share and print the periodic report
 
 **Who:** Parent · **Day 2**
 
-1. Under the weekly report press **Share on WhatsApp**. Read the message, but do not send it.
-2. Go back and press **Print / Save PDF** under the weekly report. Look at the preview.
+1. Under the periodic report press **Share on WhatsApp**. Read the message, but do not send it.
+2. Go back and press **Print / Save PDF** under the periodic report. Look at the preview.
 3. Press **العربية** and look at the report again.
 
-<img src="test-guide/images/p-weekly.webp" alt="Weekly report with the share and print buttons" width="800">
+<img src="test-guide/images/p-weekly.webp" alt="Periodic report with the share and print buttons" width="800">
 
 **You should see**
 
@@ -1484,6 +1486,7 @@ Result: ☐ Working ☐ Not working ☐ Not tested
 
 **You should see**
 
+- The status changes to **Published** and the message says how many tutors can see it. The button in the row is now **View**.
 - Tutors who teach this subject see it under **Find jobs**.
 
 Result: ☐ Working ☐ Not working ☐ Not tested
@@ -2042,7 +2045,7 @@ Result: ☐ Working ☐ Not working ☐ Not tested
 ## What cannot be tested on the test copy
 
 - Emails, such as the password reset link. The test copy sends none.
-- WhatsApp messages that the site sends by itself. Sharing the weekly report (REP-10) works.
+- WhatsApp messages that the site sends by itself. Sharing the periodic report (REP-10) works.
 - The **Top-Rated** badge. It needs 5 ratings from 3 families and 10 lessons with a report.
 - Real cards and real bank transfers. Only Moyasar test payments work.
 - Bank payouts through Moyasar. The admin marks them as paid by hand.

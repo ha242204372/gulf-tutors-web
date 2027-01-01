@@ -10,7 +10,7 @@ Online tutoring for families in Saudi Arabia and the UAE: vetted exam tutors, a 
 
 - [Test guide with screenshots](docs/TEST-GUIDE.md): every process step by step, with what a tester should see
 - [User guide with screenshots](docs/USER-GUIDE.md): how parents, tutors and admins use the platform
-- [Parent guide with screenshots](docs/PARENT-GUIDE.md): only the parent's steps, from sign-up to the weekly report
+- [Parent guide with screenshots](docs/PARENT-GUIDE.md): only the parent's steps, from sign-up to the periodic report
 - [Logo](docs/brand/README.md): files, colours and rules
 - [Payments](docs/PAYMENTS.md): how payments work and how to set them up
 
