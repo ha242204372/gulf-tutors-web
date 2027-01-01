@@ -103,7 +103,7 @@ Do these signed out, in a private window. The first page must explain the servic
 
 **You should see**
 
-- The TutorsHubs logo, a slider, the trust line, how it works, a weekly report example, tutors and packages.
+- The TutorsHubs logo, a slider, the trust line, how it works, a periodic report example, tutors and packages.
 - No empty boxes, broken pictures or overlapping text.
 
 Result: ☐ Working ☐ Not working ☐ Not tested
@@ -379,7 +379,7 @@ Use made-up names and addresses that end in `@example.com`. The test copy sends 
 
 **You should see**
 
-- Beside the form: **Together, we build a generation of innovators.** and four steps, from **Sign up free** to **Weekly report**. On a phone the headline is above the form and the steps are below it.
+- Beside the form: **Together, we build a generation of innovators.** and four steps, from **Sign up free** to **Periodic reports**. On a phone the headline is above the form and the steps are below it.
 - After you choose **Tutor**, an example request takes their place.
 - The account opens and asks **Who will be learning?**.
 
@@ -1162,13 +1162,13 @@ Result: ☐ Working ☐ Not working ☐ Not tested
 
 Result: ☐ Working ☐ Not working ☐ Not tested
 
-### REP-7 Weekly report
+### REP-7 Periodic report
 
 **Who:** Parent · **Day 2**
 
-1. Open **Reports** and look at the weekly report.
+1. Open **Reports** and look at the periodic report.
 
-<img src="test-guide/images/p-reports-full.webp" alt="Weekly report" width="480">
+<img src="test-guide/images/p-reports-full.webp" alt="Periodic report" width="480">
 
 **You should see**
 

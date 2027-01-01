@@ -8,8 +8,8 @@
    "ar": "معلّم خصوصي أونلاين في السعودية: قدرات وتحصيلي وIGCSE | تيوترز هبز"
   },
   "description": {
-   "en": "Vetted online tutors for families in Saudi Arabia. Qudurat, Tahsili, IGCSE, IB and American curriculum. Free assessment, female tutors, weekly parent report.",
-   "ar": "معلّمون معتمدون عبر الإنترنت لأسر السعودية. قدرات وتحصيلي وIGCSE وIB والمنهج الأمريكي. تقييم مجاني ومعلّمات وتقرير أسبوعي لولي الأمر."
+   "en": "Vetted online tutors for families in Saudi Arabia. Qudurat, Tahsili, IGCSE, IB and American curriculum. Free assessment, female tutors, periodic reports for parents.",
+   "ar": "معلّمون معتمدون عبر الإنترنت لأسر السعودية. قدرات وتحصيلي وIGCSE وIB والمنهج الأمريكي. تقييم مجاني ومعلّمات وتقارير دورية لولي الأمر."
   },
   "h1": {
    "en": "Vetted exam tutors for families in Saudi Arabia",
@@ -42,8 +42,8 @@
    },
    {
     "title": {
-     "en": "A report every week",
-     "ar": "تقرير كل أسبوع"
+     "en": "Periodic reports",
+     "ar": "تقارير دورية"
     },
     "body": {
      "en": "Attendance, topics, homework scores and what comes next, in your account every Sunday.",
@@ -143,8 +143,8 @@
    },
    {
     "title": {
-     "en": "A report every week",
-     "ar": "تقرير كل أسبوع"
+     "en": "Periodic reports",
+     "ar": "تقارير دورية"
     },
     "body": {
      "en": "Attendance, topics, homework scores and what comes next, in your account every Sunday.",
@@ -245,8 +245,8 @@
    },
    {
     "title": {
-     "en": "A report every week",
-     "ar": "تقرير كل أسبوع"
+     "en": "Periodic reports",
+     "ar": "تقارير دورية"
     },
     "body": {
      "en": "Attendance, topics, homework scores and what comes next, in your account every Sunday.",
@@ -348,8 +348,8 @@
    },
    {
     "title": {
-     "en": "A report every week",
-     "ar": "تقرير كل أسبوع"
+     "en": "Periodic reports",
+     "ar": "تقارير دورية"
     },
     "body": {
      "en": "Attendance, topics, homework scores and what comes next, in your account every Sunday.",
@@ -451,8 +451,8 @@
    },
    {
     "title": {
-     "en": "A report every week",
-     "ar": "تقرير كل أسبوع"
+     "en": "Periodic reports",
+     "ar": "تقارير دورية"
     },
     "body": {
      "en": "Attendance, topics, homework scores and what comes next, in your account every Sunday.",
@@ -554,8 +554,8 @@
    },
    {
     "title": {
-     "en": "A report every week",
-     "ar": "تقرير كل أسبوع"
+     "en": "Periodic reports",
+     "ar": "تقارير دورية"
     },
     "body": {
      "en": "Attendance, topics, homework scores and what comes next, in your account every Sunday.",
@@ -623,8 +623,8 @@
    "ar": "معلّم IGCSE أونلاين: رياضيات وعلوم وإنجليزي | تيوترز هبز"
   },
   "description": {
-   "en": "Vetted IGCSE and A Level tutors for Gulf families. Cambridge and Edexcel past-paper practice, free assessment and a weekly parent report.",
-   "ar": "معلّمون معتمدون لـ IGCSE و A Level لأسر الخليج. تدريب على أوراق Cambridge و Edexcel السابقة وتقييم مجاني وتقرير أسبوعي."
+   "en": "Vetted IGCSE and A Level tutors for Gulf families. Cambridge and Edexcel past-paper practice, free assessment and periodic reports for parents.",
+   "ar": "معلّمون معتمدون لـ IGCSE و A Level لأسر الخليج. تدريب على أوراق Cambridge و Edexcel السابقة وتقييم مجاني وتقارير دورية."
   },
   "h1": {
    "en": "IGCSE and A Level tutors who teach to the paper",
@@ -657,8 +657,8 @@
    },
    {
     "title": {
-     "en": "A report every week",
-     "ar": "تقرير كل أسبوع"
+     "en": "Periodic reports",
+     "ar": "تقارير دورية"
     },
     "body": {
      "en": "Attendance, topics, homework scores and what comes next, in your account every Sunday.",
@@ -722,8 +722,8 @@
    "ar": "معلّم IB أونلاين: رياضيات وعلوم وإنجليزي | تيوترز هبز"
   },
   "description": {
-   "en": "Vetted IB tutors for Gulf families. One-to-one maths, physics, chemistry, biology and English, with a free assessment and a weekly parent report.",
-   "ar": "معلّمون معتمدون للبكالوريا الدولية IB لأسر الخليج. رياضيات وفيزياء وكيمياء وأحياء وإنجليزي مع تقييم مجاني وتقرير أسبوعي."
+   "en": "Vetted IB tutors for Gulf families. One-to-one maths, physics, chemistry, biology and English, with a free assessment and periodic reports for parents.",
+   "ar": "معلّمون معتمدون للبكالوريا الدولية IB لأسر الخليج. رياضيات وفيزياء وكيمياء وأحياء وإنجليزي مع تقييم مجاني وتقارير دورية."
   },
   "h1": {
    "en": "IB tutors for maths, sciences and English",
@@ -756,8 +756,8 @@
    },
    {
     "title": {
-     "en": "A report every week",
-     "ar": "تقرير كل أسبوع"
+     "en": "Periodic reports",
+     "ar": "تقارير دورية"
     },
     "body": {
      "en": "Attendance, topics, homework scores and what comes next, in your account every Sunday.",
@@ -855,8 +855,8 @@
    },
    {
     "title": {
-     "en": "A report every week",
-     "ar": "تقرير كل أسبوع"
+     "en": "Periodic reports",
+     "ar": "تقارير دورية"
     },
     "body": {
      "en": "Attendance, topics, homework scores and what comes next, in your account every Sunday.",
@@ -955,8 +955,8 @@
    },
    {
     "title": {
-     "en": "A report every week",
-     "ar": "تقرير كل أسبوع"
+     "en": "Periodic reports",
+     "ar": "تقارير دورية"
     },
     "body": {
      "en": "Attendance, topics, homework scores and what comes next, in your account every Sunday.",
@@ -1012,8 +1012,8 @@
    "ar": "معلّمون من باكستان لأسر الخليج بفحص من فريقنا | تيوترز هبز"
   },
   "description": {
-   "en": "Online tutors from Pakistan for families in the Gulf. Four checks shown on each profile, lessons at Gulf times, a free assessment and a weekly parent report.",
-   "ar": "معلّمون من باكستان لأسر الخليج عبر الإنترنت. أربعة فحوصات تظهر في كل ملف، ومواعيد بتوقيت الخليج، وتقييم مجاني وتقرير أسبوعي."
+   "en": "Online tutors from Pakistan for families in the Gulf. Four checks shown on each profile, lessons at Gulf times, a free assessment and periodic reports for parents.",
+   "ar": "معلّمون من باكستان لأسر الخليج عبر الإنترنت. أربعة فحوصات تظهر في كل ملف، ومواعيد بتوقيت الخليج، وتقييم مجاني وتقارير دورية."
   },
   "h1": {
    "en": "Tutors from Pakistan, checked before they teach your child",
@@ -1046,8 +1046,8 @@
    },
    {
     "title": {
-     "en": "A report every week",
-     "ar": "تقرير كل أسبوع"
+     "en": "Periodic reports",
+     "ar": "تقارير دورية"
     },
     "body": {
      "en": "Attendance, topics, homework scores and what comes next, in your account every Sunday.",
